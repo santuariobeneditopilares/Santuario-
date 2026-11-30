@@ -493,6 +493,15 @@ details.agm.agbig[open] .agbtn .o,details.agm.agbig:not([open]) .agbtn .c{displa
 .natal .holly{position:absolute;width:70px;opacity:.9}
 .natal .holly.l{left:-8px;bottom:6px;transform:rotate(-12deg)}
 .natal .holly.r{right:-8px;bottom:6px;transform:scaleX(-1) rotate(-12deg)}
+
+/* Falar com o padre retrátil (29/11/2026) */
+details.padfold>summary{list-style:none;cursor:pointer}
+details.padfold>summary::-webkit-details-marker{display:none}
+details.padfold>summary .sechead{margin-bottom:0}
+details.padfold[open]>summary .sechead{margin-bottom:32px}
+.padbtn{display:inline-flex;margin-top:14px;font-family:var(--label);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--green-2);border:1px solid var(--gold);border-radius:999px;padding:9px 18px;min-height:44px;align-items:center;background:var(--card)}
+details.padfold .padbtn .c,details.padfold[open] .padbtn .o{display:none}
+details.padfold[open] .padbtn .c{display:inline}
 </style>
 <section class="natal" id="natal" hidden>
   <details id="natal-d">
@@ -612,46 +621,6 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#natal"]
     <p class="confnote" id="confissao"><b>Confissões:</b> não é preciso agendar, é só chegar nos horários indicados. <span data-mut></span></p>
 
 
-    <div class="notes">
-      <div class="card" id="atendimento">
-        <span class="label">Atendimento espiritual · com agendamento</span>
-        <h3>Quero conversar com o padre</h3>
-        <p style="font-size:16.5px">Para uma conversa, orientação, bênção ou direção espiritual, marque um horário.</p>
-        <div class="att">
-          <div><b>Pe. Rodrigo Dias</b> <span class="muted">(Pároco e Reitor)</span><br>Agendamento pela secretaria.<br><a class="btn wa sm" data-wa="Olá! Gostaria de marcar um atendimento com o Pe. Rodrigo."><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg> Marcar pela secretaria</a></div>
-          <div><b>Pe. Leandro Paz</b> <span class="muted">(Vigário)</span><br>Agendamento direto na agenda online.<br><a class="btn sm" href="https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ0wgQ-ANsQmrfy-I5p3PQ6j6DGtgmE7fG3N1AUjFd4QgIrelkoVHvgHDUsIj81NzzgSB1AhRmaw" target="_blank" rel="noopener">Agenda online do Pe. Leandro</a></div>
-          <div><b>Diácono Luís Carlos</b><br>Agendamento pela secretaria. Atende também na Câmara Eclesiástica (nulidade matrimonial).<br><a class="btn wa sm" data-wa="Olá! Gostaria de marcar um atendimento com o Diácono Luís Carlos."><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg> Marcar pela secretaria</a> <a class="btn sm" href="https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ3Daf-YBy7moWaNQaJgQSV6rFRk-7t-QVWMYYD4CAFnvYbicmMjXc8-urMSoNyt45BzkM9WgQ_2" target="_blank" rel="noopener">Câmara Eclesiástica</a></div>
-        </div>
-      </div>
-      <div class="card">
-        <span class="label">Devoções e momentos especiais</span>
-        <h3>Ao longo do mês</h3>
-        <ul>
-          <li><b>Segunda-feira, 18h:</b> Santo Terço Mariano em favor das Almas; às 19h, Missa com bênção e procissão das velas.</li>
-          <li><b>Terça-feira, 15h:</b> Terço da Misericórdia (em janeiro e fevereiro, quando a igreja fecha na terça, às quintas).</li>
-          <li><b>1ª quinta-feira, 19h:</b> Santa Missa com Adoração ao Santíssimo.</li>
-          <li><b>1ª sexta-feira:</b> Missa das 8h em devoção ao Sagrado Coração de Jesus; às 19h, Vésperas com comunhão eucarística.</li>
-          <li><b>Sábado, 16h:</b> Santa Missa inclusiva <span class="incl" title="Missa inclusiva: acolhe pessoas autistas e conta com Libras"><svg viewBox="0 0 24 32" aria-label="Autismo"><defs><pattern id="pz" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#1e6fd0"/><rect x="3" width="3" height="3" fill="#e0262a"/><rect y="3" width="3" height="3" fill="#f4c20d"/><rect x="3" y="3" width="3" height="3" fill="#25a55f"/></pattern></defs><path d="M12 2c-3.2 0-5.4 2.4-5.4 5.4 0 2.6 1.4 5 3.2 7.6L3.6 28.2l3.8 1.9L12 20.4l4.6 9.7 3.8-1.9L14.2 15c1.8-2.6 3.2-5 3.2-7.6C17.4 4.4 15.2 2 12 2Zm0 3.3c1.2 0 2.1 1 2.1 2.3 0 1.3-.9 3-2.1 4.9-1.2-1.9-2.1-3.6-2.1-4.9 0-1.3.9-2.3 2.1-2.3Z" fill="url(#pz)" stroke="#5a3216" stroke-width=".8"/></svg><svg viewBox="0 0 30 24" aria-label="Libras"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2 21v-8.5c0-1 1.5-1 1.5 0V15h.4V6.2c0-1.1 1.6-1.1 1.6 0V13h.4V4.6c0-1.1 1.6-1.1 1.6 0V13h.4V5.8c0-1.1 1.6-1.1 1.6 0V13h.4V8c0-1.1 1.6-1.1 1.6 0v7.5c0 3.2-2 5.5-4.8 5.5H2Z" transform="translate(1 1)"/><path d="M2 21v-8.5c0-1 1.5-1 1.5 0V15h.4V6.2c0-1.1 1.6-1.1 1.6 0V13h.4V4.6c0-1.1 1.6-1.1 1.6 0V13h.4V5.8c0-1.1 1.6-1.1 1.6 0V13h.4V8c0-1.1 1.6-1.1 1.6 0v7.5c0 3.2-2 5.5-4.8 5.5H2Z" transform="translate(29 -1) scale(-1 1)"/><path d="M13.5 3.5q1.5-1.6 3 0M12.8 1.4q2.2-2.2 4.4 0" stroke-linecap="round"/></g></svg></span> (já vale para o domingo).</li>
-          <li><b>2º domingo do mês:</b> Domingo do Dízimo.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:18px">
-      <span class="label">Nas capelas</span>
-      <h3>Missas nas comunidades</h3>
-      <table class="simple">
-        <thead><tr><th>Capela</th><th>Missa</th></tr></thead>
-        <tbody>
-          <tr><td>Capela São Jorge (Cardim)</td><td>Domingo, 8h · Quarta-feira, 19h</td></tr>
-          <tr><td>Capela N. Sra. Aparecida</td><td>Domingo, 10h</td></tr>
-          <tr><td>Capela Sagrado Coração de Jesus</td><td>Sábado, 17h30 (2º, 4º e 5º sábados; nos demais, Celebração da Palavra)</td></tr>
-          <tr><td>Capela Sant’Ana</td><td>Sábado, 18h (1º e 3º sábados)</td></tr>
-          <tr><td>Capela São Jorge e Santo Expedito (Guarabu)</td><td>Capela em reforma</td></tr>
-        </tbody>
-      </table>
-      <p class="muted" style="margin:10px 0 0;font-size:15.5px"><span id="recesso"></span> Endereços das capelas: veja em <a href="#paroquia">A Paróquia › As capelas</a>.</p>
-    </div>
   </div>
 </section>
 
@@ -738,7 +707,7 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#natal"]
             <li><b>Domingo:</b> das 9h às 12h, conforme a disponibilidade do padre confessor. Confirme no Canal do Santuário ou com a secretaria.</li>
             <li><span data-mut></span></li>
           </ul>
-          <p>Para uma conversa mais longa ou direção espiritual, <a href="#atendimento">marque um atendimento espiritual</a>. Para se preparar, reze com o Exame de Consciência.</p>
+          <p>Para uma conversa mais longa ou direção espiritual, <a href="#padre">marque um atendimento espiritual</a>. Para se preparar, reze com o Exame de Consciência.</p>
           <a class="btn" href="https://1drv.ms/b/s!AldXh8ofmrTLgqB36byDS_T0GJhhfg" target="_blank" rel="noopener">Exame de Consciência</a>
         </div>
       </details>
@@ -817,11 +786,13 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#natal"]
 <!-- FALAR COM O PADRE -->
 <section class="sec alt" id="padre">
   <div class="wrap">
-    <div class="sechead">
-      <span class="label">Atendimento</span>
+   <details class="padfold" id="padfold">
+    <summary><div class="sechead">
+      <span class="label">Atendimento · com agendamento</span>
       <h2>Falar com o padre</h2>
-      <p>Para uma conversa, orientação, bênção ou direção espiritual.</p>
-    </div>
+      <p>Para uma conversa, orientação, bênção ou direção espiritual, marque um horário.</p>
+      <span class="padbtn"><span class="o">Ver como agendar ▾</span><span class="c">Fechar ▴</span></span>
+    </div></summary>
     <div class="grid3">
       <div class="card">
         <span class="label">Pároco e Reitor</span>
@@ -845,6 +816,7 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#natal"]
       </div>
     </div>
     <p class="muted" style="margin-top:18px;font-size:16.5px">Para confessar não é preciso marcar: veja os <a href="#confissao">horários de confissão</a>.</p>
+   </details>
   </div>
 </section>
 
@@ -884,6 +856,21 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#natal"]
 
     <h3 style="margin:46px 0 6px;font-size:36px">As capelas</h3>
     <p class="muted" style="max-width:720px">Cinco comunidades fazem parte da paróquia, cada uma com sua coordenação. O Pe. Leandro acompanha as atividades das capelas.</p>
+    <div class="card" style="margin-top:18px">
+      <span class="label">Horários</span>
+      <h3>Missas nas comunidades</h3>
+      <table class="simple">
+        <thead><tr><th>Capela</th><th>Missa</th></tr></thead>
+        <tbody>
+          <tr><td>Capela São Jorge (Cardim)</td><td>Domingo, 8h · Quarta-feira, 19h</td></tr>
+          <tr><td>Capela N. Sra. Aparecida</td><td>Domingo, 10h</td></tr>
+          <tr><td>Capela Sagrado Coração de Jesus</td><td>Sábado, 17h30 (2º, 4º e 5º sábados; nos demais, Celebração da Palavra)</td></tr>
+          <tr><td>Capela Sant’Ana</td><td>Sábado, 18h (1º e 3º sábados)</td></tr>
+          <tr><td>Capela São Jorge e Santo Expedito (Guarabu)</td><td>Capela em reforma</td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="margin:10px 0 0;font-size:15.5px"><span id="recesso"></span></p>
+    </div>
     <div class="grid3" id="caps" style="margin-top:18px"></div>
   </div>
 </section>
@@ -1257,4 +1244,9 @@ var b=document.querySelector('.fab'),c=document.getElementById('inicio');if(b&&c
 </body>
 </html>
 
+<script>
+/* Abrir "Falar com o padre" ao chegar por link (#padre) – 29/11/2026 */
+(function(){const d=document.getElementById("padfold");if(!d)return;const ab=()=>{if(location.hash==="#padre")d.open=true};ab();addEventListener("hashchange",ab);
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#padre"]');if(a)d.open=true},true);})();
+</script>
 </body></html>
