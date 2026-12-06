@@ -58,6 +58,8 @@ form input[type=text]{width:100%;font:16px var(--label);padding:11px 12px;border
 .vn{flex:1;font-size:15px}
 .vn small{display:block;font:400 12px var(--label);color:var(--muted)}
 .vaga .take{margin:0 0 0 auto;min-height:38px;padding:7px 14px;font-size:13px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font:14px/1.45 var(--label);color:var(--ink);background:#fff;border:1px solid var(--gold);border-radius:10px;padding:10px 12px}
+.chk input{margin-top:3px;width:18px;height:18px;accent-color:var(--brown);flex:none}
 .ft{margin:0 0 4px;font:15px var(--label);color:var(--brown)}
 @media(max-width:560px){.vagas{margin-left:0}}
 .note{font:15px/1.5 var(--label);color:var(--muted);margin:18px 2px 0}
@@ -119,19 +121,34 @@ function renderDay(){const d=cur,m=+d.slice(5,7)-1,livres=livresDia(d),tot=HORAS
 function abrirForm(btn){document.querySelectorAll("#day form").forEach(f=>f.remove());const hr=btn.dataset.h,k=btn.dataset.k,papel=k==="m"?"MESC":"Guardião";const d=cur;const sd=semDatas(d).filter(x=>x>=hoje);
  const f=document.createElement("form");f.innerHTML=`
  <p class="ft">${hr} · vaga de <b>${papel}</b></p>
- <label class="t">${k==="m"?"Nome do MESC":"Nome do responsável"}</label><input type="text" name="nome" placeholder="${k==="m"?"Seu nome":"Seu nome ou o nome da pastoral"}" autocomplete="name">
- ${k==="m"?"":`<label class="t">É</label><div class="seg"><label><input type="radio" name="tipo" value="Individual" checked> Individual</label><label><input type="radio" name="tipo" value="Pastoral"> Pastoral, movimento ou grupo</label></div>`}
+ ${k==="m"?`<label class="t">Nome do MESC</label><input type="text" name="nome" placeholder="Seu nome" autocomplete="name">`:`
+ <label class="t">Quem assume</label><div class="seg"><label><input type="radio" name="tipo" value="Individual" checked> Eu (individual)</label><label><input type="radio" name="tipo" value="Pastoral"> Minha pastoral, movimento ou grupo</label></div>
+ <div class="ind"><label class="t">Seu nome</label><input type="text" name="nome" placeholder="Seu nome" autocomplete="name">
+ <label class="t">Pastoral, movimento ou grupo a que você pertence</label><input type="text" name="grupo" placeholder="Ex.: Terço dos Homens (ou escreva &quot;nenhum&quot;)"></div>
+ <div class="pas" hidden><label class="t">Nome da pastoral, movimento ou grupo</label><input type="text" name="pastoral" placeholder="Ex.: Pastoral Familiar">
+ <label class="t">Seu nome (coordenador ou coordenadora)</label><input type="text" name="coord" placeholder="Seu nome" autocomplete="name">
+ <label class="chk"><input type="checkbox" name="conf"> Confirmo que sou o coordenador ou a coordenadora desta pastoral, movimento ou grupo e assumo a responsabilidade pelo grupo neste horário.</label></div>`}
  <label class="t">Assumir</label><div class="seg"><label><input type="radio" name="per" value="data" checked> Só em ${dd(d)}</label><label><input type="radio" name="per" value="sem"> Todo o ${semNome(d)} (${sd.length} quintas)</label></div>
- <a class="send" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp da Reitoria</a><div class="err" hidden>Escreva o nome.</div>`;
- const link=f.querySelector(".send");
- const montar=()=>{const nome=f.nome.value.trim();const t=f.querySelector("input[name=tipo]:checked");const tipo=k==="m"?"MESC":t.value;const per=f.querySelector("input[name=per]:checked").value;
+ <a class="send" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp da Reitoria</a><div class="err" hidden></div>`;
+ const link=f.querySelector(".send"),err=f.querySelector(".err");
+ const v=n=>(f.querySelector(`[name=${n}]`)||{value:""}).value.trim();
+ const tipoAt=()=>k==="m"?"MESC":f.querySelector("input[name=tipo]:checked").value;
+ const trocar=()=>{if(k==="m")return;const p=tipoAt()==="Pastoral";f.querySelector(".ind").hidden=p;f.querySelector(".pas").hidden=!p};
+ const falta=()=>{const t=tipoAt();if(t==="MESC")return v("nome")?"":"Escreva o seu nome.";
+  if(t==="Individual"){if(!v("nome"))return "Escreva o seu nome.";if(!v("grupo"))return "Escreva a pastoral, movimento ou grupo a que você pertence (ou \"nenhum\").";return ""}
+  if(!v("pastoral"))return "Escreva o nome da pastoral, movimento ou grupo.";if(!v("coord"))return "Escreva o seu nome.";if(!f.conf.checked)return "Marque a confirmação de que você é o coordenador ou a coordenadora.";return ""};
+ const montar=()=>{trocar();const t=tipoAt(),per=f.querySelector("input[name=per]:checked").value;
   const quando=per==="data"?`Só nesta data: quinta-feira, ${dd(d)}/${d.slice(0,4)}`:`Todo o ${semNome(d)}: ${sd.map(dd).join(", ")}`;
-  const msg=`Olá! Quero assumir um horário na Quinta-feira de Adoração.\nVaga: ${papel}\nDia: quinta-feira, ${dd(d)}/${d.slice(0,4)}\nHorário: ${hr}\nResponsável: ${nome} (${tipo})\nCompromisso: ${quando}`;
-  link.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);if(nome)f.querySelector(".err").hidden=true};
+  let quem="";
+  if(t==="MESC")quem=`Responsável: ${v("nome")} (MESC)`;
+  else if(t==="Individual")quem=`Responsável: ${v("nome")} (Individual)\nPastoral/grupo a que pertence: ${v("grupo")}`;
+  else quem=`Responsável: ${v("pastoral")} (Pastoral, movimento ou grupo)\nCoordenador(a): ${v("coord")}\nConfirmo que sou o(a) coordenador(a) e assumo a responsabilidade pelo grupo neste horário.`;
+  const msg=`Olá! Quero assumir um horário na Quinta-feira de Adoração.\nVaga: ${papel}\nDia: quinta-feira, ${dd(d)}/${d.slice(0,4)}\nHorário: ${hr}\n${quem}\nCompromisso: ${quando}`;
+  link.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);if(!falta())err.hidden=true};
  f.addEventListener("input",montar);f.addEventListener("change",montar);montar();
- link.addEventListener("click",e=>{montar();if(!f.nome.value.trim()){e.preventDefault();f.querySelector(".err").hidden=false;f.nome.focus()}});
+ link.addEventListener("click",e=>{montar();const m=falta();if(m){e.preventDefault();err.textContent=m;err.hidden=false}});
  f.onsubmit=e=>{e.preventDefault()};
- btn.closest(".slot").appendChild(f);f.nome.focus()}
+ btn.closest(".slot").appendChild(f);const first=f.querySelector("input[type=text]");if(first)first.focus()}
 document.getElementById("dates").onclick=e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.d;renderDates();renderDay()};
 document.getElementById("day").onclick=e=>{const b=e.target.closest(".take");if(b)abrirForm(b)};
 renderDates();renderDay();
