@@ -29,8 +29,12 @@ textarea{min-height:180px;resize:vertical;line-height:1.5}
 input:focus,textarea:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
 .note{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#f7ecdc;border:1px solid var(--gold-soft);font-size:15px;color:#4b3326;font-style:italic}
 .send{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:999px;background:var(--wine);color:#fff6e8;font:600 16px Arial,Helvetica,sans-serif;text-decoration:none;border:2px solid var(--gold)}
+.pub{display:grid;gap:8px}
+.op{display:flex!important;align-items:center;gap:10px;margin:0!important;text-transform:none!important;letter-spacing:0!important;font:16px Arial,Helvetica,sans-serif!important;color:var(--ink)!important;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+.op input{width:18px;height:18px;accent-color:var(--wine);flex:none}
 .err{color:var(--wine-2);font:14px Arial,Helvetica,sans-serif;margin-top:8px}
 .how{font:14px/1.5 Arial,Helvetica,sans-serif;color:var(--muted);margin:14px 4px 0}
+.ler{display:block;text-align:center;margin:18px 0 0;padding:13px;border:1px solid var(--gold);border-radius:999px;color:var(--wine);font:600 15px Arial,Helvetica,sans-serif;text-decoration:none;background:var(--card)}
 footer{background:#4d1220;color:#f0dcd0;border-top:3px solid var(--gold);padding:20px 0;font:13px/1.6 Arial,Helvetica,sans-serif;text-align:center}
 footer i{color:var(--gold-soft)}
 @media(max-width:420px){h1{font-size:32px}.sb{width:92px;height:126px}}
@@ -59,21 +63,29 @@ footer i{color:var(--gold-soft)}
     <input id="bairro" name="bairro" type="text" autocomplete="address-level3" placeholder="Seu bairro">
     <label for="relato">Relato da graça</label>
     <textarea id="relato" name="relato" placeholder="Conte, com suas palavras, a graça que você alcançou."></textarea>
+    <label>Podemos publicar o seu testemunho no site?</label>
+    <div class="pub">
+      <label class="op"><input type="radio" name="pub" value="Sim, com meu nome"> Sim, com meu nome</label>
+      <label class="op"><input type="radio" name="pub" value="Sim, só com as iniciais"> Sim, só com as iniciais</label>
+      <label class="op"><input type="radio" name="pub" value="Não, só no livro do Santuário"> Não, só no livro do Santuário</label>
+    </div>
     <p class="note">Este livro reúne as graças alcançadas <b>por intercessão de São Benedito</b> ou <b>no Santuário de São Benedito</b>. O seu relato será registrado no Livro de Graças Alcançadas do Santuário.</p>
     <a class="send" id="send" href="#" target="_blank" rel="noopener">Enviar pelo WhatsApp da Reitoria</a>
     <div class="err" id="err" hidden></div>
   </form>
   <p class="how">Ao tocar no botão, abre o WhatsApp com o seu relato já escrito; é só enviar.</p>
+  <a class="ler" href="https://santuariobeneditopilares.github.io/Santuario-/testemunhos.html">Ler os testemunhos de graças alcançadas ›</a>
 </div></main>
 <footer><div class="wrap">Santuário Arquidiocesano de São Benedito<br><i>São Benedito, rogai por nós!</i></div></footer>
 <script>
 const WA="5521995736975";
 const f=document.getElementById("f"),send=document.getElementById("send"),err=document.getElementById("err");
 const v=id=>document.getElementById(id).value.trim();
-function montar(){const msg=`Livro de Graças Alcançadas – Santuário de São Benedito\n\nNome: ${v("nome")}\nParóquia que frequenta: ${v("paroquia")}\nBairro onde mora: ${v("bairro")}\n\nRelato da graça:\n${v("relato")}\n\nGraça alcançada por intercessão de São Benedito ou no Santuário de São Benedito. Peço que seja registrada no Livro de Graças Alcançadas do Santuário.`;
+function montar(){const msg=`Livro de Graças Alcançadas – Santuário de São Benedito\n\nNome: ${v("nome")}\nParóquia que frequenta: ${v("paroquia")}\nBairro onde mora: ${v("bairro")}\n\nRelato da graça:\n${v("relato")}\n\nPublicação no site: ${pubv()}\n\nGraça alcançada por intercessão de São Benedito ou no Santuário de São Benedito. Peço que seja registrada no Livro de Graças Alcançadas do Santuário.`;
  send.href="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);if(!falta())err.hidden=true}
-function falta(){if(!v("nome"))return "Escreva o seu nome.";if(!v("paroquia"))return "Escreva a paróquia que você frequenta.";if(!v("bairro"))return "Escreva o bairro onde você mora.";if(v("relato").length<10)return "Escreva o relato da graça.";return ""}
-f.addEventListener("input",montar);montar();
+function pubv(){const r=document.querySelector("input[name=pub]:checked");return r?r.value:""}
+function falta(){if(!v("nome"))return "Escreva o seu nome.";if(!v("paroquia"))return "Escreva a paróquia que você frequenta.";if(!v("bairro"))return "Escreva o bairro onde você mora.";if(v("relato").length<10)return "Escreva o relato da graça.";if(!pubv())return "Responda se podemos publicar o seu testemunho no site.";return ""}
+f.addEventListener("input",montar);f.addEventListener("change",montar);montar();
 send.addEventListener("click",e=>{montar();const m=falta();if(m){e.preventDefault();err.textContent=m;err.hidden=false}});
 f.addEventListener("submit",e=>e.preventDefault());
 </script>
