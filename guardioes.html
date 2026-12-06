@@ -89,7 +89,9 @@ footer{background:var(--brown);border-top:3px solid var(--gold);color:#eadcc2;pa
         (a data vale mais que o semestre, vaga por vaga). */
 const DATAS=["2027-01-07","2027-02-04","2027-03-04","2027-04-01","2027-05-06","2027-06-03","2027-07-01","2027-08-05","2027-09-02","2027-10-07","2027-11-04","2027-12-02"];
 const HORAS=["8h","9h","10h","11h","12h","13h","14h","15h","16h","17h","18h"];
-const ATIV={"8h":"Hora Santa com o Vigário · Apostolado da Oração","15h":"Terço da Misericórdia · Apostolado Eucarístico da Divina Misericórdia – AEDM","17h":"Santo Terço Mariano","18h":"Bênção simples com o Vigário"};
+const ATIV={"8h":"Hora Santa com o Vigário","15h":"Terço da Misericórdia","17h":"Santo Terço Mariano","18h":"Bênção simples com o Vigário"};
+/* FIXG: pastoral que assume as 2 vagas de guardião daquela hora em todas as datas (o MESC continua aberto). */
+const FIXG={"8h":"Apostolado da Oração","15h":"Apostolado Eucarístico da Divina Misericórdia – AEDM"};
 const SEM={"2027-1":{},"2027-2":{}};
 const ESC={};
 /* ===== fim dos dados ===== */
@@ -104,7 +106,7 @@ const semDatas=d=>DATAS.filter(x=>semOf(x)===semOf(d));
 const hoje=(()=>{const t=new Date();return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")})();
 let cur=DATAS.find(d=>d>=hoje)||DATAS[DATAS.length-1];
 function pega(o,k,i){if(!o)return "";const v=o[k];return k==="g"?((v||[])[i]||""):(v||"")}
-function quem(d,h,k,i){const e=pega((ESC[d]||{})[h],k,i);if(e)return {n:e,p:"Só nesta data"};const s=pega((SEM[semOf(d)]||{})[h],k,i);if(s)return {n:s,p:"Todo o "+semNome(d)};return null}
+function quem(d,h,k,i){if(k==="g"&&FIXG[h])return {n:FIXG[h],p:"Pastoral responsável em todas as datas"};const e=pega((ESC[d]||{})[h],k,i);if(e)return {n:e,p:"Só nesta data"};const s=pega((SEM[semOf(d)]||{})[h],k,i);if(s)return {n:s,p:"Todo o "+semNome(d)};return null}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function livresDia(d){let n=0;HORAS.forEach(h=>VAGAS.forEach(([k,i])=>{if(!quem(d,h,k,i))n++}));return n}
 function renderDates(){document.getElementById("dates").innerHTML=DATAS.map(d=>`<button class="${d===cur?"on":""} ${d<hoje?"past":""}" data-d="${d}"><small>${MESC[+d.slice(5,7)-1]}</small>${dd(d)}</button>`).join("");const on=document.querySelector(".dates .on");if(on)on.scrollIntoView({inline:"center",block:"nearest"})}
@@ -112,7 +114,7 @@ function renderDay(){const d=cur,m=+d.slice(5,7)-1,livres=livresDia(d),tot=HORAS
  let h=`<h2>Quinta-feira, ${+d.slice(8)} de ${MES[m]}</h2><p class="sub">8h às 18h · Santuário · em cada hora: 2 guardiões e 1 MESC${d<hoje?" · data que já passou":""}</p><span class="count ${livres?"":"full"}">${livres?livres+" de "+tot+(livres>1?" vagas livres":" vaga livre"):"Todas as vagas preenchidas"}</span>`;
  h+=HORAS.map(hr=>{const lv=VAGAS.filter(([k,i])=>!quem(d,hr,k,i)).length;
   return `<div class="slot" data-h="${hr}"><div class="row"><div class="h">${hr}</div><div class="who">${ATIV[hr]?esc(ATIV[hr]):'<span style="color:var(--muted)">Adoração</span>'}</div>${lv?`<span class="tag free">${lv} livre${lv>1?"s":""}</span>`:'<span class="tag taken">Completo</span>'}</div>`+
-  `<div class="vagas">`+VAGAS.map(([k,i,nome],j)=>{const q=quem(d,hr,k,i);return `<div class="vaga ${q?"ok":""}"><span class="vt">${nome}</span>${q?`<span class="vn">${esc(q.n)}<small>${esc(q.p)}</small></span>`:(d>=hoje?`<button class="take" data-h="${hr}" data-k="${k}">Quero assumir</button>`:'<span class="vn" style="color:var(--muted)">Livre</span>')}</div>`}).join("")+`</div></div>`}).join("");
+  `<div class="vagas">`+VAGAS.filter(([k,i])=>!(FIXG[hr]&&k==="g"&&i===1)).map(([k,i,nome],j)=>{const q=quem(d,hr,k,i);return `<div class="vaga ${q?"ok":""}"><span class="vt">${FIXG[hr]&&k==="g"?"Guardiões":nome}</span>${q?`<span class="vn">${esc(q.n)}<small>${esc(q.p)}</small></span>`:(d>=hoje?`<button class="take" data-h="${hr}" data-k="${k}">Quero assumir</button>`:'<span class="vn" style="color:var(--muted)">Livre</span>')}</div>`}).join("")+`</div></div>`}).join("");
  document.getElementById("day").innerHTML=h}
 function abrirForm(btn){document.querySelectorAll("#day form").forEach(f=>f.remove());const hr=btn.dataset.h,k=btn.dataset.k,papel=k==="m"?"MESC":"Guardião";const d=cur;const sd=semDatas(d).filter(x=>x>=hoje);
  const f=document.createElement("form");f.innerHTML=`
