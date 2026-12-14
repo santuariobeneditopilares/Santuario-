@@ -66,6 +66,15 @@ details.setor>summary em{font-style:normal;background:var(--paper-2);color:var(-
 .empty{color:var(--muted);font:15px var(--label)}
 .gpl{display:block;text-align:center;margin:0 0 28px;padding:14px;border:1.5px solid var(--gold);border-radius:14px;background:var(--card);color:var(--brown);font:600 17px var(--label);text-decoration:none}
 .gpl small{display:block;font:500 11px var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:2px}
+/* Compromissos comunitários (14/12/2026) */
+.cc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0;background:var(--paper)}
+.cc b.t{display:block;font:500 12px var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.cc .l{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:400 15px/1.4 var(--label)}
+.st{display:inline-block;font:500 13px/1.3 var(--label);border-radius:999px;padding:3px 10px;border:1px solid currentColor}
+.st.nao_retirou{color:#a8322b;background:#fbe9e7}.st.aguardando{color:#8a5a00;background:#fff3d6}.st.parcial{color:#9a4d00;background:#ffe9d1}
+.st.devolucao{color:#1f6b3e;background:#e3f3e8}.st.sem_vender{color:#5c5c5c;background:#eeeeee}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px;vertical-align:middle}
+.dot.nao_retirou{background:#c0392b}.dot.aguardando{background:#e0a020}.dot.parcial{background:#e07b20}.dot.devolucao{background:#2f8f55}.dot.sem_vender{background:#9a9a9a}
 footer{background:var(--brown);color:#eadcc2;padding:30px 0;font:14px/1.6 var(--label)}
 footer b{color:#fff6e4}
 .flash{animation:fl 2s}
@@ -207,6 +216,14 @@ const PAST=[{"n": "Pastoral do Batismo", "t": "Pastoral", "s": "Catequese"}, {"n
 /* Consultar saldo (14/12/2026): só nas pastorais que têm código na planilha Coordenadores. Abre a página Cantinas e Saldos (pede a senha = código da pastoral). */
 const SALDO_URL="https://claude.ai/artifact/DhUkKUjhjQKh7o2pq8uEhc";
 const SALDO=new Set(["Pastoral do Batismo","Catequese","Perseverança","Crisma","ICJA – Iniciação Cristã de Jovens e Adultos","Círculos Bíblicos","Grupo Jovem Boa Nova","GOJ Leão de Judá","MEJ – Movimento Eucarístico Jovem","EAC – Encontro de Adolescentes com Cristo","Acolhida","Leitores","Música","Coroinhas","Cerimoniários","MESC – Ministros Extraordinários da Sagrada Comunhão","Pastoral Social","MAS – Movimento Amar e Servir","Pastoral Familiar","Bom Pastor","ECC – Encontro de Casais com Cristo","Filhos da Esperança","Naim","Pastoral Vocacional","PasCom – Pastoral da Comunicação","Equipe São José"]);
+/* Compromissos comunitários (14/12/2026): situação de cada pastoral. Vem do Atualizações Secretaria (aba "Compromisso Comunitário", coleção "compromissos"),
+   levada para cá na revisão de seg/qua/sex ou quando o Pe. Rodrigo pedir. s = {"Nome da pastoral (igual ao PAST)": "status"}. Status sem informação não aparece. */
+const ST_TXT={nao_retirou:"Não retirou a rifa na Secretaria",aguardando:"Aguardando prestação de contas",parcial:"Prestação de contas parcial",devolucao:"Prestação de contas com devolução",sem_vender:"Devolveu sem vender"};
+const COMPROM=[{t:"Rifa de Natal 2026",at:"2026-12-14",s:{}}];
+function ccArea(n){const it=COMPROM.filter(c=>c.s[n]);if(!it.length)return "";
+  return `<div class="cc"><b class="t">Compromissos comunitários</b>`+it.map(c=>`<div class="l"><span>${c.t}:</span><span class="st ${c.s[n]}">${ST_TXT[c.s[n]]}</span></div>`).join("")+`<div class="l" style="color:var(--muted);font-size:13px;margin-top:4px">Atualizado em ${c0(it)}. Dúvidas: Reitoria.</div></div>`}
+function c0(it){const d=it.map(c=>c.at).sort().pop();return d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4)}
+function ccDots(n){return COMPROM.filter(c=>c.s[n]).map(c=>`<span class="dot ${c.s[n]}" title="${c.t}: ${ST_TXT[c.s[n]]}"></span>`).join("")}
 const GAP='<div class="gap">Instruções a preencher.</div>';
 function lista(a){return a&&a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":GAP}
 document.querySelectorAll("[data-g]").forEach(el=>{const v=G[el.dataset.g];if(v===null||v===undefined)return;el.innerHTML=lista(v)});
@@ -217,7 +234,7 @@ function render(){
   for(const [k,nome] of SETN){
     const g=PAST.filter(p=>p.s===k&&(!q||norm(p.n+" "+nome).includes(q)));if(!g.length)continue;
     h+=`<details class="setor"${q?" open":""}><summary>${nome}<em>${g.length}</em></summary><div class="plist">`+
-    g.map(p=>`<details class="box" id="p-${slug(p.n)}"><summary><span class="tag">${p.t}</span><h3>${p.n}</h3></summary><div class="in">${p.r?`<dl class="facts"><dt>Pastoral responsável</dt><dd>${p.r}</dd></dl>`:""}${lista(ORI[p.n])}${SALDO.has(p.n)?`<a class="btn" href="${SALDO_URL}" target="_blank" rel="noopener">Consultar saldo</a>`:""}<a class="btn out" href="${p.u||"https://santuariobeneditopilares.github.io/Santuario-/pastoral.html#p-"+slug(p.n)}" target="_blank" rel="noopener">${p.ul||"Ver no Guia Pastoral"}</a></div></details>`).join("")+`</div></details>`;
+    g.map(p=>`<details class="box" id="p-${slug(p.n)}"><summary><span class="tag">${p.t}</span><h3>${p.n}${ccDots(p.n)}</h3></summary><div class="in">${ccArea(p.n)}${p.r?`<dl class="facts"><dt>Pastoral responsável</dt><dd>${p.r}</dd></dl>`:""}${lista(ORI[p.n])}${SALDO.has(p.n)?`<a class="btn" href="${SALDO_URL}" target="_blank" rel="noopener">Consultar saldo</a>`:""}<a class="btn out" href="${p.u||"https://santuariobeneditopilares.github.io/Santuario-/pastoral.html#p-"+slug(p.n)}" target="_blank" rel="noopener">${p.ul||"Ver no Guia Pastoral"}</a></div></details>`).join("")+`</div></details>`;
   }
   document.getElementById("plist").innerHTML=h||'<p class="empty">Nada encontrado. Fale com a Reitoria.</p>';
 }
