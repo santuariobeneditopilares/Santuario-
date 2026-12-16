@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guia Pastoral – Santuário de São Benedito</title>
+<title>Guia do Paroquiano – Santuário de São Benedito</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
@@ -956,7 +956,7 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#natal"]
   </div>
 </footer>
 
-<div class="fab"><a class="btn wa" data-wa="Olá! Vim pelo Guia Pastoral e gostaria de uma informação."><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg> Secretaria</a></div>
+<div class="fab"><a class="btn wa" data-wa="Olá! Vim pelo Guia do Paroquiano e gostaria de uma informação."><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg> Secretaria</a></div>
 
 <script>
 const WA="552132519546";
@@ -1226,7 +1226,7 @@ function pnext(n){const L=PNEXT[n];if(!L)return"";const T=new Date();const td=T.
 function cardArt(p){try{const id="#p-"+slug(p.n),T=(()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();return DEST.filter(d=>d[6]===id&&d[1]==="img"&&d[2]&&d[0]>=T).map(d=>`<img class="part" src="${d[2]}" alt="${d[5]}" loading="lazy">`).join("")}catch(e){return ""}}
 function card(p){return `<article class="pc" id="p-${slug(p.n)}"><div class="row"><div><span class="tag">${p.t}</span><h3>${p.n}</h3></div><span class="acc-b ${p.a}">${AN[p.a]}</span></div>
 <p>${p.d}</p>${cardArt(p)}<dl>${p.pu?`<dt>Para quem</dt><dd>${p.pu}</dd>`:""}${p.q?`<dt>Quando</dt><dd>${p.q}</dd>`:""}${pnext(p.n)}${p.o?`<dt>Onde</dt><dd>${p.o}</dd>`:""}${p.c?`<dt>${p.cl||"Coordenação"}</dt><dd>${p.c}</dd>`:""}${p.a==="insc"?`<dt>Inscrição</dt><dd>${p.ins==="CATINSC"?catInsc():(p.ins||"Aguarde a abertura das inscrições.")}</dd>`:""}${p.mi?`<dt>Mais informações</dt><dd>${p.mi}</dd>`:""}${p.ag?`<dt>Para servir</dt><dd>${p.ag}</dd>`:""}${p.a==="fale"&&!p.np?`<dt>Participar</dt><dd>${p.cp||(PCONT[p.n]?"Fale com a pastoral pelo WhatsApp.":'<span class="gap">a informar</span>')}</dd>`:""}</dl>
-${(PCONT[p.n]||p.l)?`<div class="act">${PCONT[p.n]?pastBtn(p.n,"Olá! Vim pelo Guia Pastoral e quero saber como participar.","Falar com a pastoral"):""}${p.l?(Array.isArray(p.l[0])?p.l:[p.l]).map(x=>`<a class="btn sm" href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join(""):""}</div>`:""}</article>`}
+${(PCONT[p.n]||p.l)?`<div class="act">${PCONT[p.n]?pastBtn(p.n,"Olá! Vim pelo Guia do Paroquiano e quero saber como participar.","Falar com a pastoral"):""}${p.l?(Array.isArray(p.l[0])?p.l:[p.l]).map(x=>`<a class="btn sm" href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a>`).join(""):""}</div>`:""}</article>`}
 const OPEN=new Set();
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("setor"))return;if(d.open)OPEN.add(d.dataset.s);else OPEN.delete(d.dataset.s)},true);
 function render(){

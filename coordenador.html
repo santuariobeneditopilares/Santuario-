@@ -149,13 +149,13 @@ footer b{color:#fff6e4}
     <div data-g="rifas"></div>
   </div></details>
 
-  <details class="box"><summary><h3>Sua pastoral no Guia Pastoral</h3><span class="sub">O site para quem quer participar</span></summary><div class="in">
+  <details class="box"><summary><h3>Sua pastoral no Guia do Paroquiano</h3><span class="sub">O site para quem quer participar</span></summary><div class="in">
     <ul>
-      <li>Confira o cartão da sua pastoral no <b>Guia Pastoral</b>: o que faz, quando, onde, coordenação e como participar.</li>
+      <li>Confira o cartão da sua pastoral no <b>Guia do Paroquiano</b>: o que faz, quando, onde, coordenação e como participar.</li>
       <li>Para corrigir ou atualizar, use o <b>Formulário das Pastorais</b>: ele já vem preenchido; mude o que for preciso e envie pelo WhatsApp.</li>
       <li>O WhatsApp da pastoral só aparece com autorização. Telefone pessoal não é publicado.</li>
     </ul>
-    <a class="btn" href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html" target="_blank" rel="noopener">Abrir o Guia Pastoral</a>
+    <a class="btn" href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html" target="_blank" rel="noopener">Abrir o Guia do Paroquiano</a>
     <a class="btn out" href="https://claude.ai/artifact/DnxJ7ZMpDR8uu4szsP451v" target="_blank" rel="noopener">Formulário das Pastorais</a>
     <div data-g="guia"></div>
   </div></details>
@@ -205,7 +205,7 @@ footer b{color:#fff6e4}
   <div data-g="contatos"></div>
 </div></section>
 
-<div class="wrap"><a class="gpl" href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html" target="_blank" rel="noopener"><small>Conheça também</small>Guia Pastoral do Santuário ›</a></div>
+<div class="wrap"><a class="gpl" href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html" target="_blank" rel="noopener"><small>Conheça também</small>Guia do Paroquiano ›</a></div>
 <footer><div class="wrap"><b>Santuário Arquidiocesano de São Benedito</b><br>Guia do Coordenador · uso das coordenações</div></footer>
 
 <script>
@@ -245,7 +245,7 @@ function fmtP(x){const d=new Date(x[0]+"T12:00:00");return `<b>${DSEM[d.getDay()
 function proxArea(n){const P=PROX[n]||{},e=proxItem(P.enc),v=proxItem(P.ev);if(!e&&!v)return "";
   return `<div class="prox">${e?`<div><span>Próximo encontro</span><p>${fmtP(e)}</p></div>`:""}${v?`<div><span>Próximo evento</span><p>${fmtP(v)}</p></div>`:""}</div>`}
 /* Bom Pastor: atividade da Pastoral Familiar (16/12/2026) – não tem área própria; os dados dele aparecem dentro da Pastoral Familiar. */
-function bomPastor(){return `<div class="cc"><b class="t">Bom Pastor · atividade da Pastoral Familiar</b>${lista(ORI["Bom Pastor"])}<div class="l" style="margin-top:6px"><a href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html#p-bom-pastor" target="_blank" rel="noopener">Ver o Bom Pastor no Guia Pastoral</a></div></div>`}
+function bomPastor(){return `<div class="cc"><b class="t">Bom Pastor · atividade da Pastoral Familiar</b>${lista(ORI["Bom Pastor"])}<div class="l" style="margin-top:6px"><a href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html#p-bom-pastor" target="_blank" rel="noopener">Ver o Bom Pastor no Guia do Paroquiano</a></div></div>`}
 const SEL=document.getElementById("sel");
 SEL.innerHTML='<option value="">Escolha aqui…</option>'+SETN.map(([k,nome])=>{const g=PAST.filter(p=>p.s===k);return g.length?`<optgroup label="${nome}">`+g.map(p=>`<option value="${slug(p.n)}">${p.n==="Pastoral Familiar"?"Pastoral Familiar (com o Bom Pastor)":p.n}</option>`).join("")+`</optgroup>`:""}).join("");
 function render(){
@@ -253,7 +253,7 @@ function render(){
   document.querySelectorAll(".depois").forEach(el=>el.hidden=!p);
   if(!p){document.getElementById("plist").innerHTML="";return}
   const nome=(SETN.find(s=>s[0]===p.s)||[,""])[1];
-  document.getElementById("plist").innerHTML=`<details class="box" id="p-${slug(p.n)}" open><summary><span class="tag">${p.t}${nome?" · "+nome:""}</span><h3>${p.n}${ccDots(p.n)}</h3></summary><div class="in">${proxArea(p.n)}${ccArea(p.n)}${p.r?`<dl class="facts"><dt>Pastoral responsável</dt><dd>${p.r}</dd></dl>`:""}${lista(ORI[p.n])}${p.n==="Pastoral Familiar"?bomPastor():""}${SALDO.has(p.n)?`<a class="btn" href="${SALDO_URL}" target="_blank" rel="noopener">Consultar saldo</a>`:""}<a class="btn out" href="${p.u||"https://santuariobeneditopilares.github.io/Santuario-/pastoral.html#p-"+slug(p.n)}" target="_blank" rel="noopener">${p.ul||"Ver no Guia Pastoral"}</a></div></details>`;
+  document.getElementById("plist").innerHTML=`<details class="box" id="p-${slug(p.n)}" open><summary><span class="tag">${p.t}${nome?" · "+nome:""}</span><h3>${p.n}${ccDots(p.n)}</h3></summary><div class="in">${proxArea(p.n)}${ccArea(p.n)}${p.r?`<dl class="facts"><dt>Pastoral responsável</dt><dd>${p.r}</dd></dl>`:""}${lista(ORI[p.n])}${p.n==="Pastoral Familiar"?bomPastor():""}${SALDO.has(p.n)?`<a class="btn" href="${SALDO_URL}" target="_blank" rel="noopener">Consultar saldo</a>`:""}<a class="btn out" href="${p.u||"https://santuariobeneditopilares.github.io/Santuario-/pastoral.html#p-"+slug(p.n)}" target="_blank" rel="noopener">${p.ul||"Ver no Guia do Paroquiano"}</a></div></details>`;
   try{localStorage.setItem("coordPastoral",v)}catch(e){}
 }
 SEL.addEventListener("change",()=>{render();if(SEL.value){history.replaceState(null,"","#p-"+SEL.value);document.getElementById("plist").scrollIntoView({behavior:"smooth",block:"start"})}});
