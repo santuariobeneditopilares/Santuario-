@@ -247,7 +247,7 @@ function proxArea(n){const P=PROX[n]||{},e=proxItem(P.enc),v=proxItem(P.ev);if(!
 /* Bom Pastor: atividade da Pastoral Familiar (16/12/2026) – não tem área própria; os dados dele aparecem dentro da Pastoral Familiar. */
 function bomPastor(){return `<div class="cc"><b class="t">Bom Pastor · atividade da Pastoral Familiar</b>${lista(ORI["Bom Pastor"])}<div class="l" style="margin-top:6px"><a href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html#p-bom-pastor" target="_blank" rel="noopener">Ver o Bom Pastor no Guia do Paroquiano</a></div></div>`}
 const SEL=document.getElementById("sel");
-SEL.innerHTML='<option value="">Escolha aqui…</option>'+SETN.map(([k,nome])=>{const g=PAST.filter(p=>p.s===k);return g.length?`<optgroup label="${nome}">`+g.map(p=>`<option value="${slug(p.n)}">${p.n==="Pastoral Familiar"?"Pastoral Familiar (com o Bom Pastor)":p.n}</option>`).join("")+`</optgroup>`:""}).join("");
+SEL.innerHTML='<option value="">Escolha aqui…</option>'+SETN.map(([k,nome])=>{const g=PAST.filter(p=>p.s===k);return g.length?`<optgroup label="${nome}">`+g.map(p=>`<option value="${slug(p.n)}">${p.n}</option>`).join("")+`</optgroup>`:""}).join("");
 function render(){
   const v=SEL.value,p=PAST.find(x=>slug(x.n)===v);
   document.querySelectorAll(".depois").forEach(el=>el.hidden=!p);
