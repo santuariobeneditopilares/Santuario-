@@ -130,6 +130,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="main" id="btPres" type="submit">Marcar presença</button>
       <div class="msg" id="msgPres" role="alert"></div>
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irCad">Primeira vez? Faça o seu cadastro</button></div>
+      <button class="sec" type="button" id="irCoord2" style="margin-top:6px">Coordenação e pároco: entrar aqui</button>
     </form>
 
     <div class="card hide" id="cardFunc">
@@ -576,6 +577,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function kTela(id){ ["fCoord","kPainel","fPedido","okPedido"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
   function abreCoord(){ mostra("vCoord"); kTela(coord.dados ? "kPainel" : "fCoord"); }
   $("irCoord").addEventListener("click", abreCoord);
+  $("irCoord2").addEventListener("click", abreCoord);
   $("kVoltar").addEventListener("click", abrePres);
   $("kVer").addEventListener("click", function(){ var s = $("kSenha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
   function isoMais(iso, n){ var d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
