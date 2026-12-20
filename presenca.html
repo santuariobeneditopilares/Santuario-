@@ -88,6 +88,20 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .kped .bt{display:flex;gap:10px;margin-top:8px}
 .kped .bt button{flex:1;margin:0;min-height:46px}
 .ktabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rk{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font:15px var(--label)}
+.rk b{color:var(--red);font-weight:700}
+.eu{font-weight:700;color:var(--red)}
+.hnum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.hnum div{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:#fffdfa}
+.hnum b{display:block;font:700 30px var(--display);color:var(--red)}
+.hnum span{font:13px var(--label);color:var(--muted)}
+.emissa{padding:10px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}
+.emissa .t{font-weight:600}
+.emissa .t small{font-weight:400;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff7f2;border-radius:999px;padding:4px 6px 4px 12px;font:14px var(--label)}
+.chip button{border:0;background:none;color:var(--red);font:600 16px var(--label);cursor:pointer;min-width:28px;min-height:28px}
+.emissa select{min-height:42px;font-size:14px;padding:6px 10px}
 .ktabs button{border:1.5px solid var(--line);background:#fffdfa;border-radius:12px;min-height:46px;font:600 15px var(--label);color:var(--ink);cursor:pointer}
 .ktabs button[aria-selected=true]{border-color:var(--red);color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff}
 .kcad{padding:12px 0;border-bottom:1px solid var(--line);font:14px/1.45 var(--label)}
@@ -122,16 +136,54 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
     </div>
 
     <form class="card" id="fPres" autocomplete="off" novalidate>
-      <h2>Marcar presença</h2>
+      <h2>Entrar</h2>
       <label for="senha">Sua senha</label>
       <div class="row"><input type="password" id="senha" class="senha" inputmode="numeric" autocomplete="current-password" maxlength="20"><button class="link" type="button" id="ver" style="flex:none">Mostrar</button></div>
       <label class="chk"><input type="checkbox" id="lembrar"> Lembrar a senha neste celular</label>
       <input class="hp" type="text" id="site1" tabindex="-1" aria-hidden="true">
-      <button class="main" id="btPres" type="submit">Marcar presença</button>
+      <button class="main" id="btPres" type="submit">Entrar</button>
       <div class="msg" id="msgPres" role="alert"></div>
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irCad">Primeira vez? Faça o seu cadastro</button></div>
-      <button class="sec" type="button" id="irCoord2" style="margin-top:6px">Coordenação e pároco: entrar aqui</button>
+      <button class="sec" type="button" id="irCoord2" style="margin-top:10px">Coordenação e pároco: entrar aqui</button>
     </form>
+
+    <div class="card hide" id="cardMenu">
+      <h2 id="menuTit">Olá</h2>
+      <div class="priv" style="margin-top:0" id="menuGrupo"></div>
+      <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="menuMissa"></span><small id="menuSub"></small></div></div>
+      <button class="main" type="button" id="mPres">Marcar presença</button>
+      <button class="sec" type="button" id="mEsc">Ver escala</button>
+      <button class="sec" type="button" id="irHist">Histórico de Missas e funções</button>
+      <div class="msg" id="msgMenu" role="alert"></div>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="menuSair">Sair</button></div>
+    </div>
+
+    <div class="card hide" id="cardVerEsc">
+      <h2>Escala dos Cerimoniários</h2>
+      <div class="priv" style="margin-top:0">Próximas Missas escaladas. O seu nome aparece em destaque.</div>
+      <div id="verEscLista"></div>
+      <div class="msg" id="msgVerEsc" role="alert"></div>
+      <button class="sec" type="button" id="verEscVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardConf">
+      <h2 id="confTit">Confirme a Missa</h2>
+      <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="confMissa"></span><small id="confSub"></small></div></div>
+      <button class="main" type="button" id="confOk">Confirmar presença</button>
+      <div class="msg" id="msgConf" role="alert"></div>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="confVoltar">Voltar</button></div>
+    </div>
+
+    <div class="card hide" id="cardHist">
+      <h2 id="histTit">Meu histórico</h2>
+      <div class="priv" style="margin-top:0" id="histSub"></div>
+      <div class="hnum"><div><b id="histTotal">0</b><span>presenças no total</span></div><div><b id="histMes">0</b><span>neste mês</span></div></div>
+      <div id="histEscBox" class="hide"><div class="kmissa">Próximas escalas</div><div id="histEsc"></div></div>
+      <div class="kmissa">Presenças</div>
+      <div id="histLista"></div>
+      <div class="msg" id="msgHist" role="alert"></div>
+      <button class="sec" type="button" id="histVoltar">Voltar</button>
+    </div>
 
     <div class="card hide" id="cardFunc">
       <h2 id="funcTit">Qual foi a sua função?</h2>
@@ -150,6 +202,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div class="sm" id="okGrupo"></div>
       <button class="main hide" type="button" id="irEscala">Distribuir as funções</button>
       <button class="sec hide" type="button" id="mudarFunc">Corrigir a minha função</button>
+      <button class="sec" type="button" id="okHist">Ver meu histórico</button>
       <button class="sec" type="button" id="outraPessoa">Marcar outra pessoa</button>
     </div>
     <div class="card hide" id="cardEscala">
@@ -223,7 +276,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
   <section id="vCoord" class="hide">
     <form class="card" id="fCoord" autocomplete="off" novalidate>
       <h2>Coordenação</h2>
-      <p class="priv" style="margin-top:0">Para o Modo coordenador, o Modo coordenador geral e o Modo pároco. Aqui se veem as presenças, sem alterar nada.</p>
+      <p class="priv" style="margin-top:0">Para o Modo coordenador, o Modo coordenador geral e o Modo pároco: presenças, cadastros, escala e painel do mês.</p>
       <label for="kSenha">Sua senha</label>
       <div class="row"><input class="senha" type="password" id="kSenha" autocomplete="off"><button class="link" type="button" id="kVer">Mostrar</button></div>
       <button class="main" type="submit" id="kEntrar">Entrar</button>
@@ -236,11 +289,28 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div class="kmodo" id="kModo"></div>
       <h2 id="kNome" style="margin-top:4px"></h2>
       <div class="priv" style="margin-top:0" id="kGrupos"></div>
-      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button></div>
+      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button></div>
       <div class="msg" id="msgPainel" role="alert"></div>
       <div id="kBoxPres">
         <div class="kdata"><button class="sec" type="button" id="kAnt" aria-label="Dia anterior">‹</button><input type="date" id="kData" aria-label="Dia"><button class="sec" type="button" id="kProx" aria-label="Dia seguinte">›</button></div>
         <div id="kLista"></div>
+      </div>
+      <div id="kBoxEsc" class="hide">
+        <label for="eMes">Mês</label><input type="month" id="eMes">
+        <label for="eGrupo">Grupo</label><select id="eGrupo"></select>
+        <label for="eLocal">Igreja</label><select id="eLocal"></select>
+        <button class="sec" type="button" id="eCarregar">Abrir a escala do mês</button>
+        <div class="priv" id="eInfo"></div>
+        <div id="eLista"></div>
+        <div class="msg" id="msgEscM" role="alert"></div>
+        <button class="main hide" type="button" id="eSalvar">Salvar escala do mês</button>
+      </div>
+      <div id="kBoxPainel" class="hide">
+        <label for="pnMes">Mês</label><input type="month" id="pnMes">
+        <label for="pnGrupo">Grupo</label><select id="pnGrupo"></select>
+        <button class="sec" type="button" id="pnVer">Ver o painel do mês</button>
+        <div id="pnRes"></div>
+        <div class="msg" id="msgPn" role="alert"></div>
       </div>
       <div id="kBoxCad" class="hide">
         <input type="text" id="kBusca" placeholder="Procurar pelo nome" autocomplete="off" style="margin-top:14px">
@@ -410,16 +480,25 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   if(salva){ $("senha").value = salva; $("lembrar").checked = true; }
   $("ver").addEventListener("click", function(){ var s = $("senha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
   function enviaPresenca(funcao){
-    var m = funcao ? $("msgFunc") : $("msgPres"); limpa(m);
+    var doMenu = !$("cardMenu").classList.contains("hide");
+    var m = funcao ? $("msgFunc") : (doMenu ? $("msgMenu") : (!$("cardConf").classList.contains("hide") ? $("msgConf") : $("msgPres"))); limpa(m);
     var senha = $("senha").value.trim();
-    var bt = $("btPres"); bt.disabled = true; bt.textContent = "Registrando…";
+    var bt = doMenu ? $("mPres") : $("btPres"), btTxt = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
     [].forEach.call($("funcs").children, function(x){ x.dataset.d = x.disabled ? "1" : ""; x.disabled = true; });
-    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: "", funcao: funcao || "", mudar: estado.mudar ? 1 : 0, site: $("site1").value}).then(function(r){
-      bt.disabled = false; bt.textContent = "Marcar presença";
+    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: "", funcao: funcao || "", mudar: estado.mudar ? 1 : 0, confirmar: estado.confirmado ? 1 : 0, site: $("site1").value}).then(function(r){
+      bt.disabled = false; bt.textContent = btTxt;
       [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; });
       if(r.cheia){ mostraFuncoes(r.funcoes); erro(m, r.erro); return; }
       if(!r.ok){ erro(m, r.erro || "Não foi possível registrar."); return; }
-      if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
+      $("cardMenu").classList.add("hide");
+      if(r.precisaConfirmar){
+        $("confTit").textContent = r.nome + ", confirme a Missa";
+        $("confMissa").textContent = r.fora ? "Fora do horário de Missa" : (r.celebracao + " das " + r.hora);
+        $("confSub").textContent = r.local + " · " + r.grupo;
+        limpa($("msgConf")); $("fPres").classList.add("hide"); $("cardConf").classList.remove("hide"); window.scrollTo(0,0);
+        return;
+      }
+      $("cardConf").classList.add("hide");
       if(r.precisaFuncao){
         $("funcTit").textContent = r.mudando ? r.nome + ", qual é a sua função certa?" : r.nome + ", você é o 01 ou o 02?";
         $("funcSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local;
@@ -438,7 +517,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("okGrupo").textContent = r.grupo + " · " + r.local;
       $("fPres").classList.add("hide"); $("cardFunc").classList.add("hide"); $("ok").classList.remove("hide");
       window.scrollTo(0,0);
-    }).catch(function(){ bt.disabled = false; bt.textContent = "Marcar presença"; [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; }); erro(m, "Sem conexão. Tente de novo."); });
+    }).catch(function(){ bt.disabled = false; bt.textContent = btTxt; [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; }); erro(m, "Sem conexão. Tente de novo."); });
   }
   function mostraFuncoes(lista){
     var box = $("funcs"); box.innerHTML = "";
@@ -453,12 +532,82 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
   }
   $("mudarFunc").addEventListener("click", function(){ estado.mudar = true; $("ok").classList.add("hide"); $("fPres").classList.remove("hide"); enviaPresenca(""); });
-  $("fPres").addEventListener("submit", function(ev){
-    ev.preventDefault(); var m = $("msgPres"); limpa(m); estado.mudar = false;
-    if($("senha").value.trim().length < 4){ erro(m, "Digite a sua senha."); return; }
-    enviaPresenca("");
+  $("confOk").addEventListener("click", function(){
+    estado.confirmado = true; var b = this; b.disabled = true; b.textContent = "Registrando…";
+    enviaPresenca("").then(function(){ b.disabled = false; b.textContent = "Confirmar presença"; });
   });
-  $("funcVoltar").addEventListener("click", function(){ estado.mudar = false; $("cardFunc").classList.add("hide"); $("fPres").classList.remove("hide"); limpa($("msgFunc")); });
+  $("confVoltar").addEventListener("click", function(){ estado.confirmado = false; $("cardConf").classList.add("hide"); $("cardMenu").classList.remove("hide"); });
+  $("fPres").addEventListener("submit", function(ev){
+    ev.preventDefault(); var m = $("msgPres"); limpa(m); estado.mudar = false; estado.confirmado = false;
+    var senha = $("senha").value.trim();
+    if(senha.length < 4){ erro(m, "Digite a sua senha."); return; }
+    var bt = $("btPres"); bt.disabled = true; bt.textContent = "Entrando…";
+    post({acao:"historico", ver:"entrar", senha: senha, local: estado.local}).then(function(r){
+      bt.disabled = false; bt.textContent = "Entrar";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
+      if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
+      $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
+      $("menuMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
+      $("menuSub").textContent = r.ja ? ("Presença já marcada" + (r.funcao ? " · " + r.funcao : "")) : r.local;
+      $("mPres").textContent = r.ja ? "Ver a minha presença" : "Marcar presença";
+      $("mEsc").classList.toggle("hide", !r.cerimoniario);
+      limpa($("msgMenu")); $("fPres").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("mPres").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; enviaPresenca(""); });
+  $("menuSair").addEventListener("click", function(){ $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("mEsc").addEventListener("click", function(){
+    var m = $("msgMenu"); limpa(m); var b = this; b.disabled = true; b.textContent = "Abrindo…";
+    post({acao:"historico", ver:"escala", senha: $("senha").value.trim()}).then(function(r){
+      b.disabled = false; b.textContent = "Ver escala";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a escala."); return; }
+      var box = $("verEscLista"); box.innerHTML = "";
+      if(!r.missas.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "A escala das próximas Missas ainda não foi lançada."; box.appendChild(v); }
+      r.missas.forEach(function(x){
+        var d = document.createElement("div"); d.className = "emissa";
+        var t = document.createElement("div"); t.className = "t"; t.textContent = x.dia + ", " + x.data.slice(0,5) + " · " + x.hora + " ";
+        var sm = document.createElement("small"); sm.textContent = x.celebracao + " · " + x.local; t.appendChild(sm); d.appendChild(t);
+        var n = document.createElement("div");
+        x.nomes.forEach(function(nm, i){ if(i) n.appendChild(document.createTextNode(", ")); var sp = document.createElement("span"); sp.textContent = nm; if(nm === r.eu) sp.className = "eu"; n.appendChild(sp); });
+        d.appendChild(n); box.appendChild(d);
+      });
+      $("cardMenu").classList.add("hide"); $("cardVerEsc").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ b.disabled = false; b.textContent = "Ver escala"; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("verEscVoltar").addEventListener("click", function(){ $("cardVerEsc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  $("funcVoltar").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; $("cardFunc").classList.add("hide"); $("cardMenu").classList.remove("hide"); limpa($("msgFunc")); });
+  // ---- histórico ----
+  function abreHist(){
+    var m = $("msgMenu"); limpa(m);
+    var senha = $("senha").value.trim();
+    var bt = this && this.tagName ? this : $("irHist"), btTxt = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    var mostraMenu = function(){ ["ok","cardConf","cardFunc","cardHist"].forEach(function(x){ $(x).classList.add("hide"); }); $("cardMenu").classList.remove("hide"); };
+    post({acao:"historico", senha: senha}).then(function(r){
+      bt.disabled = false; bt.textContent = btTxt;
+      if(!r.ok){ mostraMenu(); erro(m, r.erro || "Não foi possível abrir o histórico."); return; }
+      desenhaHist(r);
+      ["fPres","ok","cardConf","cardFunc","cardMenu"].forEach(function(x){ $(x).classList.add("hide"); });
+      $("cardHist").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ bt.disabled = false; bt.textContent = btTxt; mostraMenu(); erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function desenhaHist(r){
+    $("histTit").textContent = "Histórico de " + r.nome; $("histSub").textContent = r.grupo;
+    $("histTotal").textContent = r.total; $("histMes").textContent = r.noMes;
+    var eb = $("histEsc"); eb.innerHTML = ""; $("histEscBox").classList.toggle("hide", !r.escalas.length);
+    r.escalas.forEach(function(x){ var d = document.createElement("div"); d.className = "kli"; var e = document.createElement("div"); e.textContent = x.dia + ", " + x.data.slice(0,5) + " · " + x.hora; var sm = document.createElement("small"); sm.textContent = x.celebracao + " · " + x.local; e.appendChild(sm); d.appendChild(e); eb.appendChild(d); });
+    var box = $("histLista"); box.innerHTML = "";
+    if(!r.presencas.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Ainda não há presenças marcadas."; box.appendChild(v); }
+    r.presencas.forEach(function(x){
+      var li = document.createElement("div"); li.className = "kli";
+      var e = document.createElement("div"); e.textContent = x.data + (x.hora ? " · " + x.hora : "");
+      var sm = document.createElement("small"); sm.textContent = x.celebracao + " · " + x.local; e.appendChild(sm);
+      var fn = document.createElement("div"); fn.className = "fn"; fn.textContent = x.funcao || "";
+      li.appendChild(e); li.appendChild(fn); box.appendChild(li);
+    });
+  }
+  $("irHist").addEventListener("click", abreHist);
+  $("okHist").addEventListener("click", abreHist);
+  $("histVoltar").addEventListener("click", function(){ $("cardHist").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   // ---- distribuição das funções (cerimoniário 02) ----
   var esc = null;
   function carregaEscala(){
@@ -654,12 +803,89 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
   }
   function aba(qual){
-    $("tPres").setAttribute("aria-selected", qual === "pres" ? "true" : "false"); $("tCad").setAttribute("aria-selected", qual === "cad" ? "true" : "false");
-    $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad");
+    $("tPres").setAttribute("aria-selected", qual === "pres" ? "true" : "false"); $("tCad").setAttribute("aria-selected", qual === "cad" ? "true" : "false"); $("tEsc").setAttribute("aria-selected", qual === "esc" ? "true" : "false"); $("tPainel").setAttribute("aria-selected", qual === "painel" ? "true" : "false"); $("kBoxPainel").classList.toggle("hide", qual !== "painel");
+    $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
+    if(qual === "esc") prepEscala();
+    if(qual === "painel") prepPainel();
     if(qual === "cad" && !coord.cadastros) carregaCadastros();
   }
   $("tPres").addEventListener("click", function(){ aba("pres"); });
   $("tCad").addEventListener("click", function(){ aba("cad"); });
+  $("tEsc").addEventListener("click", function(){ aba("esc"); });
+  $("tPainel").addEventListener("click", function(){ aba("painel"); });
+  // ---- painel do mês ----
+  function prepPainel(){
+    var r = coord.dados; if(!r) return;
+    var g = $("pnGrupo"), atual = g.value; g.innerHTML = "";
+    GRUPOS.filter(function(x){ return r.grupos.indexOf(x.nome) >= 0; }).forEach(function(x){ var o = document.createElement("option"); o.value = x.id; o.textContent = x.nome; g.appendChild(o); });
+    if(atual) g.value = atual;
+    if(!$("pnMes").value){ var h = r.hoje || new Date().toISOString().slice(0,10); $("pnMes").value = h.slice(0,7); }
+  }
+  function linhaRk(box, nome, total, rot){ var d = document.createElement("div"); d.className = "rk"; var a = document.createElement("span"); a.textContent = nome; var b = document.createElement("b"); b.textContent = total + (rot ? " " + rot : ""); d.appendChild(a); d.appendChild(b); box.appendChild(d); }
+  $("pnVer").addEventListener("click", function(){
+    var m = $("msgPn"); limpa(m); var box = $("pnRes"); box.innerHTML = ""; var b = this; b.disabled = true; b.textContent = "Abrindo…";
+    post({acao:"historico", ver:"painel", senha: coord.senha, grupo: $("pnGrupo").value, mes: $("pnMes").value}).then(function(r){
+      b.disabled = false; b.textContent = "Ver o painel do mês";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o painel."); return; }
+      var info = document.createElement("div"); info.className = "priv"; info.textContent = r.grupo + " · " + r.missas + (r.missas === 1 ? " Missa com presença marcada" : " Missas com presença marcada"); box.appendChild(info);
+      if(!r.ranking.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhuma presença neste mês."; box.appendChild(v); return; }
+      var t1 = document.createElement("div"); t1.className = "kmissa"; t1.textContent = "Quem mais serviu"; box.appendChild(t1);
+      r.ranking.slice(0, 15).forEach(function(x){ linhaRk(box, x.nome, x.total, x.total === 1 ? "Missa" : "Missas"); });
+      if(r.funcoes.length){
+        var t2 = document.createElement("div"); t2.className = "kmissa"; t2.textContent = "Quem ficou mais vezes em cada função"; box.appendChild(t2);
+        r.funcoes.forEach(function(f){ var h = document.createElement("div"); h.className = "emissa"; var tt = document.createElement("div"); tt.className = "t"; tt.textContent = f.funcao; h.appendChild(tt); f.pessoas.forEach(function(x){ linhaRk(h, x.nome, x.total, x.total === 1 ? "vez" : "vezes"); }); box.appendChild(h); });
+      }
+    }).catch(function(){ b.disabled = false; b.textContent = "Ver o painel do mês"; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  // ---- escala do mês (coordenação) ----
+  var escM = null;
+  function prepEscala(){
+    var r = coord.dados; if(!r) return;
+    var g = $("eGrupo"), atual = g.value; g.innerHTML = "";
+    GRUPOS.filter(function(x){ return r.grupos.indexOf(x.nome) >= 0; }).forEach(function(x){ var o = document.createElement("option"); o.value = x.id; o.textContent = x.nome; g.appendChild(o); });
+    if(atual) g.value = atual;
+    var l = $("eLocal");
+    if(!l.options.length && estado.dados){ estado.dados.locais.forEach(function(x){ var o = document.createElement("option"); o.value = x.id; o.textContent = x.nome; l.appendChild(o); }); l.value = "santuario"; }
+    if(!$("eMes").value){ var h = r.hoje || new Date().toISOString().slice(0,10); var a = Number(h.slice(0,4)), m = Number(h.slice(5,7)) + 1; if(m > 12){ m = 1; a++; } $("eMes").value = a + "-" + String(m).padStart(2,"0"); }
+  }
+  function carregaEscalaMes(){
+    var m = $("msgEscM"); limpa(m); $("eInfo").textContent = "Carregando as Missas do mês…"; $("eLista").innerHTML = ""; $("eSalvar").classList.add("hide");
+    post({acao:"escalaMes", senha: coord.senha, grupo: $("eGrupo").value, mes: $("eMes").value, local: $("eLocal").value}).then(function(r){
+      if(!r.ok){ $("eInfo").textContent = ""; erro(m, r.erro || "Não foi possível abrir a escala."); return; }
+      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}};
+      desenhaEscalaMes(r);
+    }).catch(function(){ $("eInfo").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function desenhaEscalaMes(r){
+    $("eInfo").textContent = r.missas.length ? (r.grupo + " · " + r.local + " · " + r.missas.length + " Missas na agenda. Escolha quem serve em cada uma e salve no fim.") : "Não há Missas na agenda deste mês nesta igreja.";
+    if(!r.pessoas.length && r.missas.length) $("eInfo").textContent += " Ainda não há ninguém cadastrado neste grupo.";
+    var box = $("eLista"); box.innerHTML = "";
+    escM.missas.forEach(function(ms){
+      var d = document.createElement("div"); d.className = "emissa";
+      var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
+      var sm = document.createElement("small"); sm.textContent = ms.titulo; t.appendChild(sm); d.appendChild(t);
+      var chips = document.createElement("div"); chips.className = "chips"; d.appendChild(chips);
+      var sel = document.createElement("select"); d.appendChild(sel);
+      function redesenha(){
+        var lista = escM.escala[ms.id] || []; chips.innerHTML = "";
+        lista.forEach(function(n){ var c = document.createElement("span"); c.className = "chip"; c.appendChild(document.createTextNode(n)); var x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Tirar " + n); x.addEventListener("click", function(){ escM.escala[ms.id] = (escM.escala[ms.id] || []).filter(function(y){ return y !== n; }); redesenha(); }); c.appendChild(x); chips.appendChild(c); });
+        sel.innerHTML = ""; var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Escalar alguém…"; sel.appendChild(o0);
+        escM.pessoas.filter(function(n){ return lista.indexOf(n) < 0; }).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+      }
+      sel.addEventListener("change", function(){ if(!sel.value) return; (escM.escala[ms.id] = escM.escala[ms.id] || []).push(sel.value); redesenha(); });
+      redesenha(); box.appendChild(d);
+    });
+    $("eSalvar").classList.toggle("hide", !escM.missas.length);
+  }
+  $("eCarregar").addEventListener("click", carregaEscalaMes);
+  $("eSalvar").addEventListener("click", function(){
+    var m = $("msgEscM"); limpa(m); var b = this; b.disabled = true; b.textContent = "Salvando…";
+    post({acao:"salvarEscala", senha: coord.senha, grupo: escM.grupo, mes: escM.mes, local: escM.local, escala: escM.escala}).then(function(r){
+      b.disabled = false; b.textContent = "Salvar escala do mês";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
+      m.textContent = "Escala salva: " + r.salvas + (r.salvas === 1 ? " lugar preenchido." : " lugares preenchidos."); m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
+    }).catch(function(){ b.disabled = false; b.textContent = "Salvar escala do mês"; erro(m, "Sem conexão. Tente de novo."); });
+  });
   function carregaCadastros(){
     var m = $("msgPainel"); limpa(m); $("kCadInfo").textContent = "Carregando os cadastros…"; $("kCad").innerHTML = "";
     return post({acao:"coordEntrar", senha: coord.senha, ver: "cadastros"}).then(function(r){
