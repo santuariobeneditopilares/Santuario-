@@ -76,6 +76,19 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .esc .fixa{font:600 15px var(--label);color:var(--red)}
 .esc select{min-height:46px;font-size:15px;padding:8px 10px}
 .hide{display:none!important}
+.kmodo{font:500 12px var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.kmissa{font:600 16px/1.3 var(--label);margin:20px 0 4px;color:var(--red)}
+.kmissa small{font-weight:400;color:var(--muted)}
+.kli{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}
+.kli small{display:block;color:var(--muted);font-size:13px}
+.kli .fn{font-weight:600;color:var(--ink);text-align:right}
+.kvazio{font:15px/1.45 var(--label);color:var(--muted);margin-top:16px}
+.kped{padding:12px 0;border-bottom:1px solid var(--line);font:15px/1.4 var(--label)}
+.kped small{display:block;color:var(--muted)}
+.kped .bt{display:flex;gap:10px;margin-top:8px}
+.kped .bt button{flex:1;margin:0;min-height:46px}
+.kdata{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-top:14px}
+.kdata button{margin:0;padding:0;width:auto;min-height:50px;font-size:22px}
 footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0 30px}
 </style>
 </head>
@@ -198,8 +211,64 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="main" type="button" id="irPres">Marcar presença agora</button>
     </div>
   </section>
+  <!-- COORDENAÇÃO -->
+  <section id="vCoord" class="hide">
+    <form class="card" id="fCoord" autocomplete="off" novalidate>
+      <h2>Coordenação</h2>
+      <p class="priv" style="margin-top:0">Para o Modo coordenador, o Modo coordenador geral e o Modo pároco. Aqui se veem as presenças, sem alterar nada.</p>
+      <label for="kSenha">Sua senha</label>
+      <div class="row"><input class="senha" type="password" id="kSenha" autocomplete="off"><button class="link" type="button" id="kVer">Mostrar</button></div>
+      <button class="main" type="submit" id="kEntrar">Entrar</button>
+      <div class="msg" id="msgK" role="alert"></div>
+      <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="kIrPedido">Pedir acesso de coordenação</button></div>
+      <div style="text-align:center"><button class="link" type="button" id="kVoltar">Voltar para a presença</button></div>
+    </form>
+
+    <div class="card hide" id="kPainel">
+      <div class="kmodo" id="kModo"></div>
+      <h2 id="kNome" style="margin-top:4px"></h2>
+      <div class="priv" style="margin-top:0" id="kGrupos"></div>
+      <div class="kdata"><button class="sec" type="button" id="kAnt" aria-label="Dia anterior">‹</button><input type="date" id="kData" aria-label="Dia"><button class="sec" type="button" id="kProx" aria-label="Dia seguinte">›</button></div>
+      <div class="msg" id="msgPainel" role="alert"></div>
+      <div id="kLista"></div>
+      <div id="kPedidosBox" class="hide">
+        <h2 style="margin-top:26px">Pedidos de acesso</h2>
+        <div id="kPedidos"></div>
+        <div class="msg" id="msgPed" role="alert"></div>
+      </div>
+      <button class="sec" type="button" id="kSair">Sair</button>
+    </div>
+
+    <form class="card hide" id="fPedido" autocomplete="off" novalidate>
+      <h2>Pedir acesso</h2>
+      <p class="priv" style="margin-top:0" id="pIntro">O pároco precisa aprovar o pedido. Depois, é só entrar com a sua senha.</p>
+      <label for="pModo">Modo</label>
+      <select id="pModo"><option value="">Escolha…</option><option>Modo coordenador</option><option>Modo coordenador geral</option><option>Modo pároco</option></select>
+      <div id="pBoxGrupo" class="hide"><label for="pGrupo">Grupo que você coordena</label><select id="pGrupo"><option value="">Escolha…</option></select></div>
+      <label class="chk"><input type="checkbox" id="pJa"> <span>Já tenho cadastro na Presença no Altar e vou usar a mesma senha</span></label>
+      <div id="pBoxNovo">
+        <label for="pNome">Nome e sobrenome</label><input type="text" id="pNome" autocomplete="off">
+        <label for="pTel">Celular com DDD</label><input type="tel" id="pTel" inputmode="numeric" autocomplete="off" placeholder="(21) 98765-4321">
+      </div>
+      <label for="pSenha">Senha</label><input class="senha" type="password" id="pSenha" autocomplete="off">
+      <div id="pBoxSenha2"><label for="pSenha2">Repita a senha</label><input class="senha" type="password" id="pSenha2" autocomplete="off"></div>
+      <input class="hp" type="text" id="site3" tabindex="-1" aria-hidden="true">
+      <button class="main" type="submit" id="pEnviar">Enviar pedido</button>
+      <div class="msg" id="msgPedido" role="alert"></div>
+      <div style="text-align:center"><button class="link" type="button" id="pVoltar">Voltar</button></div>
+    </form>
+
+    <div class="card okcard hide" id="okPedido">
+      <div class="ic">✓</div>
+      <div class="sm">Pedido enviado</div>
+      <div class="nm" id="okPedNome"></div>
+      <div class="ms" id="okPedModo"></div>
+      <div class="sm">O pároco precisa aprovar. Depois, entre com a sua senha na área da coordenação.</div>
+      <button class="sec" type="button" id="okPedVoltar">Voltar</button>
+    </div>
+  </section>
 </main>
-<footer>Santuário Arquidiocesano de São Benedito · Pilares</footer>
+<footer>Santuário Arquidiocesano de São Benedito · Pilares<br><button class="link" type="button" id="irCoord" style="font-size:13px;color:var(--muted)">Área da coordenação</button></footer>
 
 <script>
 // Cor litúrgica do dia (Rito Romano, calendário do Brasil), calculada pela data. corLiturgica("aaaa-mm-dd") -> {cor, tempo}
@@ -444,8 +513,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("respAviso").textContent = menor ? "Obrigatório para menores de 18 anos." : "Opcional para maiores de 18 anos.";
     $("aceiteTxt").textContent = (i !== null && i < 18) ? "Sou o responsável, ou tenho a autorização dele, e autorizo o Santuário a guardar estes dados para organizar as escalas e falar com a família." : "Autorizo o Santuário a guardar estes dados para organizar as escalas e falar comigo."; }
   $("cNasc").addEventListener("change", ajustaResp); $("cNasc").addEventListener("input", ajustaResp);
-  function abreCad(){ $("vPresenca").classList.add("hide"); $("vCadastro").classList.remove("hide"); window.scrollTo(0,0); }
-  function abrePres(){ $("vCadastro").classList.add("hide"); $("vPresenca").classList.remove("hide"); window.scrollTo(0,0); }
+  function mostra(v){ ["vPresenca","vCadastro","vCoord"].forEach(function(x){ $(x).classList.toggle("hide", x !== v); }); window.scrollTo(0,0); }
+  function abreCad(){ mostra("vCadastro"); }
+  function abrePres(){ mostra("vPresenca"); }
   $("cVeste").addEventListener("change", function(){ $("obsOpt").textContent = /outra situação/.test(this.value) ? "(conte como está)" : "(opcional)"; });
   $("irCad").addEventListener("click", abreCad);
   $("voltar").addEventListener("click", abrePres);
@@ -486,6 +556,128 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); abrePres();
   });
 
+  // ---- coordenação (só leitura) ----
+  var coord = {senha: "", dados: null};
+  function kTela(id){ ["fCoord","kPainel","fPedido","okPedido"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
+  function abreCoord(){ mostra("vCoord"); kTela(coord.dados ? "kPainel" : "fCoord"); }
+  $("irCoord").addEventListener("click", abreCoord);
+  $("kVoltar").addEventListener("click", abrePres);
+  $("kVer").addEventListener("click", function(){ var s = $("kSenha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
+  function isoMais(iso, n){ var d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
+  function diaBr(iso){ var dias = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"]; var d = new Date(iso + "T12:00:00Z"); return dias[d.getUTCDay()] + ", " + iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4); }
+  function kEntrar(data){
+    var m = coord.dados ? $("msgPainel") : $("msgK"); limpa(m);
+    var bt = $("kEntrar"); bt.disabled = true; bt.textContent = "Entrando…";
+    return post({acao:"coordEntrar", senha: coord.senha, data: data || ""}).then(function(r){
+      bt.disabled = false; bt.textContent = "Entrar";
+      if(r.semAcesso){ abrePedido(true, r.nome); return; }
+      if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
+      coord.dados = r; desenhaPainel(); kTela("kPainel");
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("fCoord").addEventListener("submit", function(ev){
+    ev.preventDefault(); var m = $("msgK"); limpa(m);
+    coord.senha = $("kSenha").value.trim();
+    if(coord.senha.length < 4){ erro(m, "Digite a sua senha."); return; }
+    kEntrar("");
+  });
+  function desenhaPainel(){
+    var r = coord.dados;
+    $("kModo").textContent = r.modo; $("kNome").textContent = r.nome;
+    $("kGrupos").textContent = (r.grupos.length === 4 ? "Todos os grupos" : r.grupos.join(", ")) + " · " + diaBr(r.data);
+    $("kData").value = r.data; $("kProx").disabled = r.data >= r.hoje;
+    var box = $("kLista"); box.innerHTML = "";
+    if(!r.presencas.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhuma presença marcada neste dia."; box.appendChild(v); }
+    var atual = "", cont = null;
+    r.presencas.forEach(function(x){
+      var chave = x.hora + "|" + x.celebracao + "|" + x.local;
+      if(chave !== atual){
+        atual = chave; var h = document.createElement("div"); h.className = "kmissa";
+        h.appendChild(document.createTextNode((x.hora ? x.hora + " · " : "") + x.celebracao));
+        cont = document.createElement("small"); h.appendChild(document.createTextNode(" ")); h.appendChild(cont); box.appendChild(h);
+        cont.dataset.n = "0"; cont.dataset.loc = x.local;
+      }
+      cont.dataset.n = String(Number(cont.dataset.n) + 1);
+      cont.textContent = "· " + cont.dataset.loc + " · " + cont.dataset.n + (cont.dataset.n === "1" ? " pessoa" : " pessoas");
+      var li = document.createElement("div"); li.className = "kli";
+      var esq = document.createElement("div"); esq.textContent = x.nome;
+      var sm = document.createElement("small"); sm.textContent = x.grupo + (x.situacao && x.situacao !== "No horário" ? " · " + x.situacao : ""); esq.appendChild(sm);
+      var fn = document.createElement("div"); fn.className = "fn"; fn.textContent = x.funcao || "";
+      li.appendChild(esq); li.appendChild(fn); box.appendChild(li);
+    });
+    var pb = $("kPedidosBox"); pb.classList.toggle("hide", !r.pedidos);
+    if(r.pedidos) desenhaPedidos(r.pedidos);
+  }
+  function desenhaPedidos(lista){
+    var box = $("kPedidos"); box.innerHTML = "";
+    if(!lista.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhum pedido esperando."; box.appendChild(v); return; }
+    lista.forEach(function(p){
+      var d = document.createElement("div"); d.className = "kped";
+      d.appendChild(document.createTextNode(p.nome));
+      var sm = document.createElement("small"); sm.textContent = p.modo + (p.grupo ? " · " + p.grupo : "") + " · pedido em " + p.pedidoEm.slice(8,10) + "/" + p.pedidoEm.slice(5,7) + " às " + p.pedidoEm.slice(11); d.appendChild(sm);
+      if(p.soPlanilha){ var n = document.createElement("small"); n.textContent = "O Modo pároco só se aprova na planilha da coordenação."; d.appendChild(n); }
+      else {
+        var bt = document.createElement("div"); bt.className = "bt";
+        [["Aprovado","Aprovar","main"],["Recusado","Recusar","sec"]].forEach(function(o){
+          var b = document.createElement("button"); b.type = "button"; b.className = o[2]; b.textContent = o[1];
+          b.addEventListener("click", function(){ decide(p.linha, o[0], b); }); bt.appendChild(b);
+        });
+        d.appendChild(bt);
+      }
+      box.appendChild(d);
+    });
+  }
+  function decide(linha, decisao, b){
+    var m = $("msgPed"); limpa(m); b.disabled = true;
+    post({acao:"coordDecidir", senha: coord.senha, linha: linha, decisao: decisao}).then(function(r){
+      b.disabled = false;
+      if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
+      coord.dados.pedidos = r.pedidos; desenhaPedidos(r.pedidos);
+      m.textContent = decisao === "Aprovado" ? "Pedido aprovado." : "Pedido recusado."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
+    }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("kData").addEventListener("change", function(){ if(/^\d{4}-\d{2}-\d{2}$/.test(this.value)) kEntrar(this.value); });
+  $("kAnt").addEventListener("click", function(){ kEntrar(isoMais(coord.dados.data, -1)); });
+  $("kProx").addEventListener("click", function(){ kEntrar(isoMais(coord.dados.data, 1)); });
+  $("kSair").addEventListener("click", function(){ coord.senha = ""; coord.dados = null; $("kSenha").value = ""; kTela("fCoord"); });
+  // pedido de acesso
+  var pg = $("pGrupo"); GRUPOS.forEach(function(g){ var o = document.createElement("option"); o.value = g.id; o.textContent = g.nome; pg.appendChild(o); });
+  mascara($("pTel"));
+  function ajustaPedido(){
+    $("pBoxGrupo").classList.toggle("hide", $("pModo").value !== "Modo coordenador");
+    var ja = $("pJa").checked;
+    $("pBoxNovo").classList.toggle("hide", ja); $("pBoxSenha2").classList.toggle("hide", ja);
+  }
+  $("pModo").addEventListener("change", ajustaPedido); $("pJa").addEventListener("change", ajustaPedido);
+  function abrePedido(ja, nome){
+    limpa($("msgPedido"));
+    $("pJa").checked = !!ja; if(ja) $("pSenha").value = coord.senha;
+    $("pIntro").textContent = ja ? (nome + ", você ainda não tem acesso de coordenação. Faça o pedido: o pároco precisa aprovar.") : "O pároco precisa aprovar o pedido. Depois, é só entrar com a sua senha.";
+    ajustaPedido(); mostra("vCoord"); kTela("fPedido");
+  }
+  $("kIrPedido").addEventListener("click", function(){ abrePedido(false, ""); });
+  $("pVoltar").addEventListener("click", function(){ kTela("fCoord"); });
+  $("okPedVoltar").addEventListener("click", function(){ kTela("fCoord"); });
+  $("fPedido").addEventListener("submit", function(ev){
+    ev.preventDefault(); var m = $("msgPedido"); limpa(m);
+    var modo = $("pModo").value, ja = $("pJa").checked, s1 = $("pSenha").value.trim();
+    if(!modo){ erro(m, "Escolha o modo de acesso."); return; }
+    if(modo === "Modo coordenador" && !$("pGrupo").value){ erro(m, "Escolha o grupo que você coordena."); return; }
+    if(!ja){
+      if($("pNome").value.trim().split(/\s+/).length < 2){ erro(m, "Escreva nome e sobrenome."); return; }
+      if($("pTel").value.replace(/\D/g,"").length < 10){ erro(m, "Escreva o celular com DDD."); return; }
+      if(s1.length < 4){ erro(m, "A senha precisa ter pelo menos 4 números ou letras."); return; }
+      if(s1 !== $("pSenha2").value.trim()){ erro(m, "As duas senhas não são iguais."); return; }
+    } else if(s1.length < 4){ erro(m, "Digite a sua senha."); return; }
+    var bt = $("pEnviar"); bt.disabled = true; bt.textContent = "Enviando…";
+    post({acao:"coordPedir", modo: modo, grupo: $("pGrupo").value, jaCadastrado: ja, nome: $("pNome").value, telefone: $("pTel").value, senha: s1, site: $("site3").value}).then(function(r){
+      bt.disabled = false; bt.textContent = "Enviar pedido";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível enviar."); return; }
+      $("okPedNome").textContent = r.nome; $("okPedModo").textContent = r.modo + (r.grupo ? " · " + r.grupo : "");
+      $("fPedido").reset(); ajustaPedido(); kTela("okPedido");
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Enviar pedido"; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  if(qs.get("coordenacao")) abreCoord();
   if(qs.get("cadastro")) abreCad();
   window.recarregarPresenca = carregar;
   carregar();
