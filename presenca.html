@@ -129,6 +129,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div class="ms" id="okFunc"></div>
       <div class="sm" id="okGrupo"></div>
       <button class="main hide" type="button" id="irEscala">Distribuir as funções</button>
+      <button class="sec hide" type="button" id="mudarFunc">Corrigir a minha função</button>
       <button class="sec" type="button" id="outraPessoa">Marcar outra pessoa</button>
     </div>
     <div class="card hide" id="cardEscala">
@@ -329,24 +330,26 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var senha = $("senha").value.trim();
     var bt = $("btPres"); bt.disabled = true; bt.textContent = "Registrando…";
     [].forEach.call($("funcs").children, function(x){ x.dataset.d = x.disabled ? "1" : ""; x.disabled = true; });
-    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: $("cel").value, funcao: funcao || "", site: $("site1").value}).then(function(r){
+    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: $("cel").value, funcao: funcao || "", mudar: estado.mudar ? 1 : 0, site: $("site1").value}).then(function(r){
       bt.disabled = false; bt.textContent = "Marcar presença";
       [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; });
       if(r.cheia){ mostraFuncoes(r.funcoes); erro(m, r.erro); return; }
       if(!r.ok){ erro(m, r.erro || "Não foi possível registrar."); return; }
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
       if(r.precisaFuncao){
-        $("funcTit").textContent = r.nome + ", você é o 01 ou o 02?";
+        $("funcTit").textContent = r.mudando ? r.nome + ", qual é a sua função certa?" : r.nome + ", você é o 01 ou o 02?";
         $("funcSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local;
         mostraFuncoes(r.funcoes);
         $("fPres").classList.add("hide"); $("cardFunc").classList.remove("hide"); window.scrollTo(0,0);
         return;
       }
-      $("okLb").textContent = r.ja ? "Sua presença já estava registrada" : "Presença registrada";
+      $("okLb").textContent = r.mudou ? "Função corrigida" : (r.ja ? "Sua presença já estava registrada" : "Presença registrada");
+      estado.mudar = false;
       $("okNome").textContent = r.nome;
       $("okMissa").textContent = r.fora ? "Fora do horário de Missa" : (r.celebracao + " das " + r.hora);
       $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : "";
       $("irEscala").classList.toggle("hide", !r.ehSecundario);
+      $("mudarFunc").classList.toggle("hide", !(r.podeMudar && !r.fora));
       estado.senhaEscala = r.ehSecundario ? senha : "";
       $("okGrupo").textContent = r.grupo + " · " + r.local;
       $("fPres").classList.add("hide"); $("cardFunc").classList.add("hide"); $("ok").classList.remove("hide");
@@ -365,12 +368,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       box.appendChild(b);
     });
   }
+  $("mudarFunc").addEventListener("click", function(){ estado.mudar = true; $("ok").classList.add("hide"); $("fPres").classList.remove("hide"); enviaPresenca(""); });
   $("fPres").addEventListener("submit", function(ev){
-    ev.preventDefault(); var m = $("msgPres"); limpa(m);
+    ev.preventDefault(); var m = $("msgPres"); limpa(m); estado.mudar = false;
     if($("senha").value.trim().length < 4){ erro(m, "Digite a sua senha."); return; }
     enviaPresenca("");
   });
-  $("funcVoltar").addEventListener("click", function(){ $("cardFunc").classList.add("hide"); $("fPres").classList.remove("hide"); limpa($("msgFunc")); });
+  $("funcVoltar").addEventListener("click", function(){ estado.mudar = false; $("cardFunc").classList.add("hide"); $("fPres").classList.remove("hide"); limpa($("msgFunc")); });
   // ---- distribuição das funções (cerimoniário 02) ----
   var esc = null;
   function carregaEscala(){
