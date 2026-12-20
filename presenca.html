@@ -91,6 +91,10 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .rk{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font:15px var(--label)}
 .rk b{color:var(--red);font-weight:700}
 .eu{font-weight:700;color:var(--red)}
+.mfunc{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdfa;text-align:center}
+.mfunc span{display:block;font:13px var(--label);color:var(--muted)}
+.mfunc b{display:block;font:700 22px var(--display);color:var(--red);margin:2px 0}
+.mfunc b.esp{font:600 16px var(--label);color:var(--muted)}
 .hnum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .hnum div{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:#fffdfa}
 .hnum b{display:block;font:700 30px var(--display);color:var(--red)}
@@ -151,6 +155,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <h2 id="menuTit">Olá</h2>
       <div class="priv" style="margin-top:0" id="menuGrupo"></div>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="menuMissa"></span><small id="menuSub"></small></div></div>
+      <div class="mfunc hide" id="menuFuncBox"><span>Sua função nesta Missa</span><b id="menuFunc"></b><button class="link" type="button" id="menuAtualizar">Atualizar</button></div>
       <button class="main" type="button" id="mPres">Marcar presença</button>
       <button class="sec" type="button" id="mEsc">Ver escala</button>
       <button class="sec" type="button" id="irHist">Histórico de Missas e funções</button>
@@ -548,12 +553,17 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("menuMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
-      $("menuSub").textContent = r.ja ? ("Presença já marcada" + (r.funcao ? " · " + r.funcao : "")) : r.local;
+      $("menuSub").textContent = r.ja ? "Presença já marcada · " + r.local : r.local;
+      var temFunc = r.ja && !r.fora && r.grupo !== "MESC";
+      $("menuFuncBox").classList.toggle("hide", !temFunc);
+      $("menuFunc").textContent = r.funcao || "Aguardando o cerimoniário 02 distribuir";
+      $("menuFunc").classList.toggle("esp", !r.funcao);
       $("mPres").textContent = r.ja ? "Ver a minha presença" : "Marcar presença";
       $("mEsc").classList.toggle("hide", !r.cerimoniario);
       limpa($("msgMenu")); $("fPres").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
   });
+  $("menuAtualizar").addEventListener("click", function(){ $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
   $("mPres").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; enviaPresenca(""); });
   $("menuSair").addEventListener("click", function(){ $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("mEsc").addEventListener("click", function(){
