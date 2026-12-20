@@ -93,8 +93,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
   <section id="vPresenca">
     <div class="card">
       <div class="st" id="estado"><span class="dot"></span><div><span id="estTit">Carregando as Missas de hoje…</span><small id="estSub"></small></div></div>
-      <label for="cel">Celebração</label>
-      <select id="cel"></select>
+      <select id="cel" class="hide" aria-hidden="true" tabindex="-1"></select>
       <div id="boxLocal" class="hide">
         <label for="loc">Igreja</label>
         <select id="loc"></select>
@@ -330,7 +329,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var senha = $("senha").value.trim();
     var bt = $("btPres"); bt.disabled = true; bt.textContent = "Registrando…";
     [].forEach.call($("funcs").children, function(x){ x.dataset.d = x.disabled ? "1" : ""; x.disabled = true; });
-    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: $("cel").value, funcao: funcao || "", mudar: estado.mudar ? 1 : 0, site: $("site1").value}).then(function(r){
+    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: "", funcao: funcao || "", mudar: estado.mudar ? 1 : 0, site: $("site1").value}).then(function(r){
       bt.disabled = false; bt.textContent = "Marcar presença";
       [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; });
       if(r.cheia){ mostraFuncoes(r.funcoes); erro(m, r.erro); return; }
@@ -379,7 +378,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var esc = null;
   function carregaEscala(){
     var m = $("msgEsc"); limpa(m); $("escLista").textContent = "Carregando…";
-    return post({acao:"escala", senha: estado.senhaEscala, local: estado.local, celebracao: $("cel").value}).then(function(r){
+    return post({acao:"escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}).then(function(r){
       if(!r.ok){ $("escLista").textContent = ""; erro(m, r.erro || "Não foi possível abrir a lista."); return; }
       esc = r; $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
       desenhaEscala();
@@ -422,7 +421,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("escSalvar").addEventListener("click", function(){
     var m = $("msgEsc"); limpa(m); var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
     var at = [].map.call(document.querySelectorAll("#escLista select"), function(s){ return {ref: s.dataset.ref, funcao: s.value}; });
-    post({acao:"distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: $("cel").value, atribuicoes: at}).then(function(r){
+    post({acao:"distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: "", atribuicoes: at}).then(function(r){
       bt.disabled = false; bt.textContent = "Salvar funções";
       if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
       m.textContent = "Funções salvas."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; m.style.color = "#1f5c3f";
