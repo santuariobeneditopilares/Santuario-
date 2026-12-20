@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saldo da Pastoral – Santuário São Benedito</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f8,#0f1a20);--card:light-dark(#fff,#16252d);--ink:light-dark(#10232c,#e4eef2);--mut:light-dark(#566a74,#9db2bc);--line:light-dark(#cfdde4,#2a3d47);--acc:light-dark(#16425b,#7fb6d1);--accink:light-dark(#fff,#0b1820);--cobre:light-dark(#a5561c,#e0a06a);--soft:light-dark(#e3eef4,#1d323d);--ok:light-dark(#2d7a4c,#7ccb99);--bad:light-dark(#a8322b,#ee8a82)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--acc);color:var(--accink);padding:28px 16px 24px;text-align:center;border-bottom:4px solid var(--cobre)}
+header h1{font:700 2.2rem/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 6px}
+header p{margin:0;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:20px 16px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;margin-bottom:18px}
+h2{font:700 1.5rem/1.1 "Cormorant Garamond",Georgia,serif;margin:0;color:var(--acc)}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.hint{font-weight:400;color:var(--mut);font-size:13px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--cobre);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;background:var(--bg);min-height:44px}
+.seg input{width:18px;height:18px;accent-color:var(--acc)}
+.seg label:has(input:checked){border-color:var(--acc);background:var(--soft)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+button{font:inherit;font-weight:700;border-radius:8px;padding:12px 20px;min-height:44px;cursor:pointer;border:1px solid var(--acc)}
+.pri{background:var(--acc);color:var(--accink)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:700;border-radius:8px;padding:12px 20px;min-height:44px;border:1px solid var(--acc);text-decoration:none}
+a.btn.gh{color:var(--acc)}
+.gh{background:transparent;color:var(--acc)}
+button[disabled]{opacity:.55}
+.msg{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.item{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:2px}
+.item .m{color:var(--mut);font-size:14px}
+.tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--acc)}
+.tag.l{background:transparent;color:var(--ok);border:1px solid var(--ok)}
+.val{font-variant-numeric:tabular-nums;font-weight:700}
+.neg{color:var(--bad)}
+</style>
+<header><h1>Saldo da Pastoral</h1><p>Santuário Arquidiocesano de São Benedito</p></header>
+<main>
+<section class="card" id="login">
+  <h2>Consultar saldo</h2>
+  <p class="hint">Digite o código da sua pastoral para ver o extrato. O código é o mesmo usado em Cantinas e Saldos.</p>
+  <form id="fLogin"><label>Código da pastoral<input type="password" id="senha" inputmode="numeric" autocomplete="off"></label>
+  <div class="top"><button class="pri" type="submit">Ver extrato</button><span class="msg" id="mLogin" role="status"></span></div></form>
+  <p class="hint" id="atuGeral"></p>
+</section>
+
+<section class="card" id="ext" hidden>
+  <div class="top"><h2 id="extNome"></h2><button type="button" class="gh" id="sairExt">Sair</button></div>
+  <div class="seg" id="extSub" hidden></div>
+  <div class="row">
+    <div><div class="hint">Entradas</div><div class="val" id="extEnt"></div></div>
+    <div><div class="hint">Saídas</div><div class="val neg" id="extSai"></div></div>
+  </div>
+  <div><div class="hint">Saldo atual</div><div class="val" id="extSaldo" style="font-size:1.6rem"></div></div>
+  <p class="hint" id="extAtu"></p>
+  <div class="card" style="margin:0;background:var(--soft)">
+    <strong>Falar com a Reitoria pelo WhatsApp</strong>
+    <label>Valor do saque (R$)<input type="text" id="saqueValor" inputmode="decimal" placeholder="0,00"></label>
+    <div class="top">
+      <a class="btn pri" id="btnSaque" href="#" target="_blank" rel="noopener">Solicitar saque</a>
+      <a class="btn gh" id="btnAjuste" href="#" target="_blank" rel="noopener">Pedir ajuste no extrato</a>
+    </div>
+    <p class="hint">Abre o WhatsApp da Reitoria, (21) 99573-6975, com a mensagem já escrita. Complete o que faltar e envie.</p>
+  </div>
+  <div id="extLin"></div>
+</section>
+</main>
+<script>
+/* Saldo da Pastoral (20/12/2026): cópia aberta, sem conta do Claude. Cada extrato vem cifrado (AES-GCM) com chave tirada do código da pastoral. Gerado por ferramentas/gerar_saldo.py. */
+const DADOS=__DADOS__;
+const GERADO="__GERADO__";
+const WA=__WA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>(v<0?'-':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fdata=s=>s?s.split('-').reverse().join('/'):'';
+function parseV(s){s=String(s).trim().replace(/R\$|\s/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)?Math.round(n*100)/100:NaN}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function chave(cod){
+  const h=await sha(cod);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(h),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('saldo-sb-2026'),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+let extAtual=null,extGrupos=[];
+if(GERADO)$('atuGeral').textContent='Saldos atualizados em '+fdata(GERADO)+'.';
+$('fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const cod=$('senha').value.trim().replace(/^0+(?=\d)/,'');
+  if(!cod){$('mLogin').textContent='Digite o código.';$('mLogin').className='msg bad';return}
+  $('mLogin').textContent='Abrindo…';$('mLogin').className='msg';
+  try{
+    const k=await chave(cod);
+    for(const d of DADOS){
+      try{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},k,b64(d.ct));
+        mostraExtrato(JSON.parse(new TextDecoder().decode(p)));$('senha').value='';$('mLogin').textContent='';return}catch(_){}
+    }
+  }catch(_){}
+  $('mLogin').textContent='Código não encontrado.';$('mLogin').className='msg bad';
+});
+function waLinks(){
+  if(!extAtual)return;
+  const n=extAtual.pastoral, v=parseV($('saqueValor').value);
+  const vtxt=v>0?brl(v):'R$ ____';
+  const saque=`Olá, Reitoria! Sou da ${n} e gostaria de solicitar um saque de ${vtxt} do saldo da pastoral (saldo atual no extrato: ${brl(extAtual.saldo||0)}).\nMotivo: ____\nNome de quem pede: ____`;
+  const ajuste=`Olá, Reitoria! Sou da ${n} e conferi o extrato da pastoral. Peço um ajuste:\nLançamento de __/__/____ no valor de R$ ____\nO que precisa mudar: ____\nNome de quem pede: ____`;
+  $('btnSaque').href='https://wa.me/'+WA+'?text='+encodeURIComponent(saque);
+  $('btnAjuste').href='https://wa.me/'+WA+'?text='+encodeURIComponent(ajuste);
+}
+$('saqueValor').addEventListener('input',waLinks);
+function mostraExtrato(e){
+  extGrupos=[e].concat(e.subgrupos||[]);
+  const sub=$('extSub');
+  if(extGrupos.length>1){sub.hidden=false;sub.innerHTML=extGrupos.map((g,i)=>`<label><input type="radio" name="sub" value="${i}" ${i===0?'checked':''}>${esc(g.pastoral)}</label>`).join('')}
+  else{sub.hidden=true;sub.innerHTML=''}
+  $('login').hidden=true; $('ext').hidden=false; $('saqueValor').value='';
+  mostraGrupo(0);
+}
+$('extSub').addEventListener('change',ev=>mostraGrupo(+ev.target.value));
+function mostraGrupo(i){
+  const e=extGrupos[i]; extAtual=e;
+  $('extNome').textContent='Extrato – '+e.pastoral;
+  $('extEnt').textContent=brl(e.entradas||0); $('extSai').textContent=brl(e.saidas||0);
+  const s=$('extSaldo'); s.textContent=brl(e.saldo||0); s.className='val'+((e.saldo||0)<0?' neg':'');
+  $('extAtu').textContent=e.atualizadoEm?'Atualizado em '+fdata(e.atualizadoEm)+'.':'';
+  const l=(e.linhas||[]).slice().reverse();
+  $('extLin').innerHTML=l.length?l.map(x=>`<div class="item"><div class="top"><span>${esc(x.data?fdata(x.data):'—')}${x.desc?' · '+esc(x.desc):''}</span><span class="val ${x.valor<0?'neg':''}">${brl(x.valor)}</span></div><div class="m">Saldo: ${brl(x.saldo)}</div></div>`).join(''):'<p class="hint">Nenhum lançamento.</p>';
+  waLinks();
+}
+$('sairExt').addEventListener('click',()=>{$('ext').hidden=true;extAtual=null;extGrupos=[];$('extLin').innerHTML='';$('login').hidden=false;$('mLogin').textContent=''});
+
+</script>
+</body>
+</html>
