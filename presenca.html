@@ -577,9 +577,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         var d = document.createElement("div"); d.className = "emissa";
         var t = document.createElement("div"); t.className = "t"; t.textContent = x.dia + ", " + x.data.slice(0,5) + " · " + x.hora + " ";
         var sm = document.createElement("small"); sm.textContent = x.celebracao + " · " + x.local; t.appendChild(sm); d.appendChild(t);
-        var n = document.createElement("div");
-        x.nomes.forEach(function(nm, i){ if(i) n.appendChild(document.createTextNode(", ")); var sp = document.createElement("span"); sp.textContent = nm; if(nm === r.eu) sp.className = "eu"; n.appendChild(sp); });
-        d.appendChild(n); box.appendChild(d);
+        (x.itens || x.nomes.map(function(nm){ return {nome: nm, funcao: ""}; })).forEach(function(it){
+          var n = document.createElement("div"); n.className = "rk";
+          var a = document.createElement("span"); a.textContent = it.funcao || "Escalado";
+          var b = document.createElement("span"); b.textContent = it.nome; if(it.nome === r.eu) b.className = "eu";
+          n.appendChild(a); n.appendChild(b); d.appendChild(n);
+        });
+        box.appendChild(d);
       });
       $("cardMenu").classList.add("hide"); $("cardVerEsc").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ b.disabled = false; b.textContent = "Ver escala"; erro(m, "Sem conexão. Tente de novo."); });
@@ -604,7 +608,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("histTit").textContent = "Histórico de " + r.nome; $("histSub").textContent = r.grupo;
     $("histTotal").textContent = r.total; $("histMes").textContent = r.noMes;
     var eb = $("histEsc"); eb.innerHTML = ""; $("histEscBox").classList.toggle("hide", !r.escalas.length);
-    r.escalas.forEach(function(x){ var d = document.createElement("div"); d.className = "kli"; var e = document.createElement("div"); e.textContent = x.dia + ", " + x.data.slice(0,5) + " · " + x.hora; var sm = document.createElement("small"); sm.textContent = x.celebracao + " · " + x.local; e.appendChild(sm); d.appendChild(e); eb.appendChild(d); });
+    r.escalas.forEach(function(x){ var d = document.createElement("div"); d.className = "kli"; var e = document.createElement("div"); e.textContent = x.dia + ", " + x.data.slice(0,5) + " · " + x.hora; var sm = document.createElement("small"); sm.textContent = x.celebracao + " · " + x.local; e.appendChild(sm); d.appendChild(e); if(x.funcao){ var fn = document.createElement("div"); fn.className = "fn"; fn.textContent = x.funcao; d.appendChild(fn); } eb.appendChild(d); });
     var box = $("histLista"); box.innerHTML = "";
     if(!r.presencas.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Ainda não há presenças marcadas."; box.appendChild(v); }
     r.presencas.forEach(function(x){
@@ -862,7 +866,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = $("msgEscM"); limpa(m); $("eInfo").textContent = "Carregando as Missas do mês…"; $("eLista").innerHTML = ""; $("eSalvar").classList.add("hide");
     post({acao:"escalaMes", senha: coord.senha, grupo: $("eGrupo").value, mes: $("eMes").value, local: $("eLocal").value}).then(function(r){
       if(!r.ok){ $("eInfo").textContent = ""; erro(m, r.erro || "Não foi possível abrir a escala."); return; }
-      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}};
+      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}, porFuncao: !!r.porFuncao, sempre: r.sempre || [], solene: r.solene || [], gruposNaveta: r.gruposNaveta || []};
       desenhaEscalaMes(r);
     }).catch(function(){ $("eInfo").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
   }
@@ -871,6 +875,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!r.pessoas.length && r.missas.length) $("eInfo").textContent += " Ainda não há ninguém cadastrado neste grupo.";
     var box = $("eLista"); box.innerHTML = "";
     escM.missas.forEach(function(ms){
+      if(escM.porFuncao){ box.appendChild(missaPorFuncao(ms)); return; }
       var d = document.createElement("div"); d.className = "emissa";
       var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
       var sm = document.createElement("small"); sm.textContent = ms.titulo; t.appendChild(sm); d.appendChild(t);
@@ -886,6 +891,23 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       redesenha(); box.appendChild(d);
     });
     $("eSalvar").classList.toggle("hide", !escM.missas.length);
+  }
+  // Cerimoniários: 01 e 02 em toda Missa; Turíbulo e Naveta (grupo) nos domingos e solenidades
+  function missaPorFuncao(ms){
+    var d = document.createElement("div"); d.className = "emissa";
+    var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
+    var sm = document.createElement("small"); sm.textContent = ms.titulo + (ms.solene ? " · domingo/solenidade" : ""); t.appendChild(sm); d.appendChild(t);
+    var item = escM.escala[ms.id] = (escM.escala[ms.id] && !Array.isArray(escM.escala[ms.id])) ? escM.escala[ms.id] : {};
+    escM.sempre.concat(ms.solene ? escM.solene : []).forEach(function(f){
+      var lb = document.createElement("label"); lb.textContent = f === "Naveta" ? "Naveta (grupo de coroinhas)" : f; lb.style.marginTop = "8px";
+      var sel = document.createElement("select"); sel.dataset.funcao = f;
+      var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Ninguém escalado"; sel.appendChild(o0);
+      (f === "Naveta" ? escM.gruposNaveta : escM.pessoas).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+      sel.value = item[f] || "";
+      sel.addEventListener("change", function(){ if(sel.value) item[f] = sel.value; else delete item[f]; });
+      d.appendChild(lb); d.appendChild(sel);
+    });
+    return d;
   }
   $("eCarregar").addEventListener("click", carregaEscalaMes);
   $("eSalvar").addEventListener("click", function(){
