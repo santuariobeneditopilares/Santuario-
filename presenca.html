@@ -237,7 +237,6 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="main" id="btPres" type="submit">Entrar</button>
       <div class="msg" id="msgPres" role="alert"></div>
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irCad">Primeira vez? Faça o seu cadastro</button></div>
-      <button class="sec" type="button" id="irCoord2" style="margin-top:10px">Coordenação: entrar aqui</button>
     </form>
 
     <div class="card natal hide" id="cardNatal">
@@ -614,7 +613,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
     </div>
   </section>
 </main>
-<footer>Santuário Arquidiocesano de São Benedito · Pilares<br><button class="link" type="button" id="irCoord" style="font-size:13px;color:var(--muted)">Área da coordenação</button></footer>
+<footer>Santuário Arquidiocesano de São Benedito · Pilares</footer>
 
 <script>
 // Cor litúrgica do dia (Rito Romano, calendário do Brasil), calculada pela data. corLiturgica("aaaa-mm-dd") -> {cor, tempo}
@@ -1351,8 +1350,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var coord = {senha: "", dados: null};
   function kTela(id){ ["fCoord","kPainel","fPedido","okPedido"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
   function abreCoord(){ mostra("vCoord"); kTela(coord.dados ? "kPainel" : "fCoord"); }
-  $("irCoord").addEventListener("click", abreCoord);
-  $("irCoord2").addEventListener("click", abreCoord);
+  // Entrada única: não há mais botão de coordenação na tela inicial. O coordenador entra com a senha e escolhe lá dentro o modo coordenador.
   $("kVoltar").addEventListener("click", abrePres);
   $("kVer").addEventListener("click", function(){ var s = $("kSenha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
   function isoMais(iso, n){ var d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
@@ -1885,7 +1883,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("fPedido").reset(); ajustaPedido(); kTela("okPedido");
     }).catch(function(){ bt.disabled = false; bt.textContent = "Enviar pedido"; erro(m, "Sem conexão. Tente de novo."); });
   });
-  if(qs.get("coordenacao")) abreCoord();
+  // ?coordenacao=1 abre a mesma entrada de todos (entrada única).
   if(qs.get("cadastro")) abreCad();
   window.recarregarPresenca = carregar;
   carregar();
