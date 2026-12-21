@@ -97,9 +97,9 @@ f.addEventListener("submit",async e=>{
   err.hidden=true;send.disabled=true;send.textContent="Enviando…";
   try{
     const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao:"enviar",nome:v("nome"),paroquia:v("paroquia"),bairro:v("bairro"),relato:v("relato"),pub:pubv(),site:v("site")})}).then(r=>r.json());
-    if(!r||!r.ok)throw new Error((r&&r.erro)||"");
+    if(!r||!r.ok){const e2=new Error((r&&r.erro)||"");e2.doServidor=true;throw e2}
     f.reset();f.hidden=true;document.getElementById("how").hidden=true;ok.hidden=false;ok.scrollIntoView({behavior:"smooth",block:"center"});
-  }catch(x){erro(x.message||"Não foi possível enviar agora. Verifique a internet e tente de novo.")}
+  }catch(x){erro((x.doServidor&&x.message)||"Não foi possível enviar agora. Verifique a internet e tente de novo.")}
   finally{send.disabled=false;send.textContent="Enviar meu testemunho"}
 });
 document.getElementById("outra").addEventListener("click",()=>{ok.hidden=true;f.hidden=false;document.getElementById("how").hidden=false;document.getElementById("nome").focus()});
