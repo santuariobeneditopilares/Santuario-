@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedidos de intercessão – Santuário São Benedito</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f2e9,#1a120c);--card:light-dark(#fff,#241911);--ink:light-dark(#2b1a10,#f1e6d8);--mut:light-dark(#6b4a2b,#c8b39a);--line:light-dark(#e3d5bf,#3d2c1f);--acc:light-dark(#4a2c1a,#e7c98d);--accink:light-dark(#fff,#1a120c);--red:light-dark(#8e1b1b,#f08f84);--gold:light-dark(#b8913a,#d9b45e);--soft:light-dark(#f3e8d4,#33251a);--ok:light-dark(#2d7a4c,#7ccb99);--bad:light-dark(#a8322b,#ee8a82)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{background:linear-gradient(160deg,#3a2112,#6b3a1d);color:#fff;padding:26px 16px 22px;text-align:center;border-bottom:4px solid var(--gold)}
+header h1{font:700 2.1rem/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 6px}
+header p{margin:0;opacity:.9}
+main{max-width:680px;margin:0 auto;padding:20px 16px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;margin-bottom:18px}
+h2{font:700 1.5rem/1.1 "Cormorant Garamond",Georgia,serif;margin:0;color:var(--acc)}
+h3{margin:0;font-size:1.05rem;color:var(--red)}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.hint{font-weight:400;color:var(--mut);font-size:14px;margin:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;width:100%}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button,a.btn{font:inherit;font-weight:700;border-radius:8px;padding:11px 18px;min-height:44px;cursor:pointer;border:1px solid var(--acc);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--acc);color:var(--accink)}
+.gh{background:transparent;color:var(--acc)}
+button[disabled]{opacity:.55;cursor:wait}
+.msg{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ped{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;display:grid;gap:8px;background:var(--bg)}
+.ped .m{color:var(--mut);font-size:14px}
+.ped .t{white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--acc)}
+.tag.mail{color:var(--red)}
+.row{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.vazio{color:var(--mut);font-style:italic;margin:0}
+.cnt{font-size:13px;font-weight:700;background:var(--red);color:#fff;border-radius:999px;padding:1px 9px;margin-left:6px}
+</style>
+</head>
+<body>
+<header><h1>Pedidos de intercessão</h1><p>Capela virtual · Santuário Arquidiocesano de São Benedito</p></header>
+<main>
+<section class="card" id="login">
+  <h2>Entrar</h2>
+  <p class="hint">Para as pastorais, movimentos e grupos do setor Espiritualidade. Digite o código da sua pastoral (o mesmo do Saldo da Pastoral).</p>
+  <form id="fLogin"><label>Código da pastoral<input type="password" id="cod" inputmode="numeric" autocomplete="off"></label>
+  <div class="top" style="margin-top:10px"><button class="pri" type="submit" id="bEnt">Entrar</button><span class="msg" id="mLogin" role="status"></span></div></form>
+  <p class="hint">Os pedidos são sigilosos: rezem por eles com carinho e não os divulguem.</p>
+</section>
+
+<section id="painel" hidden>
+  <div class="card">
+    <div class="top"><h2 id="pNome"></h2><button type="button" class="gh" id="sair">Sair</button></div>
+    <p class="hint">Escolha um pedido para a sua pastoral rezar. Ele sai do painel geral e fica só com vocês. Depois de rezar, informe o dia e a atividade.</p>
+    <span class="msg" id="mPainel" role="status"></span>
+  </div>
+  <div class="card">
+    <h3>Pedidos da nossa pastoral<span class="cnt" id="nMeus">0</span></h3>
+    <div id="lMeus" style="display:grid;gap:10px"></div>
+  </div>
+  <div class="card">
+    <h3>Pedidos aguardando uma pastoral<span class="cnt" id="nAb">0</span></h3>
+    <div id="lAb" style="display:grid;gap:10px"></div>
+  </div>
+  <div class="card">
+    <h3>Já rezamos</h3>
+    <div id="lRez" style="display:grid;gap:10px"></div>
+  </div>
+</section>
+</main>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbwHVvERKMZxe7pqnrRhJNXhf32DRmzFwRW4vlruj5Q_FfYv2tVtnfDlNGst4MDoQFq9-g/exec";
+var $ = function(id){ return document.getElementById(id); };
+var codigo = "";
+var ATIV = ["Reunião do grupo","Terço","Adoração ao Santíssimo","Santa Missa","Grupo de oração","Cenáculo","Outra atividade"];
+function esc(s){ return String(s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+function post(o){ return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(function(r){return r.json();}); }
+function msg(el,t,cl){ el.textContent=t; el.className="msg "+(cl||""); }
+function hoje(){ var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); }
+
+function card(p, modo){
+  var d=document.createElement("div"); d.className="ped";
+  var tags='<span class="tag">'+esc(p.tipo||"Pedido")+'</span>'+(p.avisa?' <span class="tag mail">A pessoa recebe e-mail</span>':'');
+  var info = modo==="rez" ? 'Rezado em '+esc(p.rezadoDia)+' · '+esc(p.atividade) : 'Recebido em '+esc(p.recebido);
+  d.innerHTML='<div class="top"><b>'+esc(p.nome)+'</b><span>'+tags+'</span></div><div class="t">'+esc(p.pedido)+'</div><div class="m">'+info+'</div>';
+  if(modo==="ab"){
+    var b=document.createElement("button"); b.className="pri"; b.type="button"; b.textContent="Nossa pastoral vai rezar";
+    b.onclick=function(){ acao({acao:"assumir",id:p.id},b, p.avisa?"Pedido escolhido. A pessoa recebeu um e-mail avisando.":"Pedido escolhido."); };
+    d.appendChild(b);
+  } else if(modo==="meu"){
+    var f=document.createElement("div"); f.style.display="grid"; f.style.gap="8px";
+    var opts=ATIV.map(function(a){return '<option>'+a+'</option>';}).join("");
+    f.innerHTML='<div class="row"><label>Dia em que rezamos<input type="date" class="dia" max="'+hoje()+'" value="'+hoje()+'"></label><label>Atividade<select class="at">'+opts+'</select></label></div><label class="outra" hidden>Qual atividade?<input class="atx" maxlength="100" placeholder="Ex.: Reunião do Terço dos Homens"></label><div class="top"><button type="button" class="pri ok1">Rezamos por este pedido</button><button type="button" class="gh dev">Devolver ao painel</button></div>';
+    var sel=f.querySelector(".at"), outra=f.querySelector(".outra");
+    sel.onchange=function(){ outra.hidden = sel.value!=="Outra atividade"; };
+    f.querySelector(".ok1").onclick=function(){
+      var at = sel.value==="Outra atividade" ? f.querySelector(".atx").value.trim() : sel.value;
+      var dia=f.querySelector(".dia").value;
+      if(!dia){ msg($("mPainel"),"Escolha o dia em que rezaram.","bad"); return; }
+      if(!at){ msg($("mPainel"),"Escreva em que atividade rezaram.","bad"); return; }
+      acao({acao:"concluir",id:p.id,dia:dia,atividade:at},this, p.avisa?"Registrado. A pessoa recebeu um e-mail contando que vocês rezaram.":"Registrado. Obrigado por rezar!");
+    };
+    f.querySelector(".dev").onclick=function(){ if(confirm("Devolver este pedido para o painel geral?")) acao({acao:"devolver",id:p.id},this,"Pedido devolvido ao painel."); };
+    d.appendChild(f);
+  }
+  return d;
+}
+function lista(el, arr, modo, vazio){
+  el.innerHTML="";
+  if(!arr.length){ el.innerHTML='<p class="vazio">'+vazio+'</p>'; return; }
+  arr.forEach(function(p){ el.appendChild(card(p,modo)); });
+}
+function mostra(r){
+  $("login").hidden=true; $("painel").hidden=false;
+  $("pNome").textContent=r.pastoral;
+  $("nMeus").textContent=r.meus.length; $("nAb").textContent=r.abertos.length;
+  lista($("lMeus"), r.meus, "meu", "Nenhum pedido com a sua pastoral agora.");
+  lista($("lAb"), r.abertos, "ab", "Nenhum pedido aguardando. Graças a Deus!");
+  lista($("lRez"), r.rezados, "rez", "Ainda não há pedidos rezados pela sua pastoral.");
+}
+function acao(o, btn, ok){
+  o.codigo=codigo; btn.disabled=true; msg($("mPainel"),"Gravando…");
+  post(o).then(function(r){
+    if(!r.ok) throw new Error(r.erro||"Erro");
+    mostra(r); msg($("mPainel"),ok,"ok");
+  }).catch(function(e){ btn.disabled=false; msg($("mPainel"),e.message||"Não foi possível gravar. Tente de novo.","bad"); });
+}
+$("fLogin").addEventListener("submit",function(e){
+  e.preventDefault();
+  var c=$("cod").value.trim(); if(!c){ msg($("mLogin"),"Digite o código.","bad"); return; }
+  $("bEnt").disabled=true; msg($("mLogin"),"Abrindo…");
+  post({acao:"painel",codigo:c}).then(function(r){
+    $("bEnt").disabled=false;
+    if(!r.ok) throw new Error(r.erro);
+    codigo=c; try{ sessionStorage.setItem("intercCod",c); }catch(_){}
+    $("cod").value=""; msg($("mLogin"),""); mostra(r);
+  }).catch(function(e){ $("bEnt").disabled=false; msg($("mLogin"),e.message||"Não foi possível abrir agora. Tente de novo.","bad"); });
+});
+$("sair").onclick=function(){ codigo=""; try{ sessionStorage.removeItem("intercCod"); }catch(_){} $("painel").hidden=true; $("login").hidden=false; msg($("mPainel"),""); };
+(function(){ var c=""; try{ c=sessionStorage.getItem("intercCod")||""; }catch(_){} if(c){ $("cod").value=c; $("fLogin").requestSubmit(); } })();
+</script>
+</body>
+</html>

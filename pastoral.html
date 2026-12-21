@@ -1,4 +1,6 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cvf label.cv-chk{display:flex;flex-direction:row;gap:10px;align-items:flex-start}.cvf .cv-chk input{width:20px;height:20px;margin:2px 0 0;padding:0;flex:none}.cv-ok{background:rgba(184,145,58,.12);border:1px solid rgba(184,145,58,.5);border-radius:12px;padding:14px 16px;margin-top:10px}.cv-ok p{margin:0 0 8px}#cv-go{justify-self:start}button.btn[disabled]{opacity:.6;cursor:wait}
+</style></head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -622,15 +624,19 @@ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#natal"]
         <p class="capquote">“Vinde a mim, todos vós que estais cansados e fatigados, e eu vos darei descanso.” <small>(Mt 11,28)</small></p>
         <p class="capwarn"><b>Atenção:</b> este espaço <b>não é para intenção de Missa</b>. Aqui o pedido vai para a oração dos nossos intercessores. Para marcar uma intenção de Missa (sufrágio ou ação de graças), procure a secretaria do Santuário, <b>só presencialmente</b>. <a href="#sacramentos">Saiba como</a>.</p>
         <p>Escreva aqui o seu pedido. Os pedidos <b>não são publicados</b>: só a equipe de intercessão tem acesso. São Benedito, rogai por nós!</p>
-        <form class="cvf" id="cvf" autocomplete="off">
-            <label>Seu nome <small>(opcional – pode ser só o primeiro nome)</small><input id="cv-n" maxlength="80"></label>
+        <form class="cvf" id="cvf" autocomplete="off" novalidate>
+            <label>Seu nome <small>(opcional)</small><input id="cv-n" maxlength="80" autocomplete="name"></label>
+            <label>Para os intercessores, mostrar…<select id="cv-x"><option value="nome">Meu nome</option><option value="inicial">Só as iniciais</option><option value="anonimo">Sem nome</option></select></label>
             <label>Seu pedido de oração <small>*</small><textarea id="cv-p" rows="5" required maxlength="3000"></textarea></label>
             <label>Este pedido é…<select id="cv-t"><option value="">— escolha —</option><option>Por mim</option><option>Pela minha família</option><option>Por um doente</option><option>Por um falecido</option><option>Em ação de graças</option></select></label>
-            <label>Quer receber um aviso de que rezamos por você? <small>(opcional – WhatsApp ou e-mail)</small><input id="cv-c" maxlength="120"></label>
+            <label>Seu e-mail <small>(opcional – para receber o aviso de que rezamos por você)</small><input id="cv-e" type="email" maxlength="120" autocomplete="email" inputmode="email"></label>
+            <label class="cv-chk" id="cv-ck" hidden><input type="checkbox" id="cv-a" checked> Quero receber por e-mail o aviso de qual grupo vai rezar e de quando rezou</label>
+            <input type="text" id="cv-h" tabindex="-1" aria-hidden="true" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px">
             <p class="cv-err" id="cv-err" hidden>Escreva o seu pedido de oração.</p>
-            <a class="btn" id="cv-go" href="https://docs.google.com/forms/d/e/1FAIpQLSe-LYNWGfau_7ptkcEKas7imHw3SlvMm2nFyIeCZi9sAQ4V_g/viewform" target="_blank" rel="noopener">Continuar para enviar</a>
-            <p class="cv-note">Ao tocar, abre a página de envio já preenchida com o que você escreveu. Lá, é só tocar em <b>Enviar</b>.</p>
+            <button class="btn" type="submit" id="cv-go">Enviar pedido de oração</button>
+            <p class="cv-note">Seu pedido vai para os grupos de oração do Santuário. O e-mail só é usado para estes avisos.</p>
           </form>
+          <div class="cv-ok" id="cv-ok" hidden><p><b>Pedido recebido!</b> Um dos grupos de oração do Santuário vai rezar por você<span id="cv-okm"></span>. São Benedito, rogai por nós!</p><p>Recebeu uma graça? <a href="https://santuariobeneditopilares.github.io/Santuario-/gracas.html">Registre no Livro de Graças Alcançadas</a>.</p><button class="btn" type="button" id="cv-novo">Fazer outro pedido</button></div>
       </div>
     </details>
   </div>
@@ -1146,12 +1152,19 @@ m.innerHTML=el.tagName==="IMG"?`<img src="${el.src}" alt="">`:`<video src="${el.
 const h=card.getAttribute("href")||"";a.style.display=h?"":"none";a.href=h||"#";if(h&&h[0]==="#")a.removeAttribute("target");else a.target="_blank";a.textContent=h[0]==="#"?"Ver no site ›":/instagram/.test(h)?"Ver no Instagram ›":/whatsapp\.com\/channel/.test(h)?"Abrir o canal no WhatsApp ›":/wa\.me|whatsapp/.test(h)?"Falar no WhatsApp ›":"Abrir o link ›";o.classList.add("on");document.body.style.overflow="hidden"});})();
 document.querySelectorAll("#week .day").forEach(d=>{const f=()=>d.classList.toggle("end",d.scrollTop+d.clientHeight>=d.scrollHeight-4);d.addEventListener("scroll",f,{passive:true});f()});
 
-/* Capela virtual: monta o link do formulário já preenchido */
-(function(){const B="https://docs.google.com/forms/d/e/1FAIpQLSe-LYNWGfau_7ptkcEKas7imHw3SlvMm2nFyIeCZi9sAQ4V_g/viewform";const g=id=>document.getElementById(id);const go=g("cv-go");if(!go)return;
-const link=()=>{const q=new URLSearchParams({usp:"pp_url"});const n=g("cv-n").value.trim(),p=g("cv-p").value.trim(),t=g("cv-t").value,c=g("cv-c").value.trim();if(n)q.set("entry.2017839755",n);if(p)q.set("entry.227653533",p);if(t)q.set("entry.1378410876",t);if(c)q.set("entry.75586834",c);return B+"?"+q.toString()};
-["cv-n","cv-p","cv-t","cv-c"].forEach(id=>g(id).addEventListener("input",()=>{go.href=link();g("cv-err").hidden=true}));
-g("cvf").addEventListener("submit",e=>e.preventDefault());
-go.addEventListener("click",e=>{if(!g("cv-p").value.trim()){e.preventDefault();g("cv-err").hidden=false;g("cv-p").focus();return}go.href=link()});})();
+/* Capela virtual (21/12/2026): envia direto para o servidor da Capela virtual (Apps Script) */
+(function(){const API="https://script.google.com/macros/s/AKfycbwHVvERKMZxe7pqnrRhJNXhf32DRmzFwRW4vlruj5Q_FfYv2tVtnfDlNGst4MDoQFq9-g/exec";const g=id=>document.getElementById(id);const f=g("cvf");if(!f)return;
+const em=g("cv-e");em.addEventListener("input",()=>{g("cv-ck").hidden=!em.value.trim()});
+g("cv-p").addEventListener("input",()=>{g("cv-err").hidden=true});
+f.addEventListener("submit",e=>{e.preventDefault();const p=g("cv-p").value.trim(),er=g("cv-err");
+ if(!p){er.textContent="Escreva o seu pedido de oração.";er.hidden=false;g("cv-p").focus();return}
+ const mail=em.value.trim();if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){er.textContent="Confira o e-mail.";er.hidden=false;em.focus();return}
+ const bt=g("cv-go");bt.disabled=true;bt.textContent="Enviando…";
+ fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({acao:"pedido",nome:g("cv-n").value.trim(),exibir:g("cv-x").value,pedido:p,tipo:g("cv-t").value,email:mail,aviso:!!(mail&&g("cv-a").checked),site2:g("cv-h").value})})
+ .then(r=>r.json()).then(r=>{if(!r.ok)throw new Error(r.erro||"");g("cv-okm").textContent=mail&&g("cv-a").checked?" – você vai receber os avisos por e-mail":"";f.hidden=true;g("cv-ok").hidden=false;f.reset();g("cv-ck").hidden=true})
+ .catch(x=>{er.textContent=x.message||"Não foi possível enviar agora. Tente de novo em instantes.";er.hidden=false})
+ .finally(()=>{bt.disabled=false;bt.textContent="Enviar pedido de oração"})});
+g("cv-novo").addEventListener("click",()=>{g("cv-ok").hidden=true;f.hidden=false;g("cv-p").focus()});})();
 /* Links da Agenda do mês para os cartões das pastorais */
 document.addEventListener("click",ev=>{const a=ev.target.closest("a[data-card]");if(!a)return;const el=document.getElementById(a.dataset.card);if(!el)return;ev.preventDefault();const q=document.getElementById("q");if(q&&q.value){q.value="";q.dispatchEvent(new Event("input"))}let p=el.parentElement;while(p){if(p.tagName==="DETAILS")p.open=true;p=p.parentElement}el.style.display="";el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2200)});
 /* Mutirão de confissões no Santuário (do calendário) */
