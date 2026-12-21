@@ -583,15 +583,36 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var salva = store.get("presencaSenha");
   if(salva){ $("senha").value = salva; $("lembrar").checked = true; }
   $("ver").addEventListener("click", function(){ var s = $("senha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
+  var geoAtual = null;
+  function pegaLocal(){
+    return new Promise(function(res){
+      if(!navigator.geolocation){ res({erro:"Este celular não mostra a localização. Peça a um coordenador para dar a sua presença."}); return; }
+      navigator.geolocation.getCurrentPosition(function(p){
+        geoAtual = {lat: p.coords.latitude, lng: p.coords.longitude, prec: p.coords.accuracy, t: Date.now()}; res(geoAtual);
+      }, function(e){
+        res({erro: e && e.code === 1 ? "O celular não deixou ver a sua localização. Para marcar presença, toque em Permitir quando ele perguntar. Se ele não perguntar mais, libere a localização deste site nas configurações do navegador." : "Não consegui achar a sua localização. Confira se a localização do celular está ligada e tente de novo."});
+      }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+    });
+  }
   function enviaPresenca(funcao){
     var doMenu = !$("cardMenu").classList.contains("hide");
     var m = funcao ? $("msgFunc") : (doMenu ? $("msgMenu") : (!$("cardConf").classList.contains("hide") ? $("msgConf") : $("msgPres"))); limpa(m);
     var senha = $("senha").value.trim();
     var bt = doMenu ? $("mPres") : $("btPres"), btTxt = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
     [].forEach.call($("funcs").children, function(x){ x.dataset.d = x.disabled ? "1" : ""; x.disabled = true; });
-    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: "", funcao: funcao || "", mudar: estado.mudar ? 1 : 0, confirmar: estado.confirmado ? 1 : 0, site: $("site1").value}).then(function(r){
+    var g = geoAtual && Date.now() - geoAtual.t < 120000 ? geoAtual : null;
+    return post({acao:"presenca", senha: senha, local: estado.local, celebracao: "", funcao: funcao || "", mudar: estado.mudar ? 1 : 0, confirmar: estado.confirmado ? 1 : 0, site: $("site1").value, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}).then(function(r){
       bt.disabled = false; bt.textContent = btTxt;
       [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; });
+      if(r.precisaLocal && !enviaPresenca.tentou){
+        enviaPresenca.tentou = true; bt.disabled = true; bt.textContent = "Vendo onde você está…";
+        return pegaLocal().then(function(gl){
+          bt.disabled = false; bt.textContent = btTxt;
+          if(gl.erro){ enviaPresenca.tentou = false; erro(m, gl.erro); return; }
+          return enviaPresenca(funcao);
+        }).then(function(x){ enviaPresenca.tentou = false; return x; });
+      }
+      if(r.longe) geoAtual = null;
       if(r.cheia){ mostraFuncoes(r.funcoes); erro(m, r.erro); return; }
       if(!r.ok){ erro(m, r.erro || "Não foi possível registrar."); return; }
       $("cardMenu").classList.add("hide");
