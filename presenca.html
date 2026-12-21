@@ -357,6 +357,15 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="sec" type="button" id="verEscVoltar">Voltar</button>
     </div>
 
+    <div class="card hide" id="cardEscolhe">
+      <h2>Em qual pastoral você está dando presença?</h2>
+      <div class="priv" style="margin-top:0">Você serve em mais de uma. Toque para marcar; pode marcar mais de uma nesta Missa.</div>
+      <div id="escOpcoes" style="margin-top:10px"></div>
+      <button class="main" type="button" id="escOk">Marcar presença</button>
+      <div class="msg" id="msgEsc" role="alert"></div>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="escVoltar">Voltar</button></div>
+    </div>
+
     <div class="card hide" id="cardConf">
       <h2 id="confTit">Confirme a Missa</h2>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="confMissa"></span><small id="confSub"></small></div></div>
@@ -763,10 +772,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
   }
   function enviaPresenca(funcao){
-    var doMenu = !$("cardMenu").classList.contains("hide");
-    var m = funcao ? $("msgFunc") : (doMenu ? $("msgMenu") : (!$("cardConf").classList.contains("hide") ? $("msgConf") : $("msgPres"))); limpa(m);
+    var doMenu = !$("cardMenu").classList.contains("hide"), doEsc = !$("cardEscolhe").classList.contains("hide");
+    var m = funcao ? $("msgFunc") : (doEsc ? $("msgEsc") : (doMenu ? $("msgMenu") : (!$("cardConf").classList.contains("hide") ? $("msgConf") : $("msgPres")))); limpa(m);
     var senha = $("senha").value.trim();
-    var bt = doMenu ? $("mPres") : $("btPres"), btTxt = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    var bt = doEsc ? $("escOk") : (doMenu ? $("mPres") : $("btPres")), btTxt = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
     [].forEach.call($("funcs").children, function(x){ x.dataset.d = x.disabled ? "1" : ""; x.disabled = true; });
     var g = geoAtual && Date.now() - geoAtual.t < 120000 ? geoAtual : null;
     return post({acao:"presenca", senha: senha, local: estado.local, celebracao: "", funcao: funcao || "", mudar: estado.mudar ? 1 : 0, confirmar: estado.confirmado ? 1 : 0, site: $("site1").value, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}).then(function(r){
@@ -782,12 +791,16 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       }
       if(r.longe) geoAtual = null;
       if(r.cheia){ mostraFuncoes(r.funcoes); erro(m, r.erro); return; }
-      if(!r.ok){ erro(m, r.erro || "Não foi possível registrar."); return; }
-      $("cardMenu").classList.add("hide");
+      if(!r.ok){
+        if(estado.feitos && estado.feitos.length && !r.precisaLocal){ var ff = estado.feitos; estado.feitos = []; estado.fila = [];
+          $("okLb").textContent = "Presença registrada"; $("okFunc").textContent = ""; $("okGrupo").textContent = "Presença em: " + ff.join(", ") + ". Não deu para marcar " + (GRUPO_NOME[estado.servir] || "a outra pastoral") + ": " + (r.erro || "tente de novo.");
+          $("irEscala").classList.add("hide"); $("mudarFunc").classList.add("hide"); ["fPres","cardFunc","cardConf","cardEscolhe"].forEach(function(id){ $(id).classList.add("hide"); }); $("ok").classList.remove("hide"); window.scrollTo(0,0); return; }
+        erro(m, r.erro || "Não foi possível registrar."); return; }
+      $("cardMenu").classList.add("hide"); $("cardEscolhe").classList.add("hide");
       if(r.precisaConfirmar){
         $("confTit").textContent = r.nome + ", confirme a Missa";
         $("confMissa").textContent = r.fora ? "Fora do horário de Missa" : (r.celebracao + " das " + r.hora);
-        $("confSub").textContent = r.local + " · " + r.grupo;
+        $("confSub").textContent = r.local + " · " + [r.grupo].concat((estado.fila || []).map(function(k){ return GRUPO_NOME[k] || k; })).join(" e ");
         limpa($("msgConf")); $("fPres").classList.add("hide"); $("cardConf").classList.remove("hide"); window.scrollTo(0,0);
         return;
       }
@@ -799,6 +812,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         $("fPres").classList.add("hide"); $("cardFunc").classList.remove("hide"); window.scrollTo(0,0);
         return;
       }
+      if(estado.fila && estado.fila.length){ estado.feitos.push(r.grupo + (r.ja ? " (já estava)" : "")); estado.servir = estado.fila.shift(); estado.confirmado = true; return enviaPresenca(""); }
+      var feitos = estado.feitos && estado.feitos.length ? estado.feitos.concat([r.grupo + (r.ja ? " (já estava)" : "")]) : null; estado.feitos = [];
       $("okLb").textContent = r.mudou ? "Função corrigida" : (r.ja ? "Sua presença já estava registrada" : "Presença registrada");
       estado.mudar = false;
       $("okNome").textContent = r.nome;
@@ -807,7 +822,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("irEscala").classList.toggle("hide", !r.ehSecundario);
       $("mudarFunc").classList.toggle("hide", !(r.podeMudar && !r.fora));
       estado.senhaEscala = r.ehSecundario ? senha : "";
-      $("okGrupo").textContent = r.grupo + " · " + r.local;
+      $("okGrupo").textContent = feitos ? ("Presença em: " + feitos.join(", ") + " · " + r.local) : (r.grupo + " · " + r.local);
       $("fPres").classList.add("hide"); $("cardFunc").classList.add("hide"); $("ok").classList.remove("hide");
       window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = btTxt; [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; }); erro(m, "Sem conexão. Tente de novo."); });
@@ -868,9 +883,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var pend = r.pendencias || [], pl = $("menuPendLista"); pl.innerHTML = "";
       pend.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; pl.appendChild(li); });
       $("menuPend").classList.toggle("hide", !pend.length);
-      var sv = $("menuServir"), op = r.servirOpcoes || []; sv.innerHTML = ""; sv.classList.toggle("hide", op.length < 2);
+      var sv = $("menuServir"), op = r.servirOpcoes || []; sv.innerHTML = ""; estado.opcoes = op; estado.servindo = r.servindo; op.forEach(function(o){ GRUPO_NOME[o.id] = o.nome; }); sv.classList.toggle("hide", op.length < 2);
       if(op.length > 1){
-        sv.appendChild(document.createTextNode("Nesta Missa você serve como:"));
+        sv.appendChild(document.createTextNode("Ver o menu de:"));
         var br = document.createElement("div"); sv.appendChild(br);
         op.forEach(function(o){ var b = document.createElement("button"); b.type = "button"; b.className = "servir"; b.textContent = o.nome; b.setAttribute("aria-pressed", o.id === r.servindo ? "true" : "false");
           b.addEventListener("click", function(){ if(o.id === r.servindo) return; estado.servir = o.id; estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
@@ -894,7 +909,29 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("menuAtualizar").addEventListener("click", function(){ estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
-  $("mPres").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; enviaPresenca(""); });
+  $("mPres").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; estado.fila = []; estado.feitos = [];
+    if((estado.opcoes || []).length > 1){ abreEscolhe(); return; }
+    enviaPresenca(""); });
+  // Quem serve em mais de uma pastoral escolhe aqui em qual (ou quais) está dando presença nesta Missa.
+  var GRUPO_NOME = {};
+  function abreEscolhe(){
+    var box = $("escOpcoes"); box.innerHTML = ""; limpa($("msgEsc"));
+    (estado.opcoes || []).forEach(function(o){
+      var b = document.createElement("button"); b.type = "button"; b.className = "servir"; b.textContent = o.nome; b.dataset.id = o.id;
+      b.setAttribute("aria-pressed", o.id === estado.servindo ? "true" : "false");
+      b.addEventListener("click", function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); limpa($("msgEsc")); });
+      box.appendChild(b);
+    });
+    $("cardMenu").classList.add("hide"); $("cardEscolhe").classList.remove("hide"); window.scrollTo(0,0);
+  }
+  $("escOk").addEventListener("click", function(){
+    var sel = [].filter.call($("escOpcoes").children, function(b){ return b.getAttribute("aria-pressed") === "true"; }).map(function(b){ return b.dataset.id; });
+    if(!sel.length){ erro($("msgEsc"), "Toque em ao menos uma pastoral."); return; }
+    sel.sort(function(a, b){ return (a === "cerimoniarios") - (b === "cerimoniarios"); }); // o cerimoniário escolhe a função por último
+    estado.mudar = false; estado.confirmado = false; estado.feitos = []; estado.servir = sel[0]; estado.fila = sel.slice(1);
+    enviaPresenca("");
+  });
+  $("escVoltar").addEventListener("click", function(){ estado.fila = []; estado.feitos = []; if(estado.servindo) estado.servir = estado.servindo; $("cardEscolhe").classList.add("hide"); $("cardMenu").classList.remove("hide"); });
   $("menuSair").addEventListener("click", function(){ estado.servir = ""; $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("mEsc").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var b = this; b.disabled = true; b.textContent = "Abrindo…";
