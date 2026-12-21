@@ -160,8 +160,23 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="main" type="button" id="mPres">Marcar presença</button>
       <button class="sec" type="button" id="mEsc">Ver escala</button>
       <button class="sec" type="button" id="irHist">Histórico de Missas e funções</button>
+      <button class="sec hide" type="button" id="mPainel">Painel da Missa agora (coordenação)</button>
       <div class="msg" id="msgMenu" role="alert"></div>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="menuSair">Sair</button></div>
+    </div>
+
+    <div class="card hide" id="cardAgora">
+      <h2 id="agTit">Missa agora</h2>
+      <div class="priv" style="margin-top:0" id="agSub"></div>
+      <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="agMissa"></span><small id="agLocal"></small></div></div>
+      <div class="priv hide" id="agPrio" style="margin-top:10px"></div>
+      <div class="hnum"><div><b id="agTotal">0</b><span>presentes</span></div><div><b id="agSemFunc">0</b><span>sem função</span></div></div>
+      <div id="agEscBox" class="hide"><div class="kmissa">Escala dos Cerimoniários</div><div id="agEsc"></div></div>
+      <div id="agLista"></div>
+      <div class="msg" id="msgAgora" role="alert"></div>
+      <button class="sec" type="button" id="agAtualizar">Atualizar</button>
+      <button class="sec" type="button" id="agCoord">Abrir a área da coordenação</button>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="agSair">Sair</button></div>
     </div>
 
     <div class="card hide" id="cardVerEsc">
@@ -553,6 +568,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
+      if(r.coordenacao){ desenhaAgora(r); $("fPres").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0); return; }
+      $("mPainel").classList.toggle("hide", !r.temCoord);
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("menuMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
       $("menuSub").textContent = r.ja ? "Presença já marcada · " + r.local : r.local;
@@ -595,6 +612,38 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   $("verEscVoltar").addEventListener("click", function(){ $("cardVerEsc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   $("funcVoltar").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; $("cardFunc").classList.add("hide"); $("cardMenu").classList.remove("hide"); limpa($("msgFunc")); });
+  // ---- painel da Missa agora (pároco e coordenação) ----
+  function desenhaAgora(r){
+    $("agTit").textContent = "Olá, " + r.nome; $("agSub").textContent = r.modo + " · " + r.grupos.join(", ");
+    $("agMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
+    $("agLocal").textContent = r.local;
+    $("agPrio").classList.toggle("hide", !r.prioridade); $("agPrio").textContent = r.prioridade ? "Escala prioritária desta Missa: " + r.prioridade + "." : "";
+    $("agTotal").textContent = r.presentes.length;
+    $("agSemFunc").textContent = r.presentes.filter(function(x){ return !x.funcao && x.grupo !== "MESC"; }).length;
+    var eb = $("agEsc"); eb.innerHTML = ""; $("agEscBox").classList.toggle("hide", !r.escala.length);
+    r.escala.forEach(function(x){ var d = document.createElement("div"); d.className = "rk"; var a = document.createElement("span"); a.textContent = x.funcao; var b = document.createElement("span"); b.textContent = x.nome + (x.presente ? " · presente" : " · ainda não marcou"); if(!x.presente) b.style.color = "var(--muted)"; d.appendChild(a); d.appendChild(b); eb.appendChild(d); });
+    var box = $("agLista"); box.innerHTML = "";
+    if(r.fora){ return; }
+    if(!r.presentes.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Ninguém marcou presença nesta Missa ainda."; box.appendChild(v); return; }
+    r.grupos.forEach(function(gn){
+      var lst = r.presentes.filter(function(x){ return x.grupo === gn; }); if(!lst.length) return;
+      var h = document.createElement("div"); h.className = "kmissa"; h.textContent = gn + " · " + lst.length; box.appendChild(h);
+      lst.forEach(function(x){ var li = document.createElement("div"); li.className = "kli"; var e = document.createElement("div"); e.textContent = x.nome; var sm = document.createElement("small"); sm.textContent = x.as ? "marcou às " + x.as : ""; e.appendChild(sm); var fn = document.createElement("div"); fn.className = "fn"; fn.textContent = x.funcao || (gn === "MESC" ? "" : "sem função"); li.appendChild(e); li.appendChild(fn); box.appendChild(li); });
+    });
+  }
+  function abreAgora(bt){
+    var m = $("cardMenu").classList.contains("hide") ? $("msgAgora") : $("msgMenu"); limpa(m);
+    var txt = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    post({acao:"historico", ver:"missaAgora", senha: $("senha").value.trim(), local: estado.local}).then(function(r){
+      bt.disabled = false; bt.textContent = txt;
+      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o painel."); return; }
+      desenhaAgora(r); $("cardMenu").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ bt.disabled = false; bt.textContent = txt; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("mPainel").addEventListener("click", function(){ abreAgora(this); });
+  $("agAtualizar").addEventListener("click", function(){ abreAgora(this); });
+  $("agSair").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("agCoord").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("fPres").classList.remove("hide"); $("kSenha").value = $("senha").value.trim(); abreCoord(); $("fCoord").dispatchEvent(new Event("submit", {cancelable: true})); });
   // ---- histórico ----
   function abreHist(){
     var m = $("msgMenu"); limpa(m);
