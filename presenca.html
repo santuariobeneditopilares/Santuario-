@@ -151,6 +151,15 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="sec" type="button" id="irCoord2" style="margin-top:10px">Coordenação e pároco: entrar aqui</button>
     </form>
 
+    <div class="card hide" id="cardModo">
+      <h2 id="modoTit">Olá</h2>
+      <div class="priv" style="margin-top:0" id="modoSub"></div>
+      <button class="main" type="button" id="modoSim">Entrar no modo especial</button>
+      <button class="sec" type="button" id="modoNao">Entrar no modo comum</button>
+      <div class="msg" id="msgModo" role="alert"></div>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="modoSair">Sair</button></div>
+    </div>
+
     <div class="card hide" id="cardMenu">
       <h2 id="menuTit">Olá</h2>
       <div class="priv" style="margin-top:0" id="menuGrupo"></div>
@@ -187,6 +196,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       </div>
       <button class="sec" type="button" id="agAtualizar">Atualizar</button>
       <button class="sec" type="button" id="agCoord">Abrir a área da coordenação</button>
+      <button class="sec hide" type="button" id="agComum">Voltar ao modo comum</button>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="agSair">Sair</button></div>
     </div>
 
@@ -580,7 +590,19 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
-      if(r.coordenacao){ desenhaAgora(r); $("fPres").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0); return; }
+      estado.entrada = r; var semEscolha = estado.semEscolha; estado.semEscolha = false;
+      if(r.coordenacao || (r.temCoord && !semEscolha)){
+        var modo = r.coordenacao ? r.modo : r.modoEspecial;
+        $("modoTit").textContent = "Olá, " + r.nome;
+        $("modoSub").textContent = r.coordenacao ? ("Você tem o " + modo + ". A sua senha não marca presença; ela abre o painel da Missa e a área da coordenação.") : ("Você tem o " + modo + ". Escolha como quer entrar agora.");
+        $("modoSim").textContent = "Entrar no " + modo;
+        $("modoNao").classList.toggle("hide", !!r.coordenacao);
+        $("modoNao").textContent = "Entrar no modo comum (" + r.grupo + ")";
+        $("mPainel").textContent = "Entrar no " + modo;
+        $("agComum").classList.toggle("hide", !!r.coordenacao);
+        limpa($("msgModo")); $("fPres").classList.add("hide"); $("cardModo").classList.remove("hide"); window.scrollTo(0,0);
+        if(r.coordenacao) return;
+      }
       $("mPainel").classList.toggle("hide", !r.temCoord);
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("menuMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
@@ -594,10 +616,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("menuFunc").classList.toggle("esp", !r.funcao);
       $("mPres").textContent = r.ja ? "Ver a minha presença" : "Marcar presença";
       $("mEsc").classList.toggle("hide", !r.cerimoniario);
-      limpa($("msgMenu")); $("fPres").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0);
+      limpa($("msgMenu")); $("fPres").classList.add("hide");
+      if(!r.temCoord || semEscolha){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); }
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
   });
-  $("menuAtualizar").addEventListener("click", function(){ $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
+  $("menuAtualizar").addEventListener("click", function(){ estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
   $("mPres").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; enviaPresenca(""); });
   $("menuSair").addEventListener("click", function(){ $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("mEsc").addEventListener("click", function(){
@@ -655,6 +678,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = txt; erro(m, "Sem conexão. Tente de novo."); });
   }
   $("mPainel").addEventListener("click", function(){ abreAgora(this); });
+  $("modoSim").addEventListener("click", function(){
+    var r = estado.entrada;
+    if(r && r.coordenacao){ desenhaAgora(r); $("cardModo").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0); return; }
+    $("cardModo").classList.add("hide"); $("cardMenu").classList.remove("hide"); abreAgora(this);
+  });
+  $("modoNao").addEventListener("click", function(){ $("cardModo").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  $("modoSair").addEventListener("click", function(){ $("cardModo").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("agComum").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   $("agAtualizar").addEventListener("click", function(){ abreAgora(this); });
   var darLista = null;
   function enchePessoas(){
