@@ -800,7 +800,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(r.precisaConfirmar){
         $("confTit").textContent = r.nome + ", confirme a Missa";
         $("confMissa").textContent = r.fora ? "Fora do horário de Missa" : (r.celebracao + " das " + r.hora);
-        $("confSub").textContent = r.local + " · " + [r.grupo].concat((estado.fila || []).map(function(k){ return GRUPO_NOME[k] || k; })).join(" e ");
+        $("confSub").textContent = r.local + " · " + (function(l){ return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0]; })([r.grupo].concat((estado.fila || []).map(function(k){ return GRUPO_NOME[k] || k; })));
         limpa($("msgConf")); $("fPres").classList.add("hide"); $("cardConf").classList.remove("hide"); window.scrollTo(0,0);
         return;
       }
