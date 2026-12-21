@@ -94,6 +94,16 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .esc .fixa{font:600 15px var(--label);color:var(--red)}
 .esc select{min-height:46px;font-size:15px;padding:8px 10px}
 .hide{display:none!important}
+/* menu do catequista em quadrados, como apps */
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+button.app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;background:none;border:0;padding:0 2px 4px;min-height:104px;font:500 13.5px/1.22 var(--label);color:var(--ink);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+button.app:before{content:"";flex:none;width:62px;height:62px;border-radius:18px;background:linear-gradient(155deg,var(--red2),var(--red) 60%,var(--dark));box-shadow:0 3px 8px rgba(42,23,20,.22),inset 0 1px 0 rgba(255,255,255,.25)}
+button.app:after{content:"";position:absolute;top:15px;left:50%;width:32px;height:32px;margin-left:-16px;background:#fff;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+button.app:active:before{transform:scale(.94)}
+button.app:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:12px}
+button.app:disabled{opacity:.55;cursor:default}
+#aPed{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c.6-3.3 3.1-5.3 6.5-5.3s5.9 2 6.5 5.3'/%3E%3Ccircle cx='17' cy='9' r='2.7'/%3E%3Cpath d='M17 14.3c2.5 0 4.2 1.6 4.6 4.2'/%3E%3C/svg%3E")}
+#aCoord{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V3h6v1'/%3E%3Cpath d='m8.5 12.5 2.2 2.2 4.8-4.8'/%3E%3Cpath d='M8.5 18h7'/%3E%3C/svg%3E")}
 #cardAgora.hide + #kPainel.emb{display:none!important}
 #kPainel.emb{margin-top:6px}
 .kmodo{font:500 12px var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
@@ -207,6 +217,7 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
   <div class="k">Catequistas</div>
   <h1>Catequese e Perseverança</h1>
   <p>Presença nos encontros e formações e aprovação dos catequizandos que servem no altar</p>
+  <div class="lit" id="lit"><i></i><span id="litTxt"></span></div>
 </div></header>
 
 <main class="wrap">
@@ -237,7 +248,7 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
   </form>
 
   <section class="hide" id="vMenu">
-    <div class="card">
+    <div class="card" id="cardIni">
       <h2 id="mTit"></h2>
       <div class="priv" style="margin-top:0" id="mSub"></div>
       <div id="boxEnc">
@@ -245,13 +256,18 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
         <button class="main" type="button" id="btPres">Marcar presença</button>
         <div class="msg" id="msgPres" role="alert"></div>
       </div>
+      <div class="apps">
+      <button class="app" type="button" id="aPed">Catequizandos no altar</button>
+      <button class="app hide" type="button" id="aCoord">Coordenação</button>
+      </div>
       <button class="link" type="button" id="sair" style="margin-top:8px">Sair</button>
     </div>
-    <div class="card">
+    <div class="card hide" id="cardPed">
       <h2>Catequizandos no altar</h2>
       <div class="priv" style="margin-top:0" id="pedInfo">Coroinhas que indicaram você como catequista. A aprovação vale por 6 meses.</div>
       <div id="pedLista"></div>
       <div class="msg" id="msgPed" role="alert"></div>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" data-volta>Voltar</button></div>
     </div>
     <div class="card hide" id="cardCoord">
       <h2>Coordenação</h2>
@@ -260,9 +276,89 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
       <table class="lst" id="tCat"></table>
       <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Presenças nos últimos 2 meses</h3>
       <table class="lst" id="tPres"></table>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" data-volta>Voltar</button></div>
     </div>
   </section>
 </main>
+<script>
+// Cor litúrgica do dia (Rito Romano, calendário do Brasil), calculada pela data. corLiturgica("aaaa-mm-dd") -> {cor, tempo}
+// cor: roxo | rosa | branco | verde | vermelho. Considera os tempos litúrgicos e as principais solenidades e festas;
+// não considera as memórias dos santos nos dias de semana.
+function corLiturgica(iso) {
+  var DIA = 86400000;
+  function d(a, m, dd) { return Date.UTC(a, m - 1, dd); }
+  function dow(t) { return new Date(t).getUTCDay(); }
+  function pascoa(a) {
+    var A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25),
+      G = Math.floor((B - F + 1) / 3), H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4,
+      L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451),
+      mes = Math.floor((H + L - 7 * M + 114) / 31), dia = ((H + L - 7 * M + 114) % 31) + 1;
+    return d(a, mes, dia);
+  }
+  function advento1(a) { var n = d(a, 12, 25), w = dow(n); return n - (w === 0 ? 7 : w) * DIA - 21 * DIA; }
+  function epifania(a) { var t = d(a, 1, 2); while (dow(t) !== 0) t += DIA; return t; } // domingo entre 2 e 8/1
+  function batismo(a) { var e = epifania(a), dia = new Date(e).getUTCDate(); return dia >= 7 ? e + DIA : e + 7 * DIA; }
+
+  var p = String(iso).split('-').map(Number), ano = p[0], t = d(ano, p[1], p[2]), md = p[1] * 100 + p[2];
+  var P = pascoa(ano), adv = advento1(ano);
+  var R = function (cor, tempo) { return {cor: cor, tempo: tempo}; };
+
+  // Natal (25/12 até o Batismo do Senhor)
+  if (t >= d(ano, 12, 25)) return R('branco', 'Tempo do Natal');
+  if (t <= batismo(ano)) {
+    if (md === 101) return R('branco', 'Santa Maria, Mãe de Deus');
+    if (t === epifania(ano)) return R('branco', 'Epifania do Senhor');
+    if (t === batismo(ano)) return R('branco', 'Batismo do Senhor');
+    return R('branco', 'Tempo do Natal');
+  }
+  // Advento
+  if (t >= adv) {
+    if (md === 1208) return R('branco', 'Imaculada Conceição');
+    if (t === adv + 14 * DIA) return R('rosa', '3º Domingo do Advento');
+    return R('roxo', 'Tempo do Advento');
+  }
+  // Quaresma, Semana Santa e Páscoa
+  var cinzas = P - 46 * DIA;
+  if (t >= cinzas && t < P) {
+    if (t === P - 7 * DIA) return R('vermelho', 'Domingo de Ramos');
+    if (t === P - 2 * DIA) return R('vermelho', 'Sexta-feira da Paixão');
+    if (t === P - 3 * DIA) return R('branco', 'Quinta-feira Santa');
+    if (t === P - DIA) return R('branco', 'Vigília Pascal');
+    if (t === P - 21 * DIA) return R('rosa', '4º Domingo da Quaresma');
+    if (md === 319) return R('branco', 'São José');
+    if (md === 325) return R('branco', 'Anunciação do Senhor');
+    return R('roxo', t >= P - 7 * DIA ? 'Semana Santa' : 'Tempo da Quaresma');
+  }
+  if (t >= P && t < P + 49 * DIA) {
+    if (t === P + 42 * DIA) return R('branco', 'Ascensão do Senhor');
+    return R('branco', 'Tempo Pascal');
+  }
+  if (t === P + 49 * DIA) return R('vermelho', 'Pentecostes');
+  if (t === P + 56 * DIA) return R('branco', 'Santíssima Trindade');
+  if (t === P + 60 * DIA) return R('branco', 'Corpus Christi');
+  if (t === P + 68 * DIA) return R('branco', 'Sagrado Coração de Jesus');
+  // Cristo Rei: domingo antes do Advento
+  if (t === adv - 7 * DIA) return R('branco', 'Nosso Senhor Jesus Cristo, Rei do Universo');
+  // Festas fixas do Tempo Comum
+  var fixas = {202: ['branco', 'Apresentação do Senhor'], 319: ['branco', 'São José'], 325: ['branco', 'Anunciação do Senhor'],
+    624: ['branco', 'Nascimento de São João Batista'], 629: ['vermelho', 'São Pedro e São Paulo'], 806: ['branco', 'Transfiguração do Senhor'],
+    815: ['branco', 'Assunção de Nossa Senhora'], 914: ['vermelho', 'Exaltação da Santa Cruz'], 1012: ['branco', 'Nossa Senhora Aparecida'],
+    1101: ['branco', 'Todos os Santos'], 1102: ['roxo', 'Fiéis Defuntos'], 1109: ['branco', 'Dedicação da Basílica do Latrão'],
+    1208: ['branco', 'Imaculada Conceição']};
+  if (fixas[md]) return R(fixas[md][0], fixas[md][1]);
+  return R('verde', 'Tempo Comum');
+}
+(function(){
+  var NOMECOR = {roxo:"roxo", rosa:"rosa", branco:"branco", verde:"verde", vermelho:"vermelho"};
+  try {
+    var iso = new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date());
+    var r = corLiturgica(iso), b = document.body, t = document.getElementById("litTxt"), md = String(iso).slice(5,10);
+    b.setAttribute("data-cor", r.cor); t.textContent = r.tempo + " · " + NOMECOR[r.cor];
+    if(md === "12-24"){ b.setAttribute("data-natal", "noite"); t.textContent = "Noite de Natal · Vigília do Natal do Senhor"; }
+    else if(md === "12-25"){ b.setAttribute("data-natal", "dia"); t.textContent = "Natal do Senhor · branco"; }
+  } catch(e){}
+})();
+</script>
 <script>
 (function(){
   var API = "https://script.google.com/macros/s/AKfycbz9L4erd4o3XiTjHKJYb526eOdGZloD5iIXPAwnMcGDt6m9NlZSosLZGWNx1aYp648Y/exec";
@@ -295,10 +391,14 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ msg(m, r.erro); return; }
       try { if($("lembrar").checked) localStorage.setItem("senhaCateq", s); else localStorage.removeItem("senhaCateq"); } catch(e){}
-      ultimo = r; mostra(r); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
+      ultimo = r; mostra(r); vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
     }, function(){ bt.disabled = false; bt.textContent = "Entrar"; falha(m)(); });
   }
   $("fEnt").addEventListener("submit", function(ev){ ev.preventDefault(); entrar(); });
+  function vista(id){ ["cardIni","cardPed","cardCoord"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
+  $("aPed").addEventListener("click", function(){ vista("cardPed"); });
+  $("aCoord").addEventListener("click", function(){ vista("cardCoord"); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-volta]"), function(b){ b.addEventListener("click", function(){ vista("cardIni"); }); });
   function mostra(r){
     $("mTit").textContent = "Olá, " + r.nome;
     $("mSub").textContent = r.modo === "paroco" ? "Modo pároco" : (r.turma + (r.modo === "coord" ? " · Coordenação" : ""));
@@ -325,7 +425,7 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
       }
       L.appendChild(c);
     });
-    var co = r.modo === "coord" || r.modo === "paroco"; $("cardCoord").classList.toggle("hide", !co);
+    var co = r.modo === "coord" || r.modo === "paroco"; $("aCoord").classList.toggle("hide", !co);
     if(co){
       $("coordInfo").textContent = r.modo === "paroco" ? "Catequese e Perseverança" : r.pastoral;
       var tc = $("tCat"); tc.innerHTML = "";
