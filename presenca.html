@@ -176,6 +176,17 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .kfoto .bt{display:flex;gap:6px;margin-top:6px}
 .kfoto .bt button{width:auto;margin:0;padding:6px 12px;font-size:14px}
 #kAssPrev{max-width:240px;max-height:80px;display:block;margin:8px 0;background:#fff;border:1px dashed var(--line);border-radius:8px}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;margin:10px 0}
+.dpin{background:none;border:0;padding:4px 2px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.dpin svg{width:72px;height:72px;display:block;margin:0 auto 4px}
+.dpin b{display:block;font-size:12.5px;line-height:1.2}
+.dpin small{display:block;font-size:11px;color:#7a6a58;margin-top:2px}
+.dpin.nao svg{filter:grayscale(1);opacity:.35}
+.dpin.nao b{color:#8a7f72;font-weight:600}
+.dpin.sel{outline:2px solid var(--ouro,#c9a227);border-radius:12px}
+.dexp{background:#fbf6ea;border:1px solid #e6d9bd;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
+.dexp b{display:block;margin-bottom:4px}
+.dres{display:flex;gap:10px;margin:8px 0}.dres div{flex:1;background:#fbf6ea;border-radius:10px;padding:8px;text-align:center}.dres b{display:block;font-size:22px;color:#6b1d2a}.dres span{font-size:12px;color:#6b5a48}
 </style>
 </head>
 <body>
@@ -247,6 +258,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="sec" type="button" id="irHist">Histórico de Missas e funções</button>
       <button class="sec" type="button" id="mAus">Aviso de ausência</button>
       <button class="sec hide" type="button" id="mCart">Minha carteirinha</button>
+      <button class="sec hide" type="button" id="mDist">Meus distintivos</button>
       <button class="sec" type="button" id="mAtu">Atualizar cadastro</button>
       <button class="sec hide" type="button" id="mPainel">Painel da Missa agora (coordenação)</button>
       <div class="msg" id="msgMenu" role="alert"></div>
@@ -305,6 +317,16 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div class="msg" id="msgCart" role="alert"></div>
       <button class="main" type="button" id="cartEnviar">Enviar a foto</button>
       <button class="sec" type="button" id="cartVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardDist">
+      <h2 id="distTit">Meus distintivos</h2>
+      <div class="dres"><div><b id="distGanhos">0</b><span>distintivos</span></div><div><b id="distTotal">0</b><span>celebrações servidas</span></div></div>
+      <div class="priv" style="margin-top:0">Toque num distintivo para ver o que ele significa. Os apagados ainda estão por conquistar.</div>
+      <div id="distExp" class="dexp hide"></div>
+      <div class="dgrid" id="distGrade"></div>
+      <div class="msg" id="msgDist" role="alert"></div>
+      <button class="sec" type="button" id="distVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardVerEsc">
@@ -815,6 +837,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("mPainel").classList.toggle("hide", !r.temCoord);
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("mCart").classList.toggle("hide", r.servindo === "mesc" && !(r.servirOpcoes || []).some(function(o){ return o.id !== "mesc"; }));
+      var coro = ["cerimoniarios","tarcisinhos","teresinhas"];
+      $("mDist").classList.toggle("hide", !(coro.indexOf(r.servindo) >= 0 || (r.servirOpcoes || []).some(function(o){ return coro.indexOf(o.id) >= 0; })));
       var pend = r.pendencias || [], pl = $("menuPendLista"); pl.innerHTML = "";
       pend.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; pl.appendChild(li); });
       $("menuPend").classList.toggle("hide", !pend.length);
@@ -1466,6 +1490,55 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     d.appendChild(s); d.appendChild(el("div", "cr", "Servir ao altar é servir ao Senhor com alegria."));
     return d;
   }
+  // ---- distintivos ----
+  var PIN = {natal:["#1b2a55","star"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],adoracao:["#a8781c","sol"],
+    padroeiro:["#5a3b22","lirio"],viasacra:["#6d2c7a","cruz"],semanasanta:["#7a1f2b","vela"],triduo:["#9b1c2c","cruz"],semanacompleta:["#c0392b","coroa"],
+    corpus:["#b03a2e","sol"],advento:["#5b2a86","vela"],primeiro:["#2e7d4f","star"],fidelidade:["#2a6f6a","star"],segunda:["#3f5f2a","calice"],
+    m10:["#3b6d8f","num","10"],m25:["#2f5d7c","num","25"],m50:["#24496a","num","50"],m100:["#1a3654","num","100"],
+    a1:["#7a5c2e","num","1"],a5:["#6a4c22","num","5"],a10:["#5a3c16","num","10"],turiferario:["#4a4a4a","turibulo"],
+    espbatismo:["#1f5f8b","gota"],espadoracao:["#8a6214","sol"],espcomunhao:["#9a6e1f","calice"]};
+  function pinSvg(id, mensal){
+    var p = PIN[id] || ["#555","star"], c = p[0], ic = p[1], w = "#fff", g = "";
+    var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
+    if(ic==="star") g = star(50,51,24,w);
+    else if(ic==="num") g = '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="'+(p[2].length>2?24:32)+'" fill="'+w+'">'+p[2]+'</text>';
+    else if(ic==="calice") g = '<path d="M34 36 H66 A16 16 0 0 1 34 36 Z" fill="'+w+'"/><rect x="47.5" y="50" width="5" height="16" fill="'+w+'"/><ellipse cx="50" cy="68" rx="12" ry="3.5" fill="'+w+'"/><circle cx="50" cy="29" r="6" fill="'+w+'"/>';
+    else if(ic==="gota") g = '<path d="M50 26 C50 26 34 46 34 56 A16 16 0 0 0 66 56 C66 46 50 26 50 26 Z" fill="'+w+'"/>';
+    else if(ic==="sol"){ for(var i=0;i<16;i++){ var a=i*22.5*Math.PI/180; g += '<line x1="50" y1="48" x2="'+(50+23*Math.cos(a)).toFixed(1)+'" y2="'+(48+23*Math.sin(a)).toFixed(1)+'" stroke="'+w+'" stroke-width="2.4"/>'; } g += '<circle cx="50" cy="48" r="9" fill="'+w+'"/><rect x="48" y="58" width="4" height="13" fill="'+w+'"/><ellipse cx="50" cy="72" rx="9" ry="3" fill="'+w+'"/>'; }
+    else if(ic==="lirio") g = '<ellipse cx="43" cy="40" rx="6" ry="10" fill="'+w+'"/><ellipse cx="57" cy="40" rx="6" ry="10" fill="'+w+'"/><ellipse cx="50" cy="36" rx="6" ry="11" fill="'+w+'"/><rect x="48.5" y="46" width="3" height="26" fill="'+w+'"/>';
+    else if(ic==="cruz") g = '<rect x="46" y="26" width="8" height="48" fill="'+w+'"/><rect x="35" y="36" width="30" height="8" fill="'+w+'"/>';
+    else if(ic==="vela") g = '<rect x="45" y="42" width="10" height="30" fill="'+w+'"/><ellipse cx="50" cy="34" rx="4" ry="7" fill="#f2b632"/>';
+    else if(ic==="coroa") g = '<path d="M32 62 V40 L41 50 L50 34 L59 50 L68 40 V62 Z" fill="'+w+'"/><rect x="32" y="64" width="36" height="5" fill="'+w+'"/>';
+    else if(ic==="turibulo") g = '<line x1="50" y1="24" x2="50" y2="40" stroke="'+w+'" stroke-width="2"/><path d="M42 42 L50 34 L58 42 Z" fill="'+w+'"/><circle cx="50" cy="52" r="11" fill="'+w+'"/><path d="M40 70 q3 -6 6 0 M47 70 q3 -6 6 0 M54 70 q3 -6 6 0" stroke="'+w+'" stroke-width="1.8" fill="none"/>';
+    var extra = mensal ? star(80,20,10,"#c9a227") + star(80,20,6,"#fff") : "";
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="44" fill="#d8ccb6"/><circle cx="50" cy="50" r="44" fill="#c9a227"/><circle cx="50" cy="50" r="38" fill="'+c+'"/><circle cx="50" cy="50" r="33" fill="none" stroke="#f3e7c2" stroke-width="1.5"/>'+g+extra+'</svg>';
+  }
+  function mostraDist(r){
+    $("distTit").textContent = "Distintivos de " + r.nome; $("distGanhos").textContent = r.ganhos; $("distTotal").textContent = r.total;
+    var gr = $("distGrade"), ex = $("distExp"); gr.innerHTML = ""; ex.classList.add("hide");
+    var lista = r.distintivos.slice().sort(function(a,b){ return (b.ganho?1:0) - (a.ganho?1:0); });
+    lista.forEach(function(d){
+      var b = el("button", "dpin" + (d.ganho ? "" : " nao")); b.type = "button";
+      b.innerHTML = pinSvg(d.id, d.mensal); b.appendChild(el("b", "", d.nome));
+      b.appendChild(el("small", "", d.ganho ? (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando) : "ainda não"));
+      b.addEventListener("click", function(){
+        [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
+        ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic));
+        var q = d.ganho ? (d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : "Conquistado em " + d.quando + ".") : "Ainda não conquistado.";
+        ex.appendChild(el("div", "priv", q)); ex.classList.remove("hide"); if(ex.scrollIntoView) ex.scrollIntoView({block:"nearest"});
+      });
+      gr.appendChild(b);
+    });
+  }
+  $("mDist").addEventListener("click", function(){
+    var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    post({acao:"historico", ver:"distintivos", senha: $("senha").value.trim()}).then(function(r){
+      bt.disabled = false; bt.textContent = t;
+      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir os distintivos."); return; }
+      mostraDist(r); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("distVoltar").addEventListener("click", function(){ $("cardDist").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   function mostraCartoes(r){
     var l = $("cartLista"); l.innerHTML = ""; r.cartoes.forEach(function(c){ l.appendChild(desenhaCartao(c)); });
     var fs = r.cartoes[0].fotoSituacao, info = {"Aprovada":"Sua foto está aprovada. Se quiser trocar, envie outra.","Aguardando":"Sua foto foi enviada e aguarda a aprovação da coordenação.","Recusada":"A coordenação pediu outra foto. Envie uma nova.","Trocada":"Sua foto foi enviada e aguarda a aprovação da coordenação."}[fs] || "Envie uma foto para a sua carteirinha. Ela aparece depois que a coordenação aprovar.";
