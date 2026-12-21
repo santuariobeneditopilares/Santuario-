@@ -505,7 +505,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var API = "https://script.google.com/macros/s/AKfycbz9L4erd4o3XiTjHKJYb526eOdGZloD5iIXPAwnMcGDt6m9NlZSosLZGWNx1aYp648Y/exec";
   // Todos os grupos da Liturgia; só os de GRUPOS_LIGADOS aparecem (os outros ficam desligados até o pároco pedir).
   var TODOS_GRUPOS = [{id:"cerimoniarios",nome:"Cerimoniários"},{id:"tarcisinhos",nome:"Coroinhas Tarcisinhos"},{id:"teresinhas",nome:"Coroinhas Teresinhas"},{id:"sacristao",nome:"Sacristão"},{id:"mesc",nome:"MESC"},{id:"acolhida",nome:"Ministério do Acolhimento"},{id:"leitores",nome:"Leitores"},{id:"musica",nome:"Música"}];
-  var GRUPOS_LIGADOS = ["cerimoniarios","tarcisinhos","teresinhas","sacristao","acolhida"];
+  var GRUPOS_LIGADOS = ["cerimoniarios","tarcisinhos","teresinhas","mesc","sacristao","acolhida"];
   var GRUPOS = TODOS_GRUPOS.filter(function(g){ return GRUPOS_LIGADOS.indexOf(g.id) >= 0; });
   var COM_VESTE = ["cerimoniarios","tarcisinhos","teresinhas"];
   var SEM_FUNCAO = ["MESC","Sacristão","Ministério do Acolhimento","Leitores","Música"];
