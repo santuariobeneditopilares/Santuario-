@@ -87,6 +87,8 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .esc .fixa{font:600 15px var(--label);color:var(--red)}
 .esc select{min-height:46px;font-size:15px;padding:8px 10px}
 .hide{display:none!important}
+#cardAgora.hide + #kPainel.emb{display:none!important}
+#kPainel.emb{margin-top:6px}
 .kmodo{font:500 12px var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
 .kmissa{font:600 16px/1.3 var(--label);margin:20px 0 4px;color:var(--red)}
 .kmissa small{font-weight:400;color:var(--muted)}
@@ -704,6 +706,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
       estado.entrada = r; var semEscolha = estado.semEscolha; estado.semEscolha = false;
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
+      if(r.coordenacao && r.modo === "Modo pároco"){ entraParoco(r, senha); return; }
       if(r.coordenacao || (r.temCoord && !semEscolha)){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
@@ -844,7 +847,22 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = "Confirmar a presença"; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("agFunc").addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = "agora"; limpa($("msgAgora")); $("cardAgora").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
-  $("agSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  // Modo pároco num login só: o painel da Missa e, logo abaixo, a área da coordenação, com a mesma senha.
+  var kCasa = {pai: $("kPainel").parentNode, depois: $("kPainel").nextSibling};
+  function entraParoco(r, senha){
+    $("fPres").classList.add("hide"); $("cardModo").classList.add("hide"); $("cardMenu").classList.add("hide");
+    $("agComum").classList.add("hide"); $("agCoord").classList.add("hide");
+    desenhaAgora(r); $("cardAgora").classList.remove("hide");
+    var kp = $("kPainel"); $("cardAgora").parentNode.insertBefore(kp, $("cardAgora").nextSibling); kp.classList.add("emb");
+    coord.senha = senha; coord.cadastros = null; coord.dados = null; $("kSenha").value = senha;
+    kEntrar("").then(function(){ window.scrollTo(0,0); });
+  }
+  function saiParoco(){
+    var kp = $("kPainel"); if(!kp.classList.contains("emb")) return;
+    kp.classList.remove("emb"); kp.classList.add("hide"); kCasa.pai.insertBefore(kp, kCasa.depois);
+    coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("agCoord").classList.remove("hide");
+  }
+  $("agSair").addEventListener("click", function(){ saiParoco(); $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("agCoord").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("fPres").classList.remove("hide"); $("kSenha").value = $("senha").value.trim(); abreCoord(); $("fCoord").dispatchEvent(new Event("submit", {cancelable: true})); });
   // ---- histórico ----
   function abreHist(){
@@ -1415,7 +1433,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("kData").addEventListener("change", function(){ if(/^\d{4}-\d{2}-\d{2}$/.test(this.value)) kEntrar(this.value); });
   $("kAnt").addEventListener("click", function(){ kEntrar(isoMais(coord.dados.data, -1)); });
   $("kProx").addEventListener("click", function(){ kEntrar(isoMais(coord.dados.data, 1)); });
-  $("kSair").addEventListener("click", function(){ coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("kBusca").value = ""; aba("pres"); kTela("fCoord"); });
+  $("kSair").addEventListener("click", function(){ if($("kPainel").classList.contains("emb")){ $("agSair").click(); return; } coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("kBusca").value = ""; aba("pres"); kTela("fCoord"); });
   // pedido de acesso
   var pg = $("pGrupo"); GRUPOS.forEach(function(g){ var o = document.createElement("option"); o.value = g.id; o.textContent = g.nome; pg.appendChild(o); });
   mascara($("pTel"));
