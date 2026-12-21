@@ -217,6 +217,7 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
   <div class="k">Catequistas</div>
   <h1>Catequese e Perseverança</h1>
   <p>Presença nos encontros e formações e aprovação dos catequizandos que servem no altar</p>
+  <div class="lit" id="lit"><i></i><span id="litTxt"></span></div>
 </div></header>
 
 <main class="wrap">
@@ -279,6 +280,85 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
     </div>
   </section>
 </main>
+<script>
+// Cor litúrgica do dia (Rito Romano, calendário do Brasil), calculada pela data. corLiturgica("aaaa-mm-dd") -> {cor, tempo}
+// cor: roxo | rosa | branco | verde | vermelho. Considera os tempos litúrgicos e as principais solenidades e festas;
+// não considera as memórias dos santos nos dias de semana.
+function corLiturgica(iso) {
+  var DIA = 86400000;
+  function d(a, m, dd) { return Date.UTC(a, m - 1, dd); }
+  function dow(t) { return new Date(t).getUTCDay(); }
+  function pascoa(a) {
+    var A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25),
+      G = Math.floor((B - F + 1) / 3), H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4,
+      L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451),
+      mes = Math.floor((H + L - 7 * M + 114) / 31), dia = ((H + L - 7 * M + 114) % 31) + 1;
+    return d(a, mes, dia);
+  }
+  function advento1(a) { var n = d(a, 12, 25), w = dow(n); return n - (w === 0 ? 7 : w) * DIA - 21 * DIA; }
+  function epifania(a) { var t = d(a, 1, 2); while (dow(t) !== 0) t += DIA; return t; } // domingo entre 2 e 8/1
+  function batismo(a) { var e = epifania(a), dia = new Date(e).getUTCDate(); return dia >= 7 ? e + DIA : e + 7 * DIA; }
+
+  var p = String(iso).split('-').map(Number), ano = p[0], t = d(ano, p[1], p[2]), md = p[1] * 100 + p[2];
+  var P = pascoa(ano), adv = advento1(ano);
+  var R = function (cor, tempo) { return {cor: cor, tempo: tempo}; };
+
+  // Natal (25/12 até o Batismo do Senhor)
+  if (t >= d(ano, 12, 25)) return R('branco', 'Tempo do Natal');
+  if (t <= batismo(ano)) {
+    if (md === 101) return R('branco', 'Santa Maria, Mãe de Deus');
+    if (t === epifania(ano)) return R('branco', 'Epifania do Senhor');
+    if (t === batismo(ano)) return R('branco', 'Batismo do Senhor');
+    return R('branco', 'Tempo do Natal');
+  }
+  // Advento
+  if (t >= adv) {
+    if (md === 1208) return R('branco', 'Imaculada Conceição');
+    if (t === adv + 14 * DIA) return R('rosa', '3º Domingo do Advento');
+    return R('roxo', 'Tempo do Advento');
+  }
+  // Quaresma, Semana Santa e Páscoa
+  var cinzas = P - 46 * DIA;
+  if (t >= cinzas && t < P) {
+    if (t === P - 7 * DIA) return R('vermelho', 'Domingo de Ramos');
+    if (t === P - 2 * DIA) return R('vermelho', 'Sexta-feira da Paixão');
+    if (t === P - 3 * DIA) return R('branco', 'Quinta-feira Santa');
+    if (t === P - DIA) return R('branco', 'Vigília Pascal');
+    if (t === P - 21 * DIA) return R('rosa', '4º Domingo da Quaresma');
+    if (md === 319) return R('branco', 'São José');
+    if (md === 325) return R('branco', 'Anunciação do Senhor');
+    return R('roxo', t >= P - 7 * DIA ? 'Semana Santa' : 'Tempo da Quaresma');
+  }
+  if (t >= P && t < P + 49 * DIA) {
+    if (t === P + 42 * DIA) return R('branco', 'Ascensão do Senhor');
+    return R('branco', 'Tempo Pascal');
+  }
+  if (t === P + 49 * DIA) return R('vermelho', 'Pentecostes');
+  if (t === P + 56 * DIA) return R('branco', 'Santíssima Trindade');
+  if (t === P + 60 * DIA) return R('branco', 'Corpus Christi');
+  if (t === P + 68 * DIA) return R('branco', 'Sagrado Coração de Jesus');
+  // Cristo Rei: domingo antes do Advento
+  if (t === adv - 7 * DIA) return R('branco', 'Nosso Senhor Jesus Cristo, Rei do Universo');
+  // Festas fixas do Tempo Comum
+  var fixas = {202: ['branco', 'Apresentação do Senhor'], 319: ['branco', 'São José'], 325: ['branco', 'Anunciação do Senhor'],
+    624: ['branco', 'Nascimento de São João Batista'], 629: ['vermelho', 'São Pedro e São Paulo'], 806: ['branco', 'Transfiguração do Senhor'],
+    815: ['branco', 'Assunção de Nossa Senhora'], 914: ['vermelho', 'Exaltação da Santa Cruz'], 1012: ['branco', 'Nossa Senhora Aparecida'],
+    1101: ['branco', 'Todos os Santos'], 1102: ['roxo', 'Fiéis Defuntos'], 1109: ['branco', 'Dedicação da Basílica do Latrão'],
+    1208: ['branco', 'Imaculada Conceição']};
+  if (fixas[md]) return R(fixas[md][0], fixas[md][1]);
+  return R('verde', 'Tempo Comum');
+}
+(function(){
+  var NOMECOR = {roxo:"roxo", rosa:"rosa", branco:"branco", verde:"verde", vermelho:"vermelho"};
+  try {
+    var iso = new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date());
+    var r = corLiturgica(iso), b = document.body, t = document.getElementById("litTxt"), md = String(iso).slice(5,10);
+    b.setAttribute("data-cor", r.cor); t.textContent = r.tempo + " · " + NOMECOR[r.cor];
+    if(md === "12-24"){ b.setAttribute("data-natal", "noite"); t.textContent = "Noite de Natal · Vigília do Natal do Senhor"; }
+    else if(md === "12-25"){ b.setAttribute("data-natal", "dia"); t.textContent = "Natal do Senhor · branco"; }
+  } catch(e){}
+})();
+</script>
 <script>
 (function(){
   var API = "https://script.google.com/macros/s/AKfycbz9L4erd4o3XiTjHKJYb526eOdGZloD5iIXPAwnMcGDt6m9NlZSosLZGWNx1aYp648Y/exec";
