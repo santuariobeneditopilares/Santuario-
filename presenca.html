@@ -155,6 +155,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <h2 id="menuTit">Olá</h2>
       <div class="priv" style="margin-top:0" id="menuGrupo"></div>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="menuMissa"></span><small id="menuSub"></small></div></div>
+      <div class="priv hide" id="menuPrio" style="margin-top:10px"></div>
       <div class="mfunc hide" id="menuFuncBox"><span>Sua função nesta Missa</span><b id="menuFunc"></b><button class="link" type="button" id="menuAtualizar">Atualizar</button></div>
       <button class="main" type="button" id="mPres">Marcar presença</button>
       <button class="sec" type="button" id="mEsc">Ver escala</button>
@@ -213,6 +214,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
     <div class="card hide" id="cardEscala">
       <h2>Distribuir as funções</h2>
       <div class="priv" style="margin-top:0" id="escSub"></div>
+      <div class="mfunc hide" id="escPrio" style="text-align:left"></div>
       <div class="esc" id="escLista"></div>
       <div class="msg" id="msgEsc" role="alert"></div>
       <button class="main" type="button" id="escSalvar">Salvar funções</button>
@@ -554,6 +556,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("menuMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
       $("menuSub").textContent = r.ja ? "Presença já marcada · " + r.local : r.local;
+      var ehCoroinha = /Tarcisinhos|Teresinhas/.test(r.grupo);
+      $("menuPrio").classList.toggle("hide", !(r.prioridade && (ehCoroinha || r.cerimoniario)));
+      $("menuPrio").textContent = r.prioridade ? ("Escala prioritária desta Missa: " + r.prioridade + (ehCoroinha ? (r.grupo === r.prioridade ? ". O seu grupo tem prioridade nas funções." : ". O seu grupo completa as funções que sobrarem.") : ".")) : "";
       var temFunc = r.ja && !r.fora && r.grupo !== "MESC";
       $("menuFuncBox").classList.toggle("hide", !temFunc);
       $("menuFunc").textContent = r.funcao || "Aguardando o cerimoniário 02 distribuir";
@@ -629,6 +634,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return post({acao:"escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}).then(function(r){
       if(!r.ok){ $("escLista").textContent = ""; erro(m, r.erro || "Não foi possível abrir a lista."); return; }
       esc = r; $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
+      post({acao:"historico", ver:"prioridade", local: estado.local}).then(function(q){
+        var bx = $("escPrio"); bx.classList.toggle("hide", !(q.ok && q.prioridade));
+        if(q.ok && q.prioridade) bx.textContent = "Escala prioritária: " + q.prioridade + ". Distribua as funções primeiro para eles; se sobrar função, o outro grupo completa.";
+      }).catch(function(){});
       desenhaEscala();
     }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
   }
@@ -866,7 +875,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = $("msgEscM"); limpa(m); $("eInfo").textContent = "Carregando as Missas do mês…"; $("eLista").innerHTML = ""; $("eSalvar").classList.add("hide");
     post({acao:"escalaMes", senha: coord.senha, grupo: $("eGrupo").value, mes: $("eMes").value, local: $("eLocal").value}).then(function(r){
       if(!r.ok){ $("eInfo").textContent = ""; erro(m, r.erro || "Não foi possível abrir a escala."); return; }
-      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}, porFuncao: !!r.porFuncao, sempre: r.sempre || [], solene: r.solene || [], gruposNaveta: r.gruposNaveta || []};
+      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}, porFuncao: !!r.porFuncao, sempre: r.sempre || [], solene: r.solene || [], prio: r.prio || "", gruposPrio: r.gruposPrio || [], semCadastro: r.semCadastro || []};
       desenhaEscalaMes(r);
     }).catch(function(){ $("eInfo").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
   }
@@ -892,17 +901,19 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     $("eSalvar").classList.toggle("hide", !escM.missas.length);
   }
-  // Cerimoniários: 01 e 02 em toda Missa; Turíbulo e Naveta (grupo) nos domingos e solenidades
+  // Cerimoniários: 01 e 02 em toda Missa; Turíbulo nos domingos e solenidades; escala prioritária (grupo) nas de 9h e 11h
   function missaPorFuncao(ms){
     var d = document.createElement("div"); d.className = "emissa";
     var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
     var sm = document.createElement("small"); sm.textContent = ms.titulo + (ms.solene ? " · domingo/solenidade" : ""); t.appendChild(sm); d.appendChild(t);
+    var funcs = escM.sempre.concat(ms.solene ? escM.solene : [], ms.prioritaria && escM.prio ? [escM.prio] : []);
     var item = escM.escala[ms.id] = (escM.escala[ms.id] && !Array.isArray(escM.escala[ms.id])) ? escM.escala[ms.id] : {};
-    escM.sempre.concat(ms.solene ? escM.solene : []).forEach(function(f){
-      var lb = document.createElement("label"); lb.textContent = f === "Naveta" ? "Naveta (grupo de coroinhas)" : f; lb.style.marginTop = "8px";
+    funcs.forEach(function(f){
+      var ehPrio = f === escM.prio;
+      var lb = document.createElement("label"); lb.textContent = ehPrio ? "Escala prioritária (grupo de coroinhas)" : f; lb.style.marginTop = "8px";
       var sel = document.createElement("select"); sel.dataset.funcao = f;
       var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Ninguém escalado"; sel.appendChild(o0);
-      (f === "Naveta" ? escM.gruposNaveta : escM.pessoas).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
+      (ehPrio ? escM.gruposPrio : escM.pessoas).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n + (escM.semCadastro.indexOf(n) >= 0 ? " (sem cadastro)" : ""); sel.appendChild(o); });
       sel.value = item[f] || "";
       sel.addEventListener("change", function(){ if(sel.value) item[f] = sel.value; else delete item[f]; });
       d.appendChild(lb); d.appendChild(sel);
