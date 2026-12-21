@@ -828,7 +828,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bt.disabled = false; bt.textContent = "Fazer cadastro";
       if(!r.ok){ erro(m, r.erro || "Não foi possível cadastrar."); return; }
       $("okCadNome").textContent = "Cadastro feito, " + r.nome + "!";
-      $("okCadGrupo").textContent = r.grupo + (r.coordenadora ? " · Você já tem acesso de coordenadora do Sacristão." : "");
+      $("okCadGrupo").textContent = r.grupo + (r.coordenadora ? " · Você já tem o acesso de coordenação deste grupo." : "");
       $("fCad").classList.add("hide"); $("okCad").classList.remove("hide"); window.scrollTo(0,0);
       estado.novaSenha = s1;
     }).catch(function(){ bt.disabled = false; bt.textContent = "Fazer cadastro"; erro(m, "Sem conexão. Tente de novo."); });
