@@ -20,10 +20,19 @@ body[data-cor=roxo]{--red:#5b2a86;--red2:#7a3fae;--dark:#351650;--h1:#7a3fae;--h
 body[data-cor=rosa]{--red:#a8406a;--red2:#cf7499;--dark:#6f2442;--h1:#d488a7;--h2:#b2507a;--h3:#7c2847}
 body[data-cor=verde]{--red:#1f6b3a;--red2:#2f8a4f;--dark:#0f3d20;--h1:#2f8a4f;--h2:#1f6b3a;--h3:#0f3d20}
 body[data-cor=branco]{--red:#94701d;--red2:#b98f2e;--dark:#5f460f;--h1:#fffdf6;--h2:#f7eed6;--h3:#ead7a8;--ht:#3a2a10;--hs:#5d4a25;--hk:#8a6a1c}
+body[data-natal=noite]{--red:#b8862b;--red2:#d4a640;--dark:#0b1a3a;--h1:#22407e;--h2:#132a5c;--h3:#060f26;--ht:#fff6dc;--hs:#e9dcb8;--hk:#f1cf6b}
+body[data-natal=dia]{--red:#a3121e;--red2:#c8202c;--dark:#6e0c14;--h1:#fffdf6;--h2:#f6e7c1;--h3:#e3c272;--ht:#3a2410;--hs:#5d4325;--hk:#a3121e}
 header{background:radial-gradient(120% 140% at 80% 0%,var(--h1) 0%,var(--h2) 45%,var(--h3) 100%);color:var(--ht);border-bottom:4px solid var(--gold);padding:20px 0 26px;position:relative;overflow:hidden}
 .lit{display:inline-flex;align-items:center;gap:8px;margin-top:12px;position:relative;font:500 13px var(--label);color:var(--ht);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px}
 body[data-cor=branco] .lit{background:rgba(255,255,255,.7);border-color:#d9c38b}
 .lit i{width:10px;height:10px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+body[data-natal=dia] .lit{background:rgba(255,255,255,.75);border-color:#d9c38b}
+body[data-natal=noite] header:after{opacity:.5;background-size:34px 34px}
+.natal{border:2px solid var(--gold);background:linear-gradient(180deg,#fffaf0,#fff)}
+body[data-natal=noite] .natal{background:linear-gradient(180deg,#0f2148,#1c3570);color:#fff6dc;border-color:#d4a640}
+body[data-natal=noite] .natal h2{color:#f1cf6b}
+.natal .tx{font:20px/1.5 var(--display);margin:6px 0 4px}
+.natal small{font:500 13px var(--label);opacity:.8}
 header:after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#ecd28a 1.2px,transparent 1.6px);background-size:46px 46px;opacity:.16;pointer-events:none}
 .brand{display:flex;align-items:center;gap:10px;font:600 19px var(--display);color:var(--ht);position:relative}
 .brand img{width:40px;height:52px;object-fit:contain}
@@ -165,6 +174,12 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irCad">Primeira vez? Faça o seu cadastro</button></div>
       <button class="sec" type="button" id="irCoord2" style="margin-top:10px">Coordenação: entrar aqui</button>
     </form>
+
+    <div class="card natal hide" id="cardNatal">
+      <h2 id="natalTit">Feliz Natal</h2>
+      <div class="tx" id="natalTx"></div>
+      <small>Santuário Arquidiocesano de São Benedito</small>
+    </div>
 
     <div class="card hide" id="cardAvisos">
       <h2>Avisos para você</h2>
@@ -545,7 +560,23 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
 
   // ---- cor litúrgica do dia (calculada pela data) ----
   var NOMECOR = {roxo:"roxo", rosa:"rosa", branco:"branco", verde:"verde", vermelho:"vermelho"};
-  function aplicaCor(iso){ try { var r = corLiturgica(iso); document.body.setAttribute("data-cor", r.cor); $("litTxt").textContent = r.tempo + " · " + NOMECOR[r.cor]; } catch(e){} }
+  function aplicaCor(iso){ try { var r = corLiturgica(iso); document.body.setAttribute("data-cor", r.cor); $("litTxt").textContent = r.tempo + " · " + NOMECOR[r.cor];
+    var md = String(iso).slice(5,10), b = document.body;
+    if(md === "12-24"){ b.setAttribute("data-natal", "noite"); $("litTxt").textContent = "Noite de Natal · Vigília do Natal do Senhor"; }
+    else if(md === "12-25"){ b.setAttribute("data-natal", "dia"); $("litTxt").textContent = "Natal do Senhor · branco"; }
+    else b.removeAttribute("data-natal");
+  } catch(e){} }
+  // Mensagens de Natal: uma para cada pessoa (24/12 Noite de Natal, 25/12 Dia de Natal)
+  var NATAL = {noite: ["{n}, nesta Noite Santa o Menino Deus vem morar entre nós. Que o seu serviço no altar seja a manjedoura onde Ele é acolhido.", "Feliz Natal, {n}! Como os pastores, você corre para perto do Senhor. Obrigado por servir nesta noite de luz.", "{n}, a estrela de Belém brilha sobre o altar hoje. Que ela guie cada passo seu no serviço.", "Nesta noite, {n}, o céu canta glória e a terra recebe a paz. Que essa paz fique na sua casa.", "{n}, Deus se fez pequeno para estar perto de nós. Que você também seja sinal da Sua ternura.", "Os anjos anunciam uma grande alegria, {n}. Que ela encha o seu coração nesta Missa da Noite de Natal.", "{n}, Maria e José acolheram Jesus com amor. Que o seu serviço seja acolhida para quem chega à igreja hoje.", "Feliz e santo Natal, {n}! Cada vela acesa nesta noite lembra que a Luz venceu as trevas.", "{n}, obrigado por deixar a sua noite de festa mais perto do altar. Jesus nasce para você também.", "Nesta noite abençoada, {n}, que o Menino Jesus guarde você e todos os que você ama.", "{n}, o Verbo se fez carne e habitou entre nós. Que essa Palavra encha o seu coração de esperança.", "Glória a Deus nas alturas, {n}! Que o seu gesto no altar seja parte desse louvor.", "{n}, em Belém não havia lugar na hospedaria. Que no seu coração sempre haja lugar para Jesus.", "Feliz Natal, {n}! Servir nesta noite é estar ao lado da manjedoura com os pastores e os anjos.", "{n}, o Salvador nasceu! Que a alegria desta notícia acompanhe você pelo ano inteiro.", "Nesta Noite Santa, {n}, o Santuário agradece o seu sim. Deus abençoe a sua família.", "{n}, a luz que brilhou em Belém é a mesma que ilumina o altar hoje. Leve essa luz para casa.", "Que o Deus Menino sorria para você nesta noite, {n}, e renove a sua fé e a sua alegria.", "{n}, como a estrela que guiou os magos, que o seu exemplo leve outros para perto de Jesus.", "Feliz Natal, {n}! A humildade da manjedoura ensina que servir é o maior presente.", "{n}, o silêncio desta noite guarda um mistério de amor. Que você o viva de coração aberto.", "Paz na terra a quem Deus ama, {n}. E Ele ama você. Santo Natal!", "{n}, obrigado por servir na noite em que o céu se abriu para nós. Que Deus recompense o seu carinho.", "Nesta noite, {n}, Deus entrega o Seu Filho ao mundo. Que você O receba com toda a alegria."], dia: ["Feliz Natal, {n}! Hoje celebramos que Deus está conosco. Que este dia seja cheio de luz.", "{n}, o Menino nasceu e a alegria chegou. Obrigado por servir no altar neste dia de festa.", "Feliz Natal, {n}! Que a paz do Presépio fique na sua casa hoje e sempre.", "{n}, o Emanuel está no meio de nós. Que você O encontre em cada gesto de cuidado neste dia.", "Neste Natal do Senhor, {n}, que o seu coração seja simples e feliz como o dos pastores.", "{n}, a Luz do mundo nasceu. Que ela brilhe nos seus olhos e nas suas palavras.", "Feliz Natal, {n}! Servir hoje é levar ao altar a alegria de toda a comunidade.", "{n}, Jesus veio para todos. Que neste dia você seja sinal do Seu amor para quem está perto.", "Que o Menino Deus abençoe a sua família neste Natal, {n}, e encha a sua mesa de partilha.", "{n}, hoje o céu e a terra se encontram. Obrigado por estar no altar neste dia santo.", "Feliz Natal, {n}! Que a esperança que nasceu em Belém acompanhe você por todo o ano novo.", "{n}, como Maria guardava tudo no coração, guarde hoje a alegria deste Natal.", "Neste dia de festa, {n}, o Santuário agradece o seu serviço. Deus seja louvado por você.", "{n}, o maior presente já foi dado: Jesus. Que você O receba com gratidão neste Natal.", "Feliz Natal, {n}! Que o seu serviço seja um canto de glória ao Deus que se fez Menino.", "{n}, Deus escolheu nascer pequeno. Que você descubra a grandeza de servir com humildade.", "Que a ternura do Presépio toque o seu coração hoje, {n}. Santo e feliz Natal!", "{n}, a palavra de hoje é alegria. Que ela transborde da Missa para a sua casa.", "Feliz Natal, {n}! Que Jesus, Príncipe da Paz, reine em você e na sua família.", "{n}, obrigado por dar o seu tempo ao Senhor neste dia de festa. Ele nunca se deixa vencer em generosidade.", "Neste Natal, {n}, que a sua fé brilhe como a estrela de Belém.", "{n}, o amor de Deus tem rosto de criança. Que você O veja em cada pessoa que encontrar hoje.", "Feliz Natal, {n}! Que o Menino Jesus renove em você a alegria de servir.", "{n}, hoje é dia de agradecer: Deus está conosco. Que este Natal fique para sempre na sua memória."]};
+  function mostraNatal(nome, chave){
+    var tipo = document.body.getAttribute("data-natal"), c = $("cardNatal");
+    if(!tipo || !nome){ c.classList.add("hide"); return; }
+    var lista = NATAL[tipo], k = String(chave || nome), h = 0;
+    for(var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 2147483647;
+    $("natalTit").textContent = tipo === "noite" ? "Santa Noite de Natal" : "Feliz Natal";
+    $("natalTx").textContent = lista[h % lista.length].split("{n}").join(nome);
+    c.classList.remove("hide");
+  }
   aplicaCor(new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date()));
 
   // ---- celebrações de agora ----
@@ -672,7 +703,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
       estado.entrada = r; var semEscolha = estado.semEscolha; estado.semEscolha = false;
-      if(!semEscolha) mostraAvisos(r.avisos);
+      if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
       if(r.coordenacao || (r.temCoord && !semEscolha)){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
@@ -706,7 +737,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   $("menuAtualizar").addEventListener("click", function(){ estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
   $("mPres").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; enviaPresenca(""); });
-  $("menuSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("menuSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("mEsc").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var b = this; b.disabled = true; b.textContent = "Abrindo…";
     post({acao:"historico", ver:"escala", senha: $("senha").value.trim()}).then(function(r){
@@ -781,7 +812,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("cardModo").classList.add("hide"); $("cardMenu").classList.remove("hide"); abreAgora(this);
   });
   $("modoNao").addEventListener("click", function(){ $("cardModo").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
-  $("modoSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardModo").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("modoSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardModo").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("agComum").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   $("agAtualizar").addEventListener("click", function(){ abreAgora(this); });
   var darLista = null;
@@ -813,7 +844,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = "Confirmar a presença"; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("agFunc").addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = "agora"; limpa($("msgAgora")); $("cardAgora").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
-  $("agSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("agSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("agCoord").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("fPres").classList.remove("hide"); $("kSenha").value = $("senha").value.trim(); abreCoord(); $("fCoord").dispatchEvent(new Event("submit", {cancelable: true})); });
   // ---- histórico ----
   function abreHist(){
