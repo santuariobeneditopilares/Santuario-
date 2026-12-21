@@ -252,6 +252,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div class="priv hide" id="menuPrio" style="margin-top:10px"></div>
       <div class="mfunc hide" id="menuFuncBox"><span>Sua função nesta Missa</span><b id="menuFunc"></b><button class="link" type="button" id="menuAtualizar">Atualizar</button></div>
       <div class="priv hide" id="menuServir" style="margin-top:10px"></div>
+      <div class="priv hide" id="menuCateq" style="margin-top:10px"></div>
       <div class="aviso hide" id="menuPend"><div class="de">Complete o seu cadastro</div><ul id="menuPendLista" style="margin:6px 0 0;padding-left:18px"></ul><button class="main" type="button" id="menuPendBt">Atualizar cadastro</button></div>
       <button class="main" type="button" id="mPres">Marcar presença</button>
       <button class="sec" type="button" id="mEsc">Ver escala</button>
@@ -839,6 +840,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("mCart").classList.toggle("hide", r.servindo === "mesc" && !(r.servirOpcoes || []).some(function(o){ return o.id !== "mesc"; }));
       var coro = ["cerimoniarios","tarcisinhos","teresinhas"];
       $("mDist").classList.toggle("hide", !(coro.indexOf(r.servindo) >= 0 || (r.servirOpcoes || []).some(function(o){ return coro.indexOf(o.id) >= 0; })));
+      var cq = r.cateq, mc = $("menuCateq");
+      if(cq && cq.catequista){
+        var txt = {aprovado: "✓ Aprovação do catequista válida até " + cq.ate + ".", vencida: "A aprovação do catequista venceu em " + cq.ate + ". Peça ao seu catequista (" + cq.catequista + ") para aprovar de novo na página da Catequese.",
+          recusado: "O catequista (" + cq.catequista + ") ainda não aprovou a sua participação. Converse com ele ou com a coordenação.", aguardando: "Aguardando a aprovação do seu catequista (" + cq.catequista + "). Ela vale por 6 meses."}[cq.estado] || "";
+        mc.textContent = txt; mc.classList.toggle("hide", !txt);
+      } else mc.classList.add("hide");
       var pend = r.pendencias || [], pl = $("menuPendLista"); pl.innerHTML = "";
       pend.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; pl.appendChild(li); });
       $("menuPend").classList.toggle("hide", !pend.length);
@@ -1491,14 +1498,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return d;
   }
   // ---- distintivos ----
-  var PIN = {natal:["#1b2a55","star"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],adoracao:["#a8781c","sol"],
+  var PIN = {natal:["#1b2a55","star"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],casamento:["#b5476b","coroa"],destaque:["#c08a12","star"],adoracao:["#a8781c","sol"],
     padroeiro:["#5a3b22","lirio"],viasacra:["#6d2c7a","cruz"],semanasanta:["#7a1f2b","vela"],triduo:["#9b1c2c","cruz"],semanacompleta:["#c0392b","coroa"],
     corpus:["#b03a2e","sol"],advento:["#5b2a86","vela"],primeiro:["#2e7d4f","star"],fidelidade:["#2a6f6a","star"],segunda:["#3f5f2a","calice"],
     m10:["#3b6d8f","num","10"],m25:["#2f5d7c","num","25"],m50:["#24496a","num","50"],m100:["#1a3654","num","100"],
-    a1:["#7a5c2e","num","1"],a5:["#6a4c22","num","5"],a10:["#5a3c16","num","10"],turiferario:["#4a4a4a","turibulo"],
-    espbatismo:["#1f5f8b","gota"],espadoracao:["#8a6214","sol"],espcomunhao:["#9a6e1f","calice"]};
-  function pinSvg(id, mensal){
-    var p = PIN[id] || ["#555","star"], c = p[0], ic = p[1], w = "#fff", g = "";
+    a1:["#7a5c2e","num","1"],a5:["#6a4c22","num","5"],a10:["#5a3c16","num","10"],turiferario:["#4a4a4a","turibulo"],naveta:["#6b5a2a","calice"],capelas:["#2c6e49","cruz"],cap_aparecida:["#1d4f91","lirio"],cap_sagrado:["#a32638","coroa"],cap_guarabu:["#6b3f8f","cruz"],cap_cardim:["#3f6f2a","cruz"],cap_santana:["#8a5a1c","lirio"],
+    espbatismo:["#1f5f8b","gota"],espadoracao:["#8a6214","sol"],espcomunhao:["#9a6e1f","calice"],recorde:["#a3285e","num","+"]};
+  function pinSvg(id, mensal, num){
+    var p = (PIN[id] || ["#555","star"]).slice(), c = p[0], ic = p[1], w = "#fff", g = ""; if(num) p[2] = String(num);
     var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
     if(ic==="star") g = star(50,51,24,w);
     else if(ic==="num") g = '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="'+(p[2].length>2?24:32)+'" fill="'+w+'">'+p[2]+'</text>';
@@ -1519,12 +1526,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var lista = r.distintivos.slice().sort(function(a,b){ return (b.ganho?1:0) - (a.ganho?1:0); });
     lista.forEach(function(d){
       var b = el("button", "dpin" + (d.ganho ? "" : " nao")); b.type = "button";
-      b.innerHTML = pinSvg(d.id, d.mensal); b.appendChild(el("b", "", d.nome));
-      b.appendChild(el("small", "", d.ganho ? (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando) : "ainda não"));
+      var rec = d.id === "recorde";
+      b.innerHTML = pinSvg(d.id, d.mensal, rec && d.recorde >= 2 ? d.recorde : 0); b.appendChild(el("b", "", d.nome));
+      if(d.capela) b.appendChild(el("small", "", d.ganho ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") : (d.meuRecorde ? "você: " + d.meuRecorde + (d.meuRecorde > 1 ? " vezes" : " vez") : "ainda não")));
+      else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando) : "ainda não"));
       b.addEventListener("click", function(){
         [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
         ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic));
-        var q = d.ganho ? (d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : "Conquistado em " + d.quando + ".") : "Ainda não conquistado.";
+        var q = d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : "Ninguém serviu nesta capela ainda. ") + (d.ganho ? "O pin é seu!" : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? "O recorde é seu!" : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? (d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : "Conquistado em " + d.quando + ".") : "Ainda não conquistado.";
         ex.appendChild(el("div", "priv", q)); ex.classList.remove("hide"); if(ex.scrollIntoView) ex.scrollIntoView({block:"nearest"});
       });
       gr.appendChild(b);
