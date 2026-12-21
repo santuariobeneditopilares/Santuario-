@@ -54,7 +54,7 @@ h2{font:700 28px/1.1 var(--display);margin:0 0 6px}
 .st small{display:block;font-weight:400;color:var(--muted);margin-top:2px;font-size:14px}
 label{display:block;font:500 14px var(--label);color:var(--ink);margin:14px 0 6px}
 label .opt{font-weight:400;color:var(--muted)}
-input[type=text],input[type=tel],input[type=password],input[type=date],select{width:100%;font:18px var(--body);padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffdfa;color:var(--ink);min-height:50px}
+input[type=text],input[type=tel],input[type=password],input[type=date],input[type=time],select{width:100%;font:18px var(--body);padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffdfa;color:var(--ink);min-height:50px}
 select{font:16px var(--label)}
 textarea{width:100%;font:17px/1.4 var(--body);padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffdfa;color:var(--ink);resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #f3e6c2}
@@ -222,8 +222,8 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
 
   <form class="card hide" id="fCad" autocomplete="off" novalidate>
     <h2>Cadastro do catequista</h2>
-    <label for="cNome">Nome completo</label><input id="cNome" maxlength="80" autocomplete="name">
-    <label for="cTel">Celular com DDD</label><input id="cTel" inputmode="tel" maxlength="20" autocomplete="tel">
+    <label for="cNome">Nome completo</label><input type="text" id="cNome" maxlength="80" autocomplete="name">
+    <label for="cTel">Celular com DDD</label><input type="tel" id="cTel" inputmode="tel" maxlength="20" autocomplete="tel">
     <label for="cPast">Pastoral</label>
     <select id="cPast"><option value="">Escolha</option><option>Catequese</option><option>Perseverança</option></select>
     <label for="cDia">Dia do seu encontro</label>
