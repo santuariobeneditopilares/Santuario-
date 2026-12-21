@@ -149,6 +149,33 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .kdata{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;margin-top:14px}
 .kdata button{margin:0;padding:0;width:auto;min-height:50px;font-size:22px}
 footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0 30px}
+.cartao{border:3px solid var(--gold);border-radius:16px;overflow:hidden;background:#fbf6ea;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.cartao .ct{background:#6b1d2a;color:#fbe9c8;display:flex;gap:12px;align-items:center;padding:12px 14px}
+.cartao .ct img{width:52px;height:52px;object-fit:contain}
+.cartao .ct b{display:block;font:700 12px/1.25 var(--label);letter-spacing:.02em;text-transform:uppercase}
+.cartao .ct small{display:block;font:12px var(--label);opacity:.85}
+.cartao .ct i{display:block;font:700 16px/1.2 var(--display);font-style:normal;margin-top:3px;color:#fff}
+.cartao .cb{display:flex;gap:14px;padding:14px;border-top:3px solid var(--gold)}
+.cartao .cf{width:96px;flex:0 0 96px;height:120px;border:2px solid var(--gold);border-radius:8px;background:#eadcc0 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;font:11px var(--label);color:#6d5450;text-align:center}
+.cartao .cl{font:700 10px var(--label);letter-spacing:.06em;color:#6d5450;text-transform:uppercase;margin-top:4px}
+.cartao .cv{font:700 18px/1.2 var(--display);color:#2a1714}
+.cartao .cg{display:flex;gap:16px;flex-wrap:wrap}
+.cartao .sel{display:inline-block;margin-top:8px;border:1.5px solid #2f7a3b;color:#2f7a3b;background:#e8f3e8;border-radius:999px;padding:2px 12px;font:700 13px var(--label)}
+.cartao .sel.venc{border-color:#a3121e;color:#a3121e;background:#fbeaea}
+.cartao .num{font:12px var(--label);color:#6d5450;margin-left:8px}
+.cartao .cs{display:flex;gap:12px;padding:6px 14px 10px}
+.cartao .cs>div{flex:1;text-align:center}
+.cartao .cs .ass{height:46px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1.5px solid #2a1714}
+.cartao .cs .ass img{max-height:52px;max-width:100%;margin-bottom:-10px}
+.cartao .cs .ass span{font:italic 13px var(--display);color:#b9a98c}
+.cartao .cs b{display:block;font:700 13px var(--display);margin-top:4px}
+.cartao .cs small{display:block;font:11px var(--label);color:#6d5450}
+.cartao .cr{border-top:1.5px solid var(--gold);margin:0 14px;padding:8px 0 12px;text-align:center;font:15px var(--display);color:#6b1d2a}
+.kfoto{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.kfoto img{width:72px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.kfoto .bt{display:flex;gap:6px;margin-top:6px}
+.kfoto .bt button{width:auto;margin:0;padding:6px 12px;font-size:14px}
+#kAssPrev{max-width:240px;max-height:80px;display:block;margin:8px 0;background:#fff;border:1px dashed var(--line);border-radius:8px}
 </style>
 </head>
 <body>
@@ -219,6 +246,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="sec" type="button" id="mEsc">Ver escala</button>
       <button class="sec" type="button" id="irHist">Histórico de Missas e funções</button>
       <button class="sec" type="button" id="mAus">Aviso de ausência</button>
+      <button class="sec hide" type="button" id="mCart">Minha carteirinha</button>
       <button class="sec" type="button" id="mAtu">Atualizar cadastro</button>
       <button class="sec hide" type="button" id="mPainel">Painel da Missa agora (coordenação)</button>
       <div class="msg" id="msgMenu" role="alert"></div>
@@ -265,6 +293,18 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <button class="main" type="button" id="ausOk">Enviar o aviso</button>
       <div id="ausBox" class="hide"><div class="kmissa">Seus avisos</div><div id="ausLista"></div></div>
       <button class="sec" type="button" id="ausVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardCart">
+      <h2>Minha carteirinha</h2>
+      <div id="cartLista"></div>
+      <div class="kmissa">Foto da carteirinha</div>
+      <div class="priv" id="cartFotoInfo"></div>
+      <label for="cartFoto">Escolha uma foto de rosto, de frente e com fundo claro</label>
+      <input type="file" id="cartFoto" accept="image/*">
+      <div class="msg" id="msgCart" role="alert"></div>
+      <button class="main" type="button" id="cartEnviar">Enviar a foto</button>
+      <button class="sec" type="button" id="cartVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardVerEsc">
@@ -431,7 +471,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div class="kmodo" id="kModo"></div>
       <h2 id="kNome" style="margin-top:4px"></h2>
       <div class="priv" style="margin-top:0" id="kGrupos"></div>
-      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button></div>
+      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button></div>
       <div class="msg" id="msgPainel" role="alert"></div>
       <div id="kBoxPres">
         <div class="kdata"><button class="sec" type="button" id="kAnt" aria-label="Dia anterior">‹</button><input type="date" id="kData" aria-label="Dia"><button class="sec" type="button" id="kProx" aria-label="Dia seguinte">›</button></div>
@@ -453,6 +493,19 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
         <button class="sec" type="button" id="pnVer">Ver o painel do mês</button>
         <div id="pnRes"></div>
         <div class="msg" id="msgPn" role="alert"></div>
+      </div>
+      <div id="kBoxCart" class="hide">
+        <div class="kmissa">Fotos para aprovar</div>
+        <div id="kFotos"></div>
+        <div class="kmissa">Renovações</div>
+        <div class="priv" style="margin-top:0">Carteirinhas vencidas ou que vencem nos próximos 30 dias. Coroinhas Tarcisinhos e Teresinhas não renovam: valem até a solenidade depois dos 15 anos ou até a Crisma.</div>
+        <div id="kRenov"></div>
+        <div class="kmissa">Sua assinatura na carteirinha</div>
+        <div class="priv" style="margin-top:0">Assine numa folha branca com caneta azul ou preta e tire uma foto de perto. O fundo branco some sozinho.</div>
+        <img id="kAssPrev" class="hide" alt="Sua assinatura">
+        <input type="file" id="kAssFile" accept="image/*">
+        <button class="sec" type="button" id="kAssOk">Salvar a assinatura</button>
+        <div class="msg" id="msgCartK" role="alert"></div>
       </div>
       <div id="kBoxCad" class="hide">
         <input type="text" id="kBusca" placeholder="Procurar pelo nome" autocomplete="off" style="margin-top:14px">
@@ -761,6 +814,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       }
       $("mPainel").classList.toggle("hide", !r.temCoord);
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
+      $("mCart").classList.toggle("hide", r.servindo === "mesc" && !(r.servirOpcoes || []).some(function(o){ return o.id !== "mesc"; }));
       var pend = r.pendencias || [], pl = $("menuPendLista"); pl.innerHTML = "";
       pend.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; pl.appendChild(li); });
       $("menuPend").classList.toggle("hide", !pend.length);
@@ -1366,7 +1420,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
   }
   function aba(qual){
-    $("tPres").setAttribute("aria-selected", qual === "pres" ? "true" : "false"); $("tCad").setAttribute("aria-selected", qual === "cad" ? "true" : "false"); $("tEsc").setAttribute("aria-selected", qual === "esc" ? "true" : "false"); $("tPainel").setAttribute("aria-selected", qual === "painel" ? "true" : "false"); $("kBoxPainel").classList.toggle("hide", qual !== "painel");
+    $("tPres").setAttribute("aria-selected", qual === "pres" ? "true" : "false"); $("tCad").setAttribute("aria-selected", qual === "cad" ? "true" : "false"); $("tEsc").setAttribute("aria-selected", qual === "esc" ? "true" : "false"); $("tPainel").setAttribute("aria-selected", qual === "painel" ? "true" : "false"); $("kBoxPainel").classList.toggle("hide", qual !== "painel"); $("tCart").setAttribute("aria-selected", qual === "cart" ? "true" : "false"); $("kBoxCart").classList.toggle("hide", qual !== "cart"); if(qual === "cart") carregaCart();
     $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
     if(qual === "esc") prepEscala();
     if(qual === "painel") prepPainel();
@@ -1376,6 +1430,93 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("tCad").addEventListener("click", function(){ aba("cad"); });
   $("tEsc").addEventListener("click", function(){ aba("esc"); });
   $("tPainel").addEventListener("click", function(){ aba("painel"); });
+  $("tCart").addEventListener("click", function(){ aba("cart"); });
+  // ---- carteirinha ----
+  function lerImagem(file){ return new Promise(function(ok, falha){ var fr = new FileReader(); fr.onload = function(){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = falha; im.src = fr.result; }; fr.onerror = falha; fr.readAsDataURL(file); }); }
+  function fotoJpeg(im){
+    var W = 240, H = 300, c = document.createElement("canvas"); c.width = W; c.height = H; var g = c.getContext("2d");
+    var r = Math.max(W / im.width, H / im.height), w = im.width * r, h = im.height * r; g.fillStyle = "#fff"; g.fillRect(0,0,W,H); g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    var q = 0.85, d = c.toDataURL("image/jpeg", q); while(d.length > 45000 && q > 0.3){ q -= 0.1; d = c.toDataURL("image/jpeg", q); } return d;
+  }
+  function assinaturaPng(im){
+    var W = Math.min(420, im.width), H = Math.round(im.height * W / im.width), c = document.createElement("canvas"); c.width = W; c.height = H; var g = c.getContext("2d"); g.drawImage(im, 0, 0, W, H);
+    var px = g.getImageData(0, 0, W, H), d = px.data, x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for(var i = 0; i < d.length; i += 4){ var lum = (d[i] + d[i+1] + d[i+2]) / 3, a = lum > 170 ? 0 : Math.min(255, Math.round((170 - lum) * 3)); d[i+3] = a; if(a > 40){ var p = i / 4, x = p % W, y = (p - x) / W; if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; } }
+    g.putImageData(px, 0, 0); if(x1 <= x0) return "";
+    var m = 6, cw = x1 - x0 + 2 * m, ch = y1 - y0 + 2 * m, c2 = document.createElement("canvas"); c2.width = cw; c2.height = ch; c2.getContext("2d").drawImage(c, x0 - m, y0 - m, cw, ch, 0, 0, cw, ch);
+    var out = c2.toDataURL("image/png"), s = 1; while(out.length > 45000 && s > 0.3){ s -= 0.15; var c3 = document.createElement("canvas"); c3.width = Math.round(cw * s); c3.height = Math.round(ch * s); c3.getContext("2d").drawImage(c2, 0, 0, c3.width, c3.height); out = c3.toDataURL("image/png"); }
+    return out;
+  }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+  function desenhaCartao(c){
+    var d = el("div", "cartao"), t = el("div", "ct"), br = document.querySelector(".brand img"), bi = el("img"); bi.src = br ? br.src : ""; bi.alt = "Brasão";
+    var tt = el("div"); tt.appendChild(el("b", "", "Santuário Arquidiocesano de São Benedito")); tt.appendChild(el("small", "", "Pilares · Rio de Janeiro")); tt.appendChild(el("i", "", "Carteirinha dos Servos do Altar"));
+    t.appendChild(bi); t.appendChild(tt); d.appendChild(t);
+    var b = el("div", "cb"), f = el("div", "cf"); if(c.foto) f.style.backgroundImage = "url(" + c.foto + ")"; else f.textContent = c.fotoSituacao === "Aguardando" ? "foto em análise" : "sem foto";
+    var dd = el("div"); dd.style.minWidth = "0";
+    dd.appendChild(el("div", "cl", "Nome")); dd.appendChild(el("div", "cv", c.nome));
+    dd.appendChild(el("div", "cl", "Serviço")); dd.appendChild(el("div", "cv", c.servico));
+    var gg = el("div", "cg"), v1 = el("div"), v2 = el("div"); v1.appendChild(el("div", "cl", "Validade")); v1.appendChild(el("div", "cv", c.validade)); gg.appendChild(v1);
+    if(c.servoDesde){ v2.appendChild(el("div", "cl", "Servo desde")); v2.appendChild(el("div", "cv", c.servoDesde)); gg.appendChild(v2); }
+    dd.appendChild(gg);
+    var sl = el("div"); sl.appendChild(el("span", "sel" + (c.situacao === "Vencida" ? " venc" : ""), c.situacao === "Vencida" ? "Vencida" : "✓ Válida")); sl.appendChild(el("span", "num", "Nº " + c.numero)); dd.appendChild(sl);
+    b.appendChild(f); b.appendChild(dd); d.appendChild(b);
+    var s = el("div", "cs");
+    [c.paroco, c.coord].forEach(function(a){ if(!a) return; var x = el("div"), as = el("div", "ass"); if(a.img){ var im = el("img"); im.src = a.img; im.alt = "Assinatura de " + a.nome; as.appendChild(im); } else as.appendChild(el("span", "", "(assinatura)")); x.appendChild(as); x.appendChild(el("b", "", a.nome)); x.appendChild(el("small", "", a.cargo)); s.appendChild(x); });
+    d.appendChild(s); d.appendChild(el("div", "cr", "Servir ao altar é servir ao Senhor com alegria."));
+    return d;
+  }
+  function mostraCartoes(r){
+    var l = $("cartLista"); l.innerHTML = ""; r.cartoes.forEach(function(c){ l.appendChild(desenhaCartao(c)); });
+    var fs = r.cartoes[0].fotoSituacao, info = {"Aprovada":"Sua foto está aprovada. Se quiser trocar, envie outra.","Aguardando":"Sua foto foi enviada e aguarda a aprovação da coordenação.","Recusada":"A coordenação pediu outra foto. Envie uma nova.","Trocada":"Sua foto foi enviada e aguarda a aprovação da coordenação."}[fs] || "Envie uma foto para a sua carteirinha. Ela aparece depois que a coordenação aprovar.";
+    $("cartFotoInfo").textContent = info;
+  }
+  $("mCart").addEventListener("click", function(){
+    var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    post({acao:"carteirinha", senha: $("senha").value.trim()}).then(function(r){
+      bt.disabled = false; bt.textContent = t;
+      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a carteirinha."); return; }
+      limpa($("msgCart")); $("cartFoto").value = ""; mostraCartoes(r);
+      $("cardMenu").classList.add("hide"); $("cardCart").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("cartEnviar").addEventListener("click", function(){
+    var m = $("msgCart"), f = $("cartFoto").files[0], bt = this; limpa(m);
+    if(!f){ erro(m, "Escolha a foto primeiro."); return; }
+    bt.disabled = true; bt.textContent = "Enviando…";
+    lerImagem(f).then(function(im){ return post({acao:"enviarFoto", senha: $("senha").value.trim(), foto: fotoJpeg(im)}); }).then(function(r){
+      if(!r.ok){ bt.disabled = false; bt.textContent = "Enviar a foto"; erro(m, r.erro || "Não foi possível enviar a foto."); return; }
+      return post({acao:"carteirinha", senha: $("senha").value.trim()}).then(function(r2){ bt.disabled = false; bt.textContent = "Enviar a foto"; $("cartFoto").value = ""; if(r2.ok) mostraCartoes(r2); m.textContent = "Foto enviada. Ela aparece na carteirinha depois que a coordenação aprovar."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; });
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Enviar a foto"; erro(m, "Não foi possível ler a foto. Tente outra."); });
+  });
+  $("cartVoltar").addEventListener("click", function(){ $("cardCart").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  function desenhaCartK(r){
+    var fb = $("kFotos"); fb.innerHTML = "";
+    if(!r.fotos.length) fb.appendChild(el("div", "priv", "Nenhuma foto aguardando."));
+    r.fotos.forEach(function(x){ var row = el("div", "kfoto"), im = el("img"); im.src = x.img; im.alt = "Foto de " + x.nome; var tx = el("div"); tx.appendChild(el("b", "", x.nome)); tx.appendChild(el("div", "priv", x.grupos + " · enviada " + x.quando.slice(8,10) + "/" + x.quando.slice(5,7)));
+      var bts = el("div", "bt"), a = el("button", "main", "Aprovar"), n = el("button", "sec", "Pedir outra"); a.type = n.type = "button";
+      a.addEventListener("click", function(){ cartK({ver:"cartDecidir", linha: x.linha, aprovar: true}, a); }); n.addEventListener("click", function(){ cartK({ver:"cartDecidir", linha: x.linha, aprovar: false}, n); });
+      bts.appendChild(a); bts.appendChild(n); tx.appendChild(bts); row.appendChild(im); row.appendChild(tx); fb.appendChild(row); });
+    var rb = $("kRenov"); rb.innerHTML = "";
+    if(!r.renovacoes.length) rb.appendChild(el("div", "priv", "Nenhuma carteirinha para renovar agora."));
+    r.renovacoes.forEach(function(x){ var row = el("div", "kfoto"), tx = el("div"); tx.style.flex = "1"; tx.appendChild(el("b", "", x.nome)); tx.appendChild(el("div", "priv", x.grupoNome + " · " + (x.vencida ? "venceu em " : "vence em ") + x.validade));
+      var bt = el("button", "main", "Renovar por 1 ano"); bt.type = "button"; bt.style.width = "auto"; bt.addEventListener("click", function(){ cartK({ver:"cartRenovar", codigo: x.codigo, grupo: x.grupo}, bt); });
+      row.appendChild(tx); row.appendChild(bt); rb.appendChild(row); });
+    var pv = $("kAssPrev"); if(r.assinatura){ pv.src = r.assinatura; pv.classList.remove("hide"); } else pv.classList.add("hide");
+  }
+  function cartK(extra, bt){
+    var m = $("msgCartK"); limpa(m); if(bt){ bt.disabled = true; }
+    var q = {acao:"coordEntrar", senha: coord.senha}; for(var k in extra) q[k] = extra[k];
+    return post(q).then(function(r){ if(bt) bt.disabled = false; if(!r.ok){ erro(m, r.erro || "Não foi possível concluir."); return; } desenhaCartK(r); return r; }).catch(function(){ if(bt) bt.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function carregaCart(){ $("kFotos").textContent = "Carregando…"; $("kRenov").textContent = ""; cartK({ver:"cartLista"}); }
+  $("kAssOk").addEventListener("click", function(){
+    var m = $("msgCartK"), f = $("kAssFile").files[0], bt = this; limpa(m);
+    if(!f){ erro(m, "Escolha a foto da assinatura primeiro."); return; }
+    lerImagem(f).then(function(im){ var png = assinaturaPng(im); if(!png){ erro(m, "Não achei a assinatura na foto. Tente uma foto mais de perto."); return; }
+      return cartK({ver:"cartAssinatura", img: png}, bt).then(function(r){ if(r && r.ok){ $("kAssFile").value = ""; m.textContent = "Assinatura salva. Ela já aparece nas carteirinhas."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; } }); })
+    .catch(function(){ erro(m, "Não foi possível ler a foto. Tente outra."); });
+  });
   // ---- painel do mês ----
   function prepPainel(){
     var r = coord.dados; if(!r) return;
