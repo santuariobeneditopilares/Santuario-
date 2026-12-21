@@ -305,7 +305,7 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
     $("boxEnc").classList.toggle("hide", r.modo === "paroco");
     var e = r.encontro; $("encSt").className = "st" + (e ? " on" : "");
     $("encTit").textContent = e ? e.titulo : "Nenhum encontro ou formação agora";
-    $("encSub").textContent = e ? e.dia + ", " + e.data + " às " + e.hora + (e.local ? " · " + e.local : "") : "A presença abre 1 hora antes do início, pela agenda do Santuário.";
+    $("encSub").textContent = e ? e.dia + ", " + e.data + " às " + e.hora + (e.local ? " · " + e.local : "") : "Vale para encontros, formações, Reunião mensal e Terço dos Catequistas. A presença abre 1 hora antes do início, pela agenda do Santuário, e pede a localização do celular.";
     $("btPres").disabled = !e; msg($("msgPres"), "");
     $("pedInfo").textContent = r.modo === "paroco" ? "Todos os coroinhas que estão na Catequese ou na Perseverança. A aprovação vale por 6 meses." :
       r.modo === "coord" ? "Coroinhas da " + r.pastoral + ". Você responde pelos que indicaram você e, como coordenação, pode responder pelos demais." : "Coroinhas que indicaram você como catequista. A aprovação vale por 6 meses.";
@@ -345,14 +345,36 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
       post({ver:"entrar", senha:$("senha").value.trim()}).then(function(x){ if(x.ok){ ultimo = x; mostra(x); msg(m, d === "aprovar" ? p.nome + " aprovado até " + r.ate + "." : "Resposta registrada para " + p.nome + ".", true); } });
     }, function(){ b.disabled = false; falha(m)(); });
   }
-  $("btPres").addEventListener("click", function(){
-    var m = $("msgPres"), b = this; b.disabled = true; b.textContent = "Marcando…";
-    post({ver:"presenca", senha:$("senha").value.trim(), confirmar:1}).then(function(r){
+  var geoAtual = null;
+  function pegaLocal(){
+    return new Promise(function(res){
+      if(!navigator.geolocation){ res({erro:"Este celular não mostra a localização. Peça à coordenação para registrar a sua presença."}); return; }
+      navigator.geolocation.getCurrentPosition(function(p){
+        geoAtual = {lat: p.coords.latitude, lng: p.coords.longitude, prec: p.coords.accuracy, t: Date.now()}; res(geoAtual);
+      }, function(e){
+        res({erro: e && e.code === 1 ? "O celular não deixou ver a sua localização. Para marcar presença, toque em Permitir quando ele perguntar. Se ele não perguntar mais, libere a localização deste site nas configurações do navegador." : "Não consegui achar a sua localização. Confira se a localização do celular está ligada e tente de novo."});
+      }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+    });
+  }
+  function marcaPres(tentou){
+    var m = $("msgPres"), b = $("btPres"); b.disabled = true; b.textContent = "Marcando…";
+    var g = geoAtual && Date.now() - geoAtual.t < 120000 ? geoAtual : null;
+    post({ver:"presenca", senha:$("senha").value.trim(), confirmar:1, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}).then(function(r){
       b.textContent = "Marcar presença";
+      if(r.precisaLocal && !tentou){
+        b.textContent = "Vendo onde você está…";
+        pegaLocal().then(function(gl){
+          if(gl.erro){ b.disabled = false; b.textContent = "Marcar presença"; msg(m, gl.erro); return; }
+          marcaPres(true);
+        });
+        return;
+      }
+      if(r.longe) geoAtual = null;
       if(!r.ok){ b.disabled = false; msg(m, r.erro); return; }
       msg(m, r.ja ? "Sua presença já estava marcada." : "Presença marcada. Obrigado!", true);
     }, function(){ b.disabled = false; b.textContent = "Marcar presença"; falha(m)(); });
-  });
+  }
+  $("btPres").addEventListener("click", function(){ msg($("msgPres"), ""); marcaPres(false); });
 })();
 </script>
 </body>
