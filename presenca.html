@@ -525,7 +525,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
         <div id="kRenov"></div>
         <div class="kmissa">Sua assinatura na carteirinha</div>
         <div class="priv" style="margin-top:0">Assine numa folha branca com caneta azul ou preta e tire uma foto de perto. O fundo branco some sozinho.</div>
-        <img id="kAssPrev" class="hide" alt="Sua assinatura">
+        <img id="kAssPrev" class="hide" alt="">
         <input type="file" id="kAssFile" accept="image/*">
         <button class="sec" type="button" id="kAssOk">Salvar a assinatura</button>
         <div class="msg" id="msgCartK" role="alert"></div>
@@ -1493,7 +1493,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var sl = el("div"); sl.appendChild(el("span", "sel" + (c.situacao === "Vencida" ? " venc" : ""), c.situacao === "Vencida" ? "Vencida" : "✓ Válida")); sl.appendChild(el("span", "num", "Nº " + c.numero)); dd.appendChild(sl);
     b.appendChild(f); b.appendChild(dd); d.appendChild(b);
     var s = el("div", "cs");
-    [c.paroco, c.coord].forEach(function(a){ if(!a) return; var x = el("div"), as = el("div", "ass"); if(a.img){ var im = el("img"); im.src = a.img; im.alt = "Assinatura de " + a.nome; as.appendChild(im); } else as.appendChild(el("span", "", "(assinatura)")); x.appendChild(as); x.appendChild(el("b", "", a.nome)); x.appendChild(el("small", "", a.cargo)); s.appendChild(x); });
+    [c.paroco, c.coord].forEach(function(a){ if(!a) return; var x = el("div"), as = el("div", "ass"); if(a.img){ var im = el("img"); im.alt = ""; im.onerror = function(){ as.innerHTML = ""; as.appendChild(el("span", "", "(assinatura)")); }; im.src = a.img; as.appendChild(im); } else as.appendChild(el("span", "", "(assinatura)")); x.appendChild(as); x.appendChild(el("b", "", a.nome)); x.appendChild(el("small", "", a.cargo)); s.appendChild(x); });
     d.appendChild(s); d.appendChild(el("div", "cr", "Servir ao altar é servir ao Senhor com alegria."));
     return d;
   }
@@ -1584,7 +1584,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     r.renovacoes.forEach(function(x){ var row = el("div", "kfoto"), tx = el("div"); tx.style.flex = "1"; tx.appendChild(el("b", "", x.nome)); tx.appendChild(el("div", "priv", x.grupoNome + " · " + (x.vencida ? "venceu em " : "vence em ") + x.validade));
       var bt = el("button", "main", "Renovar por 1 ano"); bt.type = "button"; bt.style.width = "auto"; bt.addEventListener("click", function(){ cartK({ver:"cartRenovar", codigo: x.codigo, grupo: x.grupo}, bt); });
       row.appendChild(tx); row.appendChild(bt); rb.appendChild(row); });
-    var pv = $("kAssPrev"); if(r.assinatura){ pv.src = r.assinatura; pv.classList.remove("hide"); } else pv.classList.add("hide");
+    var pv = $("kAssPrev"); pv.onerror = function(){ pv.classList.add("hide"); }; if(r.assinatura){ pv.src = r.assinatura; pv.classList.remove("hide"); } else pv.classList.add("hide");
   }
   function cartK(extra, bt){
     var m = $("msgCartK"); limpa(m); if(bt){ bt.disabled = true; }
