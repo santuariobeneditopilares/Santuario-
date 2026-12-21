@@ -370,12 +370,16 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <input type="text" id="cObsVeste" maxlength="200" placeholder="Ex.: precisa de ajuste na manga">
       </div>
       <div id="boxCrisma" class="hide">
-      <label for="cCrisma">Você está na Crisma ou no ICJA?</label>
-      <select id="cCrisma"><option value="">Escolha</option><option>Não</option><option>Crisma</option><option>ICJA</option></select>
+      <label for="cCrisma">Como crismando, você está na Crisma ou no ICJA?</label>
+      <select id="cCrisma"><option value="">Escolha</option><option>Crisma</option><option>ICJA</option></select>
       </div>
       <div id="boxOutraPast" class="hide">
       <label for="cOutraPast">Sua outra pastoral <span class="opt" id="outraOpt">(obrigatória para os cerimoniários; pode ser fora da Liturgia)</span></label>
       <input type="text" id="cOutraPast" maxlength="80" placeholder="Ex.: Pastoral da Juventude">
+      </div>
+      <div id="boxDesde" class="hide">
+      <label for="cDesde">Servo desde <span class="opt">(o ano em que começou a servir, ou mês e ano; vai na sua carteirinha)</span></label>
+      <input type="text" id="cDesde" maxlength="7" inputmode="numeric" placeholder="Ex.: 2019 ou 03/2019">
       </div>
       <div class="resp hide" id="boxCateq">
         <div class="rk">Catequese</div>
@@ -1091,10 +1095,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     [].forEach.call(document.querySelectorAll("#outros input"), function(c){ if(c.checked && sel.indexOf(c.value) < 0) sel.push(c.value); });
     return sel;
   }
+  function crismando(){ var x = document.querySelector('#sacr input[value="Crismando"]'); return !!(x && x.checked); }
   function ajustaGrupos(){
     var sel = selGrupos(), cor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; }), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; });
-    $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !cor);
+    $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
     $("sacrMatr").classList.toggle("hide", soCor || !sel.length); if(soCor) $("sacrMatr").querySelector("input").checked = false;
+    $("boxDesde").classList.toggle("hide", !sel.some(function(k){ return k !== "mesc"; }));
     var cer = sel.indexOf("cerimoniarios") >= 0;
     $("boxOutraPast").classList.toggle("hide", !cer);
     $("outraOpt").textContent = sel.length > 1 ? "(opcional: você já serve em outro grupo)" : "(obrigatória para os cerimoniários; pode ser fora da Liturgia)";
@@ -1121,13 +1127,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("cNome").value = r.nome; $("cNasc").value = r.nascimento; $("cTel").value = r.telefone;
       $("cResp").value = r.responsavel; $("cVinc").value = r.vinculo; $("cTelResp").value = r.telefoneResponsavel;
       [].forEach.call(document.querySelectorAll("#sacr input"), function(x){ x.checked = r.sacramentos.indexOf(x.value) >= 0; });
-      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma; $("cOutraPast").value = r.outraPastoral;
+      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; $("cDesde").value = r.servoDesde || ""; $("cOutraPast").value = r.outraPastoral;
       $("cEnc").value = r.encontro; $("cDia").value = r.dia; $("cHora").value = r.horario; $("cCateq").value = r.catequista;
       ajustaResp(); renderOutros(); ajustaGrupos();
       $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); mostra("vCadastro");
     }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
   }
   renderOutros(); ajustaGrupos();
+  [].forEach.call(document.querySelectorAll("#sacr input"), function(x){ x.addEventListener("change", ajustaGrupos); });
   $("mAtu").addEventListener("click", abreAtualizar);
   $("menuPendBt").addEventListener("click", abreAtualizar);
   function idade(){ var v = $("cNasc").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null; var h = new Date(), a = h.getFullYear() - Number(v.slice(0,4)); var md = String(h.getMonth()+1).padStart(2,"0") + "-" + String(h.getDate()).padStart(2,"0"); if(md < v.slice(5)) a--; return a; }
@@ -1162,7 +1169,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var semVeste = !temCor;
     if(!semVeste && !$("cVeste").value){ erro(m, "Diga como está a sua veste."); return; }
     if(!semVeste && /outra situação/.test($("cVeste").value) && !$("cObsVeste").value.trim()){ erro(m, "Conte na observação como está a sua veste."); return; }
-    if(temCor && !$("cCrisma").value){ erro(m, "Diga se você está na Crisma ou no ICJA."); return; }
+    if(!$("boxDesde").classList.contains("hide") && !/^((0?[1-9]|1[0-2])\/)?(19|20)\d{2}$/.test($("cDesde").value.trim())){ erro(m, "Diga desde quando você serve: o ano, por exemplo 2019, ou mês e ano, por exemplo 03/2019."); return; }
+    if(temCor && crismando() && !$("cCrisma").value){ erro(m, "Diga se você está na Crisma ou no ICJA."); return; }
     if(sel.indexOf("cerimoniarios") >= 0 && sel.length < 2 && !$("cOutraPast").value.trim()){ erro(m, "Os cerimoniários precisam informar a outra pastoral em que participam."); return; }
     var cateq = sel.some(function(k){ return CATEQ.indexOf(k) >= 0; });
     if(cateq){
@@ -1181,7 +1189,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var atu = estado.atualizando;
     post({acao: atu ? "atualizarCadastro" : "cadastrar", grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: $("cNome").value, nascimento: $("cNasc").value, telefone: $("cTel").value,
       responsavel: $("cResp").value, vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
-      crisma: temCor ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? $("cCateq").value : "",
+      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: $("boxDesde").classList.contains("hide") ? "" : $("cDesde").value, encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? $("cCateq").value : "",
       senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
       bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : "Fazer cadastro";
       if(!r.ok){ erro(m, r.erro || "Não foi possível cadastrar."); return; }
