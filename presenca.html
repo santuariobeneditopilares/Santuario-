@@ -318,7 +318,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 
     <div class="card hide" id="cardOfert">
       <h2>Ofertório</h2>
-      <div class="priv" style="margin-top:0">Pastoral dos Sacristão · registre quem recolheu e quem entregou o ofertório desta Missa.</div>
+      <div class="priv" style="margin-top:0">Pastoral dos Sacristão · registre quem recolheu, quem entregou e quem recebeu o ofertório desta Missa.</div>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="ofMissa"></span><small id="ofLocal"></small></div></div>
       <div id="ofForm">
         <label for="ofRec">Quem recolheu</label>
@@ -327,6 +327,8 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
         <label for="ofEnt">Quem entregou</label>
         <select id="ofEnt"></select>
         <input type="text" id="ofEntOutro" class="hide" maxlength="80" placeholder="Nome e sobrenome" autocomplete="off" style="margin-top:6px">
+        <label for="ofRecebeu">Quem recebeu</label>
+        <input type="text" id="ofRecebeu" maxlength="80" placeholder="Nome de quem recebeu o ofertório" autocomplete="off">
         <div class="priv hide" id="ofQuem"></div>
       </div>
       <div class="msg" id="msgOfert" role="alert"></div>
@@ -1010,7 +1012,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function ofDesenha(r){
     $("ofMissa").textContent = r.fora ? "Agora não há Missa neste horário" : (r.celebracao + " das " + r.hora); $("ofLocal").textContent = r.local || "";
     $("ofForm").classList.toggle("hide", !!r.fora); $("ofSalvar").classList.toggle("hide", !!r.fora);
-    ofOpcoes($("ofRec"), $("ofRecOutro"), r, r.recolheu); ofOpcoes($("ofEnt"), $("ofEntOutro"), r, r.entregou);
+    ofOpcoes($("ofRec"), $("ofRecOutro"), r, r.recolheu); ofOpcoes($("ofEnt"), $("ofEntOutro"), r, r.entregou); $("ofRecebeu").value = r.recebeu || "";
     var q = $("ofQuem"); q.textContent = r.por ? ("Registrado por " + r.por + (r.em ? " às " + r.em.slice(11) : "") + ".") : ""; q.classList.toggle("hide", !r.por);
   }
   function abreOfert(bt, volta){
@@ -1029,11 +1031,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("ofVoltar").addEventListener("click", ofVolta);
   $("ofSalvar").addEventListener("click", function(){
     var m = $("msgOfert"); limpa(m);
-    var rec = ofValor($("ofRec"), $("ofRecOutro")), ent = ofValor($("ofEnt"), $("ofEntOutro"));
+    var rec = ofValor($("ofRec"), $("ofRecOutro")), ent = ofValor($("ofEnt"), $("ofEntOutro")), receb = $("ofRecebeu").value.replace(/\s+/g, " ").trim();
     if(($("ofRec").value === OUTRA_P && rec.split(" ").length < 2) || ($("ofEnt").value === OUTRA_P && ent.split(" ").length < 2)){ erro(m, "Escreva nome e sobrenome da outra pessoa."); return; }
-    if(!rec && !ent){ erro(m, "Escolha quem recolheu ou quem entregou o ofertório."); return; }
+    if(!rec && !ent && !receb){ erro(m, "Informe quem recolheu, quem entregou ou quem recebeu o ofertório."); return; }
     var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
-    post({acao:"ofertorio", ver:"salvar", senha: $("senha").value.trim(), local: estado.local, recolheu: rec, entregou: ent}).then(function(r){
+    post({acao:"ofertorio", ver:"salvar", senha: $("senha").value.trim(), local: estado.local, recolheu: rec, entregou: ent, recebeu: receb}).then(function(r){
       bt.disabled = false; bt.textContent = "Salvar";
       if(!r.ok){ erro(m, ofLigando(r) ? AVISO_OF : (r.erro || "Não foi possível salvar.")); return; }
       ofDesenha(r); m.textContent = "Ofertório registrado."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
@@ -1046,8 +1048,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(r.fora || (r.grupos || []).indexOf("Sacristão") < 0) return;
     post({acao:"ofertorio", senha: $("senha").value.trim(), local: estado.local}).then(function(q){
       if(!q.ok || q.fora) return;
-      var b = $("agOf"); b.innerHTML = ""; linhaOf(b, "Recolheu", q.recolheu); linhaOf(b, "Entregou", q.entregou);
-      $("agOfReg").textContent = (q.recolheu || q.entregou) ? "Corrigir o ofertório" : "Registrar o ofertório";
+      var b = $("agOf"); b.innerHTML = ""; linhaOf(b, "Recolheu", q.recolheu); linhaOf(b, "Entregou", q.entregou); linhaOf(b, "Recebeu", q.recebeu);
+      $("agOfReg").textContent = (q.recolheu || q.entregou) ? "Corrigir o ofertório" : "Registrar o ofertório"; if(q.recebeu) $("agOfReg").textContent = "Corrigir o ofertório";
       bx.classList.remove("hide");
     }).catch(function(){});
   }
@@ -1061,6 +1063,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         var d = document.createElement("div"); d.className = "kof";
         d.appendChild(document.createTextNode("Ofertório · recolheu ")); var b1 = document.createElement("b"); b1.textContent = o.recolheu || "—"; d.appendChild(b1);
         d.appendChild(document.createTextNode(" · entregou ")); var b2 = document.createElement("b"); b2.textContent = o.entregou || "—"; d.appendChild(b2);
+        d.appendChild(document.createTextNode(" · recebeu ")); var b3 = document.createElement("b"); b3.textContent = o.recebeu || "—"; d.appendChild(b3);
         h.parentNode.insertBefore(d, h.nextSibling);
       });
     }).catch(function(){});
