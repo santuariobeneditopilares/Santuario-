@@ -85,6 +85,13 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .kli .tirar{flex:none;font-size:13px;padding:0 0 0 6px}
 .kli small{display:block;color:var(--muted);font-size:13px}
 .kli .fn{font-weight:600;color:var(--ink);text-align:right}
+.aviso{border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin-top:12px;background:#fffaf0;font:15px/1.45 var(--label)}
+.aviso .de{font-weight:700}
+.aviso .de small{display:block;font-weight:400;color:var(--muted)}
+.aviso .tx{white-space:pre-wrap;margin:8px 0 4px;font:16px/1.5 var(--body);color:var(--ink)}
+.aviso button{margin-top:8px;min-height:44px}
+.avchk{display:flex;align-items:center;gap:8px;font:15px/1.4 var(--label);margin:6px 0}
+.avchk input{width:auto;margin:0}
 .kvazio{font:15px/1.45 var(--label);color:var(--muted);margin-top:16px}
 .kped{padding:12px 0;border-bottom:1px solid var(--line);font:15px/1.4 var(--label)}
 .kped small{display:block;color:var(--muted)}
@@ -158,6 +165,13 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irCad">Primeira vez? Faça o seu cadastro</button></div>
       <button class="sec" type="button" id="irCoord2" style="margin-top:10px">Coordenação: entrar aqui</button>
     </form>
+
+    <div class="card hide" id="cardAvisos">
+      <h2>Avisos para você</h2>
+      <div class="priv" style="margin-top:0">O aviso sai daqui quando você toca em "Eu li".</div>
+      <div id="avLista"></div>
+      <div class="msg" id="msgAvisos" role="alert"></div>
+    </div>
 
     <div class="card hide" id="cardModo">
       <h2 id="modoTit">Olá</h2>
@@ -387,6 +401,16 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
         <input type="text" id="kBusca" placeholder="Procurar pelo nome" autocomplete="off" style="margin-top:14px">
         <div class="priv" id="kCadInfo"></div>
         <div id="kCad"></div>
+      </div>
+      <div id="kAvBox">
+        <div id="kAvParaMimBox" class="hide"><h2 style="margin-top:26px">Avisos para você</h2><div id="kAvParaMim"></div></div>
+        <h2 style="margin-top:26px">Mandar um aviso</h2>
+        <div class="priv" style="margin-top:0" id="avInfo"></div>
+        <label for="avTexto">Aviso</label><textarea id="avTexto" rows="4" maxlength="600"></textarea>
+        <div id="avAlvo"></div>
+        <div class="msg" id="msgAv" role="alert"></div>
+        <button class="main" type="button" id="avMandar">Mandar aviso</button>
+        <div id="kAvEnvBox" class="hide"><h2 style="margin-top:26px" id="avEnvTit">Avisos enviados</h2><div id="kAvEnv"></div></div>
       </div>
       <div id="kAusBox" class="hide">
         <h2 style="margin-top:26px">Avisos de ausência</h2>
@@ -627,6 +651,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
       estado.entrada = r; var semEscolha = estado.semEscolha; estado.semEscolha = false;
+      if(!semEscolha) mostraAvisos(r.avisos);
       if(r.coordenacao || (r.temCoord && !semEscolha)){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
@@ -660,7 +685,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   $("menuAtualizar").addEventListener("click", function(){ estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
   $("mPres").addEventListener("click", function(){ estado.mudar = false; estado.confirmado = false; enviaPresenca(""); });
-  $("menuSair").addEventListener("click", function(){ $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("menuSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("mEsc").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var b = this; b.disabled = true; b.textContent = "Abrindo…";
     post({acao:"historico", ver:"escala", senha: $("senha").value.trim()}).then(function(r){
@@ -735,7 +760,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("cardModo").classList.add("hide"); $("cardMenu").classList.remove("hide"); abreAgora(this);
   });
   $("modoNao").addEventListener("click", function(){ $("cardModo").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
-  $("modoSair").addEventListener("click", function(){ $("cardModo").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("modoSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardModo").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("agComum").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   $("agAtualizar").addEventListener("click", function(){ abreAgora(this); });
   var darLista = null;
@@ -767,7 +792,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = "Confirmar a presença"; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("agFunc").addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = "agora"; limpa($("msgAgora")); $("cardAgora").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
-  $("agSair").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("agSair").addEventListener("click", function(){ $("cardAvisos").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("agCoord").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("fPres").classList.remove("hide"); $("kSenha").value = $("senha").value.trim(); abreCoord(); $("fCoord").dispatchEvent(new Event("submit", {cancelable: true})); });
   // ---- histórico ----
   function abreHist(){
@@ -991,6 +1016,80 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("kVer").addEventListener("click", function(){ var s = $("kSenha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
   function isoMais(iso, n){ var d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
   function diaBr(iso){ var dias = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"]; var d = new Date(iso + "T12:00:00Z"); return dias[d.getUTCDay()] + ", " + iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4); }
+  // ---- avisos ----
+  function quandoBr(q){ return q ? q.slice(8,10) + "/" + q.slice(5,7) + " às " + q.slice(11) : ""; }
+  function caixaAviso(a, senhaFn, aoLer){
+    var d = document.createElement("div"); d.className = "aviso";
+    var de = document.createElement("div"); de.className = "de"; de.textContent = "De " + a.de;
+    var sm = document.createElement("small"); sm.textContent = a.papel + " · " + quandoBr(a.quando) + (a.para ? " · para " + a.para : ""); de.appendChild(sm); d.appendChild(de);
+    var tx = document.createElement("div"); tx.className = "tx"; tx.textContent = a.texto; d.appendChild(tx);
+    var b = document.createElement("button"); b.type = "button"; b.className = "main"; b.textContent = "Eu li";
+    b.addEventListener("click", function(){
+      b.disabled = true; b.textContent = "Salvando…";
+      post({acao:"historico", ver:"lerAviso", senha: senhaFn(), id: a.id}).then(function(r){
+        if(!r.ok){ b.disabled = false; b.textContent = "Eu li"; return; }
+        d.parentNode.removeChild(d); aoLer();
+      }).catch(function(){ b.disabled = false; b.textContent = "Eu li"; });
+    });
+    d.appendChild(b); return d;
+  }
+  function mostraAvisos(lista){
+    var box = $("avLista"); box.innerHTML = ""; lista = lista || [];
+    $("cardAvisos").classList.toggle("hide", !lista.length);
+    lista.forEach(function(a){ box.appendChild(caixaAviso(a, function(){ return $("senha").value.trim(); }, function(){ if(!box.children.length) $("cardAvisos").classList.add("hide"); })); });
+  }
+  function desenhaAvisosCoord(){
+    var r = coord.dados, pm = $("kAvParaMim"); pm.innerHTML = "";
+    var lista = r.avisos || []; $("kAvParaMimBox").classList.toggle("hide", !lista.length);
+    lista.forEach(function(a){ pm.appendChild(caixaAviso(a, function(){ return coord.senha; }, function(){ if(!pm.children.length) $("kAvParaMimBox").classList.add("hide"); })); });
+    var alvo = $("avAlvo"); alvo.innerHTML = "";
+    var ids = r.gruposIds || [], nomes = r.grupos || [], paroco = r.modo === "Modo pároco", amplo = paroco || r.modo === "Modo coordenador geral";
+    $("avInfo").textContent = amplo ? "Escolha quem recebe. Cada pessoa vê o aviso ao entrar com a senha, até tocar em \"Eu li\"." : "O aviso vai para " + nomes.join(" e ") + ". Cada pessoa vê ao entrar com a senha, até tocar em \"Eu li\".";
+    if(amplo || ids.length > 1){
+      if(amplo){
+        var t = document.createElement("label"); t.className = "avchk"; var ti = document.createElement("input"); ti.type = "checkbox"; ti.id = "avTodos"; ti.checked = true; t.appendChild(ti); t.appendChild(document.createTextNode("Todos os grupos")); alvo.appendChild(t);
+      }
+      var gb = document.createElement("div"); gb.id = "avGrupos"; if(amplo) gb.className = "hide";
+      ids.forEach(function(id, i){ var l = document.createElement("label"); l.className = "avchk"; var c = document.createElement("input"); c.type = "checkbox"; c.value = id; c.className = "avG"; l.appendChild(c); l.appendChild(document.createTextNode(nomes[i])); gb.appendChild(l); });
+      alvo.appendChild(gb);
+      if(amplo) $("avTodos").addEventListener("change", function(){ gb.classList.toggle("hide", this.checked); });
+    }
+    if(paroco){ var c2 = document.createElement("label"); c2.className = "avchk"; var ci = document.createElement("input"); ci.type = "checkbox"; ci.id = "avSoCoord"; c2.appendChild(ci); c2.appendChild(document.createTextNode("Só para os coordenadores")); alvo.appendChild(c2); }
+    desenhaEnviados(r.enviados || []);
+  }
+  function desenhaEnviados(lista){
+    var box = $("kAvEnv"); box.innerHTML = ""; $("kAvEnvBox").classList.toggle("hide", !lista.length);
+    $("avEnvTit").textContent = coord.dados.modo === "Modo pároco" ? "Avisos que estão valendo" : "Avisos que você mandou";
+    lista.forEach(function(a){
+      var d = document.createElement("div"); d.className = "kped";
+      d.appendChild(document.createTextNode(a.texto));
+      var sm = document.createElement("small"); sm.textContent = (a.meu ? "" : "De " + a.de + " · ") + "para " + a.para + " · " + quandoBr(a.quando) + " · " + (a.lidos === 1 ? "1 pessoa leu" : a.lidos + " pessoas leram"); d.appendChild(sm);
+      var bt = document.createElement("div"); bt.className = "bt"; var b = document.createElement("button"); b.type = "button"; b.className = "sec"; b.textContent = "Tirar o aviso";
+      b.addEventListener("click", function(){
+        if(!window.confirm("Tirar este aviso? Ele some para todos.")) return;
+        var m = $("msgAv"); limpa(m); b.disabled = true;
+        post({acao:"coordEntrar", ver:"tirarAviso", senha: coord.senha, id: a.id}).then(function(r){
+          b.disabled = false; if(!r.ok){ erro(m, r.erro || "Não foi possível tirar o aviso."); return; }
+          coord.dados.enviados = r.enviados; desenhaEnviados(r.enviados);
+        }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+      });
+      bt.appendChild(b); d.appendChild(bt); box.appendChild(d);
+    });
+  }
+  $("avMandar").addEventListener("click", function(){
+    var m = $("msgAv"); limpa(m); var texto = $("avTexto").value.trim();
+    if(texto.length < 3){ erro(m, "Escreva o aviso."); return; }
+    var todos = $("avTodos") ? $("avTodos").checked : false, grupos = [];
+    if(!todos){ grupos = Array.prototype.slice.call(document.querySelectorAll(".avG")).filter(function(c){ return c.checked; }).map(function(c){ return c.value; }); }
+    if(!todos && document.querySelectorAll(".avG").length && !grupos.length){ erro(m, "Escolha pelo menos um grupo."); return; }
+    var b = this; b.disabled = true; b.textContent = "Mandando…";
+    post({acao:"coordEntrar", ver:"enviarAviso", senha: coord.senha, texto: texto, grupos: grupos, soCoord: $("avSoCoord") ? $("avSoCoord").checked : false}).then(function(r){
+      b.disabled = false; b.textContent = "Mandar aviso";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível mandar o aviso."); return; }
+      $("avTexto").value = ""; coord.dados.enviados = r.enviados; desenhaEnviados(r.enviados);
+      m.textContent = "Aviso mandado."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
+    }).catch(function(){ b.disabled = false; b.textContent = "Mandar aviso"; erro(m, "Sem conexão. Tente de novo."); });
+  });
   function kEntrar(data){
     var m = coord.dados ? $("msgPainel") : $("msgK"); limpa(m);
     var bt = $("kEntrar"); bt.disabled = true; bt.textContent = "Entrando…";
@@ -1036,6 +1135,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     avs.forEach(function(a){ ka.appendChild(linhaAviso(a, true)); });
     var pb = $("kPedidosBox"); pb.classList.toggle("hide", !r.pedidos);
     if(r.pedidos) desenhaPedidos(r.pedidos);
+    desenhaAvisosCoord();
   }
   function desenhaPedidos(lista){
     var box = $("kPedidos"); box.innerHTML = "";
