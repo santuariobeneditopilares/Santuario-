@@ -174,6 +174,17 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <div id="agEscBox" class="hide"><div class="kmissa">Escala dos Cerimoniários</div><div id="agEsc"></div></div>
       <div id="agLista"></div>
       <div class="msg" id="msgAgora" role="alert"></div>
+      <button class="main hide" type="button" id="agFunc">Mudar as funções</button>
+      <button class="sec hide" type="button" id="agDar">Dar presença a alguém</button>
+      <div id="agDarBox" class="hide" style="margin-top:10px">
+        <label for="agDarGrupo">Grupo</label>
+        <select id="agDarGrupo"></select>
+        <label for="agDarNome">Pessoa</label>
+        <select id="agDarNome"></select>
+        <div class="msg" id="msgDar" role="alert"></div>
+        <button class="main" type="button" id="agDarOk">Confirmar a presença</button>
+        <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="agDarCancelar">Cancelar</button></div>
+      </div>
       <button class="sec" type="button" id="agAtualizar">Atualizar</button>
       <button class="sec" type="button" id="agCoord">Abrir a área da coordenação</button>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="agSair">Sair</button></div>
@@ -622,6 +633,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("agSemFunc").textContent = r.presentes.filter(function(x){ return !x.funcao && x.grupo !== "MESC"; }).length;
     var eb = $("agEsc"); eb.innerHTML = ""; $("agEscBox").classList.toggle("hide", !r.escala.length);
     r.escala.forEach(function(x){ var d = document.createElement("div"); d.className = "rk"; var a = document.createElement("span"); a.textContent = x.funcao; var b = document.createElement("span"); b.textContent = x.nome + (x.presente ? " · presente" : " · ainda não marcou"); if(!x.presente) b.style.color = "var(--muted)"; d.appendChild(a); d.appendChild(b); eb.appendChild(d); });
+    $("agFunc").classList.toggle("hide", !(r.podeMudar && !r.fora && r.presentes.some(function(x){ return x.grupo !== "MESC"; })));
+    $("agDar").classList.toggle("hide", !(r.podeMudar && !r.fora)); $("agDarBox").classList.add("hide");
     var box = $("agLista"); box.innerHTML = "";
     if(r.fora){ return; }
     if(!r.presentes.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Ninguém marcou presença nesta Missa ainda."; box.appendChild(v); return; }
@@ -642,6 +655,35 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   $("mPainel").addEventListener("click", function(){ abreAgora(this); });
   $("agAtualizar").addEventListener("click", function(){ abreAgora(this); });
+  var darLista = null;
+  function enchePessoas(){
+    var g = (darLista || []).filter(function(x){ return x.id === $("agDarGrupo").value; })[0], s = $("agDarNome"); s.innerHTML = "";
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = g && g.pessoas.length ? "Escolha a pessoa" : "Todos deste grupo já estão presentes"; s.appendChild(o0);
+    (g ? g.pessoas : []).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; s.appendChild(o); });
+  }
+  $("agDar").addEventListener("click", function(){
+    var m = $("msgAgora"), bt = this; limpa(m); bt.disabled = true;
+    post({acao:"historico", ver:"paraDarPresenca", senha: $("senha").value.trim(), local: estado.local}).then(function(r){
+      bt.disabled = false;
+      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a lista."); return; }
+      darLista = r.grupos; var gs = $("agDarGrupo"); gs.innerHTML = "";
+      r.grupos.forEach(function(g){ var o = document.createElement("option"); o.value = g.id; o.textContent = g.nome + " (" + g.pessoas.length + ")"; gs.appendChild(o); });
+      enchePessoas(); limpa($("msgDar")); bt.classList.add("hide"); $("agDarBox").classList.remove("hide");
+    }).catch(function(){ bt.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("agDarGrupo").addEventListener("change", enchePessoas);
+  $("agDarCancelar").addEventListener("click", function(){ $("agDarBox").classList.add("hide"); $("agDar").classList.remove("hide"); });
+  $("agDarOk").addEventListener("click", function(){
+    var m = $("msgDar"); limpa(m); var nome = $("agDarNome").value;
+    if(!nome){ erro(m, "Escolha a pessoa."); return; }
+    var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
+    post({acao:"historico", ver:"darPresenca", senha: $("senha").value.trim(), local: estado.local, grupo: $("agDarGrupo").value, nome: nome}).then(function(r){
+      bt.disabled = false; bt.textContent = "Confirmar a presença";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível dar a presença."); return; }
+      abreAgora($("agAtualizar"));
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Confirmar a presença"; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("agFunc").addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = "agora"; limpa($("msgAgora")); $("cardAgora").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   $("agSair").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("agCoord").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("fPres").classList.remove("hide"); $("kSenha").value = $("senha").value.trim(); abreCoord(); $("fCoord").dispatchEvent(new Event("submit", {cancelable: true})); });
   // ---- histórico ----
@@ -721,9 +763,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     ajustaOpcoes();
   }
-  $("irEscala").addEventListener("click", function(){ $("ok").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
+  $("irEscala").addEventListener("click", function(){ estado.voltaEsc = ""; $("ok").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   $("escAtualizar").addEventListener("click", carregaEscala);
-  $("escVoltar").addEventListener("click", function(){ $("cardEscala").classList.add("hide"); $("ok").classList.remove("hide"); });
+  $("escVoltar").addEventListener("click", function(){ $("cardEscala").classList.add("hide");
+    if(estado.voltaEsc === "agora"){ estado.voltaEsc = ""; $("cardAgora").classList.remove("hide"); abreAgora($("agAtualizar")); return; }
+    $("ok").classList.remove("hide"); });
   $("escSalvar").addEventListener("click", function(){
     var m = $("msgEsc"); limpa(m); var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
     var at = [].map.call(document.querySelectorAll("#escLista select"), function(s){ return {ref: s.dataset.ref, funcao: s.value}; });
