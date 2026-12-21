@@ -869,7 +869,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(atual) g.value = atual;
     var l = $("eLocal");
     if(!l.options.length && estado.dados){ estado.dados.locais.forEach(function(x){ var o = document.createElement("option"); o.value = x.id; o.textContent = x.nome; l.appendChild(o); }); l.value = "santuario"; }
-    if(!$("eMes").value){ var h = r.hoje || new Date().toISOString().slice(0,10); var a = Number(h.slice(0,4)), m = Number(h.slice(5,7)) + 1; if(m > 12){ m = 1; a++; } $("eMes").value = a + "-" + String(m).padStart(2,"0"); }
+    if(!$("eMes").value){ var h = r.hoje || new Date().toISOString().slice(0,10); $("eMes").value = h.slice(0,7); }
   }
   function carregaEscalaMes(){
     var m = $("msgEscM"); limpa(m); $("eInfo").textContent = "Carregando as Missas do mês…"; $("eLista").innerHTML = ""; $("eSalvar").classList.add("hide");
@@ -883,8 +883,20 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("eInfo").textContent = r.missas.length ? (r.grupo + " · " + r.local + " · " + r.missas.length + " Missas na agenda. Escolha quem serve em cada uma e salve no fim.") : "Não há Missas na agenda deste mês nesta igreja.";
     if(!r.pessoas.length && r.missas.length) $("eInfo").textContent += " Ainda não há ninguém cadastrado neste grupo.";
     var box = $("eLista"); box.innerHTML = "";
+    // Começa pela próxima Missa: as que já passaram ficam guardadas atrás de um botão
+    var hojeIso = (coord.dados && coord.dados.hoje) || new Date().toISOString().slice(0,10);
+    var isoDe = function(br){ return br.slice(6,10) + "-" + br.slice(3,5) + "-" + br.slice(0,2); };
+    var nPassadas = escM.missas.filter(function(ms){ return isoDe(ms.data) < hojeIso; }).length;
+    var caixaPassadas = document.createElement("div"); caixaPassadas.className = "hide";
+    if(nPassadas){
+      var bp = document.createElement("button"); bp.type = "button"; bp.className = "link"; bp.id = "ePassadas";
+      bp.textContent = "Mostrar " + (nPassadas === 1 ? "a Missa que já passou" : "as " + nPassadas + " Missas que já passaram");
+      bp.addEventListener("click", function(){ var ab = caixaPassadas.classList.toggle("hide"); bp.textContent = ab ? "Mostrar " + (nPassadas === 1 ? "a Missa que já passou" : "as " + nPassadas + " Missas que já passaram") : "Esconder as Missas que já passaram"; });
+      box.appendChild(bp); box.appendChild(caixaPassadas);
+    }
+    var poe = function(ms, el){ (isoDe(ms.data) < hojeIso ? caixaPassadas : box).appendChild(el); };
     escM.missas.forEach(function(ms){
-      if(escM.porFuncao){ box.appendChild(missaPorFuncao(ms)); return; }
+      if(escM.porFuncao){ poe(ms, missaPorFuncao(ms)); return; }
       var d = document.createElement("div"); d.className = "emissa";
       var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
       var sm = document.createElement("small"); sm.textContent = ms.titulo; t.appendChild(sm); d.appendChild(t);
@@ -897,7 +909,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         escM.pessoas.filter(function(n){ return lista.indexOf(n) < 0; }).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
       }
       sel.addEventListener("change", function(){ if(!sel.value) return; (escM.escala[ms.id] = escM.escala[ms.id] || []).push(sel.value); redesenha(); });
-      redesenha(); box.appendChild(d);
+      redesenha(); poe(ms, d);
     });
     $("eSalvar").classList.toggle("hide", !escM.missas.length);
   }
