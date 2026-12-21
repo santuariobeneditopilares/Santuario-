@@ -170,6 +170,8 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .cartao .cs .ass span{font:italic 13px var(--display);color:#b9a98c}
 .cartao .cs b{display:block;font:700 13px var(--display);margin-top:4px}
 .cartao .cs small{display:block;font:11px var(--label);color:#6d5450}
+.cartao .cs .info{align-self:flex-end;text-align:center}
+.cartao .cs .info .cl{margin:0}
 .cartao .cr{border-top:1.5px solid var(--gold);margin:0 14px;padding:8px 0 12px;text-align:center;font:15px var(--display);color:#6b1d2a}
 .kfoto{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 .kfoto img{width:72px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
@@ -1493,7 +1495,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var sl = el("div"); sl.appendChild(el("span", "sel" + (c.situacao === "Vencida" ? " venc" : ""), c.situacao === "Vencida" ? "Vencida" : "✓ Válida")); sl.appendChild(el("span", "num", "Nº " + c.numero)); dd.appendChild(sl);
     b.appendChild(f); b.appendChild(dd); d.appendChild(b);
     var s = el("div", "cs");
-    [c.paroco, c.coord].forEach(function(a){ if(!a) return; var x = el("div"), as = el("div", "ass"); if(a.img){ var im = el("img"); im.alt = ""; im.onerror = function(){ as.innerHTML = ""; as.appendChild(el("span", "", "(assinatura)")); }; im.src = a.img; as.appendChild(im); } else as.appendChild(el("span", "", "(assinatura)")); x.appendChild(as); x.appendChild(el("b", "", a.nome)); x.appendChild(el("small", "", a.cargo)); s.appendChild(x); });
+    function info(a){ var x = el("div", "info"), p = String(a.cargo || "").split(" · "); x.appendChild(el("div", "cl", p[0] || "Coordenação")); x.appendChild(el("b", "", a.nome)); if(p[1]) x.appendChild(el("small", "", p.slice(1).join(" · "))); return x; }
+    [c.paroco, c.coord].forEach(function(a, i){ if(!a) return; var coord = i === 1;
+      if(coord && !a.img){ s.appendChild(info(a)); return; }
+      var x = el("div"), as = el("div", "ass");
+      if(a.img){ var im = el("img"); im.alt = ""; im.onerror = function(){ if(coord){ s.replaceChild(info(a), x); return; } as.innerHTML = ""; as.appendChild(el("span", "", "(assinatura)")); }; im.src = a.img; as.appendChild(im); } else as.appendChild(el("span", "", "(assinatura)"));
+      x.appendChild(as); x.appendChild(el("b", "", a.nome)); x.appendChild(el("small", "", a.cargo)); s.appendChild(x); });
     d.appendChild(s); d.appendChild(el("div", "cr", "Servir ao altar é servir ao Senhor com alegria."));
     return d;
   }
