@@ -340,7 +340,8 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 
     <div class="card hide" id="cardDist">
       <h2 id="distTit">Meus distintivos</h2>
-      <div class="dres"><div><b id="distGanhos">0</b><span>distintivos</span></div><div><b id="distTotal">0</b><span>celebrações servidas</span></div></div>
+      <div class="dres"><div><b id="distGanhos">0</b><span>distintivos</span></div><div><b id="distTotal">0</b><span id="distTotRot">celebrações servidas</span></div><div class="hide" id="distPontosBox"><b id="distPontos">0</b><span>pontos de preparo</span></div></div>
+      <div class="priv hide" id="distNota" style="margin-top:0"></div>
       <div class="priv" style="margin-top:0">Toque num distintivo para ver o que ele significa. Os apagados ainda estão por conquistar.</div>
       <div id="distExp" class="dexp hide"></div>
       <div class="dgrid" id="distGrade"></div>
@@ -871,7 +872,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("mPainel").classList.toggle("hide", !r.temCoord);
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("mCart").classList.toggle("hide", r.servindo === "mesc" && !(r.servirOpcoes || []).some(function(o){ return o.id !== "mesc"; }));
-      var coro = ["cerimoniarios","tarcisinhos","teresinhas"];
+      var coro = ["cerimoniarios","tarcisinhos","teresinhas","sacristao"];
       $("mDist").classList.toggle("hide", !(coro.indexOf(r.servindo) >= 0 || (r.servirOpcoes || []).some(function(o){ return coro.indexOf(o.id) >= 0; })));
       var cq = r.cateq, mc = $("menuCateq");
       if(cq && cq.catequista){
@@ -1562,7 +1563,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     corpus:["#b03a2e","sol"],advento:["#5b2a86","vela"],primeiro:["#2e7d4f","star"],fidelidade:["#2a6f6a","star"],segunda:["#3f5f2a","calice"],
     m10:["#3b6d8f","num","10"],m25:["#2f5d7c","num","25"],m50:["#24496a","num","50"],m100:["#1a3654","num","100"],
     a1:["#7a5c2e","num","1"],a5:["#6a4c22","num","5"],a10:["#5a3c16","num","10"],turiferario:["#4a4a4a","turibulo"],naveta:["#6b5a2a","calice"],capelas:["#2c6e49","cruz"],cap_aparecida:["#1d4f91","lirio"],cap_sagrado:["#a32638","coroa"],cap_guarabu:["#6b3f8f","cruz"],cap_cardim:["#3f6f2a","cruz"],cap_santana:["#8a5a1c","lirio"],
-    espbatismo:["#1f5f8b","gota"],espadoracao:["#8a6214","sol"],espcomunhao:["#9a6e1f","calice"],recorde:["#a3285e","num","+"]};
+    espbatismo:["#1f5f8b","gota"],espadoracao:["#8a6214","sol"],espcomunhao:["#9a6e1f","calice"],recorde:["#a3285e","num","+"],
+    sac_primeiro:["#2e7d4f","vela"],sac_credencia:["#5a6b2e","credencia"],sac_galhetas:["#3b6d8f","galhetas"],sac_calice:["#8a5a1c","calice"],sac_paramentos:["#7a1f2b","paramento"],sac_chaves:["#8a6214","chave"],
+    sac_bat1:["#2a7fb8","gota"],sac_bat5:["#1f5f8b","gota"],sac_bat15:["#17496b","gota"],sac_cas1:["#b5476b","aliancas"],sac_cas5:["#93365a","aliancas"],sac_cas15:["#702646","aliancas"],sac_espbc:["#3d5a8a","aliancas"],sac_fiel:["#2a6f6a","star"]};
   function pinSvg(id, mensal, num){
     var p = (PIN[id] || ["#555","star"]).slice(), c = p[0], ic = p[1], w = "#fff", g = ""; if(num) p[2] = String(num);
     var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
@@ -1576,11 +1579,19 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else if(ic==="vela") g = '<rect x="45" y="42" width="10" height="30" fill="'+w+'"/><ellipse cx="50" cy="34" rx="4" ry="7" fill="#f2b632"/>';
     else if(ic==="coroa") g = '<path d="M32 62 V40 L41 50 L50 34 L59 50 L68 40 V62 Z" fill="'+w+'"/><rect x="32" y="64" width="36" height="5" fill="'+w+'"/>';
     else if(ic==="turibulo") g = '<line x1="50" y1="24" x2="50" y2="40" stroke="'+w+'" stroke-width="2"/><path d="M42 42 L50 34 L58 42 Z" fill="'+w+'"/><circle cx="50" cy="52" r="11" fill="'+w+'"/><path d="M40 70 q3 -6 6 0 M47 70 q3 -6 6 0 M54 70 q3 -6 6 0" stroke="'+w+'" stroke-width="1.8" fill="none"/>';
+    else if(ic==="galhetas") g = '<path d="M33 40 h12 l-2 6 c5 3 5 12 4 22 h-16 c-1 -10 -1 -19 4 -22 z" fill="'+w+'"/><path d="M55 40 h12 l-2 6 c5 3 5 12 4 22 h-16 c-1 -10 -1 -19 4 -22 z" fill="'+w+'"/><rect x="36" y="33" width="6" height="6" rx="2" fill="'+w+'"/><rect x="58" y="33" width="6" height="6" rx="2" fill="'+w+'"/>';
+    else if(ic==="chave") g = '<circle cx="50" cy="34" r="10" fill="none" stroke="'+w+'" stroke-width="5"/><rect x="47.5" y="43" width="5" height="30" fill="'+w+'"/><rect x="52" y="58" width="9" height="5" fill="'+w+'"/><rect x="52" y="66" width="7" height="5" fill="'+w+'"/>';
+    else if(ic==="aliancas") g = '<circle cx="42" cy="52" r="12" fill="none" stroke="'+w+'" stroke-width="5"/><circle cx="58" cy="52" r="12" fill="none" stroke="'+w+'" stroke-width="5"/><path d="M58 30 l4 5 -4 5 -4 -5 z" fill="#f3e7c2"/>';
+    else if(ic==="credencia") g = '<rect x="30" y="44" width="40" height="6" fill="'+w+'"/><path d="M32 50 h36 v6 h-36 z" fill="'+w+'" opacity=".7"/><rect x="34" y="56" width="4" height="16" fill="'+w+'"/><rect x="62" y="56" width="4" height="16" fill="'+w+'"/><path d="M42 44 v-8 h4 v8 M54 44 v-10 h4 v10" fill="'+w+'"/>';
+    else if(ic==="paramento") g = '<path d="M50 26 l10 4 c4 10 8 24 10 40 h-40 c2 -16 6 -30 10 -40 z" fill="'+w+'"/><rect x="47" y="34" width="6" height="34" fill="#f2b632"/><rect x="40" y="44" width="20" height="5" fill="#f2b632"/>';
     var extra = mensal ? star(80,20,10,"#c9a227") + star(80,20,6,"#fff") : "";
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="44" fill="#d8ccb6"/><circle cx="50" cy="50" r="44" fill="#c9a227"/><circle cx="50" cy="50" r="38" fill="'+c+'"/><circle cx="50" cy="50" r="33" fill="none" stroke="#f3e7c2" stroke-width="1.5"/>'+g+extra+'</svg>';
   }
   function mostraDist(r){
     $("distTit").textContent = "Distintivos de " + r.nome; $("distGanhos").textContent = r.ganhos; $("distTotal").textContent = r.total;
+    $("distTotRot").textContent = r.rotuloTotal || "celebrações servidas";
+    var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); if(temPts) $("distPontos").textContent = r.pontos;
+    $("distNota").textContent = r.nota || ""; $("distNota").classList.toggle("hide", !r.nota);
     var gr = $("distGrade"), ex = $("distExp"); gr.innerHTML = ""; ex.classList.add("hide");
     var lista = r.distintivos.slice().sort(function(a,b){ return (b.ganho?1:0) - (a.ganho?1:0); });
     lista.forEach(function(d){
@@ -1588,11 +1599,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var rec = d.id === "recorde";
       b.innerHTML = pinSvg(d.id, d.mensal, rec && d.recorde >= 2 ? d.recorde : 0); b.appendChild(el("b", "", d.nome));
       if(d.capela) b.appendChild(el("small", "", d.ganho ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") : (d.meuRecorde ? "você: " + d.meuRecorde + (d.meuRecorde > 1 ? " vezes" : " vez") : "ainda não")));
-      else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando) : "ainda não"));
+      else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando) : (d.falta || "ainda não")));
       b.addEventListener("click", function(){
         [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
         ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic));
-        var q = d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : "Ninguém serviu nesta capela ainda. ") + (d.ganho ? "O pin é seu!" : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? "O recorde é seu!" : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? (d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : "Conquistado em " + d.quando + ".") : "Ainda não conquistado.";
+        var q = d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : "Ninguém serviu nesta capela ainda. ") + (d.ganho ? "O pin é seu!" : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? "O recorde é seu!" : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? (d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : "Conquistado em " + d.quando + ".") : "Ainda não conquistado." + (d.falta ? " Para chegar lá, " + d.falta + "." : "");
         ex.appendChild(el("div", "priv", q)); ex.classList.remove("hide"); if(ex.scrollIntoView) ex.scrollIntoView({block:"nearest"});
       });
       gr.appendChild(b);
@@ -1602,7 +1613,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
     post({acao:"historico", ver:"distintivos", senha: $("senha").value.trim()}).then(function(r){
       bt.disabled = false; bt.textContent = t;
-      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir os distintivos."); return; }
+      if(!r.ok){ erro(m, /Coroinhas e Cerimoniários/.test(r.erro || "") ? "Os distintivos do Sacristão ainda estão sendo ligados. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir os distintivos.")); return; }
       mostraDist(r); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
