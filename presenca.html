@@ -486,6 +486,16 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .fscorpo .fsop[aria-pressed=true]:after{content:"✓ sua escolha";display:block;margin-top:4px;font:600 13px/1.2 var(--label);color:var(--red)}
 @keyframes fsEntra{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.fsv,.fscard{animation:none}}
+/* disponibilidade dos Cerimoniários em ocasiões especiais (pedido do Pe. Rodrigo em 22/12/2026) */
+#mDispo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M4 10h16M8.5 3v4M15.5 3v4'/%3E%3Cpath d='m8.8 15.2 2.3 2.3 4.2-4.4'/%3E%3C/svg%3E")}
+#cardMenu #mDispo{font-size:12.5px;letter-spacing:-.015em}
+.dpsec{margin-top:22px}.dpsec h3{font:700 23px/1.15 var(--display);color:var(--red);margin:0;padding-bottom:6px;border-bottom:2px solid var(--gold)}
+.dpsec .ptsv small{display:block;font:14px/1.35 var(--label);color:var(--muted);margin-top:2px}
+.dpsec .ptsv:disabled{opacity:.55;cursor:default}
+.dpq{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:600 16px/1.3 var(--label);color:var(--ink)}.dpq b{flex:none;color:var(--red)}
+.dpm{padding:12px 0;border-bottom:1px solid var(--line)}.dpm small{display:block;font:14px/1.35 var(--label);color:var(--muted)}
+.dpn{margin:6px 0 0;padding-left:20px;font:16px/1.5 var(--label);color:var(--ink);overflow-wrap:anywhere}
+.dpv{font:15px/1.45 var(--label);color:var(--muted);margin-top:6px}
 /* Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) */
 .cqv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,8,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cqFundo .35s ease-out both;overflow:hidden}
 .cqcard{position:relative;width:100%;max-width:380px;border-radius:26px;padding:26px 20px 20px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px rgba(236,210,138,.55);animation:cqEntra .6s cubic-bezier(.2,1.5,.4,1) both;overflow:hidden}
@@ -708,9 +718,11 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <button class="main" type="button" id="regBt">Regularizar minha situação na pastoral</button>
       </div>
       <div class="aviso hide" id="menuPend"><div class="de">Complete o seu cadastro</div><ul id="menuPendLista" style="margin:6px 0 0;padding-left:18px"></ul><button class="main" type="button" id="menuPendBt">Atualizar cadastro</button></div>
+      <div class="aviso hide" id="menuDispo"><div class="de" id="menuDispoTit"></div><div class="tx">De quais Santas Missas você vai participar?</div><div class="msg" id="msgMenuDispo" role="alert"></div><button class="main" type="button" id="menuDispoBt">Responder</button></div>
       <button class="main" type="button" id="mPres">Marcar presença</button>
       <div class="msg" id="msgVez" role="alert"></div>
       <div class="apps">
+      <button class="app hide" type="button" id="mDispo">Disponibilidade</button>
       <button class="app hide" type="button" id="mReg">Regularizar</button>
       <button class="app hide" type="button" id="mOfert">Ofertório</button>
       <button class="app hide" type="button" id="mAssist">Assistidos</button>
@@ -941,6 +953,15 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div id="ppCorpo"></div>
       <div class="msg" id="msgPrep" role="alert"></div>
       <button class="sec" type="button" id="ppVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardDispo">
+      <h2>Disponibilidade</h2>
+      <div class="priv" style="margin-top:0">Toque nas Santas Missas de que você vai participar e salve.</div>
+      <div class="priv aviso">Isso não garante função. Serve para saber quem vai participar e ajudar a montar a escala.</div>
+      <div id="dpLista"></div>
+      <div class="msg" id="msgDispo" role="alert"></div>
+      <button class="sec" type="button" id="dpVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardVerEsc">
@@ -1374,6 +1395,13 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <input type="text" id="kBusca" placeholder="Procurar pelo nome" autocomplete="off" style="margin-top:14px">
         <div class="priv" id="kCadInfo"></div>
         <div id="kCad"></div>
+      </div>
+      <div id="kBoxDispo" class="hide">
+        <div class="kmissa">Disponibilidade dos Cerimoniários</div>
+        <div class="priv" style="margin-top:0">De quais Santas Missas cada um disse que vai participar. A resposta não garante função.</div>
+        <div class="msg" id="msgDispoK" role="alert"></div>
+        <div id="dpkLista"></div>
+        <button class="sec" type="button" id="dpkAtualizar">Atualizar</button>
       </div>
       <div id="kBoxPrep" class="hide">
         <div class="kmissa">Preparação para ser Cerimoniário</div>
@@ -1951,7 +1979,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       altarLiga(r.ja && !r.fora);
       epMenu(r);
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
-      $("mEsc").classList.toggle("hide", !r.cerimoniario);
+      $("mEsc").classList.toggle("hide", !r.cerimoniario); dpMenu(r, semEscolha);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
       if(!r.temCoord || semEscolha){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); }
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
@@ -3356,7 +3384,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var temVs = (r.gruposIds || []).some(function(k){ return VS_GRUPOS.indexOf(k) >= 0; }); $("tVeste").classList.toggle("hide", !temVs); if(!temVs && $("tVeste").getAttribute("aria-selected") === "true") aba("pres");
     $("kGrupos").textContent = (r.grupos.length === GRUPOS.length ? "Todos os grupos" : r.grupos.join(", ")) + " · " + diaBr(r.data);
     $("kData").value = r.data; $("kProx").disabled = r.data >= r.hoje;
-    ppPainel(r);
+    dpPainel(r); ppPainel(r);
     var box = $("kLista"); box.innerHTML = "";
     if(!r.presencas.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhuma presença marcada neste dia."; box.appendChild(v); }
     var atual = "", cont = null;
@@ -3448,7 +3476,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("tSenhas").setAttribute("aria-selected", qual === "senhas" ? "true" : "false"); $("kBoxSenhas").classList.toggle("hide", qual !== "senhas"); if(qual === "senhas") carregaSenhas();
     $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
     if(qual === "esc") prepEscala();
-    ppAba(qual); rgAba(qual);
+    ppAba(qual); rgAba(qual); dpAba(qual);
     if(qual === "painel") prepPainel();
     if(qual === "cad" && !coord.cadastros) carregaCadastros();
   }
@@ -4652,6 +4680,106 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     bot("link", "acoDepois", "Responder depois", function(){ post({acao: "ministerioAcolhida", senha: senha, resposta: "depois"}, {quieto: true}).catch(function(){}); j.fecha(); });
     b.appendChild(el("small", "", "Para responder ou corrigir depois: Meu cadastro."));
   }
+  // ---- disponibilidade dos Cerimoniários (pedido do Pe. Rodrigo em 22/12/2026; servidor: Disponibilidade.gs) ----
+  // Só aparece quando há consulta aberta. Quem falta responder vê o quadro no alto do menu; o ícone fica para mudar a resposta depois.
+  var DP = {senha: "", k: null, vez: 0, faltam: [], t: 0};
+  function dpDia(m){ return m.dia + ", " + m.data.slice(0,5) + " · " + m.hora; }
+  function dpSub(m){ return m.celebracao + (m.local === "Santuário" ? "" : " · " + m.local); }
+  function dpErro(r, padrao){ return /Pedido desconhecido/.test(r.erro || "") ? "A disponibilidade ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
+  function dpFalta(l){ DP.faltam = l; $("menuDispo").classList.toggle("hide", !l.length); $("menuDispoTit").textContent = l.join(" · "); }
+  function dpMenu(r, denovo){ var d = r.disponibilidade; $("mDispo").classList.toggle("hide", !d); dpFalta(d ? d.faltam : []); if(!denovo) dpEntra(r); }
+  // Aviso ao abrir (pedido do Pe. Rodrigo em 22/12/2026: "Coloca aviso ao abrir"): enquanto faltar resposta, abre a cada entrada, uma vez.
+  // Uma janela por vez: espera as outras fecharem, os avisos por ler e, durante uma celebração, a presença marcada e as funções dadas.
+  function dpPode(){ return gdMarcada() && cqCalmo() && !CQ.aberto && !CQ.fila.length && !GD.aberto && gdVe($("cardMenu")) && !gdVe($("cardAvisos")) && !gdVe($("cardInBv")) && !gdVe(document.querySelector("#altar button:not(:disabled)")); }
+  function dpEntra(r){
+    clearInterval(DP.t); if(!DP.faltam.length) return; var senha = $("senha").value.trim(), saiu = 0;
+    DP.t = setInterval(function(){
+      saiu = gdVe($("fPres")) ? saiu + 1 : 0; // voltou à tela de entrar
+      if(!DP.faltam.length || saiu > 3 || $("senha").value.trim() !== senha){ clearInterval(DP.t); return; }
+      if(dpPode()){ clearInterval(DP.t); dpAviso(r.nome); }
+    }, 300);
+  }
+  function dpAviso(nome){
+    var j = fsJanela("De quais Santas Missas você vai participar?", DP.faltam.join(" · ")), b = j.corpo, sim = el("button", "main", "Responder"), nao = el("button", "link", "Depois"); sim.type = nao.type = "button"; sim.id = "dpAvSim"; nao.id = "dpAvNao";
+    b.appendChild(el("p", "", nome + ", a sua resposta ajuda a montar a escala.")); b.appendChild(el("small", "", "Isso não garante função.")); b.appendChild(sim); b.appendChild(nao);
+    sim.addEventListener("click", function(){ if(j.cedo()) return; j.fecha(); $("menuDispo").scrollIntoView({block: "center"}); dpAbre($("menuDispoBt"), "Responder"); });
+    nao.addEventListener("click", function(){ if(!j.cedo()) j.fecha(); });
+    setTimeout(function(){ try { sim.focus({preventScroll: true}); } catch(e){} }, 500);
+  }
+  function dpAbre(b, nome){
+    clearInterval(DP.t); var m = $(b.id === "menuDispoBt" ? "msgMenuDispo" : "msgMenu"), sen = $("senha").value.trim(); limpa(m); b.disabled = true; b.textContent = "Abrindo…";
+    post({acao: "disponibilidade", ver: "minha", senha: sen}).then(function(r){
+      b.disabled = false; b.textContent = nome; if($("cardMenu").classList.contains("hide")) return;
+      if(!r.ok){ erro(m, dpErro(r, "Não foi possível abrir a disponibilidade.")); return; }
+      limpa($("msgDispo")); dpDesenha(r.consultas); $("cardMenu").classList.add("hide"); $("cardDispo").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ b.disabled = false; b.textContent = nome; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("mDispo").addEventListener("click", function(){ dpAbre(this, "Disponibilidade"); });
+  $("menuDispoBt").addEventListener("click", function(){ dpAbre(this, "Responder"); });
+  $("dpVoltar").addEventListener("click", function(){ $("cardDispo").classList.add("hide"); $("dpLista").textContent = ""; $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  function dpDesenha(l){
+    var box = $("dpLista"); box.textContent = "";
+    if(!l.length) box.appendChild(el("div", "kvazio", "Não há nenhuma pergunta aberta agora."));
+    l.forEach(function(c){ box.appendChild(dpSecao(c)); });
+    dpFalta(l.filter(function(c){ return c.falta; }).map(function(c){ return c.nome; }));
+  }
+  // Uma ocasião: as Santas Missas para marcar e um botão só, que diz o que vai ser salvo.
+  function dpSecao(c){
+    var d = el("div", "dpsec"), ok = el("button", "main dpok"), m = el("div", "msg"), abertas = c.missas.filter(function(x){ return !x.passou; });
+    d.appendChild(el("h3", "", c.nome)); m.setAttribute("role", "alert"); ok.type = "button";
+    function marcadas(){ return [].filter.call(d.querySelectorAll(".ptsv:not(:disabled)"), function(b){ return b.getAttribute("aria-pressed") === "true"; }).map(function(b){ return b.dataset.id; }); }
+    function igual(){ var v = marcadas(); return !c.falta && abertas.every(function(x){ return (x.resposta === "sim") === (v.indexOf(x.id) >= 0); }); }
+    function botao(){ var n = marcadas().length, g = igual(); ok.disabled = g; ok.textContent = g ? "Resposta salva" : !n ? "Não vou participar de nenhuma" : "Salvar: vou a " + n + (n === 1 ? " Santa Missa" : " Santas Missas"); }
+    c.missas.forEach(function(x){
+      var b = el("button", "ptsv"), i = el("i", "", "✓"), t = el("span", "", dpDia(x)); b.type = "button"; b.dataset.id = x.id; b.disabled = x.passou; i.setAttribute("aria-hidden", "true");
+      b.setAttribute("aria-pressed", x.resposta === "sim" ? "true" : "false"); t.appendChild(el("small", "", dpSub(x) + (x.passou ? " · já começou" : ""))); b.appendChild(i); b.appendChild(t);
+      b.addEventListener("click", function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); limpa(m); botao(); }); d.appendChild(b);
+    });
+    d.appendChild(m); d.appendChild(ok); botao();
+    ok.addEventListener("click", function(){
+      var vou = marcadas(), sen = $("senha").value.trim(), bts = [].slice.call(d.querySelectorAll(".ptsv")); limpa(m); ok.disabled = true; bts.forEach(function(b){ b.disabled = true; });
+      var volta = function(){ bts.forEach(function(b){ b.disabled = c.missas.some(function(x){ return x.id === b.dataset.id && x.passou; }); }); botao(); };
+      post({acao: "disponibilidade", ver: "responder", senha: sen, consulta: c.nome, vistas: abertas.map(function(x){ return x.id; }), vou: vou}).then(function(r){
+        if(!r.ok){ volta(); erro(m, dpErro(r, "Não foi possível salvar.")); return; }
+        var n = r.consultas.filter(function(x){ return x.nome === c.nome; })[0]; if(n){ c.falta = n.falta; c.missas = n.missas; abertas = c.missas.filter(function(x){ return !x.passou; }); }
+        dpFalta(r.consultas.filter(function(x){ return x.falta; }).map(function(x){ return x.nome; })); volta();
+        semPular(function(){ vsOk(m, vou.length ? "Obrigado! Você vai a " + vou.length + (vou.length === 1 ? " Santa Missa" : " Santas Missas") + ". Se algo mudar, é só marcar de novo e salvar." : "Obrigado por avisar! Se algo mudar, é só marcar e salvar."); });
+      }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
+    });
+    return d;
+  }
+  // na área da coordenação: por Santa Missa, quem vai; no fim, quem ainda não respondeu
+  var tDispo = el("button", "hide", "Disponibilidade"); tDispo.type = "button"; tDispo.id = "tDispo"; tDispo.setAttribute("role", "tab"); tDispo.setAttribute("aria-selected", "false");
+  $("tEsc").insertAdjacentElement("afterend", tDispo); tDispo.addEventListener("click", function(){ aba("dispo"); });
+  $("dpkAtualizar").addEventListener("click", function(){ dpCarrega(); });
+  function dpPainel(r){
+    tDispo.classList.toggle("hide", !r.disponibilidade); if(DP.senha !== coord.senha){ DP.senha = coord.senha; DP.k = null; $("dpkLista").textContent = ""; }
+    if(!r.disponibilidade && tDispo.getAttribute("aria-selected") === "true") aba("pres");
+  }
+  function dpAba(qual){ var eu = qual === "dispo"; tDispo.setAttribute("aria-selected", eu ? "true" : "false"); $("kBoxDispo").classList.toggle("hide", !eu); if(eu) dpCarrega(); }
+  function dpCarrega(){
+    var sen = coord.senha, m = $("msgDispoK"), vez = ++DP.vez; limpa(m); if(!DP.k) carregando($("dpkLista"), "Carregando as respostas…");
+    post({acao: "disponibilidade", ver: "coord", senha: sen}).then(function(r){
+      if(coord.senha !== sen || vez !== DP.vez) return;
+      if(!r.ok){ if(!DP.k) $("dpkLista").textContent = ""; erro(m, dpErro(r, "Não foi possível abrir as respostas.")); return; }
+      DP.k = r; semPular(function(){ dpDesenhaK(r); });
+    }).catch(function(){ if(coord.senha !== sen || vez !== DP.vez) return; if(!DP.k) $("dpkLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function dpNomes(d, tit, l){
+    if(!l.length) return; var x = el("div", "dpm"), q = el("div", "dpq", tit); q.appendChild(el("b", "", String(l.length))); x.appendChild(q); x.appendChild(el("div", "dpv", l.join(", "))); d.appendChild(x);
+  }
+  function dpDesenhaK(r){
+    var box = $("dpkLista"); box.textContent = "";
+    if(!r.consultas.length) box.appendChild(el("div", "kvazio", "Não há nenhuma pergunta aberta agora."));
+    r.consultas.forEach(function(c){
+      var d = el("div", "dpsec"); d.appendChild(el("h3", "", c.nome)); d.appendChild(el("div", "dpv", c.responderam + " de " + c.total + " já responderam · " + r.em));
+      c.missas.forEach(function(m){
+        var x = el("div", "dpm"), q = el("div", "dpq", dpDia(m)); q.appendChild(el("b", "", m.vao.length ? m.vao.length + (m.vao.length === 1 ? " vai" : " vão") : "ninguém ainda")); x.appendChild(q); x.appendChild(el("small", "", dpSub(m)));
+        if(m.vao.length){ var ul = el("ul", "dpn"); m.vao.forEach(function(n){ ul.appendChild(el("li", "", n)); }); x.appendChild(ul); } d.appendChild(x);
+      });
+      dpNomes(d, "Não vão a nenhuma", c.nenhuma); dpNomes(d, "Ainda não responderam", c.faltam); box.appendChild(d);
+    });
+  }
   // ---- Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) ----
   // Cada distintivo novo aparece uma vez, com festa, e a pessoa aceita no botão "Amém!".
   // O que já foi aceito fica guardado no servidor (aba "Distintivos vistos") quando ele estiver ligado; até lá, só neste aparelho.
@@ -5763,6 +5891,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mColoc: {m: "O seu lugar no mês e como ganhar pontos.", u: [["#colLista", "Este é o seu lugar no mês, dentro do seu grupo."], ["#colPts", "Aqui você vê como ganhar pontos."]]},
     mPrep: {m: "O seu caminho para ser Cerimoniário: Treinador, provas e investidura.", u: [["#ppCorpo", "Siga esta tela: primeiro o seu Treinador, depois as datas e as provas."]]},
     irHist: {m: "Todas as vezes em que você serviu.", u: [["#cardHist .hnum", "Quantas vezes você serviu, no total e neste mês."], ["#histEscBox", "Os próximos dias em que você está na escala."], ["#histLista", "Cada presença sua, com o dia e a função."]]},
+    mDispo: {m: "Diga de quais Santas Missas você vai participar.", u: [["#dpLista .dpsec:first-child", "Toque nas Santas Missas de que você vai participar."], ["#dpLista .dpsec:first-child .dpok", "Depois toque aqui para salvar. Você pode mudar até a hora em que cada uma começa. Isso não garante função."]]},
     mEsc: {m: "As próximas Santas Missas em que os Cerimoniários estão escalados.", u: [["#verEscLista", "Veja o dia, a hora e a função. O seu nome aparece em destaque."]]},
     mPadres: {m: "Qual padre celebra e quem atende confissões nos próximos 7 dias.", u: [["#epCorpo", "Cada padre tem uma cor. A lista começa hoje e mostra 7 dias."]]},
     mAus: {m: "Vai viajar ou está doente? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo: saúde ou viagem."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Nesses dias você sai da escala. Avise também pessoalmente."]]},
@@ -5778,6 +5907,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     tPainel: {m: "O resumo do mês: gráficos, Santas Missas, servos e distintivos.", u: [["#pnMes,#pnGrupo", "Escolha o mês e o grupo."], ["#pnVer", "Toque aqui. Depois, cada ícone mostra uma parte do mês."]]},
     tCart: {m: "Para aprovar as fotos e ver as carteirinhas que vão vencer.", u: [["#kFotos", "As fotos enviadas esperam aqui a aprovação."], ["#kRenov", "As carteirinhas que venceram ou vão vencer."], ["#kAssFile,#kAssOk", "Aqui entra a foto da sua assinatura, feita numa folha branca."]]},
     tVeste: {m: "Investidura, trocas, consertos e devolução das vestes.", u: [["#vsPend", "Registros que esperam a sua confirmação."], ["#kBoxVeste .vsapps", "Cada ícone abre uma lista. O número diz quantas pessoas há nela."]]},
+    tDispo: {m: "Quem vai participar de cada Santa Missa, para ajudar a montar a escala.", u: [["#dpkLista .dpsec:first-child", "Os nomes de quem vai, por Santa Missa, e quem ainda não respondeu."]]},
     tPrep: {m: "Os Tarcisinhos que se preparam para ser Cerimoniários.", u: [["#ppkLista", "Aqui aparecem o Treinador, as provas e as datas de cada um."], ["#ppkAprBox", "Aqui se aprova quem vai começar a preparação."]]},
     tAprov: {m: "Quem já foi aprovado pelo catequista e quem ainda falta.", u: [["#kBoxAprov .apapps", "Cada ícone abre uma lista. O número diz quantos há nela."]]},
     tIns: {m: "As pré-inscrições de quem quer começar a servir.", u: [["#kBoxIns .apapps", "Cada ícone é uma etapa da inscrição. O número diz quantas há nela."]]},
