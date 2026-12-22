@@ -281,6 +281,11 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
 .mot .alerta{font:14px/1.4 Jost,Arial,sans-serif;color:#5a0f0a;margin:0 0 8px}
 .mot textarea{font-size:16px;background:#fff}
 .tag.aguardando,.tag.vencida{background:#fbecc8;color:#7a5400}.tag.aprovado{background:#dcefe2;color:#1f5c3f}.tag.recusado{background:#f6dede;color:#8a1f1f}
+.fnc{display:grid;gap:10px;margin-top:14px}
+.fnc button{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fffdfa;border-radius:14px;padding:13px 16px;min-height:56px;font:600 17px/1.25 var(--label);color:var(--ink);cursor:pointer}
+.fnc button small{display:block;font:400 14px/1.35 var(--label);color:var(--muted);margin-top:2px}
+.fnc button[aria-pressed=true]{border-color:var(--red);color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff}
+table.lst th{text-align:left;font:600 15px Jost,Arial,sans-serif;color:var(--red);padding:14px 4px 4px}
 table.lst{width:100%;border-collapse:collapse;font:400 14px Jost,Arial,sans-serif;margin-top:8px}
 table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
 </style>
@@ -321,11 +326,14 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
   </form>
 
   <form class="card hide" id="fCad" autocomplete="off" novalidate>
-    <h2>Cadastro do catequista</h2>
+    <h2>Cadastro da Catequese</h2>
     <label for="cNome">Nome completo</label><input type="text" id="cNome" maxlength="80" autocomplete="name">
     <label for="cTel">Celular com DDD</label><input type="tel" id="cTel" inputmode="tel" maxlength="20" autocomplete="tel">
-    <label for="cPast">Pastoral</label>
-    <select id="cPast"><option value="">Escolha</option><option>Catequese</option><option>Perseverança</option></select>
+    <label for="cFun">Sua função</label>
+    <select id="cFun"><option value="">Escolha</option><option>Catequista</option><option>Catequista de Perseverança</option><option>Catequista da Pré-Catequese</option><option>Apoio</option></select>
+    <div class="hide" id="cApoio"><label for="cPast">Em qual você ajuda?</label>
+    <select id="cPast"><option value="">Escolha</option><option value="Catequese">Catequese ou Pré-Catequese</option><option>Perseverança</option></select>
+    <div class="priv">Se você não tem dia certo, deixe o dia e o horário em branco.</div></div>
     <label for="cDia">Dia do seu encontro</label>
     <select id="cDia"><option value="">Escolha</option><option>domingo</option><option>segunda</option><option>terça</option><option>quarta</option><option>quinta</option><option>sexta</option><option>sábado</option></select>
     <label for="cHora">Horário do encontro</label><input id="cHora" type="time">
@@ -337,9 +345,17 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
   </form>
 
   <section class="hide" id="vMenu">
+    <div class="card hide" id="cardFun">
+      <h2>Qual é a sua função?</h2>
+      <div class="priv" style="margin-top:0" id="funInfo"></div>
+      <div class="fnc" id="funLista"></div>
+      <div class="msg" id="msgFun" role="alert"></div>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="funDepois">Responder depois</button></div>
+    </div>
     <div class="card" id="cardIni">
       <h2 id="mTit"></h2>
       <div class="priv" style="margin-top:0" id="mSub"></div>
+      <button class="link hide" type="button" id="mFun" style="padding-top:4px;text-align:left"></button>
       <div id="boxEnc">
         <div class="st" id="encSt"><span class="dot"></span><div><span id="encTit"></span><small id="encSub"></small></div></div>
         <button class="main" type="button" id="btPres">Marcar presença</button>
@@ -361,7 +377,7 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
     <div class="card hide" id="cardCoord">
       <h2>Coordenação</h2>
       <div class="priv" style="margin-top:0" id="coordInfo"></div>
-      <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Catequistas cadastrados</h3>
+      <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Pessoas cadastradas, pela função</h3>
       <table class="lst" id="tCat"></table>
       <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Presenças nos últimos 2 meses</h3>
       <table class="lst" id="tPres"></table>
@@ -595,14 +611,39 @@ function corLiturgica(iso) {
   $("cNome").addEventListener("blur", function(){ if(this.value.trim()) this.value = nomePadrao(this.value); });
   $("fCad").addEventListener("submit", function(ev){
     ev.preventDefault(); var m = $("msgCad"), bt = $("btCad"); msg(m, "");
+    if(!$("cFun").value){ msg(m, "Escolha a sua função na Catequese."); return; }
     bt.disabled = true; bt.textContent = "Cadastrando…";
-    post({ver:"cadastrar", nome:nomePadrao($("cNome").value), telefone:$("cTel").value, pastoral:$("cPast").value, dia:$("cDia").value, horario:$("cHora").value, senha:$("cSenha").value.trim()}).then(function(r){
+    post({ver:"cadastrar", nome:nomePadrao($("cNome").value), telefone:$("cTel").value, funcao:$("cFun").value, pastoral:$("cFun").value === "Apoio" ? $("cPast").value : $("cFun").value ? ($("cFun").value === "Catequista de Perseverança" ? "Perseverança" : "Catequese") : "", dia:$("cDia").value, horario:$("cHora").value, senha:$("cSenha").value.trim()}).then(function(r){
       bt.disabled = false; bt.textContent = "Cadastrar";
       if(!r.ok){ msg(m, r.erro); return; }
       $("senha").value = $("cSenha").value.trim(); $("fCad").classList.add("hide"); $("fEnt").classList.remove("hide");
       msg($("msgEnt"), "Cadastro feito, " + r.nome + "!" + (r.coord ? " Você já entra com o acesso da coordenação." : "") + " Agora toque em Entrar.", true);
     }, function(){ bt.disabled = false; bt.textContent = "Cadastrar"; falha(m)(); });
   });
+  $("cFun").addEventListener("change", function(){ $("cApoio").classList.toggle("hide", this.value !== "Apoio"); });
+  // ---- função na Catequese (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // Quem já tem cadastro responde ao entrar. Pode deixar para depois: a pergunta volta na próxima entrada, até ter resposta.
+  var FUN_TX = {"Catequista": "Dou encontros na Catequese", "Catequista de Perseverança": "Dou encontros na Perseverança", "Catequista da Pré-Catequese": "Dou encontros na Pré-Catequese", "Apoio": "Ajudo nos encontros, sem turma própria"};
+  function perguntaFun(muda){
+    var l = $("funLista"); l.textContent = ""; msg($("msgFun"), "");
+    $("funInfo").textContent = muda ? "Toque na sua função de agora." : "O Padre Rodrigo quer saber como cada um ajuda na Catequese. Toque na que é a sua. Você pode mudar depois.";
+    $("funDepois").textContent = muda ? "Voltar" : "Responder depois";
+    ultimo.funcoes.forEach(function(f){
+      var b = el("button", "", f); b.type = "button"; b.setAttribute("aria-pressed", String(ultimo.funcao === f)); if(FUN_TX[f]) b.appendChild(el("small", "", FUN_TX[f]));
+      b.addEventListener("click", function(){
+        post({ver:"funcao", senha:$("senha").value.trim(), funcao:f}).then(function(r){
+          if(!r.ok){ msg($("msgFun"), r.erro); return; }
+          ultimo.funcao = r.funcao; ultimo.pastoral = r.pastoral; ultimo.turma = r.turma;
+          mostra(ultimo); vista("cardIni");
+          if(ultimo.catequistas) post({ver:"entrar", senha:$("senha").value.trim()}, {quieto: true}).then(function(x){ if(x.ok){ ultimo = x; mostra(x); } }, function(){}); // a coordenação relê a lista
+        }, falha($("msgFun")));
+      });
+      l.appendChild(b);
+    });
+    vista("cardFun");
+  }
+  $("mFun").addEventListener("click", function(){ perguntaFun(true); });
+  $("funDepois").addEventListener("click", function(){ vista("cardIni"); });
   var ultimo = null;
   function entrar(){
     var m = $("msgEnt"), bt = $("btEnt"), s = $("senha").value.trim(); msg(m, "");
@@ -612,17 +653,19 @@ function corLiturgica(iso) {
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ msg(m, r.erro); return; }
       try { if(!/^passe-/.test(s)){ if($("lembrar").checked) localStorage.setItem("senhaCateq", s); else localStorage.removeItem("senhaCateq"); } } catch(e){}
-      ultimo = r; gdEntra(r.nome, s); mostra(r); vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
+      ultimo = r; gdEntra(r.nome, s); mostra(r); if(r.modo !== "paroco" && r.funcoes && !r.funcao) perguntaFun(false); else vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
     }, function(){ bt.disabled = false; bt.textContent = "Entrar"; falha(m)(); });
   }
   $("fEnt").addEventListener("submit", function(ev){ ev.preventDefault(); entrar(); });
-  function vista(id){ ["cardIni","cardPed","cardCoord"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
+  function vista(id){ ["cardFun","cardIni","cardPed","cardCoord"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
   $("aPed").addEventListener("click", function(){ vista("cardPed"); });
   $("aCoord").addEventListener("click", function(){ vista("cardCoord"); carregaSenhas(); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-volta]"), function(b){ b.addEventListener("click", function(){ vista("cardIni"); }); });
   function mostra(r){
     $("mTit").textContent = "Olá, " + r.nome;
     $("mSub").textContent = r.seminarista ? "Seminarista" : r.adm ? "Modo administrativo" : r.modo === "paroco" ? "Modo pároco" : (r.turma + (r.modo === "coord" ? " · Coordenação" : ""));
+    $("mFun").classList.toggle("hide", r.modo === "paroco" || !r.funcoes);
+    $("mFun").textContent = r.funcao ? "Função: " + r.funcao + " · mudar" : "Informar a minha função";
     $("boxEnc").classList.toggle("hide", r.modo === "paroco");
     var e = r.encontro; $("encSt").className = "st" + (e ? " on" : "");
     $("encTit").textContent = e ? e.titulo : "Nenhum encontro ou formação agora";
@@ -653,7 +696,11 @@ function corLiturgica(iso) {
     if(co){
       $("coordInfo").textContent = r.modo === "paroco" ? "Catequese e Perseverança" : r.pastoral;
       var tc = $("tCat"); tc.innerHTML = "";
-      (r.catequistas || []).forEach(function(c){ var tr = document.createElement("tr"); tr.appendChild(el("td", "", c.nome + (c.coord ? " (coordenação)" : ""))); tr.appendChild(el("td", "", c.turma)); tc.appendChild(tr); });
+      (r.funcoes || []).concat("").forEach(function(f){
+        var g = (r.catequistas || []).filter(function(c){ return (c.funcao || "") === f; }); if(!g.length) return;
+        if(r.funcoes){ var th = el("th", "", (f || "Ainda não informou a função") + " (" + g.length + ")"), t0 = document.createElement("tr"); th.colSpan = 2; t0.appendChild(th); tc.appendChild(t0); }
+        g.forEach(function(c){ var tr = document.createElement("tr"); tr.appendChild(el("td", "", c.nome + (c.coord ? " (coordenação)" : ""))); tr.appendChild(el("td", "", c.turma)); tc.appendChild(tr); });
+      });
       if(!(r.catequistas || []).length){ var tr0 = document.createElement("tr"); tr0.appendChild(el("td", "", "Ninguém cadastrado ainda.")); tc.appendChild(tr0); }
       var tp = $("tPres"); tp.innerHTML = "";
       (r.presencas || []).forEach(function(x){ var tr = document.createElement("tr"); tr.appendChild(el("td", "", x.data + " " + x.hora)); tr.appendChild(el("td", "", x.nome)); tr.appendChild(el("td", "", x.encontro)); tp.appendChild(tr); });

@@ -88,6 +88,27 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
 .mov small{color:var(--muted);font-size:15px}
 .mov span{overflow-wrap:anywhere}
 .mov li>:nth-child(even){text-align:right}
+.novs{list-style:none;margin:0;padding:0}
+.novs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.novs li:first-child{border-top:0;padding-top:0}
+.novs b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.novs small{grid-column:1/-1;color:var(--muted);font-size:15px;line-height:1.4}
+.hr{color:var(--muted);font-size:15px;white-space:nowrap}
+.tag{display:inline-block;background:var(--red);color:#fff;font:600 13px/1 var(--label);border-radius:999px;padding:4px 9px;margin-left:8px;vertical-align:2px}
+#sGes h3{font:600 17px/1.3 var(--label);margin:18px 0 8px}
+#nGes{margin:0}
+#sGes .conta2{font-weight:600;color:var(--ink);margin-bottom:12px}
+#sGes .nota:empty{display:none}
+.sg{font:600 13px/1 var(--label);border-radius:999px;padding:6px 10px;white-space:nowrap;background:var(--soft);color:#6b4f12}
+.sg.agora{background:var(--ok-bg);color:var(--ok)}
+.abreG{display:block;text-align:center;margin-top:16px;padding:13px;border-radius:12px;border:1.5px solid var(--red);color:var(--red);font-weight:600;text-decoration:none}
+#sGes .card,#sNov .card{padding:16px 18px;margin-bottom:22px}
+#sNov .link{padding-bottom:0;padding-left:0}
+.filtro{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.filtro button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #dcc68f;background:var(--card);color:var(--ink);font-size:16px}
+.filtro button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#cNov h3,#cPes h3{font:600 17px/1.3 var(--label);margin:0 0 8px}
+#cPes .nota{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -111,10 +132,24 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
     <div class="msg" id="msgPainel" role="alert" style="margin:0 0 16px"></div>
     <div class="falha hide" id="falha"></div>
     <section id="sDec"><ul class="lista" id="lDec"></ul></section>
+    <section class="hide" id="sNov"><h2>Novidades</h2><div class="card"><p class="nota" style="margin:0" id="nNov"></p><ul class="novs" id="lNov"></ul><button class="link" type="button" id="abreNov">Ver todas</button></div></section>
+    <section class="hide" id="sGes"><h2>Gestão</h2><div class="card"><p class="nota" id="nGes" role="status"></p><ul class="novs" id="lGes"></ul><p class="nota" id="fGes"></p><div class="hide" id="pGes"><h3>Pedidos de folga e horário</h3><ul class="novs" id="lPedG"></ul></div><a class="abreG" id="aGes" target="_blank" rel="noopener noreferrer">Abrir a Gestão completa</a></div></section>
     <section><h2>Abrir um sistema</h2><div class="grade" id="grade"></div></section>
     <section class="leve" id="sAco"><h2>Para acompanhar</h2><ul class="lista" id="lAco"></ul></section>
     <section><h2>Outras páginas</h2><div class="outros" id="outros"></div></section>
     <div class="fim"><span class="nota" style="margin:0" id="vale"></span><button class="link" type="button" id="sair">Sair</button></div>
+  </div>
+  <div class="hide" id="novidades">
+    <button class="link volta" type="button" id="vNov">‹ Central do Pároco</button>
+    <h2 id="tNov" tabindex="-1">Novidades</h2>
+    <p class="quando" id="qNov"></p>
+    <div class="filtro" id="fNov" role="group" aria-label="O que mostrar"></div>
+    <div id="cNov"></div>
+  </div>
+  <div class="hide" id="pessoas">
+    <button class="link volta" type="button" id="vPes">‹ Central do Pároco</button>
+    <h2 id="tPes" tabindex="-1">Pessoas da Catequese</h2>
+    <div id="cPes"></div>
   </div>
   <div class="hide" id="saldos">
     <button class="link volta" type="button" id="vCentral">‹ Central do Pároco</button>
@@ -176,7 +211,7 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
     return fetch(API, {method: "POST", body: JSON.stringify(o), signal: c ? c.signal : undefined}).then(function(r){ return r.json(); }).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
   }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
-  function so(id){ ["fEnt", "esp", "painel", "saldos", "extrato"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
+  function so(id){ ["fEnt", "esp", "painel", "novidades", "pessoas", "saldos", "extrato"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
   function item(x){
     var i = ITENS[x.id]; if(!i || !(x.n > 0)) return null;
     var li = el("li"), a = el("a", "it"), d = el("div"); a.href = url(i.ir);
@@ -200,7 +235,7 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
       a.appendChild(el("span", "st" + (s.emBreve || !s.ok || (s.semNumero && !n) ? " neutro" : n ? " tem" : ""), s.emBreve ? "Em breve" : !s.ok ? "Não respondeu" : n ? n + (n === 1 ? " pendente" : " pendentes") : s.semNumero ? "Ver a fila" : "Em dia"));
       g.appendChild(a);
     });
-    porta();
+    novs(r.novidades); portaPes(); porta(); gestao();
     $("conta").textContent = "Padre " + r.nome + ", " + (total === 0 ? "nenhuma pendência para resolver." : total === 1 ? "1 pendência para resolver." : total + "\u00a0pendências para resolver.");
     $("quando").textContent = "Visto em " + r.quando.slice(0, 5) + " às " + r.quando.slice(11) + (sem.length ? ". O número da fila de " + sem.join(" e ") + " aparece só na página dela." : "");
     $("lDec").classList.toggle("hide", !dec.children.length);
@@ -210,8 +245,93 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
     var h = passe ? new Date(passe.ate) : null;
     $("vale").textContent = h ? "Esta entrada vale até as " + h.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) + "." : "";
     document.title = (total ? "(" + total + ") " : "") + "Central do Pároco";
-    if($("saldos").classList.contains("hide") && $("extrato").classList.contains("hide")) so("painel");
+    if(["novidades", "pessoas", "saldos", "extrato"].every(function(i){ return $(i).classList.contains("hide"); })) so("painel");
   }
+
+  // ---- Novidades: quem se cadastrou e quem se inscreveu na adoração. Só para ele saber; não entra na conta das pendências. ----
+  // Os nomes vêm do servidor depois da senha, ficam só na memória da página e somem ao sair. A marca de "Nova" só sai depois que ele abre a lista.
+  var nov = null, filtro = "";
+  var DS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  function dm(s){ return Number(s.slice(8, 10)) + "/" + Number(s.slice(5, 7)); }
+  function antes(n){ var d = new Date(nov.ate.slice(0, 10) + "T12:00:00"); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function diaNov(s){ s = s.slice(0, 10); return s === antes(0) ? "Hoje" : s === antes(1) ? "Ontem" : DS[new Date(s + "T12:00:00").getDay()].replace(/^./, function(l){ return l.toUpperCase(); }) + ", " + dm(s); }
+  function detalhe(x){
+    if(x.tipo !== "guardiao") return (x.tipo === "catequese" ? "Cadastro na Catequese · " : "Cadastro nos Servos do Altar · ") + x.onde;
+    var d = x.datas, q = d.length === 1 ? DS[new Date(d[0] + "T12:00:00").getDay()] + ", " + dm(d[0]) : d.slice(0, -1).map(dm).join(", ") + " e " + dm(d[d.length - 1]);
+    return (x.onde === "MESC" ? "MESC da adoração" : "Guardião do Santíssimo") + " · " + q + ", às " + x.hora + (x.grupo ? " · " + x.grupo : "") + (x.por ? " · inscrição feita por " + x.por : "");
+  }
+  function linhaNov(x, comDia){
+    var li = el("li"), b = el("b", "", x.nome), h = x.em.slice(11);
+    if(x.nova) b.appendChild(el("span", "tag", "Nova"));
+    li.appendChild(b); li.appendChild(el("span", "hr", comDia ? diaNov(x.em) + (h ? " às " + h : "") : h)); li.appendChild(el("small", "", detalhe(x))); return li;
+  }
+  function novs(v){
+    nov = v || null; $("sNov").classList.toggle("hide", !nov); if(!nov) return;
+    var u = $("lNov"), l = nov.itens.filter(function(x){ return x.nova; }), n = nov.novas; u.textContent = "";
+    l.slice(0, 3).forEach(function(x){ u.appendChild(linhaNov(x, true)); });
+    var f = nov.falhou.length ? " Não consegui ler agora: " + nov.falhou.join(", ") + "." : "";
+    $("nNov").textContent = (n ? "" : nov.vista ? "Nenhum cadastro nem inscrição desde " + dm(nov.vista) + " às " + nov.vista.slice(11) + "." : "Nenhum cadastro nem inscrição hoje.") + f;
+    $("nNov").classList.toggle("hide", !$("nNov").textContent); $("nNov").style.marginBottom = n ? "12px" : "0";
+    $("abreNov").textContent = n > 3 ? "Ver as " + n + " novas" : "Ver os últimos " + nov.dias + " dias";
+    if(!$("novidades").classList.contains("hide")) listaNov();
+  }
+  function listaNov(){
+    var c = $("cNov"), g = $("fNov"), ult = "", u, l = nov.itens.filter(function(x){ return !filtro || x.tipo === filtro; }); c.textContent = g.textContent = "";
+    [["", "Todas"], ["cadastro", "Servos do Altar"], ["catequese", "Catequese"], ["guardiao", "Guardiões"]].forEach(function(f){ var b = el("button", "", f[1]); b.type = "button"; b.setAttribute("aria-pressed", String(filtro === f[0])); b.addEventListener("click", function(){ filtro = f[0]; listaNov(); $("fNov").querySelector("[aria-pressed=true]").focus(); }); g.appendChild(b); });
+    $("qNov").textContent = "Últimos " + nov.dias + " dias, da mais nova à mais antiga." + (nov.falhou.length ? " Não consegui ler agora: " + nov.falhou.join(", ") + "." : "");
+    l.forEach(function(x){ var d = diaNov(x.em); if(d !== ult){ var k = el("div", "card"); k.appendChild(el("h3", "", d)); u = el("ul", "novs"); k.appendChild(u); c.appendChild(k); ult = d; } u.appendChild(linhaNov(x, false)); });
+    if(!l.length) c.appendChild(el("p", "nota", filtro === "guardiao" ? "Ninguém se inscreveu pelo site nos últimos " + nov.dias + " dias." : "Nenhum cadastro nos últimos " + nov.dias + " dias."));
+    if(nov.mais) c.appendChild(el("p", "nota", "Há mais " + nov.mais + " antes destas, nas páginas de cada sistema."));
+  }
+  function abreNovs(novo){
+    if(!nov){ so("painel"); return; }
+    if(novo) filtro = ""; vai("novidades", novo); listaNov(); $("tNov").focus({preventScroll: true});
+    var x = le(); if(x && !nov.falhou.length && !nov.marcada){ var v = nov; v.marcada = true; pede({ver: "novidadesVistas", senha: x.p, ate: v.ate}).then(function(r){ if(!r.ok) v.marcada = false; }, function(){ v.marcada = false; }); }
+  }
+  // ---- Gestão: quem trabalha hoje e os pedidos de folga. Vem num pedido à parte, para a Central não demorar a abrir. O endereço do painel também vem do servidor. ----
+  var vezG = 0;
+  function limpaG(){ vezG++; $("sGes").classList.add("hide"); $("pGes").classList.add("hide"); ["nGes", "lGes", "fGes", "lPedG"].forEach(function(i){ $(i).textContent = ""; }); $("aGes").removeAttribute("href"); }
+  function gestao(){
+    var x = le(), eu = ++vezG; if(!x) return;
+    $("sGes").classList.remove("hide"); if(!$("lGes").children.length){ $("nGes").className = "nota"; $("nGes").textContent = "Vendo quem trabalha hoje…"; $("aGes").classList.add("hide"); }
+    function falhou(){ if(eu !== vezG) return; $("lGes").textContent = $("fGes").textContent = $("lPedG").textContent = ""; $("pGes").classList.add("hide"); $("nGes").className = "nota"; $("nGes").textContent = "Não consegui ler a Gestão agora. Toque em Atualizar daqui a pouco."; }
+    pede({ver: "gestao", senha: x.p}).then(function(r){
+      if(eu !== vezG) return; if(!r.ok || !r.pessoas){ falhou(); return; }
+      var u = $("lGes"), v = $("lPedG"), fora = {}; u.textContent = v.textContent = ""; $("nGes").className = "nota conta2";
+      $("nGes").textContent = (r.n.trabalham === 1 ? "1 pessoa trabalha hoje" : r.n.trabalham + " pessoas trabalham hoje") + ", " + r.n.agora + " em horário agora (" + r.as + ").";
+      r.pessoas.forEach(function(p){
+        if(!p.trab && (p.cls === "folga" || p.cls === "ferias" || p.cls === "lib") && !p.ped.length){ (fora[p.txt] = fora[p.txt] || []).push(p.nome); return; }
+        if(p.cls === "afast") return;
+        var li = el("li"), h = p.turno || p.habitual; li.appendChild(el("b", "", p.nome)); li.appendChild(el("span", "sg" + (p.cls === "agora" ? " agora" : ""), p.txt)); li.appendChild(el("small", "", [p.setor, h].concat(p.ped).filter(String).join(" · "))); u.appendChild(li);
+      });
+      $("fGes").textContent = (r.lancada ? "" : "A escala de hoje ainda não foi lançada na planilha; acima está o horário habitual. ") + Object.keys(fora).map(function(k){ return k + ": " + fora[k].join(", ") + "."; }).join(" ");
+      r.pedidos.forEach(function(p){ var li = el("li"); li.appendChild(el("b", "", p.nome)); li.appendChild(el("span", "sg", p.sit)); li.appendChild(el("small", "", p.tipo + (p.ini ? " · " + dm(p.ini) + (p.fim && p.fim !== p.ini ? " a " + dm(p.fim) : "") : ""))); v.appendChild(li); });
+      $("pGes").classList.toggle("hide", !r.pedidos.length); if(!r.pedidos.length) $("fGes").textContent += ($("fGes").textContent ? " " : "") + "Nenhum pedido de folga em aberto.";
+      if(/^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+$/.test(r.painel || "")){ $("aGes").href = r.painel; $("aGes").classList.remove("hide"); }
+    }, falhou);
+  }
+  // ---- Pessoas da Catequese, pela função que cada uma informou ----
+  var PLU = {"Catequista": "Catequistas", "Catequista de Perseverança": "Catequistas de Perseverança", "Catequista da Pré-Catequese": "Catequistas da Pré-Catequese", "Apoio": "Apoio"};
+  function portaPes(){
+    if(!nov || !nov.pessoas || !nov.pessoas.length) return;
+    var b = el("button", "sis larga"), d = el("div"), f = nov.pessoas.filter(function(x){ return !x.funcao; }).length; b.type = "button"; b.id = "abrePes"; d.appendChild(el("b", "", "Pessoas da Catequese"));
+    d.appendChild(el("small", "", nov.pessoas.length + (nov.pessoas.length === 1 ? " pessoa" : " pessoas") + ", pela função" + (f ? " · " + f + (f === 1 ? " ainda não informou" : " ainda não informaram") : "")));
+    b.appendChild(d); b.appendChild(el("span", "seta")); b.addEventListener("click", function(){ abrePes(true); }); $("grade").appendChild(b);
+  }
+  function abrePes(novo){
+    if(!nov || !nov.pessoas){ so("painel"); return; }
+    vai("pessoas", novo); $("tPes").focus({preventScroll: true}); var c = $("cPes"); c.textContent = "";
+    nov.funcoes.concat("").forEach(function(f){
+      var g = nov.pessoas.filter(function(x){ return x.funcao === f; }), k = el("div", "card"), u = el("ul", "novs"); if(!g.length && !f) return;
+      k.appendChild(el("h3", "", (f ? PLU[f] || f : "Ainda não informaram a função") + " (" + g.length + ")")); if(!f) k.appendChild(el("p", "nota", "A página da Catequese pergunta quando a pessoa entra."));
+      g.forEach(function(x){ var li = el("li"); li.appendChild(el("b", "", x.nome)); if(x.coord) li.appendChild(el("span", "hr", "Coordenação")); li.appendChild(el("small", "", x.turma)); u.appendChild(li); });
+      if(!g.length) k.appendChild(el("p", "nota", "Ninguém ainda.")); k.appendChild(u); c.appendChild(k);
+    });
+  }
+  $("vPes").addEventListener("click", function(){ history.back(); });
+  function viu(){ if(!nov || !nov.marcada) return; nov.itens.forEach(function(x){ x.nova = false; }); nov.novas = 0; nov.vista = nov.ate; novs(nov); }
+  $("abreNov").addEventListener("click", function(){ abreNovs(true); });
+  $("vNov").addEventListener("click", function(){ history.back(); });
   OUTROS.forEach(function(o){ var a = el("a", "", o[0]); a.href = url(o[1]); $("outros").appendChild(a); });
 
   // ---- Saldo das pastorais ----
@@ -301,7 +421,7 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
     if($("esp").offsetParent || $("fEnt").offsetParent) return;
     if(!le()){ fora("Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
     var v = (ev.state || {}).v; vez++;
-    if(v === "saldos") abreSal(false); else so("painel");
+    if(v === "saldos") abreSal(false); else if(v === "novidades") abreNovs(false); else if(v === "pessoas") abrePes(false); else { viu(); so("painel"); }
   });
 
   $("ver").addEventListener("click", function(){ var s = $("senha"), v = s.type === "password"; s.type = v ? "text" : "password"; this.textContent = v ? "Esconder" : "Mostrar"; });
@@ -316,7 +436,7 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
       poe({p: r.passe, ate: Date.now() + (r.vale - 60) * 1000}); desenha(r); window.scrollTo(0, 0); $("conta").focus({preventScroll: true});
     }, function(){ b.disabled = false; b.textContent = "Entrar"; m.textContent = "Sem conexão. Confira a internet e tente de novo."; });
   });
-  function fora(texto){ esquece(); poe(null); so("fEnt"); $("msgEnt").textContent = texto || ""; document.title = "Central do Pároco"; }
+  function fora(texto){ esquece(); limpaG(); nov = null; ["lNov", "cNov", "nNov", "qNov", "cPes"].forEach(function(i){ $(i).textContent = ""; }); poe(null); so("fEnt"); $("msgEnt").textContent = texto || ""; document.title = "Central do Pároco"; }
   function atualiza(inicio){
     var x = le(); if(!x){ fora(inicio ? "" : "Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
     passe = x; var b = $("atu"); $("msgPainel").textContent = ""; b.disabled = true; b.textContent = "Olhando…"; if(inicio) so("esp");
