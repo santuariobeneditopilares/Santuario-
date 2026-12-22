@@ -243,7 +243,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .ppq>b{display:block;margin:2px 0;font:700 22px/1.2 var(--display);color:var(--red)}
 .ppst{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;font:600 14px/1.4 var(--label);background:#f6ead0;color:#7a4a00}
 .ppst.ok{background:#e3efe4;color:#1f5c3f}.ppst.nao{background:#fdecea;color:#9c1f18}
-.ppq p{margin:8px 0 0}
+.ppq p{margin:8px 0 0}.pppas.alerta{border-color:var(--red);background:#fff6f2}
 .ppl{padding:11px 0;border-bottom:1px solid var(--line);font:600 17px/1.35 var(--label);color:var(--ink);overflow-wrap:anywhere}
 .ppl small{display:block;margin-top:2px;font:600 14px/1.35 var(--label);color:var(--muted)}.ppl small.ok{color:#1f5c3f}
 .ppl.vazio{font-weight:400;color:var(--muted)}
@@ -927,6 +927,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <label id="gruposLb">Seu grupo</label>
       <div class="grupos" id="grupos"></div>
       <div class="priv hide" id="cadGruposTxt" style="margin-top:0"></div>
+      <div id="boxTres" class="hide"><label id="tresLb">Pastoral dos coroinhas <span class="opt">(só uma das três)</span></label><div id="tres" role="radiogroup" aria-labelledby="tresLb"></div><div class="resp hide" id="tresAviso" role="status"></div></div>
       <div id="boxOutros"><label>Também sirvo em <span class="opt">(se for o caso, marque)</span></label><div id="outros"></div></div>
       <label for="cNome">Nome completo</label>
       <input type="text" id="cNome" autocomplete="name" maxlength="80">
@@ -2618,11 +2619,38 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     gbox.appendChild(b); });
   mascara($("cTel")); mascara($("cTelResp"));
   var CATEQ = ["tarcisinhos","teresinhas"];
+  // ---- uma só das três pastorais dos coroinhas (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // "Ninguém pode ser coroinha e Cerimoniário ao mesmo tempo". Sacristão, Leitores e as outras continuam somando. Quem trava é o servidor (UmaDasTres.gs).
+  // No Atualizar cadastro, escolher outra das três é trocar de grupo: o histórico vai junto.
+  var TRES = ["cerimoniarios","tarcisinhos","teresinhas"];
+  var TRES_NOME = {cerimoniarios: ["os Cerimoniários", "dos Cerimoniários", "nos Cerimoniários"], tarcisinhos: ["os Tarcisinhos", "dos Tarcisinhos", "nos Tarcisinhos"], teresinhas: ["as Teresinhas", "das Teresinhas", "nas Teresinhas"]};
+  function minhaDasTres(){ return estado.atualizando ? (estado.meusGrupos || []).filter(function(k){ return TRES.indexOf(k) >= 0; }) : []; }
+  function tresEscolhida(){ var x = document.querySelector("#tres input:checked"); return x ? x.value : ""; }
+  function renderTres(){
+    var box = $("tres"), minha = minhaDasTres(), liga = estado.atualizando || (estado.grupo && TRES.indexOf(estado.grupo) < 0); box.innerHTML = "";
+    $("boxTres").classList.toggle("hide", !liga); $("tresAviso").classList.add("hide"); if(!liga) return;
+    var ops = GRUPOS.filter(function(g){ return TRES.indexOf(g.id) >= 0; }).map(function(g){ return [g.id, rotuloInscricao(g) + (minha.indexOf(g.id) >= 0 ? " · seu grupo hoje" : "")]; });
+    if(!minha.length) ops.unshift(["", "Nenhuma das três"]);
+    ops.forEach(function(o){
+      var l = document.createElement("label"); l.className = "chk"; l.style.margin = "6px 0";
+      var c = document.createElement("input"); c.type = "radio"; c.name = "tres"; c.value = o[0]; c.checked = minha.length === 1 ? minha[0] === o[0] : !minha.length && !o[0];
+      if(estado.emPreparo) c.disabled = true;
+      c.addEventListener("change", ajustaGrupos); l.appendChild(c); l.appendChild(document.createTextNode(" " + o[1])); box.appendChild(l);
+    });
+  }
+  function trocaDasTres(){ var m = minhaDasTres(), k = tresEscolhida(); return k && m.length && (m.length > 1 || m[0] !== k) ? {de: m.filter(function(x){ return x !== k; }), para: k} : null; }
+  function tresAvisa(){
+    var a = $("tresAviso"), t = trocaDasTres(), tx = "";
+    if(estado.atualizando && estado.emPreparo) tx = "Você está em preparação para Cerimoniário e por enquanto continua nos Tarcisinhos. Com as duas provas aprovadas, você passa sozinho para os Cerimoniários no dia da investidura, e o seu histórico vai junto.";
+    else if(t) tx = "Ao salvar, você sai " + t.de.map(function(k){ return TRES_NOME[k][1]; }).join(" e ") + " e passa para " + TRES_NOME[t.para][0] + ". O seu histórico vai junto: presenças, distintivos, veste e a data em que você começou a servir.";
+    a.textContent = tx; a.classList.toggle("hide", !tx);
+  }
   function renderOutros(){
+    renderTres();
     var box = $("outros"); box.innerHTML = "";
     var meus = estado.atualizando ? (estado.meusGrupos || []) : [estado.grupo];
     GRUPOS.forEach(function(g){
-      if(!estado.atualizando && g.id === estado.grupo) return;
+      if(TRES.indexOf(g.id) >= 0 || (!estado.atualizando && g.id === estado.grupo)) return;
       var l = document.createElement("label"); l.className = "chk"; l.style.margin = "6px 0";
       var c = document.createElement("input"); c.type = "checkbox"; c.value = g.id;
       if(meus.indexOf(g.id) >= 0){ c.checked = true; c.disabled = true; }
@@ -2632,13 +2660,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("boxOutros").classList.toggle("hide", !estado.grupo && !estado.atualizando);
   }
   function selGrupos(){
-    var sel = estado.atualizando ? (estado.meusGrupos || []).slice() : (estado.grupo ? [estado.grupo] : []);
+    var tr = tresEscolhida(), sel = estado.atualizando ? (estado.meusGrupos || []).filter(function(k){ return !tr || TRES.indexOf(k) < 0; }) : (estado.grupo ? [estado.grupo] : []);
+    if(tr && sel.indexOf(tr) < 0) sel.unshift(tr);
     [].forEach.call(document.querySelectorAll("#outros input"), function(c){ if(c.checked && sel.indexOf(c.value) < 0) sel.push(c.value); });
     return sel;
   }
   function crismando(){ var x = document.querySelector('#sacr input[value="Crismando"]'); return !!(x && x.checked); }
   function ajustaGrupos(){
-    var sel = selGrupos(), cor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; }), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; });
+    tresAvisa(); var sel = selGrupos(), cor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; }), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; });
     $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
     ajustaMatr();
     $("boxDesde").classList.toggle("hide", !desdeAberto() || !sel.some(function(k){ return k !== "mesc"; }));
@@ -2663,7 +2692,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"meuCadastro", senha: $("senha").value.trim()}).then(function(r){
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o seu cadastro."); return; }
       $("fCad").reset(); modoAtualizar(true);
-      estado.meusGrupos = r.grupos; estado.grupo = r.grupos[0];
+      estado.meusGrupos = r.grupos; estado.grupo = r.grupos[0]; estado.emPreparo = !!r.emPreparo;
       $("cadGruposTxt").textContent = "Seus grupos: " + r.grupos.map(function(k){ var g = GRUPOS.filter(function(x){ return x.id === k; })[0]; return g ? g.nome : k; }).join(", ") + ".";
       $("cNome").value = r.nome; $("cNasc").value = r.nascimento; $("cTel").value = r.telefone;
       $("cResp").value = r.responsavel; $("cVinc").value = r.vinculo; $("cTelResp").value = r.telefoneResponsavel;
@@ -2795,6 +2824,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     ev.preventDefault(); var m = $("msgCad"); limpa(m);
     var i = idade();
     if(!estado.grupo){ erro(m, "Escolha o seu grupo."); return; }
+    if(minhaDasTres().length > 1 && !tresEscolhida()){ erro(m, "Escolha em qual das três você fica: Cerimoniários, Tarcisinhos ou Teresinhas."); return; }
     var sel = selGrupos(), temCor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; });
     if($("cNome").value.trim().split(/\s+/).length < 2){ erro(m, "Escreva nome e sobrenome."); return; }
     if(i === null){ erro(m, "Escreva a data de nascimento."); return; }
@@ -2825,9 +2855,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(s1 !== s2){ erro(m, "As duas senhas não são iguais."); return; }
       if(!$("cAceite").checked){ erro(m, "Marque a autorização para guardar os dados."); return; }
     }
+    var atu = estado.atualizando, tro = trocaDasTres();
+    if(tro && !window.confirm("Você passa " + tro.de.map(function(k){ return TRES_NOME[k][1]; }).join(" e ") + " para " + TRES_NOME[tro.para][0] + ", com todo o seu histórico. Confirmar?")) return;
     var bt = $("btCad"); bt.disabled = true; bt.textContent = "Enviando…";
-    var atu = estado.atualizando;
-    post({acao: atu ? "atualizarCadastro" : "cadastrar", grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
+    post({acao: atu ? "atualizarCadastro" : "cadastrar", pastoral: tresEscolhida(), grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
       responsavel: nomePadrao($("cResp").value), vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
       crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
       senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
@@ -2836,11 +2867,16 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("cadEsqBox").classList.add("hide");
       $("okCadNome").textContent = (atu ? "Cadastro atualizado, " : "Cadastro feito, ") + r.nome + "!";
       $("okCadGrupo").textContent = r.grupo + (r.coordenadora ? " · Você já tem o acesso de coordenação deste grupo." : r.pedidoCoord ? ". O seu pedido de acesso de coordenação foi enviado e espera a aprovação do pároco." : "");
+      if(r.trocou){
+        var np = r.trocou.presencas, sd = r.trocou.saiuDaEscala || [];
+        $("okCadNome").textContent = "Agora você está " + TRES_NOME[r.trocou.para][2] + ", " + r.nome + "!";
+        $("okCadGrupo").textContent = r.grupo + ". O seu histórico veio junto" + (np ? ", com " + np + (np === 1 ? " presença" : " presenças") : "") + "." + (sd.length ? " Você saiu destas datas da escala: " + sd.join("; ") + ". Avise a coordenação." : "");
+      }
       $("fCad").classList.add("hide"); $("okCad").classList.remove("hide"); window.scrollTo(0,0);
       if(!atu) estado.novaSenha = s1;
     }).catch(function(){ bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : "Fazer cadastro"; erro(m, "Sem conexão. Tente de novo."); });
   });
-  function sairAtualizar(){ modoAtualizar(false); estado.meusGrupos = null; estado.grupo = ""; $("fCad").reset(); renderOutros(); ajustaGrupos(); }
+  function sairAtualizar(){ modoAtualizar(false); estado.meusGrupos = null; estado.emPreparo = false; estado.grupo = ""; $("fCad").reset(); renderOutros(); ajustaGrupos(); }
   $("irPres").addEventListener("click", function(){
     if(estado.atualizando){ sairAtualizar(); $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); abrePres(); estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); return; }
     $("senha").value = estado.novaSenha || ""; $("fCad").reset(); estado.grupo = ""; $("boxVeste").classList.remove("hide"); [].forEach.call(gbox.children, function(x){ x.setAttribute("aria-pressed","false"); });
@@ -3294,8 +3330,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
           r.esq.appendChild(d);
         });
         if(pv.missa && pv.missal){
-          if(vs.podeMudar) vsBotao(r.esq, "Passar para Cerimoniários", function(b){ vsMudar(x, b); }, "main");
-          else { var nt = document.createElement("small"); nt.textContent = "Aprovado nas duas provas: o pároco ou a coordenação geral passa para os Cerimoniários."; r.esq.appendChild(nt); }
+          var nt = document.createElement("small"); nt.textContent = "Aprovado nas duas provas. Passa sozinho para os Cerimoniários na data da investidura, que fica na aba Preparação."; r.esq.appendChild(nt);
         }
       } else if(vs.vista === "sem"){
         if(!x.destino){ r = vsLinha(x, "Não informou", "pedir para atualizar o cadastro", ""); }
@@ -3435,16 +3470,6 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
   }
   function vsGuarda(r){ vs.ligado = true; vs.reg = r.registros || vs.reg; vs.atendentes = r.atendentes || {}; vs.pendentes = r.pendentes || []; vs.pendentesOutros = r.pendentesOutros || []; vs.eu = r.eu || ""; vs.podeMudar = !!r.podeMudar; vs.podeMissa = !!r.podeMissa; vs.podeMissal = !!r.podeMissal; vs.provas = r.provas || {}; vs.candidatos = r.candidatos || []; }
-  function vsMudar(x, b){
-    var m = $("msgVeste"); limpa(m); if(vs.ligado === false){ erro(m, VS_LIGANDO); return; }
-    if(!window.confirm(x.nome + " foi aprovado nas provas de Missa e de Missal e passa para os Cerimoniários, com a mesma senha e as presenças. Confirmar?")) return;
-    b.disabled = true;
-    post({acao: "veste", ver: "mudarGrupo", senha: coord.senha, grupo: x.grupo, nome: x.nome}).then(function(r){
-      b.disabled = false; if(!vsResp(r, m)) return;
-      vsGuarda(r);
-      carregaCadastros().then(function(){ desenhaVeste(); vsOk(m, x.nome + " agora está nos Cerimoniários" + (r.presencas ? ", com " + r.presencas + (r.presencas === 1 ? " presença." : " presenças.") : ".")); });
-    }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
-  }
   function carregaVeste(forca){
     var m = $("msgVeste"); limpa(m);
     var precisa = forca || !coord.cadastros;
@@ -3742,7 +3767,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         }
       } else box.appendChild(ppQuadroTreinador(eu.treinador));
       box.appendChild(el("div", "kmissa", "Datas e provas")); eu.itens.forEach(function(i){ box.appendChild(ppItem(i)); });
-      box.appendChild(el("div", "priv", "Você passa para os Cerimoniários com as duas provas aprovadas. As datas aparecem aqui quando forem marcadas."));
+      box.appendChild(el("div", "priv", "Com as duas provas aprovadas, você passa sozinho para os Cerimoniários no dia da investidura, com todo o seu histórico. As datas aparecem aqui quando forem marcadas."));
     }
     (p.convites || []).forEach(function(c){
       var q = el("div", "ppq"), mq = el("div", "msg"); mq.setAttribute("role", "alert"); q.appendChild(el("span", "", "Convite para ser Treinador de")); q.appendChild(el("b", "", c.nome)); q.appendChild(el("p", "", "Responda até " + ppDia(c.valeAte) + ".")); q.appendChild(mq);
@@ -3808,7 +3833,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var sen = coord.senha; limpa(m); o.acao = "veste"; o.senha = sen;
     post(o).then(function(r){
       if(coord.senha !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
-      if(o.ver === "mudarGrupo") coord.cadastros = null; // as outras abas leem os cadastros de novo
+      coord.cadastros = null; // a última prova pode ter feito a passagem: as outras abas leem os cadastros de novo
       return ppManda({ver: "lista"}, m, function(){ feito(r); });
     }).catch(function(){ if(coord.senha === sen) erro(m, "Sem conexão. Tente de novo."); });
   }
@@ -3816,7 +3841,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var ok = !!i.aprovada, d = el("div", "ppprova"), qual = i.id; d.appendChild(ppResultado(i)); if(!(r.provas || {})[qual]) return d;
     ppBotao(d, ok ? "link" : "ppapr", ok ? "Desfazer" : "Aprovar", function(){
       if(ok && !window.confirm("Desfazer a aprovação da " + i.nome + " de " + x.nome + "?")) return;
-      ppVeste({ver: "prova", prova: qual, nome: x.nome, desfazer: ok}, m, function(){ ppDiz(x, (ok ? "Aprovação desfeita: " : "Aprovada: ") + i.nome + "."); });
+      ppVeste({ver: "prova", prova: qual, nome: x.nome, desfazer: ok}, m, function(){ if(PP.k.pessoas.some(function(y){ return y.id === x.id; })) ppDiz(x, (ok ? "Aprovação desfeita: " : "Aprovada: ") + i.nome + "."); else { vsOk($("msgPrepK"), "Aprovada: " + i.nome + ". " + x.nome + " agora está nos Cerimoniários."); $("msgPrepK").scrollIntoView({block: "center"}); } });
     }).setAttribute("aria-label", (ok ? "Desfazer a aprovação da " : "Aprovar a ") + i.nome + " de " + x.nome);
     return d;
   }
@@ -3841,23 +3866,24 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         if(!r.preenche){ d.appendChild(ppItem(i)); if(i.prova && (r.provas || {})[i.id]) d.appendChild(ppProva(x, i, r, m)); return; }
         le[i.id] = {v: ppCampo(x, i, d), era: i.valor}; if(i.prova) d.appendChild(ppProva(x, i, r, m));
       });
-      var pv = x.itens.filter(function(i){ return i.prova; });
-      if(pv.length && pv.every(function(i){ return i.aprovada; })){
-        var fim = el("div", "ppq"); fim.appendChild(el("span", "", "As duas provas estão aprovadas")); d.appendChild(fim);
-        if(r.passa) ppBotao(fim, "main", "Passar para Cerimoniários", function(){
-          if(window.confirm(x.nome + " foi aprovado nas provas de Santa Missa e de Missal e passa para os Cerimoniários, com a mesma senha e as presenças. Confirmar?")) ppVeste({ver: "mudarGrupo", grupo: "Coroinhas Tarcisinhos", nome: x.nome}, m, function(){ vsOk($("msgPrepK"), x.nome + " agora está nos Cerimoniários."); $("msgPrepK").scrollIntoView({block: "center"}); });
-        });
-        else fim.appendChild(el("p", "", "O pároco ou a coordenação geral passa para os Cerimoniários."));
+      if(x.passagem){ // o servidor diz quando passa, ou o que falta
+        var fim = el("div", "ppq pppas" + (/^(falta|erro|sem-data)$/.test(x.passagem.estado) ? " alerta" : "")); fim.appendChild(el("span", "", "Passagem para os Cerimoniários")); fim.appendChild(el("p", "", x.passagem.texto)); d.appendChild(fim);
       }
       d.appendChild(m);
       if(r.preenche) ppBotao(d, "main", "Salvar", function(){
         var v = {}; Object.keys(le).forEach(function(k){ var n = le[k].v(); if(n !== le[k].era) v[k] = n; });
         if(!Object.keys(v).length){ vsOk(m, "Nada mudou."); return; }
-        ppManda({ver: "gravar", pessoa: x.id, valores: v}, m, function(){ ppDiz(x, "Salvo."); });
+        var hj = new Date(), iso = hj.getFullYear() + "-" + ("0" + (hj.getMonth() + 1)).slice(-2) + "-" + ("0" + hj.getDate()).slice(-2);
+        if(v.investidura && v.investidura <= iso && x.itens.every(function(i){ return !i.prova || i.aprovada; }) && !window.confirm("A data da investidura é " + ppDia(v.investidura) + ". " + x.nome + " tem as duas provas aprovadas e passa agora para os Cerimoniários, com todo o histórico. Confirmar?")) return;
+        ppManda({ver: "gravar", pessoa: x.id, valores: v}, m, function(k){ if(k.pessoas.some(function(y){ return y.id === x.id; })) ppDiz(x, "Salvo."); else { coord.cadastros = null; vsOk($("msgPrepK"), x.nome + " agora está nos Cerimoniários."); $("msgPrepK").scrollIntoView({block: "center"}); } });
       });
       if(r.aprova) ppBotao(d, "link", "Retirar da preparação", function(){ ppDecide(x, "retirar", m, "Retirar " + x.nome + " da preparação para ser Cerimoniário? A área fecha para ele" + (t && (t.situacao === "aguardando" || t.situacao === "aceito") ? ", e o Treinador deixa de acompanhar" : "") + ". As datas ficam guardadas na planilha.", x.nome + " saiu da preparação."); });
       d.dataset.pp = x.id; box.appendChild(d);
     });
+    if((r.passaram || []).length){
+      box.appendChild(el("div", "kmissa", "Já passaram para os Cerimoniários"));
+      r.passaram.forEach(function(g){ var l = el("div", "ppitem"), n = el("div", "", g.nome); n.appendChild(el("small", "", "Em " + ppDia(g.em) + ", na data da investidura")); if(g.escala) n.appendChild(el("small", "", "Saiu destas datas da escala dos Tarcisinhos: " + g.escala)); l.appendChild(n); box.appendChild(l); });
+    }
     Object.keys(solto).forEach(function(id){ var c = $(id); if(!c) return; if(c.type === "checkbox") c.checked = !!solto[id]; else c.value = solto[id]; });
     ppDesenhaAprovar(r); $("ppkItens").classList.toggle("hide", !r.criaItens); var its = $("ppkIts"); its.textContent = "";
     var tipo = {data: "Data", texto: "Texto", feito: "Marcar que foi feito"};
