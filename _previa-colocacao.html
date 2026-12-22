@@ -5,7 +5,7 @@ window.fetch=function(u,o){var q=o&&o.body?JSON.parse(o.body):{},r,x=M[q.senha];
 if(!o||!o.body)r={ok:true,agora:"2027-04-14T19:00",local:"santuario",locais:[{id:"santuario",nome:"Santuário"}],celebracoes:[],sugerida:"fora"};
 else if(q.acao==="colocacao")r=x.col;else if(q.ver==="distintivos")r=JSON.parse(JSON.stringify(x.dist));
 else if(q.acao==="historico"&&q.ver==="entrar")r={ok:true,nome:x.nome.split(" ")[0],grupo:"Coroinhas Teresinhas",servindo:"teresinhas",servirOpcoes:[],fora:true,local:"Santuário",avisos:[],pendencias:[],especial:[]};
-else r={ok:true};return Promise.resolve({json:function(){return Promise.resolve(r);}});};})();</script>
+else r={ok:true};return Promise.resolve({json:function(){return Promise.resolve(r);}});};var s=(/[?&]s=(\d+)/.exec(location.search)||[])[1];if(s)window.addEventListener('load',function(){setTimeout(function(){document.getElementById('senha').value=s;document.getElementById('fPres').dispatchEvent(new Event('submit',{cancelable:true}));},300);});})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servos do Altar – Santuário de São Benedito</title>
