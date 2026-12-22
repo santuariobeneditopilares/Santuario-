@@ -224,6 +224,25 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .dexp{background:#fbf6ea;border:1px solid #e6d9bd;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
 .dexp b{display:block;margin-bottom:4px}
 .dres{display:flex;gap:10px;margin:8px 0}.dres div{flex:1;background:#fbf6ea;border-radius:10px;padding:8px;text-align:center}.dres b{display:block;font-size:22px;color:#6b1d2a}.dres span{font-size:12px;color:#6b5a48}
+/* setor de aprovações do catequista (Modo pároco, 22/12/2026) */
+.apapps{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
+.apapps button.app{min-height:96px;font-size:13px}
+.apapps button.app[aria-pressed=true]{color:var(--red);font-weight:700}
+.apapps button.app[aria-pressed=true]:before{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--red)}
+button.app .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#fff;color:var(--red);border:2px solid var(--red);font:700 13px/20px var(--label);text-align:center;box-sizing:border-box}
+#apAPend{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h10M7 21h10'/%3E%3Cpath d='M8 3v3.5l4 5.5 4-5.5V3'/%3E%3Cpath d='M8 21v-3.5l4-5.5 4 5.5V21'/%3E%3C/svg%3E")}
+#apARec{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E")}
+#apAApr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 3 3 5-6'/%3E%3C/svg%3E")}
+#apAVen{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9.5 2.5h5'/%3E%3C/svg%3E")}
+.apli{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}
+.apli>div:first-child{min-width:0}
+.apli b{font-weight:600}
+.apli small{display:block;color:var(--muted);font-size:13px}
+.apst{flex:none;text-align:right;font:700 15px/1.25 var(--label);color:var(--red)}
+.apst small{font-weight:400}
+.apst.ok{color:#1f5c3f}.apst.alerta{color:#a15c00}.apst.mau{color:#b3261e}
+.apnota{margin-top:6px;padding:6px 10px;border-radius:8px;background:#fff;border-left:3px solid #b3261e;font:13.5px/1.4 var(--label);color:#3d0a07}
+.apnota.novo{border-left-color:var(--gold);background:#fffaf0;color:var(--ink)}
 /* painel do mês: gráficos, por Missa, servos e distintivos (22/12/2026) */
 .pnapps{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
 .pnapps button.app{min-height:96px;font-size:13px}
@@ -667,7 +686,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <div class="kmodo" id="kModo"></div>
       <h2 id="kNome" style="margin-top:4px"></h2>
       <div class="priv" style="margin-top:0" id="kGrupos"></div>
-      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button></div>
+      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button><button type="button" id="tAprov" role="tab" aria-selected="false" class="hide">Aprovações</button></div>
       <div class="msg" id="msgPainel" role="alert"></div>
       <div id="kBoxPres">
         <div class="kdata"><button class="sec" type="button" id="kAnt" aria-label="Dia anterior">‹</button><input type="date" id="kData" aria-label="Dia"><button class="sec" type="button" id="kProx" aria-label="Dia seguinte">›</button></div>
@@ -714,6 +733,20 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
         <input type="file" id="kAssFile" accept="image/*">
         <button class="sec" type="button" id="kAssOk">Salvar a assinatura</button>
         <div class="msg" id="msgCartK" role="alert"></div>
+      </div>
+      <div id="kBoxAprov" class="hide">
+        <div class="kmissa">Aprovação do catequista</div>
+        <div class="priv" style="margin-top:0">Coroinhas Tarcisinhos e Teresinhas que estão na Catequese ou na Perseverança. A aprovação vale por 6 meses; "Perto de vencer" mostra quem termina nos próximos 30 dias ou já venceu.</div>
+        <div class="apps apapps">
+          <button class="app" type="button" id="apAPend" aria-pressed="true">Pendentes</button>
+          <button class="app" type="button" id="apARec" aria-pressed="false">Não aprovados</button>
+          <button class="app" type="button" id="apAApr" aria-pressed="false">Aprovados</button>
+          <button class="app" type="button" id="apAVen" aria-pressed="false">Perto de vencer</button>
+        </div>
+        <div class="msg" id="msgAprov" role="alert"></div>
+        <div id="apLista"></div>
+        <button class="sec" type="button" id="apAtualizar">Atualizar</button>
+        <div class="priv">Para aprovar ou renovar, use a <a href="catequese.html" target="_blank" rel="noopener">página da Catequese</a> com a mesma senha.</div>
       </div>
       <div id="kBoxCad" class="hide">
         <input type="text" id="kBusca" placeholder="Procurar pelo nome" autocomplete="off" style="margin-top:14px">
@@ -1769,6 +1802,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function desenhaPainel(){
     var r = coord.dados;
     $("kModo").textContent = r.modo; $("kNome").textContent = r.nome;
+    var ehPar = r.modo === "Modo pároco"; $("tAprov").classList.toggle("hide", !ehPar); if(!ehPar){ aprov.dados = null; if($("tAprov").getAttribute("aria-selected") === "true") aba("pres"); }
     $("kGrupos").textContent = (r.grupos.length === GRUPOS.length ? "Todos os grupos" : r.grupos.join(", ")) + " · " + diaBr(r.data);
     $("kData").value = r.data; $("kProx").disabled = r.data >= r.hoje;
     var box = $("kLista"); box.innerHTML = "";
@@ -1828,6 +1862,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function aba(qual){
     $("tPres").setAttribute("aria-selected", qual === "pres" ? "true" : "false"); $("tCad").setAttribute("aria-selected", qual === "cad" ? "true" : "false"); $("tEsc").setAttribute("aria-selected", qual === "esc" ? "true" : "false"); $("tPainel").setAttribute("aria-selected", qual === "painel" ? "true" : "false"); $("kBoxPainel").classList.toggle("hide", qual !== "painel"); $("tCart").setAttribute("aria-selected", qual === "cart" ? "true" : "false"); $("kBoxCart").classList.toggle("hide", qual !== "cart"); if(qual === "cart") carregaCart();
+    $("tAprov").setAttribute("aria-selected", qual === "aprov" ? "true" : "false"); $("kBoxAprov").classList.toggle("hide", qual !== "aprov"); if(qual === "aprov") carregaAprov();
     $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
     if(qual === "esc") prepEscala();
     if(qual === "painel") prepPainel();
@@ -1838,6 +1873,76 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("tEsc").addEventListener("click", function(){ aba("esc"); });
   $("tPainel").addEventListener("click", function(){ aba("painel"); });
   $("tCart").addEventListener("click", function(){ aba("cart"); });
+  // ---- setor de aprovações do catequista (pedido do Pe. Rodrigo em 22/12/2026; só no Modo pároco) ----
+  // Lê a mesma lista da página da Catequese (acao "catequese", ver "entrar"), com a senha do pároco.
+  var aprov = {dados: null, vista: "pend"};
+  var AP_DIAS_PERTO = 30;
+  function apHoje(){ try { return new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date()); } catch(e){ return new Date().toISOString().slice(0,10); } }
+  function apFaltam(br, hoje){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ""); if(!m) return null; return Math.round((Date.UTC(+m[3], +m[2] - 1, +m[1]) - Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1, +hoje.slice(8,10))) / 86400000); }
+  function apGrupos(lista){
+    var hoje = apHoje(), g = {pend: [], rec: [], apr: [], ven: []};
+    (lista || []).forEach(function(p){
+      var x = Object.assign({}, p); x.faltam = apFaltam(p.ate, hoje);
+      if(p.estado === "aguardando") g.pend.push(x);
+      else if(p.estado === "recusado") g.rec.push(x);
+      else if(p.estado === "aprovado"){ g.apr.push(x); if(x.faltam !== null && x.faltam <= AP_DIAS_PERTO) g.ven.push(x); }
+      else if(p.estado === "vencida") g.ven.push(x);
+    });
+    var porData = function(a, b){ return (a.faltam === null ? 1e9 : a.faltam) - (b.faltam === null ? 1e9 : b.faltam) || a.nome.localeCompare(b.nome); };
+    g.apr.sort(porData); g.ven.sort(porData);
+    g.rec.sort(function(a, b){ return (b.novoPedido ? 1 : 0) - (a.novoPedido ? 1 : 0) || (b.dias || 0) - (a.dias || 0) || a.nome.localeCompare(b.nome); });
+    g.pend.sort(function(a, b){ return a.nome.localeCompare(b.nome); });
+    return g;
+  }
+  function apDias(n){ return n + (n === 1 ? " dia" : " dias"); }
+  function desenhaAprov(){
+    var g = apGrupos(aprov.dados && aprov.dados.pedidos), ids = {pend: "apAPend", rec: "apARec", apr: "apAApr", ven: "apAVen"};
+    var rot = {pend: "Pendentes", rec: "Não aprovados", apr: "Aprovados", ven: "Perto de vencer"};
+    Object.keys(ids).forEach(function(k){
+      var b = $(ids[k]); b.textContent = rot[k]; b.setAttribute("aria-pressed", k === aprov.vista ? "true" : "false");
+      var n = document.createElement("span"); n.className = "apn"; n.textContent = g[k].length; b.appendChild(n);
+    });
+    var box = $("apLista"); box.innerHTML = "";
+    var lista = g[aprov.vista];
+    var tit = document.createElement("div"); tit.className = "kmissa";
+    tit.textContent = {pend: "Aguardando a decisão do catequista", rec: "O catequista não aprovou", apr: "Aprovados, do que termina primeiro ao último", ven: "Terminam nos próximos " + AP_DIAS_PERTO + " dias ou já venceram"}[aprov.vista];
+    box.appendChild(tit);
+    if(!lista.length){
+      var v = document.createElement("div"); v.className = "kvazio";
+      v.textContent = {pend: "Ninguém aguardando o catequista agora.", rec: "Nenhum coroinha com o nome não aprovado.", apr: "Nenhum coroinha aprovado ainda.", ven: "Ninguém perto de vencer. A primeira aprovação termina em " + (g.apr[0] ? g.apr[0].ate + " (faltam " + apDias(g.apr[0].faltam) + ")" : "—") + "."}[aprov.vista];
+      box.appendChild(v); return;
+    }
+    lista.forEach(function(p){
+      var li = document.createElement("div"); li.className = "apli";
+      var esq = document.createElement("div"); var nb = document.createElement("b"); nb.textContent = p.nome; esq.appendChild(nb);
+      var sm = document.createElement("small"); sm.textContent = (p.grupoNome || "") + " · " + (p.turma || "turma não informada") + (p.catequista ? " · catequista: " + p.catequista : ""); esq.appendChild(sm);
+      var st = document.createElement("div"); st.className = "apst";
+      var s2 = document.createElement("small");
+      if(p.estado === "aguardando"){ st.className += " alerta"; st.textContent = "Pendente"; s2.textContent = "sem decisão ainda"; }
+      else if(p.estado === "recusado"){
+        st.className += " mau"; st.textContent = p.dias != null ? "Há " + apDias(p.dias) : "Não aprovado"; s2.textContent = p.desde ? "desde " + p.desde : "";
+        if(p.motivo){ var mo = document.createElement("div"); mo.className = "apnota"; mo.textContent = "Motivo: " + p.motivo; esq.appendChild(mo); }
+        if(p.novoPedido){ var np = document.createElement("div"); np.className = "apnota novo"; np.textContent = "Pediu nova avaliação em " + p.novoPedido.em + "." + (p.novoPedido.mensagem ? " Mensagem: \u201C" + p.novoPedido.mensagem + "\u201D" : ""); esq.appendChild(np); }
+      }
+      else if(p.estado === "vencida"){ st.className += " mau"; st.textContent = "Venceu"; s2.textContent = "em " + p.ate; }
+      else { st.className += p.faltam !== null && p.faltam <= AP_DIAS_PERTO ? " alerta" : " ok"; st.textContent = p.faltam === 0 ? "Termina hoje" : "Faltam " + apDias(p.faltam); s2.textContent = "conclusão " + p.ate; }
+      st.appendChild(s2); li.appendChild(esq); li.appendChild(st); box.appendChild(li);
+    });
+  }
+  function carregaAprov(forca){
+    var m = $("msgAprov"); limpa(m);
+    if(aprov.dados && !forca && aprov.senha === coord.senha){ desenhaAprov(); return; }
+    $("apLista").innerHTML = '<div class="kvazio">Carregando…</div>';
+    var bt = $("apAtualizar"); bt.disabled = true;
+    post({acao: "catequese", ver: "entrar", senha: coord.senha}).then(function(r){
+      bt.disabled = false;
+      if(!r.ok){ $("apLista").innerHTML = ""; erro(m, r.erro || "Não foi possível abrir as aprovações."); return; }
+      aprov.dados = r; aprov.senha = coord.senha; desenhaAprov();
+    }).catch(function(){ bt.disabled = false; $("apLista").innerHTML = ""; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  [["apAPend","pend"],["apARec","rec"],["apAApr","apr"],["apAVen","ven"]].forEach(function(x){ $(x[0]).addEventListener("click", function(){ aprov.vista = x[1]; desenhaAprov(); }); });
+  $("apAtualizar").addEventListener("click", function(){ carregaAprov(true); });
+  $("tAprov").addEventListener("click", function(){ aba("aprov"); });
   // ---- carteirinha ----
   function lerImagem(file){ return new Promise(function(ok, falha){ var fr = new FileReader(); fr.onload = function(){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = falha; im.src = fr.result; }; fr.onerror = falha; fr.readAsDataURL(file); }); }
   function fotoJpeg(im){
