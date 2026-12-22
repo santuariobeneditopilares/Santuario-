@@ -206,6 +206,12 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .ped .bts{display:flex;gap:8px;margin-top:8px}
 .ped .bts button{flex:1;margin:0}
 .tag{display:inline-block;font:500 12px Jost,Arial,sans-serif;border-radius:10px;padding:2px 8px;margin-top:4px}
+.pinfo{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff;border-left:3px solid #b3261e;font:14px/1.4 Jost,Arial,sans-serif;color:#3d0a07}
+.pinfo.novo{border-left-color:#b08a2e;background:#fffaf0;color:#2a1714}
+.mot{margin-top:10px;padding:10px 12px;border:2px solid #b3261e;border-radius:12px;background:#fdecea}
+.mot label{display:block;font:600 14px Jost,Arial,sans-serif;color:#b3261e;margin-bottom:6px}
+.mot .alerta{font:14px/1.4 Jost,Arial,sans-serif;color:#5a0f0a;margin:0 0 8px}
+.mot textarea{font-size:16px;background:#fff}
 .tag.aguardando,.tag.vencida{background:#fbecc8;color:#7a5400}.tag.aprovado{background:#dcefe2;color:#1f5c3f}.tag.recusado{background:#f6dede;color:#8a1f1f}
 table.lst{width:100%;border-collapse:collapse;font:400 14px Jost,Arial,sans-serif;margin-top:8px}
 table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
@@ -425,13 +431,16 @@ function corLiturgica(iso) {
       var c = el("div", "ped"); c.appendChild(el("b", "", p.nome));
       c.appendChild(el("small", "", p.grupoNome + " · " + (p.turma || "turma não informada") + (p.catequista ? " · catequista: " + p.catequista : "")));
       var rot = {aguardando:"Aguardando a sua aprovação", vencida:"Aprovação vencida em " + p.ate, aprovado:"Aprovado até " + p.ate, recusado:"Não aprovado"}[p.estado];
-      c.appendChild(el("span", "tag " + p.estado, rot));
+      c.appendChild(el("span", "tag " + (p.novoPedido ? "aguardando" : p.estado), p.novoPedido ? "Pediu nova avaliação" : rot));
+      if(p.estado === "recusado" && (p.desde || p.motivo)) c.appendChild(el("div", "pinfo", "Não aprovado" + (p.desde ? " em " + p.desde + (p.dias ? " (há " + p.dias + (p.dias === 1 ? " dia)" : " dias)") : "") : "") + "." + (p.motivo ? " Motivo que o coroinha lê: " + p.motivo : "")));
+      if(p.novoPedido) c.appendChild(el("div", "pinfo novo", p.nome.split(" ")[0] + " pediu para apresentar outro pedido em " + p.novoPedido.em + "." + (p.novoPedido.mensagem ? " Mensagem: \u201C" + p.novoPedido.mensagem + "\u201D" : "")));
       {
         var bx = el("div", "bts");
         var a = el("button", "main", p.estado === "aprovado" ? "Renovar" : "Aprovar"); a.type = "button";
         var n = el("button", "sec", "Não aprovar"); n.type = "button";
-        [a, n].forEach(function(b, i){ b.addEventListener("click", function(){ decide(p, i === 0 ? "aprovar" : "recusar", b); }); });
-        bx.appendChild(a); if(p.estado !== "recusado") bx.appendChild(n); c.appendChild(bx);
+        a.addEventListener("click", function(){ decide(p, "aprovar", a); });
+        n.addEventListener("click", function(){ abreMotivo(c, p, bx); });
+        bx.appendChild(a); if(p.estado !== "recusado" || p.novoPedido) bx.appendChild(n); c.appendChild(bx);
       }
       L.appendChild(c);
     });
@@ -446,9 +455,25 @@ function corLiturgica(iso) {
       if(!(r.presencas || []).length){ var tr1 = document.createElement("tr"); tr1.appendChild(el("td", "", "Nenhuma presença ainda.")); tp.appendChild(tr1); }
     }
   }
-  function decide(p, d, b){
+  // "Não aprovar": o catequista pode escrever o motivo, que o coroinha lê no aviso da página Servos do Altar (pedido do Pe. Rodrigo em 22/12/2026).
+  function abreMotivo(c, p, bx){
+    if(c.querySelector(".mot")) return;
+    bx.classList.add("hide");
+    var w = el("div", "mot"), id = "mot" + p.grupo + p.linha;
+    var t = el("textarea"); t.id = id; t.rows = 3; t.maxLength = 300; t.placeholder = "Ex.: Faltou aos últimos encontros. Volte a participar e converse comigo.";
+    if(p.reg){ // o servidor já grava o motivo
+      var lb = el("label", "", "Motivo (se quiser)"); lb.htmlFor = id; w.appendChild(lb);
+      w.appendChild(el("p", "alerta", "Atenção: " + p.nome.split(" ")[0] + " vai ler este motivo no aviso vermelho da página Servos do Altar. Escreva com carinho e com clareza o que precisa mudar."));
+      w.appendChild(t);
+    } else w.appendChild(el("p", "alerta", "Não aprovar " + p.nome.split(" ")[0] + "? O coroinha vai ver um aviso vermelho na página Servos do Altar pedindo para procurar você."));
+    var bs = el("div", "bts"), ok = el("button", "main", "Confirmar: não aprovar"), cx = el("button", "sec", "Cancelar"); ok.type = cx.type = "button";
+    ok.addEventListener("click", function(){ decide(p, "recusar", ok, t.value.trim()); });
+    cx.addEventListener("click", function(){ w.remove(); bx.classList.remove("hide"); });
+    bs.appendChild(ok); bs.appendChild(cx); w.appendChild(bs); c.appendChild(w); if(p.reg) t.focus();
+  }
+  function decide(p, d, b, motivo){
     var m = $("msgPed"); msg(m, ""); b.disabled = true;
-    post({ver:"decidir", senha:$("senha").value.trim(), grupo:p.grupo, linha:p.linha, nome:p.nome, decisao:d}).then(function(r){
+    post({ver:"decidir", senha:$("senha").value.trim(), grupo:p.grupo, linha:p.linha, nome:p.nome, decisao:d, motivo: motivo || ""}).then(function(r){
       b.disabled = false;
       if(!r.ok){ msg(m, r.erro); return; }
       msg(m, d === "aprovar" ? p.nome + " aprovado até " + r.ate + "." : "Resposta registrada para " + p.nome + ".", true);

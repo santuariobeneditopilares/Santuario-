@@ -104,6 +104,23 @@ button.app:after{content:"";position:absolute;top:15px;left:50%;width:32px;heigh
 button.app:active:before{transform:scale(.94)}
 button.app:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:12px}
 button.app:disabled{opacity:.55;cursor:default}
+/* aviso vermelho: catequista não aprovou (pedido do Pe. Rodrigo em 22/12/2026) */
+.aviso.alerta{border:2px solid #b3261e;background:#fdecea;color:#5a0f0a}
+.aviso.alerta .de{color:#b3261e;font-size:16px}
+.aviso.alerta .tx{color:#3d0a07}
+.regmot{margin:10px 0 2px;padding:8px 10px;background:#fff;border-left:3px solid #b3261e;border-radius:6px;font:15px/1.45 var(--body);color:var(--ink)}
+.regmot span{display:block;font:600 12px var(--label);letter-spacing:.08em;text-transform:uppercase;color:#b3261e;margin-bottom:2px}
+.regdias{display:flex;align-items:center;gap:12px;margin-top:10px}
+.regdias b{flex:none;min-width:58px;height:58px;padding:0 8px;border-radius:14px;background:#b3261e;color:#fff;font:700 26px/58px var(--label);text-align:center}
+.regdias span{font:14px/1.35 var(--label);color:#5a0f0a}
+.regped{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff;font:14px/1.4 var(--label);color:var(--ink)}
+.regop{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:600 16px/1.3 var(--label);color:var(--ink);cursor:pointer}
+.regop small{display:block;font:400 14px/1.35 var(--label);color:var(--muted);margin-top:3px}
+.regop[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.regop:disabled{opacity:.6;cursor:default}
+.reghist{font:14px/1.4 var(--label);padding:8px 0;border-bottom:1px solid var(--line)}.reghist b{display:block;color:var(--ink)}.reghist span{color:var(--muted)}
+#mReg{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3.5 18.5h17z'/%3E%3Cpath d='M12 9.5v4.5'/%3E%3Ccircle cx='12' cy='16.6' r='.4' fill='%23000'/%3E%3C/svg%3E")}
+#mReg:before{background:linear-gradient(155deg,#d4453b,#b3261e 60%,#7a140f)}
 #mEsc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V3h6v1'/%3E%3Cpath d='M8.5 10h7M8.5 14h7M8.5 18h4'/%3E%3C/svg%3E")}
 #irHist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
 #mAus{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='m10 13.5 4 4M14 13.5l-4 4'/%3E%3C/svg%3E")}
@@ -311,9 +328,18 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <div class="mfunc hide" id="menuFuncBox"><span>Sua função nesta Missa</span><b id="menuFunc"></b><button class="link" type="button" id="menuAtualizar">Atualizar</button></div>
       <div class="priv hide" id="menuServir" style="margin-top:10px"></div>
       <div class="priv hide" id="menuCateq" style="margin-top:10px"></div>
+      <div class="aviso alerta hide" id="menuReg" role="alert">
+        <div class="de">Seu catequista não aprovou seu nome</div>
+        <div class="tx" id="regTx"></div>
+        <div class="regmot hide" id="regMot"><span>Motivo informado pelo catequista</span><div id="regMotTx"></div></div>
+        <div class="regdias hide" id="regDias"><b id="regDiasN">0</b><span id="regDiasTx"></span></div>
+        <div class="regped hide" id="regPed"></div>
+        <button class="main" type="button" id="regBt">Regularizar minha situação na pastoral</button>
+      </div>
       <div class="aviso hide" id="menuPend"><div class="de">Complete o seu cadastro</div><ul id="menuPendLista" style="margin:6px 0 0;padding-left:18px"></ul><button class="main" type="button" id="menuPendBt">Atualizar cadastro</button></div>
       <button class="main" type="button" id="mPres">Marcar presença</button>
       <div class="apps">
+      <button class="app hide" type="button" id="mReg">Regularizar</button>
       <button class="app hide" type="button" id="mOfert">Ofertório</button>
       <button class="app hide" type="button" id="mCart">Carteirinha</button>
       <button class="app hide" type="button" id="mDist">Distintivos</button>
@@ -388,6 +414,22 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <button class="main" type="button" id="ausOk">Enviar o aviso</button>
       <div id="ausBox" class="hide"><div class="kmissa">Seus avisos</div><div id="ausLista"></div></div>
       <button class="sec" type="button" id="ausVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardReg">
+      <h2>Regularizar minha situação na pastoral</h2>
+      <div class="aviso alerta" style="margin-top:0"><div class="tx" id="regResumo" style="margin:0"></div></div>
+      <div class="kmissa">O que você quer fazer?</div>
+      <div id="regOpcoes"></div>
+      <div id="regForm" class="hide">
+        <label for="regMsg">Mensagem para o catequista (se quiser)</label>
+        <textarea id="regMsg" rows="3" maxlength="300" placeholder="Ex.: Voltei a participar dos encontros e quero conversar com você."></textarea>
+        <div class="priv">O seu catequista vê o pedido na página da Catequese e responde por lá. Procure também conversar com ele pessoalmente.</div>
+        <button class="main" type="button" id="regEnviar">Enviar o pedido</button>
+      </div>
+      <div class="msg" id="msgReg" role="alert"></div>
+      <div id="regHistBox" class="hide"><div class="kmissa">Seus pedidos</div><div id="regHist"></div></div>
+      <button class="sec" type="button" id="regVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardCart">
@@ -978,8 +1020,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(cq && cq.catequista){
         var txt = {aprovado: "✓ Aprovação do catequista válida até " + cq.ate + ".", vencida: "A aprovação do catequista venceu em " + cq.ate + ". Peça ao seu catequista (" + cq.catequista + ") para aprovar de novo na página da Catequese.",
           recusado: "O catequista (" + cq.catequista + ") ainda não aprovou a sua participação. Converse com ele ou com a coordenação.", aguardando: "Aguardando a aprovação do seu catequista (" + cq.catequista + "). Ela vale por 6 meses."}[cq.estado] || "";
-        mc.textContent = txt; mc.classList.toggle("hide", !txt);
+        mc.textContent = txt; mc.classList.toggle("hide", !txt || cq.estado === "recusado");
       } else mc.classList.add("hide");
+      mostraReg(cq);
       var pend = r.pendencias || [], pl = $("menuPendLista"); pl.innerHTML = "";
       pend.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; pl.appendChild(li); });
       $("menuPend").classList.toggle("hide", !pend.length);
@@ -1455,6 +1498,64 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   [].forEach.call(document.querySelectorAll("#sacr input"), function(x){ x.addEventListener("change", ajustaGrupos); });
   $("mAtu").addEventListener("click", abreAtualizar);
   $("menuPendBt").addEventListener("click", abreAtualizar);
+  // ---- catequista não aprovou: aviso vermelho e "Regularizar minha situação na pastoral" (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // Novas opções do espaço entram aqui (e em REG_TIPOS_ no servidor, Regularizacao.gs).
+  var REG_OPCOES = [{id:"novaAvaliacao", nome:"Apresentar outro pedido ao catequista", desc:"Peça para o seu catequista avaliar de novo a sua participação."}];
+  var regAtual = null;
+  function diasTxt(n){ return n === 0 ? "Aviso recebido hoje" : (n === 1 ? "dia" : "dias") + " desde o aviso"; }
+  function mostraReg(cq){
+    var rec = !!(cq && cq.estado === "recusado"); regAtual = rec ? cq : null;
+    $("menuReg").classList.toggle("hide", !rec); $("mReg").classList.toggle("hide", !rec);
+    if(!rec) return;
+    var quem = cq.catequista || "o seu catequista";
+    $("regTx").textContent = "Procure " + quem + " imediatamente para regularizar a sua situação.";
+    $("regMot").classList.toggle("hide", !cq.motivo); $("regMotTx").textContent = cq.motivo || "";
+    var temD = typeof cq.dias === "number"; $("regDias").classList.toggle("hide", !temD);
+    if(temD){ $("regDiasN").textContent = cq.dias === 0 ? "!" : cq.dias; $("regDiasTx").textContent = diasTxt(cq.dias) + (cq.desde ? " (" + cq.desde + ")" : "") + (cq.dias ? " e ainda sem regularizar." : ". Regularize o quanto antes."); }
+    var pd = cq.pedido; $("regPed").classList.toggle("hide", !pd);
+    if(pd) $("regPed").textContent = "Você pediu para apresentar outro pedido em " + pd.em + ". Aguardando a resposta de " + quem + ".";
+  }
+  function desenhaReg(r){
+    var cq = (r && r.cateq) || regAtual || {}, quem = cq.catequista || "o seu catequista";
+    $("regResumo").textContent = quem + " não aprovou o seu nome" + (cq.desde ? " em " + cq.desde : "") + "." + (cq.motivo ? " Motivo: " + cq.motivo : "") + (typeof cq.dias === "number" && cq.dias > 0 ? " Já são " + cq.dias + (cq.dias === 1 ? " dia" : " dias") + " sem regularizar." : "");
+    var nomes = {}; ((r && r.tipos) || []).forEach(function(t){ nomes[t.id] = t.nome; });
+    var box = $("regOpcoes"); box.innerHTML = ""; $("regForm").classList.add("hide"); estado.regTipo = "";
+    REG_OPCOES.forEach(function(o){
+      var b = document.createElement("button"); b.type = "button"; b.className = "regop"; b.setAttribute("aria-pressed", "false");
+      b.appendChild(document.createTextNode(nomes[o.id] || o.nome));
+      var feito = cq.pedido && cq.pedido.tipo === o.id;
+      var sm = document.createElement("small"); sm.textContent = feito ? "Pedido enviado em " + cq.pedido.em + ". Aguardando a resposta de " + quem + "." : o.desc; b.appendChild(sm);
+      b.disabled = !!feito;
+      b.addEventListener("click", function(){ [].forEach.call(box.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); estado.regTipo = o.id; $("regMsg").value = ""; $("regForm").classList.remove("hide"); limpa($("msgReg")); });
+      box.appendChild(b);
+    });
+    var hs = (r && r.pedidos) || [], hl = $("regHist"); hl.innerHTML = ""; $("regHistBox").classList.toggle("hide", !hs.length);
+    hs.forEach(function(x){ var d = document.createElement("div"); d.className = "reghist"; var b = document.createElement("b"); b.textContent = x.pedido; d.appendChild(b);
+      var sp = document.createElement("span"); sp.textContent = x.em + " · " + x.situacao + (x.mensagem ? " · \u201C" + x.mensagem + "\u201D" : ""); d.appendChild(sp); hl.appendChild(d); });
+  }
+  function abreReg(){
+    var m = $("msgMenu"); limpa(m); var bt = $("regBt"), t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    post({acao:"regularizar", senha: $("senha").value.trim()}).then(function(r){
+      bt.disabled = false; bt.textContent = t; limpa($("msgReg"));
+      if(!r.ok && !/desconhecido/i.test(r.erro || "")){ erro(m, r.erro || "Não foi possível abrir."); return; }
+      estado.regLigado = !!r.ok; desenhaReg(r.ok ? r : null);
+      $("cardMenu").classList.add("hide"); $("cardReg").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("regBt").addEventListener("click", abreReg); $("mReg").addEventListener("click", abreReg);
+  $("regVoltar").addEventListener("click", function(){ $("cardReg").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  $("regEnviar").addEventListener("click", function(){
+    var m = $("msgReg"); limpa(m); var quem = (regAtual && regAtual.catequista) || "o seu catequista";
+    if(!estado.regTipo){ erro(m, "Toque no que você quer fazer."); return; }
+    if(!estado.regLigado){ erro(m, "Este espaço ainda está sendo ligado. Por enquanto, procure " + quem + " pessoalmente."); return; }
+    var bt = this; bt.disabled = true; bt.textContent = "Enviando…";
+    post({acao:"regularizar", ver:"pedir", tipo: estado.regTipo, mensagem: $("regMsg").value, senha: $("senha").value.trim()}).then(function(r){
+      bt.disabled = false; bt.textContent = "Enviar o pedido";
+      if(!r.ok){ erro(m, r.erro || "Não foi possível enviar."); return; }
+      if(r.cateq) mostraReg(r.cateq); desenhaReg(r);
+      m.textContent = "Pedido enviado para " + quem + ". Procure também conversar pessoalmente."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Enviar o pedido"; erro(m, "Sem conexão. Tente de novo."); });
+  });
   function idade(){ var v = $("cNasc").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null; var h = new Date(), a = h.getFullYear() - Number(v.slice(0,4)); var md = String(h.getMonth()+1).padStart(2,"0") + "-" + String(h.getDate()).padStart(2,"0"); if(md < v.slice(5)) a--; return a; }
   function ajustaResp(){ var i = idade(); var menor = i === null || i < 18;
     $("respTit").textContent = menor ? "Responsável" : "Contato de emergência";
