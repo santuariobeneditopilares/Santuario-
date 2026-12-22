@@ -251,6 +251,9 @@ button.app .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:2
 .vsbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .vsbt button{min-height:38px;padding:6px 12px;font-size:13.5px;width:auto}
 #vsNovo textarea{min-height:60px}
+.vsprova{margin-top:6px;padding:6px 10px;border-radius:8px;background:#fff;border-left:3px solid var(--gold);font:13.5px/1.4 var(--label);color:var(--ink)}
+.vsprova.ok{border-left-color:#1f5c3f}.vsprova.ok b{color:#1f5c3f}
+.vsprova button{margin-left:8px;min-height:30px;padding:2px 10px;font-size:13px;width:auto}
 .vsreg{padding:8px 0;border-bottom:1px solid var(--line);font:14px/1.35 var(--label)}
 .vsreg small{display:block;color:var(--muted);font-size:12.5px}
 
@@ -2000,7 +2003,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var VS_GRUPOS = ["cerimoniarios","tarcisinhos","teresinhas"];
   var VS_MESES_PERTO = 6; // "muito perto" dos 15 anos = faz 15 nos próximos 6 meses
   var VS_NAO = "Não tenho veste", VS_BRANCA = "Tenho a veste branca";
-  var vs = {vista: "inv", reg: null, ligado: null, podeMudar: false};
+  var vs = {vista: "inv", reg: null, ligado: null, podeMudar: false, podeMissa: false, podeMissal: false, provas: {}, candidatos: []};
   function vsNomeGrupo(id){ var g = GRUPOS.filter(function(x){ return x.id === id; })[0]; return g ? g.nome : ""; }
   function vsDoSetor(x){ return VS_GRUPOS.map(vsNomeGrupo).indexOf(x.grupo) >= 0; }
   function vsNasc(br){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ""); return m ? {d: +m[1], m: +m[2], a: +m[3]} : null; }
@@ -2022,6 +2025,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       }
       if(veste === VS_NAO || !veste){ x.destino = !veste ? "" : (!x.comunhao && x.idade !== null && x.idade < 15) ? "branca" : "oficial"; L.sem.push(x); }
       if(/está pequena|outra situação/.test(veste) || (veste && veste !== VS_NAO && x.obsVeste)) { x.motivo = /está pequena/.test(veste) ? "Está pequena" : /outra situação/.test(veste) ? "Outro motivo" : "Pediu ajuste"; L.troca.push(x); }
+    });
+    (vs.candidatos || []).forEach(function(x0){ // Tarcisinhos para a Prova de Missal, para quem só coordena os Cerimoniários
+      var ch = x0.grupo + "|" + x0.nome.toLowerCase(); if(vistos[ch] || /cancelad/i.test(x0.situacao || "")) return; vistos[ch] = 1;
+      var x = Object.assign({}, x0), n = vsNasc(x.nascimento); x.idade = vsIdade(n, hoje); x.comunhao = vsComunhao(x); if(!n) return;
+      var faz15 = new Date(Date.UTC(n.a + 15, n.m - 1, n.d));
+      if(x.idade >= 15 || faz15 <= lim){ x.faz15 = String(n.d).padStart(2,"0") + "/" + String(n.m).padStart(2,"0") + "/" + (n.a + 15); x.falta15 = Math.round((faz15 - Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1, +hoje.slice(8,10))) / 86400000); L.prova.push(x); }
     });
     var porNome = function(a, b){ return a.nome.localeCompare(b.nome); };
     L.inv.sort(porNome); L.troca.sort(porNome);
@@ -2068,8 +2077,21 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         vsBotao(r.esq, "Investidura feita", function(b){ vsMarcar(x, "investidura", "", b); });
       } else if(vs.vista === "prova"){
         r = vsLinha(x, x.idade >= 15 ? x.idade + " anos" : "Faz 15 em " + vsDias(x.falta15), "15 anos em " + x.faz15, x.idade >= 15 ? "mau" : "alerta");
-        if(vs.podeMudar) vsBotao(r.esq, "Aprovado na prova", function(b){ vsMudar(x, b); }, "main");
-        else { var nt = document.createElement("small"); nt.textContent = "Se for aprovado na prova, o pároco ou a coordenação geral passa para os Cerimoniários aqui."; r.esq.appendChild(nt); }
+        var pv = vs.provas[x.grupo + "|" + vsChave(x.nome)] || {};
+        [["missa", "Prova de Missa", "com o Pe. Rodrigo", vs.podeMissa], ["missal", "Prova de Missal", "com o coordenador ou o seminarista", vs.podeMissal]].forEach(function(t){
+          var ok = pv[t[0]], d = document.createElement("div"); d.className = "vsprova" + (ok ? " ok" : "");
+          var b1 = document.createElement("b"); b1.textContent = t[1]; d.appendChild(b1);
+          d.appendChild(document.createTextNode(ok ? " · aprovado em " + ok.em.slice(8,10) + "/" + ok.em.slice(5,7) + "/" + ok.em.slice(0,4) + (ok.por ? " por " + ok.por : "") : " · ainda não (" + t[2] + ")"));
+          if(t[3]){
+            var bb = document.createElement("button"); bb.type = "button"; bb.className = ok ? "link" : "sec"; bb.textContent = ok ? "Desfazer" : "Aprovar";
+            bb.addEventListener("click", function(){ vsProva(x, t[0], !!ok, bb); }); d.appendChild(bb);
+          }
+          r.esq.appendChild(d);
+        });
+        if(pv.missa && pv.missal){
+          if(vs.podeMudar) vsBotao(r.esq, "Passar para Cerimoniários", function(b){ vsMudar(x, b); }, "main");
+          else { var nt = document.createElement("small"); nt.textContent = "Aprovado nas duas provas: o pároco ou a coordenação geral passa para os Cerimoniários."; r.esq.appendChild(nt); }
+        }
       } else if(vs.vista === "sem"){
         if(!x.destino){ r = vsLinha(x, "Não informou", "pedir para atualizar o cadastro", ""); }
         else {
@@ -2112,13 +2134,24 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       vs.reg = r.registros || vs.reg; desenhaVeste(); vsOk(m, "Registrado: " + x.nome + "."); return true;
     }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
   }
+  function vsChave(n){ return String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function vsProva(x, qual, desfazer, b){
+    var m = $("msgVeste"); limpa(m); if(vs.ligado === false){ erro(m, VS_LIGANDO); return; }
+    if(desfazer && !window.confirm("Desfazer a aprovação da " + (qual === "missa" ? "Prova de Missa" : "Prova de Missal") + " de " + x.nome + "?")) return;
+    b.disabled = true;
+    post({acao: "veste", ver: "prova", senha: coord.senha, prova: qual, nome: x.nome, desfazer: desfazer}).then(function(r){
+      b.disabled = false; if(!vsResp(r, m)) return;
+      vsGuarda(r); desenhaVeste(); vsOk(m, (desfazer ? "Aprovação desfeita: " : "Aprovado: ") + x.nome + ".");
+    }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function vsGuarda(r){ vs.ligado = true; vs.reg = r.registros || vs.reg; vs.podeMudar = !!r.podeMudar; vs.podeMissa = !!r.podeMissa; vs.podeMissal = !!r.podeMissal; vs.provas = r.provas || {}; vs.candidatos = r.candidatos || []; }
   function vsMudar(x, b){
     var m = $("msgVeste"); limpa(m); if(vs.ligado === false){ erro(m, VS_LIGANDO); return; }
-    if(!window.confirm(x.nome + " foi aprovado na prova e passa para os Cerimoniários, com a mesma senha e as presenças. Confirmar?")) return;
+    if(!window.confirm(x.nome + " foi aprovado nas provas de Missa e de Missal e passa para os Cerimoniários, com a mesma senha e as presenças. Confirmar?")) return;
     b.disabled = true;
     post({acao: "veste", ver: "mudarGrupo", senha: coord.senha, grupo: x.grupo, nome: x.nome}).then(function(r){
       b.disabled = false; if(!vsResp(r, m)) return;
-      vs.reg = r.registros || vs.reg;
+      vsGuarda(r);
       carregaCadastros().then(function(){ desenhaVeste(); vsOk(m, x.nome + " agora está nos Cerimoniários" + (r.presencas ? ", com " + r.presencas + (r.presencas === 1 ? " presença." : " presenças.") : ".")); });
     }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
   }
@@ -2129,12 +2162,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var bt = $("vsAtualizar"); bt.disabled = true;
     var p1 = precisa ? carregaCadastros() : Promise.resolve();
     var p2 = post({acao: "veste", ver: "registros", senha: coord.senha}).then(function(r){
-      if(r.ok){ vs.ligado = true; vs.reg = r.registros || []; vs.podeMudar = !!r.podeMudar; }
+      if(r.ok) vsGuarda(r);
       else if(/desconhecido/i.test(r.erro || "")){ vs.ligado = false; vs.reg = null; }
     }).catch(function(){});
     Promise.all([p1, p2]).then(function(){
       bt.disabled = false;
-      if(!vs.ligado) vs.podeMudar = coord.dados && (coord.dados.modo === "Modo pároco" || coord.dados.modo === "Modo coordenador geral");
+      if(!vs.ligado){ var md = coord.dados ? coord.dados.modo : "", gi = (coord.dados && coord.dados.gruposIds) || []; vs.podeMissa = md === "Modo pároco"; vs.podeMudar = vs.podeMissa || md === "Modo coordenador geral"; vs.podeMissal = vs.podeMudar || gi.indexOf("cerimoniarios") >= 0 || gi.indexOf("tarcisinhos") >= 0; }
       if(coord.cadastros) desenhaVeste();
     });
   }
