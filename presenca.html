@@ -2010,7 +2010,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function vsListas(){
     var hoje = apHoje(), L = {inv: [], prova: [], sem: [], troca: []};
     var lim = new Date(Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1 + VS_MESES_PERTO, +hoje.slice(8,10)));
+    var vistos = {};
     (coord.cadastros || []).filter(vsDoSetor).filter(function(x){ return !/cancelad/i.test(x.situacao || ""); }).forEach(function(x0){
+      var ch = x0.grupo + "|" + x0.nome.toLowerCase(); if(vistos[ch]) return; vistos[ch] = 1;
       var x = Object.assign({}, x0), n = vsNasc(x.nascimento); x.idade = vsIdade(n, hoje); x.comunhao = vsComunhao(x);
       var veste = x.veste || "";
       if(x.comunhao && (veste === VS_BRANCA || veste === VS_NAO)) L.inv.push(x);
@@ -2066,7 +2068,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         vsBotao(r.esq, "Investidura feita", function(b){ vsMarcar(x, "investidura", "", b); });
       } else if(vs.vista === "prova"){
         r = vsLinha(x, x.idade >= 15 ? x.idade + " anos" : "Faz 15 em " + vsDias(x.falta15), "15 anos em " + x.faz15, x.idade >= 15 ? "mau" : "alerta");
-        if(vs.podeMudar) vsBotao(r.esq, "Aprovado na prova: passar para Cerimoniários", function(b){ vsMudar(x, b); }, "main");
+        if(vs.podeMudar) vsBotao(r.esq, "Aprovado na prova", function(b){ vsMudar(x, b); }, "main");
         else { var nt = document.createElement("small"); nt.textContent = "Se for aprovado na prova, o pároco ou a coordenação geral passa para os Cerimoniários aqui."; r.esq.appendChild(nt); }
       } else if(vs.vista === "sem"){
         if(!x.destino){ r = vsLinha(x, "Não informou", "pedir para atualizar o cadastro", ""); }
