@@ -606,7 +606,7 @@ function corLiturgica(iso) {
     post({ver:"entrar", senha:s}, {bt: bt}).then(function(r){
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ msg(m, r.erro); return; }
-      try { if($("lembrar").checked) localStorage.setItem("senhaCateq", s); else localStorage.removeItem("senhaCateq"); } catch(e){}
+      try { if(!/^passe-/.test(s)){ if($("lembrar").checked) localStorage.setItem("senhaCateq", s); else localStorage.removeItem("senhaCateq"); } } catch(e){}
       ultimo = r; gdEntra(r.nome, s); mostra(r); vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
     }, function(){ bt.disabled = false; bt.textContent = "Entrar"; falha(m)(); });
   }
@@ -890,6 +890,24 @@ function corLiturgica(iso) {
       gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#irCad", "Primeira vez", "Comece por aqui: faça o seu cadastro e crie a sua senha."], ["#senha", "A sua senha", "Depois do cadastro, escreva aqui a senha que você criou."], ["#fEnt .chk", "Lembrar a senha", "Marque só se o celular for seu. Assim, não precisa escrever a senha toda vez."], ["#btEnt", "Entrar", "Toque aqui para entrar."], ["#irEsq", "Esqueci minha senha", "Com o nome completo e o celular, você cria outra."]]
         .map(function(p){ return {q: p[0], t: p[1], x: p[2]}; }), {comeca: "Começar", fim: "Pronto"});
     });
+  })();
+  // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
+  // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
+  (function(){
+    var h = /^#central(?:=([A-Za-z]+))?$/.exec(location.hash), c = null;
+    try { c = JSON.parse(sessionStorage.getItem("centralPasse") || "null"); } catch(e){}
+    if(!h || !c || !c.p) return;
+    var v = document.createElement("a"); v.href = "central.html"; v.id = "voltaCentral"; v.textContent = "\u2039 Central do Pároco";
+    v.style.cssText = "display:inline-block;margin:-6px 0 12px;padding:10px 0;font:600 16px Jost,Arial,sans-serif;color:var(--red);text-underline-offset:3px";
+    var w = document.querySelector("main .wrap") || document.querySelector("main"); w.insertBefore(v, w.firstChild);
+    if(c.ate < Date.now()) return;
+    $("senha").value = c.p; $("lembrar").checked = false; entrar();
+    var fim = Date.now() + 90000, t = setInterval(function(){
+      if(Date.now() > fim || $("msgEnt").textContent){ clearInterval(t); if($("senha").value === c.p && $("msgEnt").textContent) $("senha").value = ""; return; }
+      if(!(!$("vMenu").classList.contains("hide"))) return;
+      clearInterval(t); var b = h[1] ? $(h[1]) : null;
+      if(b && !b.classList.contains("hide")) b.click();
+    }, 200);
   })();
 })();
 </script>
