@@ -494,8 +494,13 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
       <input type="text" id="cOutraPast" maxlength="80" placeholder="Ex.: Pastoral da Juventude">
       </div>
       <div id="boxDesde" class="hide">
-      <label for="cDesde">Servo desde <span class="opt">(o ano em que começou a servir, ou mês e ano; vai na sua carteirinha)</span></label>
-      <input type="text" id="cDesde" maxlength="7" inputmode="numeric" placeholder="Ex.: 2019 ou 03/2019">
+      <label for="cDesdeAno">Servo desde <span class="opt">(quando começou a servir; vai na sua carteirinha)</span></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label for="cDesdeMes" style="margin-top:4px">Mês <span class="opt">(se lembrar)</span></label>
+        <select id="cDesdeMes"><option value="">Não lembro</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></div>
+        <div><label for="cDesdeAno" style="margin-top:4px">Ano</label>
+        <input type="text" id="cDesdeAno" maxlength="4" inputmode="numeric" placeholder="Ex.: 2019"></div>
+      </div>
       </div>
       <div class="resp hide" id="boxCateq">
         <div class="rk">Catequese</div>
@@ -642,6 +647,15 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 <footer>Santuário Arquidiocesano de São Benedito · Pilares</footer>
 
 <script>
+// Nomes no padrão pedido pelo Pe. Rodrigo (22/12/2026): primeira letra maiúscula em cada nome; de, da, do, das, dos, e em minúscula.
+function nomePadrao(s) {
+  var t = String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+  return t ? t.split(' ').map(function (w, i) {
+    var lw = w.toLowerCase();
+    if (i > 0 && ['de', 'da', 'do', 'das', 'dos', 'e'].indexOf(lw) >= 0) return lw;
+    return lw.replace(/(^|[-'’])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); });
+  }).join(' ') : '';
+}
 // Cor litúrgica do dia (Rito Romano, calendário do Brasil), calculada pela data. corLiturgica("aaaa-mm-dd") -> {cor, tempo}
 // cor: roxo | rosa | branco | verde | vermelho. Considera os tempos litúrgicos e as principais solenidades e festas;
 // não considera as memórias dos santos nos dias de semana.
@@ -1380,7 +1394,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("cNome").value = r.nome; $("cNasc").value = r.nascimento; $("cTel").value = r.telefone;
       $("cResp").value = r.responsavel; $("cVinc").value = r.vinculo; $("cTelResp").value = r.telefoneResponsavel;
       [].forEach.call(document.querySelectorAll("#sacr input"), function(x){ x.checked = r.sacramentos.indexOf(x.value) >= 0; });
-      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; $("cDesde").value = r.servoDesde || ""; $("cOutraPast").value = r.outraPastoral;
+      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; (function(sd){ var md = /^(?:(\d{1,2})\/)?(\d{4})$/.exec(String(sd || "").trim()); $("cDesdeMes").value = md && md[1] ? ("0" + md[1]).slice(-2) : ""; $("cDesdeAno").value = md ? md[2] : ""; })(r.servoDesde); $("cOutraPast").value = r.outraPastoral;
       $("cEnc").value = r.encontro; $("cDia").value = r.dia; $("cHora").value = r.horario; $("cCateq").value = r.catequista;
       ajustaResp(); renderOutros(); ajustaGrupos();
       $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); mostra("vCadastro");
@@ -1403,6 +1417,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function abrePres(){ mostra("vPresenca"); }
   $("cVeste").addEventListener("change", function(){ $("obsOpt").textContent = /outra situação/.test(this.value) ? "(conte como está)" : "(opcional)"; });
   $("irCad").addEventListener("click", abreCad);
+  ["cNome", "cResp", "cCateq", "pNome"].forEach(function(id){ var c = $(id); if(c) c.addEventListener("blur", function(){ if(!c.readOnly && c.value.trim()) c.value = nomePadrao(c.value); }); });
   $("voltar").addEventListener("click", function(){ if(estado.atualizando){ sairAtualizar(); abrePres(); return; } abrePres(); });
   $("fCad").addEventListener("submit", function(ev){
     ev.preventDefault(); var m = $("msgCad"); limpa(m);
@@ -1422,7 +1437,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var semVeste = !temCor;
     if(!semVeste && !$("cVeste").value){ erro(m, "Diga como está a sua veste."); return; }
     if(!semVeste && /outra situação/.test($("cVeste").value) && !$("cObsVeste").value.trim()){ erro(m, "Conte na observação como está a sua veste."); return; }
-    if(!$("boxDesde").classList.contains("hide") && !/^((0?[1-9]|1[0-2])\/)?(19|20)\d{2}$/.test($("cDesde").value.trim())){ erro(m, "Diga desde quando você serve: o ano, por exemplo 2019, ou mês e ano, por exemplo 03/2019."); return; }
+    if(!$("boxDesde").classList.contains("hide") && !/^(19|20)\d{2}$/.test($("cDesdeAno").value.trim())){ erro(m, "Escreva o ano em que você começou a servir, por exemplo 2019. O mês só se você lembrar."); return; }
     if(temCor && crismando() && !$("cCrisma").value){ erro(m, "Diga se você está na Crisma ou no ICJA."); return; }
     if(sel.indexOf("cerimoniarios") >= 0 && sel.length < 2 && !$("cOutraPast").value.trim()){ erro(m, "Os cerimoniários precisam informar a outra pastoral em que participam."); return; }
     var cateq = sel.some(function(k){ return CATEQ.indexOf(k) >= 0; });
@@ -1440,9 +1455,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
     var bt = $("btCad"); bt.disabled = true; bt.textContent = "Enviando…";
     var atu = estado.atualizando;
-    post({acao: atu ? "atualizarCadastro" : "cadastrar", grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: $("cNome").value, nascimento: $("cNasc").value, telefone: $("cTel").value,
-      responsavel: $("cResp").value, vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
-      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: $("boxDesde").classList.contains("hide") ? "" : $("cDesde").value, encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? $("cCateq").value : "",
+    post({acao: atu ? "atualizarCadastro" : "cadastrar", grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
+      responsavel: nomePadrao($("cResp").value), vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
+      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
       senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
       bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : "Fazer cadastro";
       if(!r.ok){ erro(m, r.erro || "Não foi possível cadastrar."); return; }
@@ -2000,7 +2015,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(s1 !== $("pSenha2").value.trim()){ erro(m, "As duas senhas não são iguais."); return; }
     } else if(s1.length < 4){ erro(m, "Digite a sua senha."); return; }
     var bt = $("pEnviar"); bt.disabled = true; bt.textContent = "Enviando…";
-    post({acao:"coordPedir", modo: modo, grupo: $("pGrupo").value, jaCadastrado: ja, nome: $("pNome").value, telefone: $("pTel").value, senha: s1, site: $("site3").value}).then(function(r){
+    post({acao:"coordPedir", modo: modo, grupo: $("pGrupo").value, jaCadastrado: ja, nome: nomePadrao($("pNome").value), telefone: $("pTel").value, senha: s1, site: $("site3").value}).then(function(r){
       bt.disabled = false; bt.textContent = "Enviar pedido";
       if(!r.ok){ erro(m, r.erro || "Não foi possível enviar."); return; }
       $("okPedNome").textContent = r.nome; $("okPedModo").textContent = r.modo + (r.grupo ? " · " + r.grupo : "");

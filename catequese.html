@@ -372,10 +372,20 @@ function corLiturgica(iso) {
   $("irCad").addEventListener("click", function(){ $("fEnt").classList.add("hide"); $("fCad").classList.remove("hide"); window.scrollTo(0,0); });
   $("cadVoltar").addEventListener("click", function(){ $("fCad").classList.add("hide"); $("fEnt").classList.remove("hide"); });
   $("sair").addEventListener("click", function(){ $("vMenu").classList.add("hide"); $("fEnt").classList.remove("hide"); if(!$("lembrar").checked) $("senha").value = ""; });
+  // Nomes no padrão pedido pelo Pe. Rodrigo (22/12/2026): primeira letra maiúscula em cada nome; de, da, do, das, dos, e em minúscula.
+  function nomePadrao(s) {
+    var t = String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
+    return t ? t.split(' ').map(function (w, i) {
+      var lw = w.toLowerCase();
+      if (i > 0 && ['de', 'da', 'do', 'das', 'dos', 'e'].indexOf(lw) >= 0) return lw;
+      return lw.replace(/(^|[-'’])(\p{L})/gu, function (m, a, b) { return a + b.toUpperCase(); });
+    }).join(' ') : '';
+  }
+  $("cNome").addEventListener("blur", function(){ if(this.value.trim()) this.value = nomePadrao(this.value); });
   $("fCad").addEventListener("submit", function(ev){
     ev.preventDefault(); var m = $("msgCad"), bt = $("btCad"); msg(m, "");
     bt.disabled = true; bt.textContent = "Cadastrando…";
-    post({ver:"cadastrar", nome:$("cNome").value, telefone:$("cTel").value, pastoral:$("cPast").value, dia:$("cDia").value, horario:$("cHora").value, senha:$("cSenha").value.trim()}).then(function(r){
+    post({ver:"cadastrar", nome:nomePadrao($("cNome").value), telefone:$("cTel").value, pastoral:$("cPast").value, dia:$("cDia").value, horario:$("cHora").value, senha:$("cSenha").value.trim()}).then(function(r){
       bt.disabled = false; bt.textContent = "Cadastrar";
       if(!r.ok){ msg(m, r.erro); return; }
       $("senha").value = $("cSenha").value.trim(); $("fCad").classList.add("hide"); $("fEnt").classList.remove("hide");
