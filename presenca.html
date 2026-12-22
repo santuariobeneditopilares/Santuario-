@@ -174,6 +174,11 @@ button.app:disabled{opacity:.55;cursor:default}
 .mfunc span{display:block;font:13px var(--label);color:var(--muted)}
 .mfunc b{display:block;font:700 22px var(--display);color:var(--red);margin:2px 0}
 .mfunc b.esp{font:600 16px var(--label);color:var(--muted)}
+.altar{margin-top:12px;border:2px solid var(--gold);border-radius:14px;padding:14px;background:#fffaf0;text-align:left;font:16px/1.45 var(--label)}
+.altar.calmo{border:1px solid var(--line);background:#fffdfa;font-size:14px;color:var(--muted);text-align:center;padding:10px 14px}
+.altar>b{display:block;font:700 20px/1.25 var(--display);color:var(--red);margin-bottom:4px}
+.altar .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
+.altar button.main{margin-top:12px}
 .hnum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .hnum div{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:#fffdfa}
 .hnum b{display:block;font:700 30px var(--display);color:var(--red)}
@@ -1232,7 +1237,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       estado.senhaEscala = r.ehSecundario ? senha : "";
       $("okGrupo").textContent = feitos ? ("Presença em: " + feitos.join(", ") + " · " + r.local) : (r.grupo + " · " + r.local);
       $("fPres").classList.add("hide"); $("cardFunc").classList.add("hide"); $("ok").classList.remove("hide");
-      window.scrollTo(0,0);
+      window.scrollTo(0,0); altarLiga(!r.fora);
       setTimeout(cqProcura, 1200);
     }).catch(function(){ bt.disabled = false; bt.textContent = btTxt; $("funcs").classList.remove("esperando"); [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; }); erro(m, "Sem conexão. Tente de novo."); });
   }
@@ -1318,6 +1323,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("menuFuncBox").classList.toggle("hide", !temFunc);
       $("menuFunc").textContent = r.funcao || "Aguardando o cerimoniário 02 distribuir";
       $("menuFunc").classList.toggle("esp", !r.funcao);
+      altarLiga(r.ja && !r.fora);
       $("mPres").textContent = r.ja ? "Ver a minha presença" : "Marcar presença";
       $("mEsc").classList.toggle("hide", !r.cerimoniario);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
@@ -1348,7 +1354,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     enviaPresenca("");
   });
   $("escVoltar").addEventListener("click", function(){ estado.fila = []; estado.feitos = []; if(estado.servindo) estado.servir = estado.servindo; $("cardEscolhe").classList.add("hide"); $("cardMenu").classList.remove("hide"); });
-  $("menuSair").addEventListener("click", function(){ estado.servir = ""; $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("menuSair").addEventListener("click", function(){ altarLiga(false); estado.servir = ""; $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("mEsc").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var b = this; b.disabled = true; b.textContent = "Abrindo…";
     post({acao:"historico", ver:"escala", senha: $("senha").value.trim()}).then(function(r){
@@ -1641,7 +1647,91 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("ausVoltar").addEventListener("click", function(){ $("cardAus").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   $("okHist").addEventListener("click", abreHist);
   $("histVoltar").addEventListener("click", function(){ $("cardHist").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
-  // ---- distribuição das funções (cerimoniário 02) ----
+  // ---- quando falta cerimoniário (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // Faltando 10 minutos: se só um cerimoniário marcou presença, ele distribui; se nenhum marcou, cada coroinha escolhe a sua função.
+  // Quem decide é o servidor (ação "funcaoAltar"); a tela só pergunta de novo na hora da liberação e, depois, de tempos em tempos.
+  var ALTAR = {t: null, r: null, n: 0, visto: "", ocupado: false, desligado: false};
+  function altarLiga(sim){
+    clearTimeout(ALTAR.t); ALTAR.n++; ALTAR.r = null; ALTAR.visto = ""; ALTAR.ocupado = false; altarTira();
+    var gs = [estado.servindo].concat((estado.opcoes || []).map(function(o){ return o.id; }));
+    if(sim && !ALTAR.desligado && gs.some(function(g){ return ["cerimoniarios","tarcisinhos","teresinhas"].indexOf(g) >= 0; })) altarVe();
+  }
+  function altarTira(){ var a = $("altar"); if(a) a.remove(); }
+  function altarCartao(){ return ["cardMenu","ok"].filter(function(id){ return !$(id).classList.contains("hide"); })[0]; }
+  function altarVe(){
+    clearTimeout(ALTAR.t); if(ALTAR.desligado || ALTAR.ocupado) return;
+    var n = ++ALTAR.n, senha = $("senha").value.trim(); if(senha.length < 4) return;
+    post({acao:"funcaoAltar", senha: senha, local: estado.local}, {quieto: true}).then(function(r){
+      if(n !== ALTAR.n) return;
+      if(!r.ok){ if(/desconhecido/i.test(r.erro || "")) ALTAR.desligado = true; else altarMarca(60); return; } // servidor antigo: tudo como antes
+      altarMostra(r);
+    }).catch(function(){ if(n === ALTAR.n) altarMarca(30); });
+  }
+  function altarMarca(seg){ clearTimeout(ALTAR.t); ALTAR.t = setTimeout(function(){ if(document.hidden || !altarCartao()){ altarMarca(20); return; } altarVe(); }, seg * 1000); }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden && ALTAR.r && !ALTAR.ocupado && altarCartao()) altarVe(); });
+  // quem passa por outra tela antes (escolha do modo, histórico...) encontra o quadro ao chegar no menu
+  document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(ALTAR.r && !ALTAR.ocupado && c && ALTAR.visto.indexOf(c) !== 0) altarDesenha(); }, 0); });
+  function altarMostra(r){
+    ALTAR.r = r; altarDesenha();
+    if(r.fora || !r.presente || r.sou02 || r.inicio < -1800) return;
+    // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
+    altarMarca(r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.funcao || r.inicio < 0 ? 60 : 25);
+  }
+  function altarDesenha(){
+    var r = ALTAR.r, onde = altarCartao(); if(!r || !onde) return;
+    if(r.presente && r.papel){
+      $("menuFuncBox").classList.remove("hide"); if(!$("mPres").disabled) $("mPres").textContent = "Ver a minha presença";
+      $("menuFunc").textContent = r.funcao || (r.modo === "cada" ? "Escolha a sua função" : r.modo === "unico" ? "Você distribui as funções" : r.papel === "coroinha" && !r.semCerimoniario && r.faltam <= 0 ? "Aguardando o cerimoniário distribuir" : "Aguardando o cerimoniário 02 distribuir");
+      $("menuFunc").classList.toggle("esp", !r.funcao); $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : "";
+    }
+    var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || ""]);
+    if(chave === ALTAR.visto && $("altar")) return;
+    ALTAR.visto = chave; altarTira();
+    var d = document.createElement("div"); d.id = "altar"; d.className = "altar"; d.setAttribute("aria-live", "polite");
+    var tit = function(t){ var b = document.createElement("b"); b.textContent = t; d.appendChild(b); }, txt = function(t){ var e = document.createElement("div"); e.textContent = t; d.appendChild(e); };
+    if(r.modo === "unico"){
+      tit("Você distribui as funções");
+      txt((r.sozinho ? "Só você marcou presença como cerimoniário nesta celebração" : "Você era o único cerimoniário na hora da liberação") + ". Por isso, as funções ficam com você" + (/\(01\)/.test(r.funcao) ? ", mesmo sendo o 01" : "") + ".");
+      var bt = document.createElement("button"); bt.type = "button"; bt.className = "main"; bt.textContent = "Distribuir as funções";
+      bt.addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = onde === "cardMenu" ? "menu" : ""; $(onde).classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
+      d.appendChild(bt);
+    } else if(r.modo === "cada"){
+      tit(r.funcao ? "Você escolheu: " + r.funcao : "Escolha a sua função");
+      txt(r.funcao ? "Se precisar, toque em outra função para trocar." : "Nenhum cerimoniário marcou presença nesta celebração. Toque na função que você vai fazer.");
+      if(r.prioridade || r.funcoes.some(function(f){ return f.preferencia; })){
+        var pv = document.createElement("div"); pv.className = "priv"; pv.style.marginTop = "6px";
+        pv.textContent = r.funcoes.some(function(f){ return f.preferencia; }) ? "Algumas funções têm preferência de um grupo nesta celebração. Veja em cada uma." : r.prioridade === r.grupo ? "O seu grupo tem preferência nesta celebração." : "A preferência nesta celebração é do grupo " + r.prioridade + ". Deixe que esse grupo escolha primeiro.";
+        d.appendChild(pv);
+      }
+      var g = document.createElement("div"); g.className = "funcs";
+      r.funcoes.forEach(function(f){
+        var b = document.createElement("button"), minha = f.nome === r.funcao, sm = document.createElement("small"); b.type = "button"; b.disabled = !minha && !f.semLimite && f.vagas < 1;
+        b.setAttribute("aria-pressed", minha ? "true" : "false"); b.appendChild(document.createTextNode(f.nome));
+        sm.textContent = minha ? "é a sua" : b.disabled ? "já escolhida" : (f.semLimite ? "sem limite" : f.vagas === 1 ? "1 vaga" : f.vagas + " vagas") + (f.preferencia ? " · preferência: " + f.preferencia.replace("Coroinhas ", "") : "");
+        b.appendChild(sm); if(!minha) b.addEventListener("click", function(){ altarEscolhe(f.nome, b, g); });
+        g.appendChild(b);
+      });
+      d.appendChild(g);
+    } else if(r.presente && r.faltam > 0 && r.papel === "coroinha" && r.semCerimoniario && !r.funcao){
+      d.className += " calmo"; txt("Se nenhum cerimoniário marcar presença até " + r.liberaAs + ", você mesmo escolhe a sua função aqui.");
+    } else if(r.presente && r.faltam > 0 && r.sozinho && !r.sou02){
+      d.className += " calmo"; txt("Se até " + r.liberaAs + " você for o único cerimoniário, vai poder distribuir as funções aqui.");
+    } else if(!r.erro) return;
+    var m = document.createElement("div"); m.className = "msg"; m.id = "msgAltar"; m.setAttribute("role", "alert"); d.appendChild(m); if(r.erro) erro(m, r.erro);
+    if(onde === "cardMenu") $("cardMenu").insertBefore(d, $("menuFuncBox").nextSibling); else $("ok").insertBefore(d, $("irEscala"));
+  }
+  function altarEscolhe(nome, b, g){
+    clearTimeout(ALTAR.t); var n = ++ALTAR.n; ALTAR.ocupado = true; limpa($("msgAltar"));
+    var livres = [].filter.call(g.children, function(x){ return !x.disabled; }); livres.forEach(function(x){ if(x !== b) x.disabled = true; }); g.classList.add("esperando");
+    var solta = function(){ ALTAR.ocupado = false; livres.forEach(function(x){ x.disabled = false; }); g.classList.remove("esperando"); };
+    post({acao:"funcaoAltar", ver:"escolher", funcao: nome, senha: $("senha").value.trim(), local: estado.local}, {bt: b}).then(function(r){
+      if(n !== ALTAR.n) return; solta();
+      if(!r.ok && !r.hora){ erro($("msgAltar"), r.erro || "Não foi possível escolher. Tente de novo."); altarMarca(25); return; }
+      ALTAR.visto = ""; altarMostra(r);
+    }).catch(function(){ if(n !== ALTAR.n) return; solta(); erro($("msgAltar"), "Sem conexão. Tente de novo."); altarMarca(25); });
+  }
+
+  // ---- distribuição das funções (cerimoniário 02, ou o único cerimoniário) ----
   var esc = null;
   function carregaEscala(){
     var m = $("msgFuncoes"); limpa(m); carregando($("escLista"), "Carregando quem está presente…");
@@ -1691,21 +1781,27 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   $("irEscala").addEventListener("click", function(){ estado.voltaEsc = ""; $("ok").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   $("escAtualizar").addEventListener("click", carregaEscala);
+  // Só vai para o servidor o que mudou nesta tela: assim a função que um coroinha escolheu enquanto a lista estava aberta não se apaga.
+  function eraFunc(ref){ return ((esc && esc.presentes.filter(function(x){ return x.ref === ref; })[0]) || {}).funcao || ""; }
   $("funcoesVoltar").addEventListener("click", function(){ $("cardEscala").classList.add("hide");
     if(estado.voltaEsc === "agora"){ estado.voltaEsc = ""; $("cardAgora").classList.remove("hide"); abreAgora($("agAtualizar")); return; }
+    altarVe();
+    if(estado.voltaEsc === "menu"){ estado.voltaEsc = ""; $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); return; }
     $("ok").classList.remove("hide"); });
   $("escSalvar").addEventListener("click", function(){
     var m = $("msgFuncoes"); limpa(m); var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
-    var at = [].map.call(document.querySelectorAll("#escLista select"), function(s){ return {ref: s.dataset.ref, funcao: s.value}; });
+    var at = [].map.call(document.querySelectorAll("#escLista select"), function(s){ return {ref: s.dataset.ref, funcao: s.value}; }).filter(function(a){ return a.funcao !== eraFunc(a.ref); });
     post({acao:"distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: "", atribuicoes: at}).then(function(r){
       bt.disabled = false; bt.textContent = "Salvar funções";
       if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
+      if(esc) at.forEach(function(a){ esc.presentes.forEach(function(x){ if(x.ref === a.ref) x.funcao = a.funcao; }); });
       m.textContent = "Funções salvas."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; m.style.color = "#1f5c3f";
       setTimeout(function(){ m.removeAttribute("style"); }, 4000);
     }).catch(function(){ bt.disabled = false; bt.textContent = "Salvar funções"; erro(m, "Sem conexão. Tente de novo."); });
   });
 
   $("outraPessoa").addEventListener("click", function(){
+    altarLiga(false);
     estado.servir = ""; $("senha").value = ""; $("lembrar").checked = false; estado.senhaEscala = ""; $("ok").classList.add("hide"); $("fPres").classList.remove("hide"); $("senha").focus();
   });
 
