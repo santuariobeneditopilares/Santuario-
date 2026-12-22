@@ -1,0 +1,26 @@
+{
+ "name": "Saldo da Pastoral",
+ "short_name": "Saldo",
+ "lang": "pt-BR",
+ "display": "browser",
+ "icons": [
+  {
+   "src": "saldo-mascara-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "saldo-mascara-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "saldo-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

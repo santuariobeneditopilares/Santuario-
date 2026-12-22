@@ -1,0 +1,26 @@
+{
+ "name": "Guia do Matrimônio",
+ "short_name": "Matrimônio",
+ "lang": "pt-BR",
+ "display": "browser",
+ "icons": [
+  {
+   "src": "matrimonio-mascara-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "matrimonio-mascara-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "matrimonio-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

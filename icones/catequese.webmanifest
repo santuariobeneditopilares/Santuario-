@@ -1,0 +1,26 @@
+{
+ "name": "Catequese e Perseverança",
+ "short_name": "Catequese",
+ "lang": "pt-BR",
+ "display": "browser",
+ "icons": [
+  {
+   "src": "catequese-mascara-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "catequese-mascara-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "catequese-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
