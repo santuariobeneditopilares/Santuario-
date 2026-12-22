@@ -1602,7 +1602,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
 
   // ---- cadastro ----
   var gbox = $("grupos");
-  GRUPOS.forEach(function(g){ var b = document.createElement("button"); b.type = "button"; b.textContent = g.nome; b.setAttribute("aria-pressed","false"); b.dataset.id = g.id;
+  // Na inscrição, para ajudar a identificar os grupos (pedido do Pe. Rodrigo em 22/12/2026). Só o texto da tela; o nome do grupo não muda.
+  var ROTULO_INSCRICAO = {tarcisinhos: "Coroinha Tarcisinhos (Meninos)", teresinhas: "Coroinha Teresinha (Meninas)"};
+  function rotuloInscricao(g){ return ROTULO_INSCRICAO[g.id] || g.nome; }
+  GRUPOS.forEach(function(g){ var b = document.createElement("button"); b.type = "button"; b.textContent = rotuloInscricao(g); b.setAttribute("aria-pressed","false"); b.dataset.id = g.id;
     b.addEventListener("click", function(){ estado.grupo = g.id; [].forEach.call(gbox.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); renderOutros(); ajustaGrupos(); });
     gbox.appendChild(b); });
   mascara($("cTel")); mascara($("cTelResp"));
@@ -1616,7 +1619,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var c = document.createElement("input"); c.type = "checkbox"; c.value = g.id;
       if(meus.indexOf(g.id) >= 0){ c.checked = true; c.disabled = true; }
       c.addEventListener("change", ajustaGrupos);
-      l.appendChild(c); l.appendChild(document.createTextNode(" " + g.nome)); box.appendChild(l);
+      l.appendChild(c); l.appendChild(document.createTextNode(" " + rotuloInscricao(g))); box.appendChild(l);
     });
     $("boxOutros").classList.toggle("hide", !estado.grupo && !estado.atualizando);
   }
