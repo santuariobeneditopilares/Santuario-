@@ -421,6 +421,20 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
 /* fichas dos assistidos do MESC (pedido do Pe. Rodrigo em 22/12/2026) */
 #mAssist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11 12 4l8.5 7'/%3E%3Cpath d='M5.5 9.6V20h13V9.6'/%3E%3Cpath d='M12 17.2c-2.6-1.7-3.6-2.9-3.6-4.2a1.8 1.8 0 0 1 3.6-.7 1.8 1.8 0 0 1 3.6.7c0 1.3-1 2.5-3.6 4.2Z'/%3E%3C/svg%3E")}
 .asli{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:600 17px/1.3 var(--label);color:var(--ink);cursor:pointer}
+#mVis{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='M12 18.6c-2.3-1.5-3.2-2.5-3.2-3.7a1.6 1.6 0 0 1 3.2-.6 1.6 1.6 0 0 1 3.2.6c0 1.2-.9 2.2-3.2 3.7Z'/%3E%3C/svg%3E")}
+/* visitas aos assistidos do MESC (pedido do Pe. Rodrigo em 22/12/2026) */
+.vili{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vili>button.vino,.vili>div.vino{flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;font:600 17px/1.3 var(--label);color:var(--ink);overflow-wrap:anywhere}
+.vili>button.vino{cursor:pointer;min-height:44px}.vino small{display:block;margin-top:2px;font:400 14px/1.35 var(--label);color:var(--muted)}
+.vidia{flex:none;box-sizing:border-box;width:56px;height:58px;padding-top:7px;border-radius:14px;text-align:center;color:#fff;background:linear-gradient(155deg,var(--red2),var(--red) 60%,var(--dark));font:700 24px/1 var(--label)}
+.vidia small{display:block;margin-top:3px;font:600 12.5px/1 var(--label);color:#fff}
+.vidia.nada{background:none;border:1.5px dashed var(--line);color:var(--muted);padding-top:15px}
+.vili .vimar{flex:none;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--red);background:#fff;color:var(--red);font:600 15px/1.1 var(--label);cursor:pointer}
+.viult{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px;border-radius:16px;border:1.5px solid var(--gold);background:#fffaf0;font:600 17px/1.35 var(--label)}
+.viult>div:last-child small{display:block;font:400 14px/1.35 var(--label);color:var(--muted)}
+.vitx{padding:5px 0!important;border:0!important;display:block!important;color:var(--muted)}
+.viok{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ok);font:500 15px/1.4 var(--label)}
+.vili button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
 .asli small{display:block;margin-top:2px;font:400 14px/1.35 var(--label);color:var(--muted)}
 .asli:after{content:"›";flex:none;font:600 24px/1 var(--label);color:var(--red)}
 .asli:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
@@ -527,6 +541,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <button class="app hide" type="button" id="mReg">Regularizar</button>
       <button class="app hide" type="button" id="mOfert">Ofertório</button>
       <button class="app hide" type="button" id="mAssist">Assistidos</button>
+      <button class="app hide" type="button" id="mVis">Visitas</button>
       <button class="app hide" type="button" id="mCart">Carteirinha</button>
       <button class="app hide" type="button" id="mDist">Distintivos</button>
       <button class="app hide" type="button" id="mColoc">Colocação</button>
@@ -604,6 +619,35 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <button class="sec" type="button" id="ausVoltar">Voltar</button>
     </div>
 
+    <div class="card hide" id="cardVis">
+      <div id="viVLista">
+        <h2 id="viTit">Visitas aos meus assistidos</h2>
+        <div class="priv" style="margin-top:0" id="viQuem"></div>
+        <div class="hide" id="viModo" style="margin-top:8px"><button class="servir" type="button" id="viMeus" aria-pressed="true">Meus assistidos</button><button class="servir" type="button" id="viTodos" aria-pressed="false">De todos os MESC</button></div>
+        <div id="viLista"></div>
+      </div>
+      <div id="viVHist" class="hide">
+        <h2 id="viHTit"></h2>
+        <div id="viHUlt"></div>
+        <button class="main" type="button" id="viMarcar">Marcar visita</button>
+        <div id="viHist"></div>
+      </div>
+      <div id="viVForm" class="hide">
+        <h2 id="viFTit">Marcar visita</h2>
+        <div class="priv" style="margin-top:0" id="viFNome"></div>
+        <label id="viFLb">Em que dia foi a visita?</label>
+        <div class="grupos" id="viRap" role="group" aria-labelledby="viFLb" style="margin-top:0"><button type="button" id="viHoje" aria-pressed="false">Hoje</button><button type="button" id="viOntem" aria-pressed="false">Ontem</button></div>
+        <label for="viData" id="viDataLb">Outro dia</label><input type="date" id="viData" autocomplete="off">
+        <div class="priv" id="viDiaTx" style="margin-top:8px"></div>
+      </div>
+      <div class="msg" id="msgVis" role="alert"></div>
+      <button class="main hide" type="button" id="viSalvar">Salvar a visita</button>
+      <button class="sec hide" type="button" id="viTirar">Tirar esta visita</button>
+      <div class="aviso hide" id="viConf"><div class="tx" id="viConfTx" style="margin-top:0"></div>
+        <button class="main" type="button" id="viConfSim" style="margin-top:8px">Tirar a visita</button><button class="sec" type="button" id="viConfNao">Cancelar</button></div>
+      <button class="sec" type="button" id="viVoltar">Voltar</button>
+    </div>
+
     <div class="card hide" id="cardAssist">
       <div id="asVLista">
         <h2 id="asTit">Meus assistidos</h2>
@@ -617,6 +661,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <h2>Ficha do assistido</h2>
         <div id="asFicha"></div>
         <button class="main" type="button" id="asCorrigir">Corrigir a ficha</button>
+        <button class="sec" type="button" id="asVisitas">Visitas a este assistido</button>
         <button class="sec" type="button" id="asEncerrar">Encerrar as visitas</button>
         <div class="aviso hide" id="asConf"><div class="tx" id="asConfTx" style="margin-top:0"></div>
           <button class="main" type="button" id="asConfSim" style="margin-top:8px">Encerrar as visitas</button><button class="sec" type="button" id="asConfNao">Cancelar</button></div>
@@ -925,6 +970,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <div class="msg" id="msgCartK" role="alert"></div>
       </div>
       <div id="kBoxAssist" class="hide">
+        <div style="margin-top:14px"><button class="servir" type="button" id="viKFichas" aria-pressed="true">Fichas</button><button class="servir" type="button" id="viKVis" aria-pressed="false">Painel das visitas</button></div>
         <div class="msg" id="msgAsK" role="alert"></div>
         <div id="asKLista"></div>
         <button class="sec" type="button" id="asKAtualizar">Atualizar</button>
@@ -1399,7 +1445,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         limpa($("msgModo")); $("fPres").classList.add("hide"); $("cardModo").classList.remove("hide"); window.scrollTo(0,0);
         if(r.coordenacao) return;
       }
-      asApaga(); $("mAssist").classList.toggle("hide", r.servindo !== "mesc");
+      asApaga(); $("mAssist").classList.toggle("hide", r.servindo !== "mesc"); $("mVis").classList.toggle("hide", r.servindo !== "mesc");
       $("mPainel").classList.toggle("hide", !r.temCoord);
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("mCart").classList.toggle("hide", r.servindo === "mesc" && !(r.servirOpcoes || []).some(function(o){ return o.id !== "mesc"; }));
@@ -1564,6 +1610,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("asAno").value = d[0] || ""; $("asMes").value = d[1] || ""; $("asDia").value = d[2] || "";
   }
   function asApaga(){
+    viApaga();
     AS.vez++; AS.fichas = []; AS.aberta = null; AS.todos = false; AS.veTodas = false; asTela("lista"); ["asLista","asFimLista","asKLista"].forEach(function(id){ $(id).textContent = ""; });
     $("asFimBox").classList.add("hide"); $("cardAssist").classList.add("hide"); limpa($("msgAsK"));
   }
@@ -1609,9 +1656,143 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   // na área da coordenação: só para o Modo pároco e o coordenador do MESC
   function asPodeVerTodas(r){ return !!r && (r.modo === "Modo pároco" || (r.modo === "Modo coordenador" && (r.gruposIds || []).indexOf("mesc") >= 0)); }
-  function asCarregaK(){ asBuscaTodos($("asKLista"), $("msgAsK"), coord.senha); }
+  function asCarregaK(){ $("viKFichas").setAttribute("aria-pressed", VI.k ? "false" : "true"); $("viKVis").setAttribute("aria-pressed", VI.k ? "true" : "false"); if(VI.k) viBuscaTodas($("asKLista"), $("msgAsK"), coord.senha, AS); else asBuscaTodos($("asKLista"), $("msgAsK"), coord.senha); }
   $("asKAtualizar").addEventListener("click", asCarregaK);
   $("tAssist").addEventListener("click", function(){ aba("assist"); });
+  // ---- visitas aos assistidos do MESC (acao "visitas", Visitas.gs) ----
+  // O MESC informa só o dia em que visitou: sem hora e sem localização. Quem vê o quê é decidido no servidor, pela senha. Nada fica no aparelho.
+  var VI = {vez: 0, hoje: "", fichas: [], veTodas: false, todos: false, tela: "lista", aberta: null, visita: null, dia: "", volta: "menu", ordem: "assistido", k: false};
+  var VI_MES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  function viErro(r, padrao){ return /desconhecido/i.test(r.erro || "") ? "As visitas ainda estão sendo ligadas. Tente de novo mais tarde." : (r.erro || padrao); }
+  function viBr(iso){ return iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4); }
+  function viHa(iso, hoje){
+    var n = Math.round((Date.parse(hoje + "T12:00:00Z") - Date.parse(iso + "T12:00:00Z")) / 864e5), m = (hoje.slice(0,4) - iso.slice(0,4)) * 12 + (hoje.slice(5,7) - iso.slice(5,7)) - (hoje.slice(8) < iso.slice(8) ? 1 : 0);
+    return n < 1 ? "hoje" : n === 1 ? "ontem" : n < 60 ? "há " + n + " dias" : m < 24 ? "há " + m + " meses" : "há " + Math.floor(m / 12) + " anos";
+  }
+  function viQuadro(iso, hoje){
+    var d = el("div", "vidia" + (iso ? "" : " nada"), iso ? String(Number(iso.slice(8,10))) : "–"); d.setAttribute("aria-hidden", "true");
+    if(iso) d.appendChild(el("small", "", VI_MES[iso.slice(5,7) - 1].slice(0,3) + (iso.slice(0,4) === hoje.slice(0,4) ? "" : "/" + iso.slice(2,4)))); return d;
+  }
+  function viResumo(f, hoje){ var n = f.visitas.length; return n ? "Última visita " + viHa(f.visitas[0].data, hoje) + (n > 1 ? " · " + n + " visitas" : "") : "Nenhuma visita marcada"; }
+  function viDiaLinha(v, hoje, txt, sub, bt){
+    var l = el("div", "vili"), n = el("div", "vino", txt); if(sub) n.appendChild(el("small", "", sub)); l.appendChild(viQuadro(v.data, hoje)); l.appendChild(n); if(bt) l.appendChild(bt); return l;
+  }
+  // Painel: números do mês, e a lista por assistido ou por data. grupos = [{nome, ativo, fichas}]; só = as do próprio MESC (com os botões de marcar).
+  function viPainel(box, grupos, hoje, so){
+    box.textContent = ""; var vivas = [], todas = [], mes = hoje.slice(0,7);
+    grupos.forEach(function(g){ g.fichas.forEach(function(f){ if(!f.encerrada) vivas.push(f); f.visitas.forEach(function(v){ todas.push({v: v, f: f, g: g}); }); }); });
+    if(!grupos.some(function(g){ return g.fichas.length; })){ box.appendChild(el("div", "kvazio", so ? "Você ainda não tem assistidos. Faça a primeira ficha em Assistidos, no menu; depois marque aqui as visitas." : "Nenhum MESC fez ficha ainda.")); return; }
+    var num = el("div", "hnum"), nm = todas.filter(function(x){ return x.v.data.slice(0,7) === mes; }).length, vm = vivas.filter(function(f){ return f.visitas.some(function(v){ return v.data.slice(0,7) === mes; }); }).length;
+    [[nm, (nm === 1 ? "visita" : "visitas") + " em " + VI_MES[mes.slice(5) - 1]], [vm + " de " + vivas.length, "assistidos visitados neste mês"]].forEach(function(x){ var d = el("div"); d.appendChild(el("b", "", x[0])); var sp = el("span", "", x[1]); sp.style.cssText = "display:block;line-height:1.3"; d.appendChild(sp); num.appendChild(d); }); box.appendChild(num);
+    var or = el("div"); or.style.marginTop = "10px"; [["assistido", "Por assistido"], ["data", "Por data"]].forEach(function(x){ var b = el("button", "servir", x[1]); b.type = "button"; b.setAttribute("aria-pressed", VI.ordem === x[0] ? "true" : "false"); b.addEventListener("click", function(){ if(VI.ordem === x[0]) return; VI.ordem = x[0]; viPainel(box, grupos, hoje, so); }); or.appendChild(b); }); box.appendChild(or);
+    if(VI.ordem === "data"){
+      if(!todas.length) box.appendChild(el("div", "kvazio", "Nenhuma visita marcada ainda."));
+      var atual = ""; todas.sort(function(a, b){ return a.v.data < b.v.data ? 1 : a.v.data > b.v.data ? -1 : 0; }).forEach(function(x){
+        var k = x.v.data.slice(0,7); if(k !== atual){ atual = k; box.appendChild(el("div", "kmissa", VI_MES[k.slice(5) - 1].replace(/^./, function(c){ return c.toUpperCase(); }) + " de " + k.slice(0,4))); }
+        box.appendChild(viDiaLinha(x.v, hoje, x.f.nome, diaBr(x.v.data) + (so && x.v.minha ? "" : " · por " + x.v.por)));
+      });
+      return;
+    }
+    grupos.forEach(function(g){
+      if(!so){ var n = g.fichas.filter(function(f){ return !f.encerrada; }).length, h = el("div", "kmissa", g.nome + " "); h.appendChild(el("small", "", (n === 1 ? "1 assistido" : n + " assistidos") + (g.ativo ? "" : " · sem cadastro ativo no MESC"))); box.appendChild(h); }
+      var enc = false;
+      g.fichas.slice().sort(function(a, b){ return a.encerrada - b.encerrada; }).forEach(function(f){
+        if(so && f.encerrada && !enc){ enc = true; box.appendChild(el("div", "kmissa", "Visitas encerradas")); }
+        var l = el("div", "vili"), b = el("button", "vino", f.nome); b.type = "button"; l.appendChild(viQuadro(f.visitas.length ? f.visitas[0].data : "", hoje));
+        b.appendChild(el("small", "", viResumo(f, hoje) + (f.encerrada && !so ? " · encerradas em " + f.encerradaEm : ""))); l.appendChild(b); box.appendChild(l);
+        if(so){
+          b.addEventListener("click", function(){ viAbreHist(f); });
+          if(!f.encerrada){ var m = el("button", "vimar", "Marcar"); m.type = "button"; m.setAttribute("aria-label", "Marcar visita a " + f.nome); m.addEventListener("click", function(){ VI.deLista = true; viAbreForm(f, null); }); l.appendChild(m); }
+        } else { b.setAttribute("aria-expanded", "false"); b.addEventListener("click", function(){
+          var p = l.nextSibling; if(p && p.className === "asf"){ p.remove(); b.setAttribute("aria-expanded", "false"); return; }
+          p = el("div", "asf"); p.style.margin = "0"; p.appendChild(el("div", "", f.visitas.length ? "" : "Nenhuma visita marcada.")); p.firstChild.style.display = "block";
+          if(f.visitas.length){ p.firstChild.appendChild(el("b", "", "Todas as visitas")); f.visitas.forEach(function(v){ p.firstChild.appendChild(el("div", "vitx", diaBr(v.data) + (v.por && v.por !== g.nome ? " · por " + v.por : ""))); }); }
+          l.parentNode.insertBefore(p, l.nextSibling); b.setAttribute("aria-expanded", "true"); }); }
+      });
+    });
+  }
+  function viTela(qual){
+    VI.tela = qual; limpa($("msgVis")); $("viVLista").classList.toggle("hide", qual !== "lista"); $("viVHist").classList.toggle("hide", qual !== "hist"); $("viVForm").classList.toggle("hide", qual !== "form"); $("viSalvar").classList.toggle("hide", qual !== "form");
+    $("viTirar").classList.toggle("hide", qual !== "form" || !VI.visita); $("viConf").classList.add("hide"); $("viConfTx").textContent = "";
+    if(qual !== "hist"){ ["viHTit","viHUlt","viHist"].forEach(function(id){ $(id).textContent = ""; }); } if(qual !== "form"){ $("viFNome").textContent = ""; $("viData").value = ""; $("viDiaTx").textContent = ""; } if(qual !== "lista") $("viLista").textContent = "";
+    window.scrollTo(0,0);
+  }
+  function viApaga(){ VI.vez++; VI.fichas = []; VI.aberta = null; VI.visita = null; VI.todos = false; VI.veTodas = false; VI.k = false; viTela("lista"); $("viLista").textContent = ""; $("cardVis").classList.add("hide"); }
+  function viRecebe(r){ VI.fichas = r.fichas; VI.hoje = r.hoje; VI.veTodas = r.veTodas; }
+  function viDesenha(){
+    $("viTit").textContent = VI.todos ? "Visitas do MESC" : "Visitas aos meus assistidos"; $("viModo").classList.toggle("hide", !VI.veTodas); $("viMeus").setAttribute("aria-pressed", VI.todos ? "false" : "true"); $("viTodos").setAttribute("aria-pressed", VI.todos ? "true" : "false");
+    $("viQuem").textContent = VI.todos ? "Só o pároco e a coordenação do MESC veem esta lista." : "Só você, o pároco e a coordenação do MESC veem estas visitas.";
+    if(!VI.todos) viPainel($("viLista"), [{nome: "", ativo: true, fichas: VI.fichas}], VI.hoje, true);
+  }
+  function viLista(){ VI.aberta = null; VI.visita = null; viTela("lista"); viDesenha(); }
+  // dono = quem controla se a resposta ainda interessa (VI no cartão, AS na área da coordenação)
+  function viBuscaTodas(box, m, senha, dono){
+    var vez = ++dono.vez; limpa(m); carregando(box, "Abrindo as visitas…");
+    post({acao:"visitas", ver:"todas", senha: senha}).then(function(r){
+      if(vez !== dono.vez) return;
+      if(!r.ok){ box.textContent = ""; erro(m, viErro(r, "Não foi possível abrir as visitas.")); return; }
+      semPular(function(){ viPainel(box, r.mescs, r.hoje, false); });
+    }).catch(function(){ if(vez !== dono.vez) return; box.textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function viAbreHist(f, aviso){
+    VI.aberta = f; VI.visita = null; viTela("hist"); $("viHTit").textContent = f.nome; var ub = $("viHUlt"), u = f.visitas[0], x = el("div", "viult"), t = el("div", "", u ? "Última visita " + viHa(u.data, VI.hoje) : "Nenhuma visita marcada");
+    if(aviso) ub.appendChild(el("div", "viok", aviso)); t.appendChild(el("small", "", u ? diaBr(u.data) : "Marque o dia em que você visitou. Pode ser um dia que já passou.")); x.appendChild(viQuadro(u ? u.data : "", VI.hoje)); x.appendChild(t); ub.appendChild(x);
+    if(!f.visitas.length) return; $("viHist").appendChild(el("div", "kmissa", f.visitas.length === 1 ? "1 visita no histórico" : f.visitas.length + " visitas no histórico"));
+    f.visitas.forEach(function(v){
+      var b = null; if(v.minha){ b = el("button", "vimar", "Corrigir"); b.type = "button"; b.setAttribute("aria-label", "Corrigir a visita de " + viBr(v.data)); b.addEventListener("click", function(){ viAbreForm(f, v); }); }
+      $("viHist").appendChild(viDiaLinha(v, VI.hoje, viBr(v.data), diaBr(v.data).split(",")[0] + (v.minha ? "" : " · por " + v.por), b));
+    });
+  }
+  function viAbreForm(f, v){
+    VI.aberta = f; VI.visita = v; viTela("form"); var fim = f.encerrada ? f.encerradaEm.split("/").reverse().join("-") : VI.hoje; if(fim > VI.hoje) fim = VI.hoje;
+    $("viFTit").textContent = v ? "Corrigir a visita" : "Marcar visita"; $("viFNome").textContent = f.nome + (v ? " · marcada em " + viBr(v.data) : ""); $("viSalvar").textContent = v ? "Salvar a correção" : "Salvar a visita";
+    $("viData").max = fim; $("viRap").classList.toggle("hide", !!v || f.encerrada); $("viDataLb").textContent = v ? "Dia certo" : f.encerrada ? "Dia" : "Outro dia"; viDia(v ? v.data : "");
+  }
+  function viDia(iso){
+    VI.dia = iso; if($("viData").value !== iso) $("viData").value = iso; $("viHoje").setAttribute("aria-pressed", iso && iso === VI.hoje ? "true" : "false"); $("viOntem").setAttribute("aria-pressed", iso && iso === isoMais(VI.hoje, -1) ? "true" : "false");
+    $("viDiaTx").textContent = iso ? diaBr(iso) : ""; limpa($("msgVis"));
+  }
+  function viManda(o, bt, txt, pronto){
+    var m = $("msgVis"), vez = ++VI.vez, fid = VI.aberta.id; limpa(m); bt.disabled = true; o.acao = "visitas"; o.senha = $("senha").value.trim();
+    post(o, {bt: bt}).then(function(r){
+      bt.disabled = false; if(vez !== VI.vez) return;
+      if(!r.ok){ erro(m, viErro(r, txt)); m.scrollIntoView({block: "nearest"}); return; }
+      viRecebe(r); var f = r.fichas.filter(function(x){ return x.id === fid; })[0]; if(f) viAbreHist(f, pronto); else viLista();
+    }).catch(function(){ bt.disabled = false; if(vez === VI.vez) erro(m, "Sem conexão. A visita não foi salva. Tente de novo."); });
+  }
+  // abre o painel (menu) ou o histórico de um assistido (ficha)
+  function viEntra(b, m, de, ficha){
+    limpa(m); var vez = ++VI.vez, txt = b.textContent; b.disabled = true; b.textContent = "Abrindo…";
+    post({acao:"visitas", ver:"minhas", senha: $("senha").value.trim()}).then(function(r){
+      b.disabled = false; b.textContent = txt; if(vez !== VI.vez || $(de).classList.contains("hide")) return;
+      if(!r.ok){ erro(m, viErro(r, "Não foi possível abrir as visitas.")); return; }
+      viRecebe(r); VI.todos = false; VI.ordem = "assistido"; VI.volta = de; var f = ficha ? r.fichas.filter(function(x){ return x.id === ficha; })[0] : null;
+      $(de).classList.add("hide"); $("cardVis").classList.remove("hide"); if(f) viAbreHist(f); else viLista();
+    }).catch(function(){ b.disabled = false; b.textContent = txt; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("mVis").addEventListener("click", function(){ viApaga(); viEntra(this, $("msgMenu"), "cardMenu", ""); });
+  $("asVisitas").addEventListener("click", function(){ viEntra(this, $("msgAssist"), "cardAssist", AS.aberta.id); });
+  $("viMeus").addEventListener("click", function(){ if(!VI.todos) return; VI.vez++; VI.todos = false; limpa($("msgVis")); viDesenha(); });
+  $("viTodos").addEventListener("click", function(){ if(VI.todos) return; VI.todos = true; viDesenha(); viBuscaTodas($("viLista"), $("msgVis"), $("senha").value.trim(), VI); });
+  $("viMarcar").addEventListener("click", function(){ VI.deLista = false; viAbreForm(VI.aberta, null); });
+  $("viHoje").addEventListener("click", function(){ viDia(VI.hoje); }); $("viOntem").addEventListener("click", function(){ viDia(isoMais(VI.hoje, -1)); });
+  $("viData").addEventListener("change", function(){ viDia(this.value); });
+  $("viSalvar").addEventListener("click", function(){
+    var m = $("msgVis"), d = VI.dia, v = VI.visita; if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ erro(m, "Escolha o dia da visita."); return; }
+    if(d > VI.hoje){ erro(m, "O dia da visita não pode ser depois de hoje."); return; }
+    if(v && d === v.data){ viAbreHist(VI.aberta); return; }
+    viManda(v ? {ver: "corrigir", id: v.id, data: d} : {ver: "marcar", ficha: VI.aberta.id, data: d}, this, "Não foi possível salvar a visita.", v ? "Data corrigida para " + viBr(d) + "." : "Visita de " + viBr(d) + " marcada.");
+  });
+  $("viTirar").addEventListener("click", function(){ $("viConfTx").textContent = "Tirar a visita de " + viBr(VI.visita.data) + " do histórico de " + VI.aberta.nome + "?"; this.classList.add("hide"); $("viSalvar").classList.add("hide"); $("viConf").classList.remove("hide"); });
+  $("viConfSim").addEventListener("click", function(){ viManda({ver: "retirar", id: VI.visita.id}, this, "Não foi possível tirar a visita.", "Visita de " + viBr(VI.visita.data) + " tirada do histórico."); });
+  $("viConfNao").addEventListener("click", function(){ viAbreForm(VI.aberta, VI.visita); });
+  $("viVoltar").addEventListener("click", function(){
+    VI.vez++; if(VI.tela === "form" && (VI.visita || !VI.deLista)){ viAbreHist(VI.aberta); return; }
+    if(VI.tela !== "lista" && VI.volta === "cardMenu"){ viLista(); return; }
+    var de = VI.volta; viApaga(); $(de).classList.remove("hide"); window.scrollTo(0,0);
+  });
+  $("viKFichas").addEventListener("click", function(){ if(!VI.k) return; VI.k = false; asCarregaK(); });
+  $("viKVis").addEventListener("click", function(){ if(VI.k) return; VI.k = true; VI.ordem = "assistido"; asCarregaK(); });
   // ---- ofertório (Pastoral dos Sacristão): quem recolheu e quem entregou, em cada Missa ----
   var OUTRA_P = "__outra";
   function ofLigando(r){ return !r.ok && /desconhecido/i.test(r.erro || ""); }
