@@ -422,23 +422,30 @@ button.girando:not(.app):before{content:"";display:inline-block;box-sizing:borde
 button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;box-sizing:border-box;border-radius:50%;border:3.5px solid #fff;border-right-color:rgba(255,255,255,.25);animation:cgGira .8s linear infinite}
 .kdata button.girando{font-size:0}.kdata button.girando:before{font-size:17px;margin:0}
 .funcs.esperando button:disabled{text-decoration:none}
-.st.espera .dot{box-sizing:border-box;width:16px;height:16px;margin-top:3px;background:none;box-shadow:none;border:2.5px solid var(--red);border-right-color:transparent;animation:cgGira .8s linear infinite}
+/* o brasão com o círculo em volta, em tamanho pequeno: Missas de hoje e aviso do pé da tela (o tamanho grande é .cgr) */
+.st.espera{align-items:center}
+.st.espera .dot,.cgs{flex:none;position:relative;box-sizing:border-box;width:44px;height:44px;margin:0;border-radius:50%;box-shadow:none;background:#fffdf8 var(--brasao,none) center/auto 28px no-repeat}
+.st.espera .dot:before,.cgs:before{content:"";position:absolute;inset:0;box-sizing:border-box;border-radius:50%;border:3px solid var(--line);border-top-color:var(--red);border-right-color:var(--gold);animation:cgGira 1.1s linear infinite}
 .cgbarra{position:fixed;z-index:900;top:0;left:0;right:0;height:5px;overflow:hidden;background:var(--dark);pointer-events:none;animation:cgVem .2s both}
 .cgbarra i{position:absolute;inset:0 auto 0 0;width:32%;border-radius:3px;background:linear-gradient(90deg,transparent,#f1cf6b 30%,#fff3c4);animation:cgCorre 1.25s ease-in-out infinite}
 .cgnota{position:fixed;z-index:900;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(420px,calc(100vw - 28px));padding:12px 16px;border-radius:16px;background:var(--dark);color:#fff6e4;border:1.5px solid #ecd28a;box-shadow:0 8px 26px rgba(20,8,6,.35);font:500 15px/1.4 var(--label);pointer-events:none;animation:cgVem .3s both}
-.cgs{flex:none;box-sizing:border-box;width:22px;height:22px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:cgGira .8s linear infinite}
 .cg{padding:14px 0 6px;font:500 16px/1.35 var(--label);color:var(--ink);animation:cgVem .25s .15s both}
-.cgt{display:flex;align-items:center;gap:12px}.cgt .cgs{color:var(--red)}
 .cgl{height:15px;margin-top:16px;border-radius:8px;background:linear-gradient(90deg,#efe4d3 30%,#fcf6ec 50%,#efe4d3 70%);background-size:200% 100%;animation:cgLuz 1.4s linear infinite}
 .cgl:nth-child(odd){width:72%}
 .cgapaga{opacity:.35;pointer-events:none}
 .cgg{padding:10px 0 4px;text-align:center;font:15px/1.4 var(--label);color:var(--muted);animation:cgVem .25s both}
 .cgg b{display:block;font:700 24px/1.15 var(--display);color:var(--red);margin-bottom:4px}
 .cgg .cgl{margin-left:auto;margin-right:auto}
+.cgg.cgarea{animation-delay:.15s}
+#agOf{position:relative}#agOf .cgs{position:absolute;top:50%;left:50%;margin:-22px 0 0 -22px}
+/* por cima do que já está na tela, sem empurrar nada */
+.cgsobre{position:relative;height:0;z-index:2;pointer-events:none}
+.cgsobre .cgg{position:absolute;top:10px;left:50%;transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:100%;padding:12px 18px 10px;border-radius:18px;background:var(--card,#fff);box-shadow:0 6px 22px rgba(20,8,6,.16)}
+.cgsobre .cgg b{font-size:20px}
 .cgr{position:relative;width:104px;height:104px;margin:6px auto 12px;display:flex;align-items:center;justify-content:center}
 .cgr:before{content:"";position:absolute;inset:0;box-sizing:border-box;border-radius:50%;border:5px solid var(--line);border-top-color:var(--red);border-right-color:var(--gold);animation:cgGira 1.1s linear infinite}
 .cgr img{width:50px;height:66px;object-fit:contain}
-@media (prefers-reduced-motion:reduce){button.girando:not(.app):before,button.app.girando:after,.st.espera .dot,.cgs,.cgr:before,.cgl{animation:cgRespira 2s ease-in-out infinite}.cgbarra i{width:100%;animation:cgRespira 2s ease-in-out infinite}.cg,.cgg,.cgbarra,.cgnota{animation:none}}
+@media (prefers-reduced-motion:reduce){button.girando:not(.app):before,button.app.girando:after,.st.espera .dot:before,.cgs:before,.cgr:before,.cgl{animation:cgRespira 2s ease-in-out infinite}.cgbarra i{width:100%;animation:cgRespira 2s ease-in-out infinite}.cg,.cgg,.cgbarra,.cgnota{animation:none}}
 /* fichas dos assistidos do MESC (pedido do Pe. Rodrigo em 22/12/2026) */
 #mAssist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11 12 4l8.5 7'/%3E%3Cpath d='M5.5 9.6V20h13V9.6'/%3E%3Cpath d='M12 17.2c-2.6-1.7-3.6-2.9-3.6-4.2a1.8 1.8 0 0 1 3.6-.7 1.8 1.8 0 0 1 3.6.7c0 1.3-1 2.5-3.6 4.2Z'/%3E%3C/svg%3E")}
 .asli{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:600 17px/1.3 var(--label);color:var(--ink);cursor:pointer}
@@ -1312,17 +1319,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     function fim(){ if(b) CG.soltando = b; setTimeout(function(){ if(b){ if(CG.soltando === b) CG.soltando = null; cgSolta(b); } cgMenos(); }, 0); }
     return p.then(function(v){ fim(); return v; }, function(e){ fim(); throw e; });
   }
-  // texto com a rodinha e linhas claras no lugar da lista que ainda vai chegar
-  function carregando(box, txt, linhas){
-    box.textContent = ""; var c = document.createElement("div"), t = document.createElement("div"), s = document.createElement("i"); c.className = "cg"; c.setAttribute("role", "status"); t.className = "cgt"; s.className = "cgs";
-    t.appendChild(s); t.appendChild(document.createElement("span")).textContent = txt; c.appendChild(t); cgLinhas(c, linhas === undefined ? 3 : linhas); box.appendChild(c);
+  // toda espera fora de um botão: o brasão com o círculo girando em volta, igual à abertura do Modo pároco (pedido do Pe. Rodrigo em 22/12/2026)
+  var CG_BRASAO = document.querySelector(".brand img").src; document.documentElement.style.setProperty("--brasao", 'url("' + CG_BRASAO + '")');
+  function carregando(box, txt, linhas, sub){
+    box.textContent = ""; var c = document.createElement("div"), r = document.createElement("div"), im = document.createElement("img"), b = document.createElement("b"); c.className = sub ? "cgg" : "cgg cgarea"; if(!sub) c.setAttribute("role", "status"); r.className = "cgr";
+    im.src = CG_BRASAO; im.alt = ""; r.appendChild(im); c.appendChild(r); b.textContent = txt; c.appendChild(b); if(sub) c.appendChild(document.createTextNode(sub)); cgLinhas(c, linhas === undefined ? 3 : linhas); box.appendChild(c);
   }
   function cgLinhas(c, n){ for(var i = 0; i < n; i++) c.appendChild(document.createElement("div")).className = "cgl"; }
-  // espera grande, com o brasão (Modo pároco)
-  function carregandoGrande(box, titulo, txt){
-    box.textContent = ""; var c = document.createElement("div"), r = document.createElement("div"), im = document.createElement("img"), b = document.createElement("b"); c.className = "cgg"; r.className = "cgr";
-    im.src = document.querySelector(".brand img").src; im.alt = ""; r.appendChild(im); c.appendChild(r); b.textContent = titulo; c.appendChild(b); c.appendChild(document.createTextNode(txt)); cgLinhas(c, 3); box.appendChild(c);
-  }
+  function carregandoGrande(box, titulo, txt){ carregando(box, titulo, 3, txt); }
   function post(o, op){ if(estado.servir && o.servir === undefined) o.servir = estado.servir; return espera(fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}), op); }
   function mascara(el){ el.addEventListener("input", function(){ var d = el.value.replace(/\D/g,"").slice(0,11); var s = d; if(d.length>2) s = "("+d.slice(0,2)+") "+d.slice(2); if(d.length>7) s = "("+d.slice(0,2)+") "+d.slice(2,d.length-4)+"-"+d.slice(-4); el.value = s; }); }
 
@@ -1899,7 +1903,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!tem) return;
     // o espaço fica guardado desde o começo, para os botões não descerem quando a resposta chega
     var tira = function(){ semPular(function(){ bx.classList.add("hide"); }); };
-    if(!$("agOf").children.length) ["Recolheu","Entregou","Recebeu"].forEach(function(t){ linhaOf($("agOf"), t, "", "carregando…"); });
+    if(!$("agOf").children.length) ["Recolheu","Entregou","Recebeu"].forEach(function(t){ linhaOf($("agOf"), t, "", "carregando…"); }), $("agOf").appendChild(document.createElement("i")).className = "cgs";
     post({acao:"ofertorio", senha: $("senha").value.trim(), local: estado.local}, {quieto: true}).then(function(q){
       if(!q.ok || q.fora){ tira(); return; }
       var b = $("agOf"); b.innerHTML = ""; linhaOf(b, "Recolheu", q.recolheu); linhaOf(b, "Entregou", q.entregou); linhaOf(b, "Recebeu", q.recebeu);
@@ -2637,8 +2641,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var kp = $("kPainel"), abrindo = kp.classList.contains("carregando"), sen = coord.senha;
     var m = coord.dados || abrindo ? $("msgPainel") : $("msgK"); limpa(m);
     var bt = $("kEntrar"); bt.disabled = true; bt.textContent = "Entrando…";
-    // outro dia: a lista que está na tela fica apagada, com a rodinha em cima, até a nova chegar
-    var linha = null; if(coord.dados && !abrindo){ linha = document.createElement("div"); carregando(linha, "Abrindo as presenças deste dia…", 0); $("kLista").parentNode.insertBefore(linha, $("kLista")); $("kLista").classList.add("cgapaga"); }
+    // outro dia: a lista que está na tela fica apagada, com o brasão por cima, até a nova chegar
+    var linha = null; if(coord.dados && !abrindo){ linha = document.createElement("div"); linha.className = "cgsobre"; carregando(linha, "Abrindo as presenças deste dia…", 0); $("kLista").parentNode.insertBefore(linha, $("kLista")); $("kLista").classList.add("cgapaga"); }
     function acende(){ if(linha){ linha.remove(); $("kLista").classList.remove("cgapaga"); } }
     function pede(){ return post({acao:"coordEntrar", senha: sen, data: data || ""}, {bt: bt, solto: abrindo, nota: abrindo ? "Abrindo o Modo pároco…" : ""}); }
     // adiantado: o pedido já feito junto com a entrada (Modo pároco); se não deu certo, pede de novo
