@@ -1957,7 +1957,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok && r.inscricao){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); inMostra(r.inscricao, senha, false); return; }
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
-      if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
+      if(!/^passe-/.test(senha)){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); }
       estado.entrada = r; gdEntra(r.nome, senha); var semEscolha = estado.semEscolha; estado.semEscolha = false;
       if(!semEscolha) inBoasVindas(r);
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
@@ -6048,6 +6048,25 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#senha", "A sua senha", "Escreva aqui a senha que você criou no cadastro."], ["#lembrar", "Lembrar a senha", "Marque só se o celular for seu. Assim, não precisa escrever a senha toda vez."], ["#btPres", "Entrar", "Toque aqui. Na tela seguinte você marca a sua presença."], ["#irEsq", "Esqueci minha senha", "Com o celular, o nome e a data de nascimento, você cria outra."], ["#irCad", gdVe($("irIns")) ? "Já sirvo" : "Primeira vez", "Se você já serve e nunca entrou aqui, faça o seu cadastro."], ["#irIns", "Novo coroinha", "Para quem quer começar a servir no altar."]]
         .filter(function(p){ return !p[0] || gdVe(document.querySelector(p[0])); }).map(function(p){ return {q: p[0] === "#lembrar" ? "#fPres .chk" : p[0], t: p[1], x: p[2], ic: p[0] === "#irCad" || p[0] === "#irIns" ? getComputedStyle(document.querySelector(p[0])).getPropertyValue("--ic") : ""}; }), {comeca: "Começar", fim: "Pronto"});
     });
+  })();
+  // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
+  // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
+  (function(){
+    var h = /^#central(?:=([A-Za-z]+))?$/.exec(location.hash), c = null;
+    try { c = JSON.parse(sessionStorage.getItem("centralPasse") || "null"); } catch(e){}
+    if(!h || !c || !c.p) return;
+    var v = document.createElement("a"); v.href = "central.html"; v.id = "voltaCentral"; v.textContent = "\u2039 Central do Pároco";
+    v.style.cssText = "display:inline-block;margin:-6px 0 12px;padding:10px 0;font:600 16px Jost,Arial,sans-serif;color:var(--red);text-underline-offset:3px";
+    var w = document.querySelector("main .wrap") || document.querySelector("main"); w.insertBefore(v, w.firstChild);
+    if(c.ate < Date.now()) return;
+    $("senha").value = c.p; $("lembrar").checked = false; $("fPres").dispatchEvent(new Event("submit", {cancelable: true}));
+    var fim = Date.now() + 90000, t = setInterval(function(){
+      if(Date.now() > fim || $("msgPres").textContent){ clearInterval(t); if($("senha").value === c.p && $("msgPres").textContent) $("senha").value = ""; return; }
+      if(!(coord.dados && !$("kPainel").classList.contains("carregando") && !$("kPainel").classList.contains("hide"))) return;
+      clearInterval(t); var b = h[1] ? $(h[1]) : null;
+      if(b && b.getAttribute("role") === "tab" && !b.classList.contains("hide")) b.click();
+      if(b && !b.classList.contains("hide")) setTimeout(function(){ b.scrollIntoView({block: "start"}); }, 60);
+    }, 200);
   })();
 })();
 </script>
