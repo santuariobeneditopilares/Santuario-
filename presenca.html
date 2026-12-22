@@ -264,6 +264,38 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .pnemp{font:500 13px/1.35 var(--label);color:var(--red);margin-top:2px}
 .pnaviso{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff7e6;border:1px solid var(--gold-soft);font:14px/1.4 var(--label)}
 #pnPessoa h2{margin-top:4px}
+/* Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) */
+.cqv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,8,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cqFundo .35s ease-out both;overflow:hidden}
+.cqcard{position:relative;width:100%;max-width:380px;border-radius:26px;padding:26px 20px 20px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px rgba(236,210,138,.55);animation:cqEntra .6s cubic-bezier(.2,1.5,.4,1) both;overflow:hidden}
+.cqcard:before{content:"";position:absolute;inset:7px;border-radius:20px;border:1.5px dashed rgba(236,210,138,.55);pointer-events:none}
+.cqcont{font:600 12px var(--label);letter-spacing:.18em;text-transform:uppercase;color:var(--hk);opacity:.9}
+.cqtit{font:700 40px/1 var(--display);margin:6px 0 2px;letter-spacing:.01em;background:linear-gradient(90deg,var(--ht) 0%,#f1cf6b 35%,var(--ht) 50%,#f1cf6b 65%,var(--ht) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:cqBrilho 2.6s linear infinite .6s}
+.cqsub{font:500 16px/1.3 var(--label);color:var(--hs)}
+.cqpin{position:relative;width:150px;height:150px;margin:14px auto 6px}
+.cqraios{position:absolute;inset:-34px;border-radius:50%;background:repeating-conic-gradient(rgba(241,207,107,.55) 0 9deg,transparent 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:cqGira 9s linear infinite}
+.cqpin svg{position:relative;width:150px;height:150px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));animation:cqPin .9s cubic-bezier(.2,1.6,.4,1) .15s both}
+.cqpin i{position:absolute;width:14px;height:14px;background:#f1cf6b;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4z'/%3E%3C/svg%3E") center/contain no-repeat;animation:cqPisca 1.4s ease-in-out infinite}
+.cqnome{font:700 27px/1.12 var(--display);margin:4px 0 0;color:var(--ht)}
+.cqcomo{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.14);font:15px/1.4 var(--body);color:var(--ht);text-align:left}
+.cqcomo span{display:block;font:600 11px var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--hk);margin-bottom:3px}
+.cqextra{margin-top:8px;font:600 14px/1.35 var(--label);color:var(--hk)}
+.cqamem{display:flex;justify-content:center;margin-top:14px}
+.cqamem button.app{color:var(--ht);font:700 17px/1.2 var(--label);min-height:0;gap:6px;animation:cqPulsa 1.6s ease-in-out infinite 1s}
+.cqamem button.app:before{width:76px;height:76px;border-radius:22px;background:linear-gradient(155deg,#f1cf6b,var(--gold) 60%,#7a5b14);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.cqamem button.app:after{top:18px;width:40px;height:40px;margin-left:-20px;background:#fff}
+#cqOk{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M7 8h10'/%3E%3Cpath d='M3.5 4.5l1.5 1.5M20.5 4.5 19 6M3 12h1.5M21 12h-1.5'/%3E%3C/svg%3E")}
+.cqconf{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;opacity:0;animation:cqCai linear forwards}
+@keyframes cqFundo{from{opacity:0}to{opacity:1}}
+@keyframes cqEntra{0%{transform:translateY(40px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes cqPin{0%{transform:scale(0) rotate(-200deg)}70%{transform:scale(1.18) rotate(12deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes cqGira{to{transform:rotate(360deg)}}
+@keyframes cqBrilho{to{background-position:-250% 0}}
+@keyframes cqPisca{0%,100%{transform:scale(.4);opacity:.2}50%{transform:scale(1.15);opacity:1}}
+@keyframes cqPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes cqCai{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}100%{opacity:.9;transform:translate3d(var(--dx),110vh,0) rotate(var(--rot))}}
+@keyframes cqSai{to{transform:scale(.85) translateY(-20px);opacity:0}}
+.cqcard.sai{animation:cqSai .28s ease-in forwards}
+@media (prefers-reduced-motion:reduce){.cqv,.cqcard,.cqpin svg,.cqraios,.cqtit,.cqpin i,.cqamem button.app{animation:none!important}.cqconf{display:none}}
 </style>
 </head>
 <body>
@@ -967,6 +999,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("okGrupo").textContent = feitos ? ("Presença em: " + feitos.join(", ") + " · " + r.local) : (r.grupo + " · " + r.local);
       $("fPres").classList.add("hide"); $("cardFunc").classList.add("hide"); $("ok").classList.remove("hide");
       window.scrollTo(0,0);
+      setTimeout(cqProcura, 1200);
     }).catch(function(){ bt.disabled = false; bt.textContent = btTxt; [].forEach.call($("funcs").children, function(x){ x.disabled = x.dataset.d === "1"; }); erro(m, "Sem conexão. Tente de novo."); });
   }
   function mostraFuncoes(lista){
@@ -1017,6 +1050,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var coro = ["cerimoniarios","tarcisinhos","teresinhas","sacristao"];
       $("mDist").classList.toggle("hide", !(coro.indexOf(r.servindo) >= 0 || (r.servirOpcoes || []).some(function(o){ return coro.indexOf(o.id) >= 0; })));
       $("mOfert").classList.toggle("hide", r.servindo !== "sacristao");
+      setTimeout(cqProcura, 900);
       var cq = r.cateq, mc = $("menuCateq");
       if(cq && cq.catequista){
         var txt = {aprovado: "✓ Aprovação do catequista válida até " + cq.ate + ".", vencida: "A aprovação do catequista venceu em " + cq.ate + ". Peça ao seu catequista (" + cq.catequista + ") para aprovar de novo na página da Catequese.",
@@ -1897,9 +1931,96 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bt.disabled = false; bt.textContent = t;
       if(!r.ok){ erro(m, /Coroinhas e Cerimoniários/.test(r.erro || "") ? "Os distintivos da Pastoral dos Sacristão ainda estão sendo ligados. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir os distintivos.")); return; }
       mostraDist(r); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0);
+      setTimeout(function(){ cqFesta(r); }, 350);
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("distVoltar").addEventListener("click", function(){ $("cardDist").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  // ---- Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // Cada distintivo novo aparece uma vez, com festa, e a pessoa aceita no botão "Amém!".
+  // O que já foi aceito fica guardado no servidor (aba "Distintivos vistos") quando ele estiver ligado; até lá, só neste aparelho.
+  var CQ = {fila: [], aberto: false, buscando: false, nome: ""};
+  function cqLocal(){ try { return JSON.parse(store.get("distVistos") || "{}") || {}; } catch(e){ return {}; } }
+  function cqGuardaLocal(nome, chaves){ var t = cqLocal(), l = t[nome] || []; chaves.forEach(function(c){ if(l.indexOf(c) < 0) l.push(c); }); t[nome] = l; store.set("distVistos", JSON.stringify(t)); }
+  function cqChaves(d, sac){
+    var p = (sac ? "s:" : "") + d.id + "|";
+    if(d.capela || d.id === "recorde") return [p + "r"];
+    var per = d.periodos || [];
+    return per.length ? per.map(function(x){ return p + x; }) : [p + (d.quando || "")];
+  }
+  function cqNovos(r){
+    if(!r || !r.ok || !r.distintivos) return [];
+    var sac = r.distintivos.some(function(d){ return /^sac_/.test(d.id); });
+    var vistos = (cqLocal()[r.nome] || []).concat(r.vistos || []), novos = [];
+    r.distintivos.forEach(function(d){
+      if(!d.ganho) return;
+      var ch = cqChaves(d, sac), falta = ch.filter(function(c){ return vistos.indexOf(c) < 0; });
+      if(!falta.length) return;
+      var deNovo = (d.periodos || []).length > 1 && falta.length < ch.length;
+      novos.push({d: d, chaves: ch, deNovo: deNovo, periodo: deNovo ? falta[falta.length - 1].split("|").slice(1).join("|") : ""});
+    });
+    return novos;
+  }
+  function cqFesta(r){
+    var novos = cqNovos(r); if(!novos.length) return;
+    CQ.nome = r.nome; CQ.servidor = Array.isArray(r.vistos);
+    novos.forEach(function(n){ if(!CQ.fila.some(function(x){ return x.chaves.join() === n.chaves.join(); })) CQ.fila.push(n); });
+    CQ.total = CQ.fila.length + (CQ.aberto ? CQ.feitos || 0 : 0);
+    if(!CQ.aberto){ CQ.feitos = 0; CQ.total = CQ.fila.length; cqMostra(); }
+  }
+  function cqConfete(box){
+    var cores = ["var(--red2)","var(--gold)","#f1cf6b","#fff","var(--gold-soft)","var(--h1)"];
+    for(var i = 0; i < 46; i++){
+      var c = el("i", "cqconf"); c.style.left = (Math.random() * 100) + "%";
+      c.style.background = cores[i % cores.length]; c.style.setProperty("--dx", (Math.random() * 160 - 80).toFixed(0) + "px"); c.style.setProperty("--rot", (Math.random() * 900 - 450).toFixed(0) + "deg");
+      c.style.animationDuration = (2.2 + Math.random() * 1.8).toFixed(2) + "s"; c.style.animationDelay = (Math.random() * .7).toFixed(2) + "s";
+      if(i % 3 === 0){ c.style.width = "8px"; c.style.height = "8px"; c.style.borderRadius = "50%"; }
+      box.appendChild(c);
+    }
+  }
+  function cqMostra(){
+    var n = CQ.fila.shift(); if(!n){ CQ.aberto = false; return; }
+    CQ.aberto = true; CQ.feitos = (CQ.feitos || 0) + 1;
+    var d = n.d, prim = String(CQ.nome || "").split(" ")[0];
+    var v = el("div", "cqv"); v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "cqNomeD");
+    var c = el("div", "cqcard");
+    if(CQ.total > 1) c.appendChild(el("div", "cqcont", "Distintivo " + CQ.feitos + " de " + CQ.total));
+    c.appendChild(el("div", "cqtit", prim ? "Parabéns, " + prim + "!" : "Parabéns!"));
+    c.appendChild(el("div", "cqsub", n.deNovo ? "Você conquistou de novo o distintivo" : "Você desbloqueou o distintivo"));
+    var pin = el("div", "cqpin"); pin.appendChild(el("div", "cqraios"));
+    pin.insertAdjacentHTML("beforeend", pinSvg(d.id, d.mensal, d.id === "recorde" && d.recorde >= 2 ? d.recorde : 0));
+    [[6,18,0],[86,10,.5],[92,70,.9],[2,78,.3],[48,-4,.7]].forEach(function(s){ var i = el("i"); i.style.left = s[0] + "%"; i.style.top = s[1] + "%"; i.style.animationDelay = s[2] + "s"; pin.appendChild(i); });
+    c.appendChild(pin);
+    var nm = el("div", "cqnome", d.nome); nm.id = "cqNomeD"; c.appendChild(nm);
+    if(d.explic){ var como = el("div", "cqcomo"); como.appendChild(el("span", "", "Como se conquista")); como.appendChild(document.createTextNode(d.explic)); c.appendChild(como); }
+    var emp = d.empate && d.empate.length ? d.empate : [], ext = "";
+    if(d.id === "recorde") ext = d.recorde + " dias seguidos" + (emp.length ? ", empatado com " + pnLista(emp) : "") + "!";
+    else if(d.capela) ext = d.recorde + (d.recorde > 1 ? " vezes" : " vez") + (emp.length ? ", empatado com " + pnLista(emp) : "") + "!";
+    else {
+      var per = n.periodo || ((d.periodos || []).length === 1 ? d.periodos[0] : "");
+      if(per) ext = "Conquistado em " + per + ".";
+      else if(d.quando && !(d.periodos || []).length) ext = "Conquistado em " + d.quando + ".";
+      var ep = (d.empates || []).filter(function(e){ return !per || e.periodo === per; })[0];
+      if(ep) ext += " Empatado com " + pnLista(ep.com) + ".";
+    }
+    if(ext) c.appendChild(el("div", "cqextra", ext.trim()));
+    var am = el("div", "cqamem"), bt = el("button", "app", "Amém!"); bt.type = "button"; bt.id = "cqOk"; am.appendChild(bt); c.appendChild(am);
+    v.appendChild(c); cqConfete(v); document.body.appendChild(v);
+    setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 400);
+    bt.addEventListener("click", function(){
+      if(bt.disabled) return; bt.disabled = true;
+      cqGuardaLocal(CQ.nome, n.chaves);
+      if(CQ.servidor) post({acao:"distintivoAceito", senha: $("senha").value.trim(), chaves: n.chaves}).catch(function(){});
+      c.classList.add("sai");
+      setTimeout(function(){ if(v.parentNode) v.parentNode.removeChild(v); cqMostra(); }, 280);
+    });
+  }
+  // Procura distintivos novos sem atrapalhar: depois de entrar e depois de marcar presença.
+  function cqProcura(){
+    if(CQ.buscando || $("mDist").classList.contains("hide")) return;
+    var senha = $("senha").value.trim(); if(senha.length < 4) return;
+    CQ.buscando = true;
+    post({acao:"historico", ver:"distintivos", senha: senha}).then(function(r){ CQ.buscando = false; cqFesta(r); }).catch(function(){ CQ.buscando = false; });
+  }
   function mostraCartoes(r){
     var l = $("cartLista"); l.innerHTML = ""; r.cartoes.forEach(function(c){ l.appendChild(desenhaCartao(c)); });
     var fs = r.cartoes[0].fotoSituacao, info = {"Aprovada":"Sua foto está aprovada. Se quiser trocar, envie outra.","Aguardando":"Sua foto foi enviada e aguarda a aprovação da coordenação.","Recusada":"A coordenação pediu outra foto. Envie uma nova.","Trocada":"Sua foto foi enviada e aguarda a aprovação da coordenação."}[fs] || "Envie uma foto para a sua carteirinha. Ela aparece depois que a coordenação aprovar.";
