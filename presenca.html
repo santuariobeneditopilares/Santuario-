@@ -233,6 +233,27 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .kfoto .bt{display:flex;gap:6px;margin-top:6px}
 .kfoto .bt button{width:auto;margin:0;padding:6px 12px;font-size:14px}
 #kAssPrev{max-width:240px;max-height:80px;display:block;margin:8px 0;background:#fff;border:1px dashed var(--line);border-radius:8px}
+/* preparação para ser Cerimoniário (pedido do Pe. Rodrigo em 22/12/2026) */
+#mPrep{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5v5M9.8 4.7h4.4'/%3E%3Cpath d='M3 21h4.5v-4H12v-4h4.5V9H21'/%3E%3C/svg%3E")}
+.ppq{margin-top:12px;padding:14px;border:1.5px solid var(--gold);border-radius:14px;background:#fffaf0;font:16px/1.45 var(--label);color:var(--ink)}
+.ppq>span,.ppl>span{display:block;font:13.5px/1.35 var(--label);color:var(--muted)}
+.ppq>b{display:block;margin:2px 0;font:700 22px/1.2 var(--display);color:var(--red)}
+.ppst{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;font:600 14px/1.4 var(--label);background:#f6ead0;color:#7a4a00}
+.ppst.ok{background:#e3efe4;color:#1f5c3f}.ppst.nao{background:#fdecea;color:#9c1f18}
+.ppq p{margin:8px 0 0}
+.ppl{padding:11px 0;border-bottom:1px solid var(--line);font:600 17px/1.35 var(--label);color:var(--ink);overflow-wrap:anywhere}
+.ppl small{display:block;margin-top:2px;font:600 14px/1.35 var(--label);color:var(--muted)}.ppl small.ok{color:#1f5c3f}
+.ppl.vazio{font-weight:400;color:var(--muted)}
+.ppk{margin-top:16px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:#fffdfa}
+.ppk h3{margin:0;font:700 21px/1.2 var(--display);color:var(--red)}
+.ppk label{margin-top:12px}
+.ppk .ppl{font-size:16px}
+.ppitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font:600 15.5px/1.35 var(--label)}.ppitem small{display:block;font:400 13px/1.3 var(--label);color:var(--muted)}.ppitem button{flex:none}
+.ppitem .ppapr{border:1.5px solid var(--red);border-radius:12px;background:#fff;color:var(--red);min-height:44px;padding:8px 16px;font:600 15px var(--label);cursor:pointer}
+.ppprova{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.ppprova small{font:600 14px/1.35 var(--label);color:var(--muted)}.ppprova small.ok{color:#1f5c3f}.ppprova button{flex:none}
+.ppprova .ppapr{border:1.5px solid var(--red);border-radius:12px;background:#fff;color:var(--red);min-height:44px;padding:8px 16px;font:600 15px var(--label);cursor:pointer}
+.fscorpo .ppconv{margin-top:14px;padding:14px 12px;border-radius:14px;border:1.5px solid var(--gold-soft);background:#fff7e6}
+.fscorpo .ppconv b{font:700 21px/1.2 var(--display);color:var(--red)}.fscorpo .ppconv small{margin-top:4px}
 .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;margin:10px 0}
 .dpin{background:none;border:0;padding:4px 2px;text-align:center;cursor:pointer;font:inherit;color:inherit}
 .dpin svg{width:72px;height:72px;display:block;margin:0 auto 4px}
@@ -545,6 +566,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <button class="app hide" type="button" id="mCart">Carteirinha</button>
       <button class="app hide" type="button" id="mDist">Distintivos</button>
       <button class="app hide" type="button" id="mColoc">Colocação</button>
+      <button class="app hide" type="button" id="mPrep">Preparação</button>
       <button class="app" type="button" id="irHist">Histórico</button>
       <button class="app" type="button" id="mEsc">Escala</button>
       <button class="app" type="button" id="mAus">Aviso de ausência</button>
@@ -736,6 +758,13 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div class="dgrid" id="distGrade"></div>
       <div class="msg" id="msgDist" role="alert"></div>
       <button class="sec" type="button" id="distVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardPrep">
+      <h2 id="ppTit">Preparação para ser Cerimoniário</h2>
+      <div id="ppCorpo"></div>
+      <div class="msg" id="msgPrep" role="alert"></div>
+      <button class="sec" type="button" id="ppVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardVerEsc">
@@ -1021,6 +1050,26 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <input type="text" id="kBusca" placeholder="Procurar pelo nome" autocomplete="off" style="margin-top:14px">
         <div class="priv" id="kCadInfo"></div>
         <div id="kCad"></div>
+      </div>
+      <div id="kBoxPrep" class="hide">
+        <div class="kmissa">Preparação para ser Cerimoniário</div>
+        <div class="priv" style="margin-top:0">Tarcisinhos com a preparação aprovada pelo Padre Rodrigo, com o Treinador que cada um escolheu. As duas provas se aprovam aqui ou na aba Veste: o registro é o mesmo.</div>
+        <div class="msg" id="msgPrepK" role="alert"></div>
+        <div id="ppkLista"></div>
+        <div id="ppkAprBox" class="hide">
+          <div class="kmissa">Aprovar para a preparação</div>
+          <div class="priv" style="margin-top:0">Tarcisinhos ainda não aprovados. Ninguém recebe o aviso para se preparar sem a sua aprovação.</div>
+          <div id="ppkApr"></div>
+        </div>
+        <div id="ppkItens" class="hide">
+          <div class="kmissa">Itens da preparação</div>
+          <div class="priv" style="margin-top:0">O item novo aparece na área de todos os que estão em preparação.</div>
+          <div id="ppkIts"></div>
+          <label for="ppkNome">Novo item</label><input type="text" id="ppkNome" maxlength="60" autocomplete="off" placeholder="Ex.: Retiro de preparação">
+          <label for="ppkTipo">Como se preenche</label><select id="ppkTipo"><option value="data">Com uma data</option><option value="texto">Com um texto</option><option value="feito">Marcando que foi feito</option></select>
+          <button class="sec" type="button" id="ppkInclui">Incluir o item</button>
+        </div>
+        <button class="sec" type="button" id="ppkAtualizar">Atualizar</button>
       </div>
       <div id="kAvBox">
         <div id="kAvParaMimBox" class="hide"><h2 style="margin-top:26px">Avisos para você</h2><div id="kAvParaMim"></div></div>
@@ -1450,6 +1499,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("menuTit").textContent = "Olá, " + r.nome; $("menuGrupo").textContent = r.grupo;
       $("mCart").classList.toggle("hide", r.servindo === "mesc" && !(r.servirOpcoes || []).some(function(o){ return o.id !== "mesc"; }));
       var coro = ["cerimoniarios","tarcisinhos","teresinhas","sacristao"];
+      ppEntra(r, senha, semEscolha);
       $("mDist").classList.toggle("hide", !(coro.indexOf(r.servindo) >= 0 || (r.servirOpcoes || []).some(function(o){ return coro.indexOf(o.id) >= 0; })));
       var ehColoc = function(id){ return id !== "sacristao" && coro.indexOf(id) >= 0; };
       $("mColoc").classList.toggle("hide", !(ehColoc(r.servindo) || (r.servirOpcoes || []).some(function(o){ return ehColoc(o.id); })));
@@ -2618,6 +2668,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var temVs = (r.gruposIds || []).some(function(k){ return VS_GRUPOS.indexOf(k) >= 0; }); $("tVeste").classList.toggle("hide", !temVs); if(!temVs && $("tVeste").getAttribute("aria-selected") === "true") aba("pres");
     $("kGrupos").textContent = (r.grupos.length === GRUPOS.length ? "Todos os grupos" : r.grupos.join(", ")) + " · " + diaBr(r.data);
     $("kData").value = r.data; $("kProx").disabled = r.data >= r.hoje;
+    ppPainel(r);
     var box = $("kLista"); box.innerHTML = "";
     if(!r.presencas.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhuma presença marcada neste dia."; box.appendChild(v); }
     var atual = "", cont = null;
@@ -2681,6 +2732,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("tSenhas").setAttribute("aria-selected", qual === "senhas" ? "true" : "false"); $("kBoxSenhas").classList.toggle("hide", qual !== "senhas"); if(qual === "senhas") carregaSenhas();
     $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
     if(qual === "esc") prepEscala();
+    ppAba(qual);
     if(qual === "painel") prepPainel();
     if(qual === "cad" && !coord.cadastros) carregaCadastros();
   }
@@ -3125,6 +3177,239 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("distVoltar").addEventListener("click", function(){ $("cardDist").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  // ---- preparação para ser Cerimoniário (pedido do Pe. Rodrigo em 22/12/2026; servidor: PreparoCer.gs) ----
+  // Não é automático: o pároco aprova o Tarcisinho (aba Preparação de Cerimoniário) e só então o servidor manda "preparo" a ele. Aprovado, ele escolhe o Treinador; o cerimoniário escolhido recebe o convite ao entrar e tem 7 dias para aceitar.
+  // Quem decide tudo é o servidor, que só manda "preparo" para quem tem algo aqui. Servidor antigo: nada aparece.
+  // Para trocar os textos, mexa só aqui. {n} = primeiro nome de quem entrou, {t} = Treinador, {a} = quem convidou, {d} = data.
+  var PP_TXT = {
+    titulo: "Rumo a Cerimoniário",
+    chama: "{n}, o Padre Rodrigo aprovou a sua preparação para ser cerimoniário! Converse com ele e escolha um cerimoniário para treinar você.",
+    recusado: "{n}, {t} não vai poder treinar você desta vez. Converse com o Padre Rodrigo e escolha outro cerimoniário.",
+    expirado: "{n}, o convite para {t} expirou em {d}, sem resposta. Escolha um cerimoniário e faça um novo convite.",
+    saiu: "{n}, {t} não está mais nos Cerimoniários. Converse com o Padre Rodrigo e escolha outro cerimoniário para treinar você.",
+    encerrado: "{n}, você já pode escolher outro cerimoniário para treinar você. Converse com o Padre Rodrigo.",
+    prazo: "O convite aparece para o cerimoniário ao entrar nesta página, com 7 dias para aceitar.",
+    convite: "Convite para ser Treinador",
+    pede: "{n}, um Tarcisinho está se preparando para ser cerimoniário e escolheu você como Treinador."
+  };
+  var PP_SIT = {aguardando: ["Aguardando a resposta", ""], aceito: ["Aceitou o convite", "ok"], recusado: ["Não pôde aceitar", "nao"], expirado: ["O convite expirou", "nao"], saiu: ["Não está mais nos Cerimoniários", "nao"], encerrado: ["Convite encerrado pela coordenação", "nao"]};
+  var PP = {dados: null, senha: "", nome: "", escolhido: null, k: null, vez: 0};
+  function ppDia(iso){ return iso ? iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4) : ""; }
+  function ppTx(t, x){ x = x || {}; return t.replace("{n}", PP.nome).replace("{t}", x.nome || "").replace("{a}", x.nome || "").replace("{d}", ppDia(x.valeAte)); }
+  function ppErro(r, padrao){ return /desconhecido/i.test(r.erro || "") ? "A preparação dos Cerimoniários ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
+  function ppChama(eu){ var t = eu.treinador; return ppTx(PP_TXT[t ? t.situacao : "chama"] || PP_TXT.chama, t); }
+  function ppBotao(pai, cls, txt, fn){ var b = el("button", cls, txt); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); pai.appendChild(b); return b; }
+  function ppGuarda(p){ PP.dados = p || null; $("mPrep").classList.toggle("hide", !p); }
+  // ao entrar: no máximo uma janela, e no mesmo aparelho ela só volta sozinha no dia seguinte
+  function ppEntra(r, senha, semJanela){
+    PP.senha = senha; PP.nome = r.nome; PP.escolhido = null; ppGuarda(r.preparo);
+    var p = r.preparo; if(!p || semJanela || FS.aberto) return;
+    var escolher = p.eu && p.escolher, conv = p.convites || []; if(!escolher && !conv.length) return;
+    var chave = r.nome + "|" + (escolher ? (p.eu.treinador ? p.eu.treinador.situacao + p.eu.treinador.em : "") : conv.map(function(c){ return c.id; }).join()) + "|" + new Date().toDateString();
+    if(store.get("prepDepois") === chave) return;
+    var j = ppJanela(escolher ? PP_TXT.titulo : PP_TXT.convite);
+    var depois = function(txt){ ppBotao(j.corpo, "link", txt, function(){ if(j.cedo()) return; store.set("prepDepois", chave); j.fecha(); }).id = "ppDepois"; };
+    if(escolher){
+      if(r.fim && r.fim.etapa === "preparo" && r.fim.mostrar) post({acao:"fimAvisoLido", senha: senha, etapa: "preparo"}, {quieto: true}).catch(function(){}); // esta janela já diz o que a mensagem de preparação dizia
+      j.corpo.appendChild(el("p", "", ppChama(p.eu))); j.corpo.appendChild(el("p", "fsconv", PP_TXT.prazo));
+      ppBotao(j.corpo, "main", "Escolher o meu Treinador", function(){
+        if(j.cedo()) return; j.fecha(true); ["cardModo","cardMenu","cardAgora"].forEach(function(id){ $(id).classList.add("hide"); }); ppAbre();
+      }).id = "ppEscolher";
+      depois("Escolher depois");
+    } else { ppConvites(j, depois); }
+  }
+  function ppJanela(titulo){
+    FS.aberto = true;
+    var v = el("div", "fsv"), c = el("div", "fscard"), tp = el("div", "fstopo"), im = el("img"), h = el("h2", "", titulo), b = el("div", "fscorpo"), abriu = Date.now();
+    v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "ppJTit"); h.id = "ppJTit"; v.id = "ppJanela";
+    im.src = document.querySelector(".brand img").src; im.alt = ""; tp.appendChild(im); tp.appendChild(h); c.appendChild(tp); c.appendChild(b); v.appendChild(c); document.body.appendChild(v);
+    return {corpo: b, cedo: function(){ return Date.now() - abriu < 500; }, fecha: function(){ v.remove(); FS.aberto = false; cqComeca(); }}; // o Parabéns, se houver, vem depois
+  }
+  // convites para o Treinador responder: na janela ao entrar (j) e na área
+  function ppConvites(j, depois){
+    var c = PP.dados.convites[0], b = j.corpo, m = el("div", "msg"); b.textContent = ""; m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", ppTx(PP_TXT.pede))); b.appendChild(ppConvite(c)); b.appendChild(m);
+    ppBotao(b, "main", "Aceitar o convite", function(bt){ if(!j.cedo()) ppResponde(c, "aceitar", bt, m, feito); }).id = "ppSim";
+    ppBotao(b, "sec", "Não posso aceitar", function(bt){ if(!j.cedo()) ppResponde(c, "recusar", bt, m, feito); }).id = "ppNao";
+    depois("Responder depois");
+    function feito(txt){
+      if(PP.dados && (PP.dados.convites || []).length){ ppConvites(j, depois); return; }
+      b.textContent = ""; b.appendChild(el("p", "", txt)); ppBotao(b, "main", "Fechar", function(){ j.fecha(); }).id = "ppFim";
+    }
+  }
+  function ppConvite(c){ var d = el("div", "ppconv"); d.appendChild(el("b", "", c.nome)); d.appendChild(el("small", "", "Responda até " + ppDia(c.valeAte) + ".")); return d; }
+  function ppResponde(c, decisao, bt, m, feito){
+    if(decisao === "recusar" && !window.confirm("Dizer que você não pode treinar " + c.nome + "? A resposta aparece aqui na página, e o convite poderá ir para outro cerimoniário.")) return;
+    limpa(m);
+    post({acao:"preparo", ver:"responder", senha: PP.senha, convite: c.id, decisao: decisao}, {bt: bt}).then(function(r){
+      if(!r.ok){ erro(m, ppErro(r, "Não foi possível responder.")); return; }
+      ppGuarda(r.preparo);
+      feito(decisao === "aceitar" ? "Obrigado, " + PP.nome + "! Agora você é o Treinador de " + c.nome + ". Veja as datas em Preparação, no menu." : "Tudo bem, " + PP.nome + ". " + c.nome + " vai escolher outro cerimoniário.");
+    }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function ppAbre(){ limpa($("msgPrep")); ppDesenha(); $("cardMenu").classList.add("hide"); $("cardPrep").classList.remove("hide"); window.scrollTo(0,0); }
+  function ppQuadroTreinador(t){
+    var q = el("div", "ppq"); q.appendChild(el("span", "", "Treinador"));
+    if(!t){ q.appendChild(el("b", "", "Ainda não escolhido")); return q; }
+    var s = PP_SIT[t.situacao] || [t.situacao, ""]; q.appendChild(el("b", "", t.nome)); q.appendChild(el("div", ("ppst " + s[1]).trim(), s[0]));
+    var x = t.situacao === "aguardando" ? "Convite enviado em " + ppDia(t.em) + ". Vale até " + ppDia(t.valeAte) + "." : t.situacao === "aceito" ? "Desde " + ppDia(t.respondido) + "." : t.situacao === "expirado" ? "Valia até " + ppDia(t.valeAte) + "." : "";
+    if(x) q.appendChild(el("p", "", x)); return q;
+  }
+  function ppResultado(i){ return i.aprovada ? el("small", "ok", "✓ Aprovada em " + ppDia(i.aprovada.em) + (i.aprovada.por ? " por " + i.aprovada.por : "")) : el("small", "", "Ainda não aprovada"); }
+  function ppItem(i){
+    var tx = i.tipo === "data" ? ppDia(i.valor) : i.tipo === "feito" ? (i.valor ? "✓ Feito" : "") : i.valor, d = el("div", "ppl" + (tx ? "" : " vazio"));
+    d.appendChild(el("span", "", i.nome)); d.appendChild(document.createTextNode(tx || (i.tipo === "data" ? "Data a marcar" : i.tipo === "feito" ? "Ainda não" : "A preencher")));
+    if(i.prova) d.appendChild(ppResultado(i)); return d;
+  }
+  function ppDesenha(){
+    var box = $("ppCorpo"), p = PP.dados || {}, m = $("msgPrep"); box.textContent = "";
+    $("ppTit").textContent = p.eu ? "Preparação para ser Cerimoniário" : "Treinador de Cerimoniário";
+    if(p.eu){
+      var eu = p.eu;
+      if(p.escolher){
+        box.appendChild(el("p", "priv", ppChama(eu))).style.marginTop = "0";
+        if(!p.escolher.length) box.appendChild(el("div", "kvazio", "Nenhum cerimoniário disponível agora. Converse com o Padre Rodrigo."));
+        else if(!PP.escolhido){
+          box.appendChild(el("div", "kmissa", "Escolha o seu Treinador"));
+          p.escolher.forEach(function(x){ ppBotao(box, "regop", x.nome, function(){ PP.escolhido = x; ppDesenha(); window.scrollTo(0,0); }); });
+        } else {
+          var q = el("div", "ppq"); q.appendChild(el("span", "", "Enviar o convite para")); q.appendChild(el("b", "", PP.escolhido.nome)); q.appendChild(el("p", "", PP_TXT.prazo)); box.appendChild(q);
+          ppBotao(box, "main", "Enviar o convite", function(bt){
+            limpa(m); post({acao:"preparo", ver:"convidar", senha: PP.senha, treinador: PP.escolhido.id}, {bt: bt}).then(function(r){
+              if(!r.ok){ erro(m, ppErro(r, "Não foi possível enviar o convite.")); return; }
+              PP.escolhido = null; ppGuarda(r.preparo); if($("cardPrep").classList.contains("hide")) return; ppDesenha(); vsOk(m, "Convite enviado."); window.scrollTo(0,0);
+            }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
+          }).id = "ppEnviar";
+          ppBotao(box, "sec", "Escolher outro", function(){ PP.escolhido = null; limpa(m); ppDesenha(); }).id = "ppOutro";
+        }
+      } else box.appendChild(ppQuadroTreinador(eu.treinador));
+      box.appendChild(el("div", "kmissa", "Datas e provas")); eu.itens.forEach(function(i){ box.appendChild(ppItem(i)); });
+      box.appendChild(el("div", "priv", "Você passa para os Cerimoniários com as duas provas aprovadas. As datas aparecem aqui quando forem marcadas."));
+    }
+    (p.convites || []).forEach(function(c){
+      var q = el("div", "ppq"), mq = el("div", "msg"); mq.setAttribute("role", "alert"); q.appendChild(el("span", "", "Convite para ser Treinador de")); q.appendChild(el("b", "", c.nome)); q.appendChild(el("p", "", "Responda até " + ppDia(c.valeAte) + ".")); q.appendChild(mq);
+      var feito = function(txt){ if($("cardPrep").classList.contains("hide")) return; if(!PP.dados){ $("ppVoltar").click(); vsOk($("msgMenu"), txt); return; } ppDesenha(); vsOk(m, txt); };
+      ppBotao(q, "main", "Aceitar o convite", function(bt){ ppResponde(c, "aceitar", bt, mq, feito); }); ppBotao(q, "sec", "Não posso aceitar", function(bt){ ppResponde(c, "recusar", bt, mq, feito); }); box.appendChild(q);
+    });
+    (p.treino || []).forEach(function(x){
+      var q = el("div", "ppq"); q.appendChild(el("span", "", "Você é o Treinador de")); q.appendChild(el("b", "", x.nome)); box.appendChild(q);
+      x.itens.forEach(function(i){ box.appendChild(ppItem(i)); });
+    });
+  }
+  $("mPrep").addEventListener("click", function(){
+    var m = $("msgMenu"), b = this; limpa(m); b.disabled = true; b.textContent = "Abrindo…";
+    post({acao:"preparo", ver:"minha", senha: PP.senha}).then(function(r){
+      b.disabled = false; b.textContent = "Preparação"; if($("cardMenu").classList.contains("hide")) return;
+      if(!r.ok){ erro(m, ppErro(r, "Não foi possível abrir a preparação.")); return; }
+      PP.escolhido = null; ppGuarda(r.preparo); ppAbre();
+    }).catch(function(){ b.disabled = false; b.textContent = "Preparação"; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("ppVoltar").addEventListener("click", function(){
+    if(PP.escolhido){ PP.escolhido = null; limpa($("msgPrep")); ppDesenha(); return; }
+    $("cardPrep").classList.add("hide"); $("ppCorpo").textContent = ""; $("cardMenu").classList.remove("hide"); window.scrollTo(0,0);
+  });
+  // na área da coordenação: pároco, coordenação geral e coordenadores dos Cerimoniários e dos Tarcisinhos
+  var tPrep = el("button", "hide", "Preparação de Cerimoniário"); tPrep.type = "button"; tPrep.id = "tPrep"; tPrep.setAttribute("role", "tab"); tPrep.setAttribute("aria-selected", "false");
+  $("tVeste").insertAdjacentElement("afterend", tPrep); tPrep.addEventListener("click", function(){ aba("prep"); });
+  function ppPainel(r){
+    var tem = (r.gruposIds || []).some(function(k){ return k === "cerimoniarios" || k === "tarcisinhos"; }); tPrep.classList.toggle("hide", !tem);
+    if(PP.kSenha !== coord.senha){ PP.kSenha = coord.senha; PP.k = null; PP.todos = false; $("ppkLista").textContent = ""; $("ppkApr").textContent = ""; $("ppkAprBox").classList.add("hide"); $("ppkItens").classList.add("hide"); }
+    if(!tem && tPrep.getAttribute("aria-selected") === "true") aba("pres");
+  }
+  function ppAba(qual){ tPrep.setAttribute("aria-selected", qual === "prep" ? "true" : "false"); $("kBoxPrep").classList.toggle("hide", qual !== "prep"); if(qual === "prep") ppCarregaK(); }
+  function ppManda(o, m, bom){ // todo pedido da coordenação devolve a lista inteira de novo
+    var sen = coord.senha; limpa(m); o.acao = "preparo"; o.senha = sen;
+    return post(o).then(function(r){
+      if(coord.senha !== sen) return;
+      if(!r.ok){ erro(m, ppErro(r, "Não foi possível salvar.")); if(m.scrollIntoView) m.scrollIntoView({block: "nearest"}); return; }
+      PP.k = r; semPular(ppDesenhaK); if(bom) bom(r);
+    }).catch(function(){ if(coord.senha === sen) erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function ppCarregaK(){
+    if(!PP.k) carregando($("ppkLista"), "Carregando a preparação…");
+    ppManda({ver: "lista"}, $("msgPrepK")).then(function(){ if(!PP.k) $("ppkLista").textContent = ""; });
+  }
+  function ppDecide(x, ver, m, pergunta, feito){ if(window.confirm(pergunta)) ppManda({ver: ver, pessoa: x.id}, m, function(){ vsOk($("msgPrepK"), feito); $("msgPrepK").scrollIntoView({block: "center"}); }); }
+  // Só para quem o servidor diz que pode aprovar: Tarcisinhos ainda não aprovados, de quem termina antes para quem termina depois
+  function ppDesenhaAprovar(r){
+    var l = r.paraAprovar || [], box = $("ppkApr"), N = 5; $("ppkAprBox").classList.toggle("hide", !r.aprova); box.textContent = "";
+    if(!l.length) box.appendChild(el("div", "kvazio", "Nenhum outro Tarcisinho cadastrado."));
+    l.slice(0, PP.todos ? l.length : N).forEach(function(x){
+      var d = el("div", "ppitem"), n = el("div", "", x.nome);
+      n.appendChild(el("small", "", x.idade == null ? "Falta a data de nascimento no cadastro" : x.idade + (x.idade === 1 ? " ano" : " anos")));
+      if(x.termina) n.appendChild(el("small", "", "Serve até " + ppDia(x.termina) + (x.motivo ? " (" + x.motivo.replace(/^até (a |o )?/, "") + ")" : "")));
+      d.appendChild(n);
+      ppBotao(d, "ppapr", "Aprovar", function(){ ppDecide(x, "aprovar", $("msgPrepK"), "Aprovar a preparação de " + x.nome + " para ser Cerimoniário? O aviso aparece quando ele entrar na página, e ele escolhe o Treinador.", "Aprovado: " + x.nome + " recebe o aviso ao entrar na página."); }).setAttribute("aria-label", "Aprovar " + x.nome);
+      box.appendChild(d);
+    });
+    if(!PP.todos && l.length > N) ppBotao(box, "link", "Ver mais " + (l.length - N), function(){ PP.todos = true; semPular(function(){ ppDesenhaAprovar(r); }); }).id = "ppkTodos";
+  }
+  function ppDiz(x, txt){ var n = document.querySelector('[data-pp="' + x.id + '"] .msg'); if(n) vsOk(n, txt); }
+  // aprovar a prova e passar de grupo: os mesmos pedidos e o mesmo registro da aba Veste; aqui a lista só é lida de novo
+  function ppVeste(o, m, feito){
+    var sen = coord.senha; limpa(m); o.acao = "veste"; o.senha = sen;
+    post(o).then(function(r){
+      if(coord.senha !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
+      if(o.ver === "mudarGrupo") coord.cadastros = null; // as outras abas leem os cadastros de novo
+      return ppManda({ver: "lista"}, m, function(){ feito(r); });
+    }).catch(function(){ if(coord.senha === sen) erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function ppProva(x, i, r, m){
+    var ok = !!i.aprovada, d = el("div", "ppprova"), qual = i.id; d.appendChild(ppResultado(i)); if(!(r.provas || {})[qual]) return d;
+    ppBotao(d, ok ? "link" : "ppapr", ok ? "Desfazer" : "Aprovar", function(){
+      if(ok && !window.confirm("Desfazer a aprovação da " + i.nome + " de " + x.nome + "?")) return;
+      ppVeste({ver: "prova", prova: qual, nome: x.nome, desfazer: ok}, m, function(){ ppDiz(x, (ok ? "Aprovação desfeita: " : "Aprovada: ") + i.nome + "."); });
+    }).setAttribute("aria-label", (ok ? "Desfazer a aprovação da " : "Aprovar a ") + i.nome + " de " + x.nome);
+    return d;
+  }
+  function ppCampo(x, i, pai){
+    var lb = el("label", "", i.nome), c, id = "ppk_" + x.id + "_" + i.id; lb.htmlFor = id;
+    if(i.tipo === "feito"){ lb.className = "chk"; lb.textContent = ""; c = el("input"); c.type = "checkbox"; c.checked = !!i.valor; lb.appendChild(c); lb.appendChild(document.createTextNode(" " + i.nome)); pai.appendChild(lb); }
+    else { c = el("input"); c.type = i.tipo === "data" ? "date" : "text"; if(i.tipo === "texto"){ c.maxLength = 200; c.autocomplete = "off"; } c.value = i.valor; pai.appendChild(lb); pai.appendChild(c); }
+    c.id = id; c.dataset.era = i.tipo === "feito" ? (i.valor ? "1" : "") : i.valor; return function(){ return i.tipo === "feito" ? (c.checked ? "Sim" : "") : c.value.trim(); };
+  }
+  function ppSolto(c){ return c.type === "checkbox" ? (c.checked ? "1" : "") : c.value; }
+  function ppDesenhaK(){
+    var r = PP.k, box = $("ppkLista"), solto = {};
+    [].forEach.call(box.querySelectorAll("input"), function(c){ if(ppSolto(c) !== c.dataset.era) solto[c.id] = ppSolto(c); }); // o que foi escrito e ainda não foi salvo continua na tela
+    box.textContent = "";
+    if(!r.pessoas.length) box.appendChild(el("div", "kvazio", "Nenhum Tarcisinho em preparação agora."));
+    r.pessoas.forEach(function(x){
+      var d = el("div", "ppk"), t = x.treinador, m = el("div", "msg"), le = {}; m.setAttribute("role", "alert"); d.appendChild(el("h3", "", x.nome)); d.appendChild(ppQuadroTreinador(t));
+      if(r.preenche && t && (t.situacao === "aguardando" || t.situacao === "aceito")) ppBotao(d, "link", "Liberar a escolha de outro Treinador", function(){
+        if(window.confirm((t.situacao === "aceito" ? t.nome + " deixa de ser o Treinador de " : "O convite para " + t.nome + " é encerrado, e ") + x.nome + (t.situacao === "aceito" ? ", que escolhe outro." : " escolhe outro.") + " Confirmar?")) ppManda({ver: "liberar", pessoa: x.id}, m, function(){ vsOk($("msgPrepK"), x.nome + " já pode escolher outro Treinador."); });
+      });
+      x.itens.forEach(function(i){
+        if(!r.preenche){ d.appendChild(ppItem(i)); if(i.prova && (r.provas || {})[i.id]) d.appendChild(ppProva(x, i, r, m)); return; }
+        le[i.id] = {v: ppCampo(x, i, d), era: i.valor}; if(i.prova) d.appendChild(ppProva(x, i, r, m));
+      });
+      var pv = x.itens.filter(function(i){ return i.prova; });
+      if(pv.length && pv.every(function(i){ return i.aprovada; })){
+        var fim = el("div", "ppq"); fim.appendChild(el("span", "", "As duas provas estão aprovadas")); d.appendChild(fim);
+        if(r.passa) ppBotao(fim, "main", "Passar para Cerimoniários", function(){
+          if(window.confirm(x.nome + " foi aprovado nas provas de Santa Missa e de Missal e passa para os Cerimoniários, com a mesma senha e as presenças. Confirmar?")) ppVeste({ver: "mudarGrupo", grupo: "Coroinhas Tarcisinhos", nome: x.nome}, m, function(){ vsOk($("msgPrepK"), x.nome + " agora está nos Cerimoniários."); $("msgPrepK").scrollIntoView({block: "center"}); });
+        });
+        else fim.appendChild(el("p", "", "O pároco ou a coordenação geral passa para os Cerimoniários."));
+      }
+      d.appendChild(m);
+      if(r.preenche) ppBotao(d, "main", "Salvar", function(){
+        var v = {}; Object.keys(le).forEach(function(k){ var n = le[k].v(); if(n !== le[k].era) v[k] = n; });
+        if(!Object.keys(v).length){ vsOk(m, "Nada mudou."); return; }
+        ppManda({ver: "gravar", pessoa: x.id, valores: v}, m, function(){ ppDiz(x, "Salvo."); });
+      });
+      if(r.aprova) ppBotao(d, "link", "Retirar da preparação", function(){ ppDecide(x, "retirar", m, "Retirar " + x.nome + " da preparação para ser Cerimoniário? A área fecha para ele" + (t && (t.situacao === "aguardando" || t.situacao === "aceito") ? ", e o Treinador deixa de acompanhar" : "") + ". As datas ficam guardadas na planilha.", x.nome + " saiu da preparação."); });
+      d.dataset.pp = x.id; box.appendChild(d);
+    });
+    Object.keys(solto).forEach(function(id){ var c = $(id); if(!c) return; if(c.type === "checkbox") c.checked = !!solto[id]; else c.value = solto[id]; });
+    ppDesenhaAprovar(r); $("ppkItens").classList.toggle("hide", !r.criaItens); var its = $("ppkIts"); its.textContent = "";
+    var tipo = {data: "Data", texto: "Texto", feito: "Marcar que foi feito"};
+    r.itens.forEach(function(i){
+      var l = el("div", "ppitem"), n = el("div", "", i.nome); n.appendChild(el("small", "", tipo[i.tipo])); l.appendChild(n);
+      ppBotao(l, "link", "Retirar", function(){ if(window.confirm("Retirar \"" + i.nome + "\" da preparação? O que já foi preenchido fica guardado na planilha.")) ppManda({ver: "tirarItem", item: i.id}, $("msgPrepK")); }).setAttribute("aria-label", "Retirar " + i.nome); its.appendChild(l);
+    });
+  }
+  $("ppkInclui").addEventListener("click", function(){ var c = $("ppkNome"), n = c.value.trim(); if(n.length < 3){ erro($("msgPrepK"), "Escreva o nome do item."); $("msgPrepK").scrollIntoView({block: "nearest"}); return; } ppManda({ver: "novoItem", nome: n, tipo: $("ppkTipo").value}, $("msgPrepK"), function(){ c.value = ""; }); });
+  $("ppkAtualizar").addEventListener("click", ppCarregaK);
   // ---- colocação do mês dos coroinhas (pedido do Pe. Rodrigo em 22/12/2026) ----
   // A disputa é dentro de cada grupo e cada um vê só a sua colocação: o servidor não manda nada sobre os outros.
   function mostraColoc(r){
