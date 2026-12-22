@@ -609,6 +609,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       </div>
       <div id="boxDesde" class="hide">
       <label for="cDesdeAno">Servo desde <span class="opt">(quando começou a servir; vai na sua carteirinha)</span></label>
+      <div class="priv" style="margin-top:2px">Pode ser informado até 31/12/2026. A partir de 2027, vale a data do cadastro.</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div><label for="cDesdeMes" style="margin-top:4px">Mês <span class="opt">(se lembrar)</span></label>
         <select id="cDesdeMes"><option value="">Não lembro</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></div>
@@ -774,6 +775,11 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 
 <script>
 // Nomes no padrão pedido pelo Pe. Rodrigo (22/12/2026): primeira letra maiúscula em cada nome; de, da, do, das, dos, e em minúscula.
+// "Servo desde" (pedido do Pe. Rodrigo em 22/12/2026): até 31/12/2026 cada um informa quando começou; a partir de 2027 vale a data do cadastro.
+var SERVO_DESDE_ATE = "2026-12-31";
+function hojeSP() { try { return new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+function desdeAberto() { return hojeSP() <= SERVO_DESDE_ATE; }
+function mesAnoDe(iso) { return iso.slice(5, 7) + "/" + iso.slice(0, 4); }
 function nomePadrao(s) {
   var t = String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
   return t ? t.split(' ').map(function (w, i) {
@@ -1496,7 +1502,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var sel = selGrupos(), cor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; }), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; });
     $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
     $("sacrMatr").classList.toggle("hide", soCor || !sel.length); if(soCor) $("sacrMatr").querySelector("input").checked = false;
-    $("boxDesde").classList.toggle("hide", !sel.some(function(k){ return k !== "mesc"; }));
+    $("boxDesde").classList.toggle("hide", !desdeAberto() || !sel.some(function(k){ return k !== "mesc"; }));
     var cer = sel.indexOf("cerimoniarios") >= 0;
     $("boxOutraPast").classList.toggle("hide", !cer);
     $("outraOpt").textContent = sel.length > 1 ? "(opcional: você já serve em outro grupo)" : "(obrigatória para os cerimoniários; pode ser fora da Liturgia)";
@@ -1523,7 +1529,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("cNome").value = r.nome; $("cNasc").value = r.nascimento; $("cTel").value = r.telefone;
       $("cResp").value = r.responsavel; $("cVinc").value = r.vinculo; $("cTelResp").value = r.telefoneResponsavel;
       [].forEach.call(document.querySelectorAll("#sacr input"), function(x){ x.checked = r.sacramentos.indexOf(x.value) >= 0; });
-      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; (function(sd){ var md = /^(?:(\d{1,2})\/)?(\d{4})$/.exec(String(sd || "").trim()); $("cDesdeMes").value = md && md[1] ? ("0" + md[1]).slice(-2) : ""; $("cDesdeAno").value = md ? md[2] : ""; })(r.servoDesde); $("cOutraPast").value = r.outraPastoral;
+      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; estado.desdeSalvo = String(r.servoDesde || "").trim(); estado.cadastroIso = /^\d{4}-\d{2}-\d{2}/.test(String(r.cadastradoEm || "")) ? String(r.cadastradoEm).slice(0, 10) : ""; (function(sd){ var md = /^(?:(\d{1,2})\/)?(\d{4})$/.exec(String(sd || "").trim()); $("cDesdeMes").value = md && md[1] ? ("0" + md[1]).slice(-2) : ""; $("cDesdeAno").value = md ? md[2] : ""; })(r.servoDesde); $("cOutraPast").value = r.outraPastoral;
       $("cEnc").value = r.encontro; $("cDia").value = r.dia; $("cHora").value = r.horario; $("cCateq").value = r.catequista;
       ajustaResp(); renderOutros(); ajustaGrupos();
       $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); mostra("vCadastro");
@@ -1644,7 +1650,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var atu = estado.atualizando;
     post({acao: atu ? "atualizarCadastro" : "cadastrar", grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
       responsavel: nomePadrao($("cResp").value), vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
-      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
+      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
       senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
       bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : "Fazer cadastro";
       if(!r.ok){ erro(m, r.erro || "Não foi possível cadastrar."); return; }
