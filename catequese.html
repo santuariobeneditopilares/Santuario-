@@ -432,7 +432,7 @@ function corLiturgica(iso) {
       c.appendChild(el("small", "", p.grupoNome + " · " + (p.turma || "turma não informada") + (p.catequista ? " · catequista: " + p.catequista : "")));
       var rot = {aguardando:"Aguardando a sua aprovação", vencida:"Aprovação vencida em " + p.ate, aprovado:"Aprovado até " + p.ate, recusado:"Não aprovado"}[p.estado];
       c.appendChild(el("span", "tag " + (p.novoPedido ? "aguardando" : p.estado), p.novoPedido ? "Pediu nova avaliação" : rot));
-      if(p.estado === "recusado" && (p.desde || p.motivo)) c.appendChild(el("div", "pinfo", "Não aprovado" + (p.desde ? " em " + p.desde + (p.dias ? " (há " + p.dias + (p.dias === 1 ? " dia)" : " dias)") : "") : "") + "." + (p.motivo ? " Motivo que o coroinha lê: " + p.motivo : "")));
+      if(p.estado === "recusado" && (p.desde || p.motivo)) c.appendChild(el("div", "pinfo", "Não aprovado" + (p.desde ? " em " + p.desde + (p.dias ? " (há " + p.dias + (p.dias === 1 ? " dia)" : " dias)") : "") : "") + "." + (p.motivo ? " Motivo enviado ao catequizando: " + p.motivo : "")));
       if(p.novoPedido) c.appendChild(el("div", "pinfo novo", p.nome.split(" ")[0] + " pediu para apresentar outro pedido em " + p.novoPedido.em + "." + (p.novoPedido.mensagem ? " Mensagem: \u201C" + p.novoPedido.mensagem + "\u201D" : "")));
       {
         var bx = el("div", "bts");
@@ -462,11 +462,11 @@ function corLiturgica(iso) {
     var w = el("div", "mot"), id = "mot" + p.grupo + p.linha;
     var t = el("textarea"); t.id = id; t.rows = 3; t.maxLength = 300; t.placeholder = "Ex.: Faltou aos últimos encontros. Volte a participar e converse comigo.";
     if(p.reg){ // o servidor já grava o motivo
-      var lb = el("label", "", "Motivo (se quiser)"); lb.htmlFor = id; w.appendChild(lb);
-      w.appendChild(el("p", "alerta", "Atenção: " + p.nome.split(" ")[0] + " vai ler este motivo no aviso vermelho da página Servos do Altar. Escreva com carinho e com clareza o que precisa mudar."));
+      var lb = el("label", "", "Aviso para o catequizando: motivo (se quiser)"); lb.htmlFor = id; w.appendChild(lb);
+      w.appendChild(el("p", "alerta", "Atenção: o que você escrever aqui vai para o catequizando. " + p.nome.split(" ")[0] + " vai ler este motivo no aviso vermelho da página Servos do Altar, ao entrar com a própria senha. Escreva com carinho e com clareza o que precisa mudar."));
       w.appendChild(t);
-    } else w.appendChild(el("p", "alerta", "Não aprovar " + p.nome.split(" ")[0] + "? O coroinha vai ver um aviso vermelho na página Servos do Altar pedindo para procurar você."));
-    var bs = el("div", "bts"), ok = el("button", "main", "Confirmar: não aprovar"), cx = el("button", "sec", "Cancelar"); ok.type = cx.type = "button";
+    } else w.appendChild(el("p", "alerta", "Não aprovar " + p.nome.split(" ")[0] + "? O catequizando vai receber um aviso vermelho na página Servos do Altar pedindo para procurar você."));
+    var bs = el("div", "bts"), ok = el("button", "main", "Não aprovar e avisar o catequizando"), cx = el("button", "sec", "Cancelar"); ok.type = cx.type = "button";
     ok.addEventListener("click", function(){ decide(p, "recusar", ok, t.value.trim()); });
     cx.addEventListener("click", function(){ w.remove(); bx.classList.remove("hide"); });
     bs.appendChild(ok); bs.appendChild(cx); w.appendChild(bs); c.appendChild(w); if(p.reg) t.focus();
