@@ -2124,7 +2124,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     [[6,18,0],[86,10,.5],[92,70,.9],[2,78,.3],[48,-4,.7]].forEach(function(s){ var i = el("i"); i.style.left = s[0] + "%"; i.style.top = s[1] + "%"; i.style.animationDelay = s[2] + "s"; pin.appendChild(i); });
     c.appendChild(pin);
     var nm = el("div", "cqnome", d.nome); nm.id = "cqNomeD"; c.appendChild(nm);
-    if(d.explic){ var como = el("div", "cqcomo"); como.appendChild(el("span", "", "Como se conquista")); como.appendChild(document.createTextNode(d.explic)); c.appendChild(como); }
+    if(d.explic){ var como = el("div", "cqcomo"); como.appendChild(el("span", "", d.especial ? "Por que ganhou" : "Como se conquista")); como.appendChild(document.createTextNode(d.explic)); c.appendChild(como); }
     var emp = d.empate && d.empate.length ? d.empate : [], ext = "";
     if(d.id === "recorde") ext = d.recorde + " dias seguidos" + (emp.length ? ", empatado com " + pnLista(emp) : "") + "!";
     else if(d.capela) ext = d.recorde + (d.recorde > 1 ? " vezes" : " vez") + (emp.length ? ", empatado com " + pnLista(emp) : "") + "!";
