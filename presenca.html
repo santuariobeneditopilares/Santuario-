@@ -130,6 +130,9 @@ button.app:disabled{opacity:.55;cursor:default}
 #mPainel{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='9' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='5' rx='1.5'/%3E%3Crect x='13.5' y='11' width='7.5' height='10' rx='1.5'/%3E%3Crect x='3' y='15' width='7.5' height='6' rx='1.5'/%3E%3C/svg%3E")}
 #cardAgora.hide + #kPainel.emb{display:none!important}
 #kPainel.emb{margin-top:6px}
+/* Modo pároco: a área aparece logo, com "Abrindo…", enquanto o servidor responde (22/12/2026) */
+#kPainel.carregando > :not(#kModo):not(#kNome):not(#kGrupos):not(#kCarrega):not(#kTentar):not(#msgPainel){display:none!important}
+#kTentar{margin-top:10px}
 .kmodo{font:500 12px var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
 .kmissa{font:600 16px/1.3 var(--label);margin:20px 0 4px;color:var(--red)}
 .kmissa small{font-weight:400;color:var(--muted)}
@@ -719,6 +722,8 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <div class="kmodo" id="kModo"></div>
       <h2 id="kNome" style="margin-top:4px"></h2>
       <div class="priv" style="margin-top:0" id="kGrupos"></div>
+      <div class="priv hide" id="kCarrega" role="status" style="margin-top:8px"></div>
+      <button class="sec hide" type="button" id="kTentar">Tentar de novo</button>
       <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button><button type="button" id="tVeste" role="tab" aria-selected="false" class="hide">Veste</button><button type="button" id="tAprov" role="tab" aria-selected="false" class="hide">Aprovações</button></div>
       <div class="msg" id="msgPainel" role="alert"></div>
       <div id="kBoxPres">
@@ -1118,13 +1123,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var senha = $("senha").value.trim();
     if(senha.length < 4){ erro(m, "Digite a sua senha."); return; }
     var bt = $("btPres"); bt.disabled = true; bt.textContent = "Entrando…";
+    var adiantado = store.get("presencaParoco") ? post({acao:"coordEntrar", senha: senha, data: ""}).catch(function(){ return null; }) : null;
     post({acao:"historico", ver:"entrar", senha: senha, local: estado.local}).then(function(r){
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
       if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha");
       estado.entrada = r; var semEscolha = estado.semEscolha; estado.semEscolha = false;
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
-      if(r.coordenacao && r.modo === "Modo pároco"){ entraParoco(r, senha); return; }
+      var ehParoco = !!(r.coordenacao && r.modo === "Modo pároco"); if(ehParoco) store.set("presencaParoco", "1"); else store.del("presencaParoco");
+      if(ehParoco){ entraParoco(r, senha, adiantado); return; }
       if(r.coordenacao || (r.temCoord && !semEscolha)){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
@@ -1389,17 +1396,22 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("agFunc").addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = "agora"; limpa($("msgAgora")); $("cardAgora").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   // Modo pároco num login só: o painel da Missa e, logo abaixo, a área da coordenação, com a mesma senha.
   var kCasa = {pai: $("kPainel").parentNode, depois: $("kPainel").nextSibling};
-  function entraParoco(r, senha){
+  function entraParoco(r, senha, adiantado){
     $("fPres").classList.add("hide"); $("cardModo").classList.add("hide"); $("cardMenu").classList.add("hide");
     $("agComum").classList.add("hide"); $("agCoord").classList.add("hide");
     desenhaAgora(r); $("cardAgora").classList.remove("hide");
     var kp = $("kPainel"); $("cardAgora").parentNode.insertBefore(kp, $("cardAgora").nextSibling); kp.classList.add("emb");
     coord.senha = senha; coord.cadastros = null; coord.dados = null; $("kSenha").value = senha;
-    kEntrar("").then(function(){ window.scrollTo(0,0); });
+    // a área aparece já, com "Abrindo…", em vez de ficar escondida até o servidor responder
+    kp.classList.add("carregando"); kp.classList.remove("hide"); limpa($("msgPainel"));
+    $("kModo").textContent = r.modo; $("kNome").textContent = r.nome; $("kGrupos").textContent = "";
+    $("kCarrega").textContent = "Abrindo presenças, cadastros, escala e painel do mês…"; $("kCarrega").classList.remove("hide"); $("kTentar").classList.add("hide");
+    kEntrar("", adiantado).then(function(){ window.scrollTo(0,0); });
   }
   function saiParoco(){
     var kp = $("kPainel"); if(!kp.classList.contains("emb")) return;
-    kp.classList.remove("emb"); kp.classList.add("hide"); kCasa.pai.insertBefore(kp, kCasa.depois);
+    kp.classList.remove("emb"); kp.classList.remove("carregando"); kp.classList.add("hide"); kCasa.pai.insertBefore(kp, kCasa.depois);
+    $("kCarrega").classList.add("hide"); $("kTentar").classList.add("hide");
     coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("agCoord").classList.remove("hide");
   }
   $("agSair").addEventListener("click", function(){ estado.servir = ""; saiParoco(); $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
@@ -1837,16 +1849,24 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       m.textContent = "Aviso mandado."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
     }).catch(function(){ b.disabled = false; b.textContent = "Mandar aviso"; erro(m, "Sem conexão. Tente de novo."); });
   });
-  function kEntrar(data){
-    var m = coord.dados ? $("msgPainel") : $("msgK"); limpa(m);
+  function kEntrar(data, adiantado){
+    var kp = $("kPainel"), abrindo = kp.classList.contains("carregando"), sen = coord.senha;
+    var m = coord.dados || abrindo ? $("msgPainel") : $("msgK"); limpa(m);
     var bt = $("kEntrar"); bt.disabled = true; bt.textContent = "Entrando…";
-    return post({acao:"coordEntrar", senha: coord.senha, data: data || ""}).then(function(r){
+    function pede(){ return post({acao:"coordEntrar", senha: sen, data: data || ""}); }
+    // adiantado: o pedido já feito junto com a entrada (Modo pároco); se não deu certo, pede de novo
+    var pedido = adiantado ? adiantado.then(function(r){ return r && r.ok ? r : pede(); }) : pede();
+    function falha(t){ if(abrindo){ $("kCarrega").textContent = t; $("kTentar").classList.remove("hide"); } else erro(m, t); }
+    return pedido.then(function(r){
       bt.disabled = false; bt.textContent = "Entrar";
-      if(r.semAcesso){ abrePedido(true, r.nome); return; }
-      if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
+      if(coord.senha !== sen) return;
+      if(r.semAcesso){ if(abrindo){ falha("A sua senha não abriu a área da coordenação."); return; } abrePedido(true, r.nome); return; }
+      if(!r.ok){ falha(r.erro || "Não foi possível entrar."); return; }
+      if(abrindo){ kp.classList.remove("carregando"); $("kCarrega").classList.add("hide"); $("kTentar").classList.add("hide"); }
       coord.dados = r; desenhaPainel(); kTela("kPainel");
-    }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; if(coord.senha === sen) falha("Sem conexão. Toque em Tentar de novo."); });
   }
+  $("kTentar").addEventListener("click", function(){ this.classList.add("hide"); $("kCarrega").textContent = "Abrindo…"; kEntrar(""); });
   $("fCoord").addEventListener("submit", function(ev){
     ev.preventDefault(); var m = $("msgK"); limpa(m);
     coord.senha = $("kSenha").value.trim(); coord.cadastros = null;
