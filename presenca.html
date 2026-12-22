@@ -336,6 +336,21 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .pnicones .dpin.sel{outline:2px solid var(--red);border-radius:12px}
 .pnlido{font:600 13px var(--label);color:var(--green);margin-top:4px}
 .pnnaolido{font:600 13px var(--label);color:#9a5b00;margin-top:4px}
+.fslinha{margin:16px 0 0;padding-top:10px;border-top:1px solid var(--line);text-align:center;font:14px/1.4 var(--label);color:var(--muted)}
+/* mensagem do fim do serviço dos coroinhas (pedido do Pe. Rodrigo em 22/12/2026) */
+.fsv{position:fixed;inset:0;z-index:9998;display:flex;padding:18px;background:rgba(20,8,6,.62);animation:cqFundo .35s ease-out both;overflow:auto}
+.fscard{width:100%;max-width:380px;margin:auto;border-radius:24px;overflow:hidden;background:#fffdf8;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);animation:fsEntra .45s ease-out both}
+.fstopo{padding:22px 20px 18px;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));border-bottom:3px solid var(--gold)}
+.fstopo img{width:74px;height:74px;object-fit:contain;display:block;margin:0 auto 10px}
+.fstopo h2{margin:0;font:700 28px/1.12 var(--display);color:var(--ht)}
+.fstopo small{display:block;margin-top:6px;font:500 14px/1.3 var(--label);color:var(--hs)}
+.fscorpo{padding:18px 20px 20px}
+.fscorpo p{margin:0;font:18px/1.5 var(--body);color:var(--ink)}
+.fscorpo .fsconv{margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--gold-soft);background:#fff7e6;font-size:16px;line-height:1.45}
+.fscorpo small{display:block;margin-top:14px;font:13px/1.3 var(--label);color:var(--muted)}
+.fscorpo button{margin-top:14px}
+@keyframes fsEntra{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fsv,.fscard{animation:none}}
 /* Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) */
 .cqv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,8,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cqFundo .35s ease-out both;overflow:hidden}
 .cqcard{position:relative;width:100%;max-width:380px;border-radius:26px;padding:26px 20px 20px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px rgba(236,210,138,.55);animation:cqEntra .6s cubic-bezier(.2,1.5,.4,1) both;overflow:hidden}
@@ -507,6 +522,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <button class="app" type="button" id="mAtu">Meu cadastro</button>
       <button class="app hide" type="button" id="mPainel">Painel da Missa</button>
       </div>
+      <div class="fslinha hide" id="menuFim"></div>
       <div class="msg" id="msgMenu" role="alert"></div>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="menuSair">Sair</button></div>
     </div>
@@ -1334,6 +1350,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var ehColoc = function(id){ return id !== "sacristao" && coro.indexOf(id) >= 0; };
       $("mColoc").classList.toggle("hide", !(ehColoc(r.servindo) || (r.servirOpcoes || []).some(function(o){ return ehColoc(o.id); })));
       $("mOfert").classList.toggle("hide", r.servindo !== "sacristao");
+      fsLinha(r); if(!semEscolha) fsMensagem(r, senha);
       setTimeout(cqProcura, 900);
       var cq = r.cateq, mc = $("menuCateq");
       if(cq && cq.catequista){
@@ -2348,7 +2365,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function desenhaFim(box){
     var tit = document.createElement("div"); tit.className = "kmissa"; tit.textContent = "Quando cada coroinha termina de servir"; box.appendChild(tit);
     var nt = document.createElement("div"); nt.className = "priv"; nt.style.marginTop = "0";
-    nt.textContent = "Tarcisinhos e Teresinhas: até a Crisma ou até a solenidade depois dos 15 anos. Cerimoniários: até os 19 anos. O número no quadrado conta quem termina nos próximos 6 meses ou já terminou.";
+    nt.textContent = "Tarcisinhos e Teresinhas: até a Crisma ou até a solenidade depois dos 15 anos. Cerimoniários: até a solenidade depois dos 19 anos. O número no quadrado conta quem termina nos próximos 6 meses ou já terminou.";
     box.appendChild(nt);
     if(aprov.fimErro){ var e = document.createElement("div"); e.className = "kvazio"; e.textContent = aprov.fimErro; box.appendChild(e); return; }
     if(!aprov.fim){ var c = document.createElement("div"); carregando(c, "Carregando as datas…"); box.appendChild(c); return; }
@@ -2358,7 +2375,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var esq = document.createElement("div"); var nb = document.createElement("b"); nb.textContent = p.nome; esq.appendChild(nb);
       var sm = document.createElement("small"); sm.textContent = p.grupoNome + (p.data ? " · " + p.motivo : ""); esq.appendChild(sm);
       var st = document.createElement("div"); st.className = "apst"; var s2 = document.createElement("small");
-      if(p.faltam === null){ st.className += " mau"; st.textContent = "Sem data"; s2.textContent = p.motivo; }
+      if(/^em prepara/.test(p.motivo || "")){ st.className += " ok"; st.textContent = "Em preparação"; s2.textContent = "para Cerimoniário"; }
+      else if(p.faltam === null){ st.className += /^falta/.test(p.motivo || "") ? " mau" : " ok"; st.textContent = "Sem data"; s2.textContent = p.motivo; }
       else if(p.faltam < 0){ st.className += " mau"; st.textContent = "Já terminou"; s2.textContent = "em " + p.data; }
       else { st.className += p.faltam <= AP_DIAS_FIM ? " alerta" : " ok"; st.textContent = p.faltam === 0 ? "Termina hoje" : "Faltam " + apTempo(p.faltam); s2.textContent = "conclusão " + p.data; }
       st.appendChild(s2); li.appendChild(esq); li.appendChild(st); box.appendChild(li);
@@ -2755,6 +2773,48 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("colVoltar").addEventListener("click", function(){ $("cardColoc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  // ---- fim do serviço dos coroinhas: mensagem ao entrar e linha no menu (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // Para trocar os textos, mexa só aqui. {n} é o primeiro nome. "convite" aparece só para os Tarcisinhos. Etapa com texto vazio não aparece.
+  // Quem decide a etapa e a data é o servidor (FimAvisos.gs), que manda só o da própria pessoa. Servidor antigo: nada aparece.
+  var FIM_TXT = {
+    ano: {titulo: "Seu último ano no altar", linha: "Seu último ano no altar, até {d}",
+      texto: "{n}, este é o seu último ano servindo ao altar. Obrigado por cada Missa. Viva este tempo com alegria, pertinho de Jesus!",
+      convite: "Que tal começar a se preparar para ser cerimoniário? Fale com o seu coordenador."},
+    semestre: {titulo: "Seu último semestre no altar", linha: "Seu último semestre no altar, até {d}",
+      texto: "{n}, este é o seu último semestre servindo ao altar. Cada Missa é um presente, seu para nós e de Deus para você. Vamos aproveitar juntos!",
+      convite: "Para ser cerimoniário, são duas provas: a de Missa, com o Padre Rodrigo, e a de Missal. Comece a treinar!"},
+    mes: {titulo: "Seu último mês no altar", linha: "Seu último mês no altar, até {d}",
+      texto: "{n}, este é o seu último mês servindo ao altar. A sua dedicação deixou marcas bonitas na nossa comunidade. Conte sempre com o nosso carinho!",
+      convite: "Já marcou as suas provas de Missa e de Missal? Estamos torcendo por você!"},
+    semana: {titulo: "Sua última semana no altar", linha: "Sua última semana no altar, até {d}",
+      texto: "{n}, chegou a sua última semana no altar. Obrigado por tudo! O serviço termina, mas o seu lugar na casa de São Benedito continua. Deus abençoe o seu caminho!",
+      convite: "O altar continua de portas abertas: com as duas provas aprovadas, você pode voltar como cerimoniário."},
+    preparo: {titulo: "Rumo a Cerimoniário", linha: "Em preparação para Cerimoniário",
+      texto: "{n}, estamos preparando você para ser cerimoniário! São duas provas: a de Missa, com o Padre Rodrigo, e a de Missal. Continue firme, que o altar conta com você!"}
+  };
+  var FS = {aberto: false};
+  function fsTxt(r){ var t = r.fim && FIM_TXT[r.fim.etapa]; return t && t.texto ? t : null; }
+  function fsLinha(r){
+    var t = fsTxt(r), noAltar = ["cerimoniarios","tarcisinhos","teresinhas"].indexOf(r.servindo) >= 0;
+    $("menuFim").textContent = t && noAltar ? t.linha.replace("{d}", r.fim.data) : ""; $("menuFim").classList.toggle("hide", !(t && noAltar));
+  }
+  function fsMensagem(r, senha){
+    var t = fsTxt(r); if(!t || !r.fim.mostrar || FS.aberto) return;
+    var chave = [r.nome, r.fim.grupo, r.fim.etapa, r.fim.data].join("|"), avisa = function(){ post({acao:"fimAvisoLido", senha: senha, etapa: r.fim.etapa}, {quieto: true}).catch(function(){}); };
+    if(store.get("fimLido") === chave){ avisa(); return; } // já leu neste aparelho, mas o servidor não ficou sabendo (sem internet)
+    FS.aberto = true;
+    var v = el("div", "fsv"), c = el("div", "fscard"), tp = el("div", "fstopo"), im = el("img"), h = el("h2", "", t.titulo), b = el("div", "fscorpo"), bt = el("button", "main", "Eu li"), abriu = Date.now();
+    v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "fsTit"); h.id = "fsTit"; bt.type = "button"; bt.id = "fsOk";
+    im.src = document.querySelector(".brand img").src; im.alt = ""; tp.appendChild(im); tp.appendChild(h); if(r.fim.data) tp.appendChild(el("small", "", "até " + r.fim.data));
+    b.appendChild(el("p", "", t.texto.replace("{n}", r.nome)));
+    if(t.convite && r.fim.grupo === "tarcisinhos") b.appendChild(el("p", "fsconv", t.convite));
+    b.appendChild(el("small", "", "Santuário Arquidiocesano de São Benedito")); b.appendChild(bt); c.appendChild(tp); c.appendChild(b); v.appendChild(c); document.body.appendChild(v);
+    setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 500);
+    bt.addEventListener("click", function(){
+      if(Date.now() - abriu < 500) return; // o toque que abriu a tela não fecha a mensagem
+      store.set("fimLido", chave); avisa(); v.remove(); FS.aberto = false; cqComeca(); // o Parabéns, se houver, vem depois
+    });
+  }
   // ---- Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) ----
   // Cada distintivo novo aparece uma vez, com festa, e a pessoa aceita no botão "Amém!".
   // O que já foi aceito fica guardado no servidor (aba "Distintivos vistos") quando ele estiver ligado; até lá, só neste aparelho.
@@ -2786,8 +2846,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     CQ.nome = r.nome; CQ.servidor = Array.isArray(r.vistos);
     novos.forEach(function(n){ if(!CQ.fila.some(function(x){ return x.chaves.join() === n.chaves.join(); })) CQ.fila.push(n); });
     CQ.total = CQ.fila.length + (CQ.aberto ? CQ.feitos || 0 : 0);
-    if(!CQ.aberto){ CQ.feitos = 0; CQ.total = CQ.fila.length; cqMostra(); }
+    cqComeca();
   }
+  function cqComeca(){ if(!CQ.aberto && !FS.aberto && CQ.fila.length){ CQ.feitos = 0; CQ.total = CQ.fila.length; cqMostra(); } }
   function cqConfete(box){
     var cores = ["var(--red2)","var(--gold)","#f1cf6b","#fff","var(--gold-soft)","var(--h1)"];
     for(var i = 0; i < 46; i++){
@@ -3232,7 +3293,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         if(x.estado === "aprovado") l.appendChild(document.createTextNode(t + "aprovado pelo catequista até " + x.data + " · " + pnFaltamTxt(fal)));
         else { var e = el("span", "pnruim", t + x.motivo); l.appendChild(e); }
         if(fal !== null && fal <= 30) l.className += " alerta";
-        if(x.limite) l.appendChild(el("small", "", "Como coroinha, " + x.limite.motivo + ": " + x.limite.data + " (" + pnFaltamTxt(pnFaltam(x.limite.data, r.hoje)) + ")."));
+        if(x.limite && !x.limite.data) l.appendChild(el("small", "", x.limite.motivo.charAt(0).toUpperCase() + x.limite.motivo.slice(1) + ", sem data para terminar."));
+        else if(x.limite) l.appendChild(el("small", "", "Como coroinha, " + x.limite.motivo + ": " + x.limite.data + " (" + pnFaltamTxt(pnFaltam(x.limite.data, r.hoje)) + ")."));
       } else if(x.tipo === "idade") l.appendChild(document.createTextNode(t + "serve até " + x.data + " (" + x.motivo + ") · " + pnFaltamTxt(fal)));
       else l.appendChild(document.createTextNode(t + x.motivo + "."));
       w.appendChild(l);
