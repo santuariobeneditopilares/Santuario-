@@ -225,8 +225,9 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .dexp b{display:block;margin-bottom:4px}
 .dres{display:flex;gap:10px;margin:8px 0}.dres div{flex:1;background:#fbf6ea;border-radius:10px;padding:8px;text-align:center}.dres b{display:block;font-size:22px;color:#6b1d2a}.dres span{font-size:12px;color:#6b5a48}
 /* setor de aprovações do catequista (Modo pároco, 22/12/2026) */
-.apapps{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
-.apapps button.app{min-height:96px;font-size:13px}
+.apapps{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px}
+.apapps button.app{min-height:96px;font-size:12.5px}
+#apAFim{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 3.5 2 3.5H5'/%3E%3C/svg%3E")}
 .apapps button.app[aria-pressed=true]{color:var(--red);font-weight:700}
 .apapps button.app[aria-pressed=true]:before{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--red)}
 button.app .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#fff;color:var(--red);border:2px solid var(--red);font:700 13px/20px var(--label);text-align:center;box-sizing:border-box}
@@ -768,12 +769,13 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       </div>
       <div id="kBoxAprov" class="hide">
         <div class="kmissa">Aprovação do catequista</div>
-        <div class="priv" style="margin-top:0">Coroinhas Tarcisinhos e Teresinhas que estão na Catequese ou na Perseverança. A aprovação vale por 6 meses; "Perto de vencer" mostra quem termina nos próximos 30 dias ou já venceu.</div>
+        <div class="priv" style="margin-top:0">Coroinhas Tarcisinhos e Teresinhas que estão na Catequese ou na Perseverança. A aprovação vale por 6 meses; "Perto de vencer" mostra quem termina nos próximos 30 dias ou já venceu. "Fim do serviço" mostra quando cada coroinha termina de servir, com os Cerimoniários.</div>
         <div class="apps apapps">
           <button class="app" type="button" id="apAPend" aria-pressed="true">Pendentes</button>
           <button class="app" type="button" id="apARec" aria-pressed="false">Não aprovados</button>
           <button class="app" type="button" id="apAApr" aria-pressed="false">Aprovados</button>
           <button class="app" type="button" id="apAVen" aria-pressed="false">Perto de vencer</button>
+          <button class="app" type="button" id="apAFim" aria-pressed="false">Fim do serviço</button>
         </div>
         <div class="msg" id="msgAprov" role="alert"></div>
         <div id="apLista"></div>
@@ -1950,13 +1952,16 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function apDias(n){ return n + (n === 1 ? " dia" : " dias"); }
   function desenhaAprov(){
-    var g = apGrupos(aprov.dados && aprov.dados.pedidos), ids = {pend: "apAPend", rec: "apARec", apr: "apAApr", ven: "apAVen"};
-    var rot = {pend: "Pendentes", rec: "Não aprovados", apr: "Aprovados", ven: "Perto de vencer"};
+    var g = apGrupos(aprov.dados && aprov.dados.pedidos), ids = {pend: "apAPend", rec: "apARec", apr: "apAApr", ven: "apAVen", fim: "apAFim"};
+    var rot = {pend: "Pendentes", rec: "Não aprovados", apr: "Aprovados", ven: "Perto de vencer", fim: "Fim do serviço"};
+    g.fim = aprov.fim ? aprov.fim.filter(function(x){ return x.faltam !== null && x.faltam <= AP_DIAS_FIM; }) : null;
     Object.keys(ids).forEach(function(k){
       var b = $(ids[k]); b.textContent = rot[k]; b.setAttribute("aria-pressed", k === aprov.vista ? "true" : "false");
+      if(!g[k]) return;
       var n = document.createElement("span"); n.className = "apn"; n.textContent = g[k].length; b.appendChild(n);
     });
     var box = $("apLista"); box.innerHTML = "";
+    if(aprov.vista === "fim"){ desenhaFim(box); return; }
     var lista = g[aprov.vista];
     var tit = document.createElement("div"); tit.className = "kmissa";
     tit.textContent = {pend: "Aguardando a decisão do catequista", rec: "O catequista não aprovou", apr: "Aprovados, do que termina primeiro ao último", ven: "Terminam nos próximos " + AP_DIAS_PERTO + " dias ou já venceram"}[aprov.vista];
@@ -1983,6 +1988,40 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       st.appendChild(s2); li.appendChild(esq); li.appendChild(st); box.appendChild(li);
     });
   }
+  // Fim do serviço (pedido de 22/12/2026): mesma regra do "Até quando serve" do painel (servidor: FimServico.gs + PainelServos.gs).
+  var AP_DIAS_FIM = 180;
+  function apTempo(n){
+    if(n < 60) return apDias(n);
+    var a = Math.floor(n / 365), m = Math.floor((n - a * 365) / 30.4);
+    return (a ? a + (a === 1 ? " ano" : " anos") : "") + (a && m ? " e " : "") + (m ? m + (m === 1 ? " mês" : " meses") : "");
+  }
+  function desenhaFim(box){
+    var tit = document.createElement("div"); tit.className = "kmissa"; tit.textContent = "Quando cada coroinha termina de servir"; box.appendChild(tit);
+    var nt = document.createElement("div"); nt.className = "priv"; nt.style.marginTop = "0";
+    nt.textContent = "Tarcisinhos e Teresinhas: até a Crisma ou até a solenidade depois dos 15 anos. Cerimoniários: até os 19 anos. O número no quadrado conta quem termina nos próximos 6 meses ou já terminou.";
+    box.appendChild(nt);
+    if(aprov.fimErro){ var e = document.createElement("div"); e.className = "kvazio"; e.textContent = aprov.fimErro; box.appendChild(e); return; }
+    if(!aprov.fim){ var c = document.createElement("div"); c.className = "kvazio"; c.textContent = "Carregando…"; box.appendChild(c); return; }
+    if(!aprov.fim.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhum coroinha cadastrado."; box.appendChild(v); return; }
+    aprov.fim.forEach(function(p){
+      var li = document.createElement("div"); li.className = "apli";
+      var esq = document.createElement("div"); var nb = document.createElement("b"); nb.textContent = p.nome; esq.appendChild(nb);
+      var sm = document.createElement("small"); sm.textContent = p.grupoNome + (p.data ? " · " + p.motivo : ""); esq.appendChild(sm);
+      var st = document.createElement("div"); st.className = "apst"; var s2 = document.createElement("small");
+      if(p.faltam === null){ st.className += " mau"; st.textContent = "Sem data"; s2.textContent = p.motivo; }
+      else if(p.faltam < 0){ st.className += " mau"; st.textContent = "Já terminou"; s2.textContent = "em " + p.data; }
+      else { st.className += p.faltam <= AP_DIAS_FIM ? " alerta" : " ok"; st.textContent = p.faltam === 0 ? "Termina hoje" : "Faltam " + apTempo(p.faltam); s2.textContent = "conclusão " + p.data; }
+      st.appendChild(s2); li.appendChild(esq); li.appendChild(st); box.appendChild(li);
+    });
+  }
+  function carregaFim(){
+    aprov.fim = null; aprov.fimErro = "";
+    return post({acao: "fimServico", senha: coord.senha}).then(function(r){
+      if(!r.ok){ aprov.fimErro = /desconhecid/i.test(r.erro || "") ? "Esta parte ainda está sendo ligada no servidor. Assim que for publicada, as datas aparecem aqui." : (r.erro || "Não foi possível abrir."); aprov.fim = null; return; }
+      var hoje = apHoje();
+      aprov.fim = (r.lista || []).map(function(x){ var y = Object.assign({}, x); y.faltam = apFaltam(x.data, hoje); return y; });
+    }).catch(function(){ aprov.fimErro = "Sem conexão. Toque em Atualizar."; });
+  }
   function carregaAprov(forca){
     var m = $("msgAprov"); limpa(m);
     if(aprov.dados && !forca && aprov.senha === coord.senha){ desenhaAprov(); return; }
@@ -1992,9 +2031,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bt.disabled = false;
       if(!r.ok){ $("apLista").innerHTML = ""; erro(m, r.erro || "Não foi possível abrir as aprovações."); return; }
       aprov.dados = r; aprov.senha = coord.senha; desenhaAprov();
+      carregaFim().then(desenhaAprov);
     }).catch(function(){ bt.disabled = false; $("apLista").innerHTML = ""; erro(m, "Sem conexão. Tente de novo."); });
   }
-  [["apAPend","pend"],["apARec","rec"],["apAApr","apr"],["apAVen","ven"]].forEach(function(x){ $(x[0]).addEventListener("click", function(){ aprov.vista = x[1]; desenhaAprov(); }); });
+  [["apAPend","pend"],["apARec","rec"],["apAApr","apr"],["apAVen","ven"],["apAFim","fim"]].forEach(function(x){ $(x[0]).addEventListener("click", function(){ aprov.vista = x[1]; desenhaAprov(); }); });
   $("apAtualizar").addEventListener("click", function(){ carregaAprov(true); });
   $("tAprov").addEventListener("click", function(){ aba("aprov"); });
   // ---- setor de Veste (pedido do Pe. Rodrigo em 22/12/2026) ----
