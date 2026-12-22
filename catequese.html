@@ -245,6 +245,21 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
     <button class="main" type="submit" id="btEnt">Entrar</button>
     <div class="msg" id="msgEnt" role="alert"></div>
     <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irCad">Primeira vez? Faça o seu cadastro</button></div>
+    <div style="text-align:center;margin-top:2px"><button class="link" type="button" id="irEsq">Esqueci minha senha</button></div>
+  </form>
+
+  <!-- Esqueci minha senha (pedido do Pe. Rodrigo em 22/12/2026): nome completo e celular conferem com o cadastro e o catequista cria a senha nova no mesmo cadastro -->
+  <form class="card hide" id="fEsq" autocomplete="off" novalidate>
+    <h2>Esqueci minha senha</h2>
+    <div class="priv" style="margin-top:0">Escreva o nome completo e o celular como estão no seu cadastro. Se conferirem, você cria uma senha nova agora mesmo, no mesmo cadastro.</div>
+    <label for="eNome">Nome completo</label><input type="text" id="eNome" maxlength="80" autocomplete="name">
+    <label for="eTel">Celular do cadastro</label><input type="tel" id="eTel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(21) 98765-4321">
+    <label for="eSenha">Crie uma senha nova (pelo menos 4 números ou letras)</label><input id="eSenha" class="senha" type="password" maxlength="20" autocomplete="new-password">
+    <label for="eSenha2">Repita a senha nova</label><input id="eSenha2" class="senha" type="password" maxlength="20" autocomplete="new-password">
+    <button class="main" type="submit" id="btEsq">Criar senha nova</button>
+    <div class="msg" id="msgEsq" role="alert"></div>
+    <div class="priv">Se os dados não conferirem, fale com a coordenação da Catequese.</div>
+    <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="esqVoltar">Voltar para Entrar</button></div>
   </form>
 
   <form class="card hide" id="fCad" autocomplete="off" novalidate>
@@ -292,6 +307,9 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
       <table class="lst" id="tCat"></table>
       <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Presenças nos últimos 2 meses</h3>
       <table class="lst" id="tPres"></table>
+      <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Senhas trocadas</h3>
+      <div class="priv" style="margin-top:2px">Catequistas que criaram uma senha nova em “Esqueci minha senha”.</div>
+      <table class="lst" id="tSenhas"></table>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" data-volta>Voltar</button></div>
     </div>
   </section>
@@ -388,6 +406,40 @@ function corLiturgica(iso) {
   $("ver").addEventListener("click", function(){ var i = $("senha"); i.type = i.type === "password" ? "text" : "password"; this.textContent = i.type === "password" ? "Mostrar" : "Esconder"; });
   $("irCad").addEventListener("click", function(){ $("fEnt").classList.add("hide"); $("fCad").classList.remove("hide"); window.scrollTo(0,0); });
   $("cadVoltar").addEventListener("click", function(){ $("fCad").classList.add("hide"); $("fEnt").classList.remove("hide"); });
+  // ---- Esqueci minha senha ----
+  $("irEsq").addEventListener("click", function(){ $("fEnt").classList.add("hide"); $("fEsq").classList.remove("hide"); msg($("msgEsq"), ""); window.scrollTo(0,0); $("eNome").focus(); });
+  $("esqVoltar").addEventListener("click", function(){ $("fEsq").classList.add("hide"); $("fEsq").reset(); $("fEnt").classList.remove("hide"); window.scrollTo(0,0); });
+  $("fEsq").addEventListener("submit", function(ev){
+    ev.preventDefault(); var m = $("msgEsq"), bt = $("btEsq"); msg(m, "");
+    var nome = $("eNome").value.replace(/\s+/g, " ").trim(), tel = $("eTel").value.replace(/\D/g, ""), s1 = $("eSenha").value.trim(), s2 = $("eSenha2").value.trim();
+    if(nome.split(" ").length < 2){ msg(m, "Escreva o seu nome completo, como está no cadastro."); return; }
+    if(tel.length < 10){ msg(m, "Escreva o celular do cadastro com DDD."); return; }
+    if(s1.length < 4){ msg(m, "A senha nova precisa ter pelo menos 4 números ou letras."); return; }
+    if(s1 !== s2){ msg(m, "As duas senhas não são iguais."); return; }
+    bt.disabled = true; bt.textContent = "Conferindo…";
+    post({acao:"senhaNova", ver:"trocarCateq", nome:nome, telefone:tel, senha:s1}).then(function(r){
+      bt.disabled = false; bt.textContent = "Criar senha nova";
+      if(!r.ok){ msg(m, /desconhecido/i.test(r.erro || "") ? "O “Esqueci minha senha” ainda está sendo ligado. Enquanto isso, fale com a coordenação da Catequese." : r.erro); return; }
+      $("fEsq").classList.add("hide"); $("fEsq").reset(); $("fEnt").classList.remove("hide");
+      $("senha").value = s1; try { localStorage.removeItem("senhaCateq"); } catch(e){} $("lembrar").checked = false;
+      msg($("msgEnt"), (r.mesma ? "Essa já era a sua senha, " : "Senha nova criada, ") + r.nome + "! Entrando…", true); window.scrollTo(0,0);
+      setTimeout(entrar, 900);
+    }, function(){ bt.disabled = false; bt.textContent = "Criar senha nova"; falha(m)(); });
+  });
+  function carregaSenhas(){
+    var t = $("tSenhas"); t.innerHTML = "<tr><td>Carregando…</td></tr>";
+    post({acao:"senhaNova", ver:"trocadasCateq", senha:$("senha").value.trim()}).then(function(r){
+      t.innerHTML = "";
+      if(!r.ok){ var tr0 = el("tr"); tr0.appendChild(el("td", "", /desconhecido/i.test(r.erro || "") ? "O “Esqueci minha senha” ainda está sendo ligado." : r.erro)); t.appendChild(tr0); return; }
+      if(!r.lista.length){ var tr1 = el("tr"); tr1.appendChild(el("td", "", "Ninguém trocou a senha ainda.")); t.appendChild(tr1); return; }
+      r.lista.forEach(function(x){
+        var q = x.quando || "", tr = el("tr");
+        var a = el("td"); a.appendChild(el("b", "", x.nome || "(sem nome)")); a.appendChild(el("div", "", q.length >= 16 ? q.slice(8,10) + "/" + q.slice(5,7) + "/" + q.slice(0,4) + " às " + q.slice(11,16) : q));
+        var b = el("td", "", /^Senha trocada/.test(x.resultado) ? "Trocada" : /^Lembrou/.test(x.resultado) ? "Mesma senha" : /Bloquead/.test(x.resultado) ? "Bloqueada (tentativas erradas)" : x.resultado.replace(/^Não trocada: /, "Não trocada: "));
+        b.style.textAlign = "right"; tr.appendChild(a); tr.appendChild(b); t.appendChild(tr);
+      });
+    }, function(){ t.innerHTML = ""; var tr2 = el("tr"); tr2.appendChild(el("td", "", "Sem conexão. Tente de novo.")); t.appendChild(tr2); });
+  }
   $("sair").addEventListener("click", function(){ $("vMenu").classList.add("hide"); $("fEnt").classList.remove("hide"); if(!$("lembrar").checked) $("senha").value = ""; });
   // Nomes no padrão pedido pelo Pe. Rodrigo (22/12/2026): primeira letra maiúscula em cada nome; de, da, do, das, dos, e em minúscula.
   function nomePadrao(s) {
@@ -424,7 +476,7 @@ function corLiturgica(iso) {
   $("fEnt").addEventListener("submit", function(ev){ ev.preventDefault(); entrar(); });
   function vista(id){ ["cardIni","cardPed","cardCoord"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
   $("aPed").addEventListener("click", function(){ vista("cardPed"); });
-  $("aCoord").addEventListener("click", function(){ vista("cardCoord"); });
+  $("aCoord").addEventListener("click", function(){ vista("cardCoord"); carregaSenhas(); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-volta]"), function(b){ b.addEventListener("click", function(){ vista("cardIni"); }); });
   function mostra(r){
     $("mTit").textContent = "Olá, " + r.nome;
