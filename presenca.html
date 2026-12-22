@@ -207,6 +207,45 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .dexp{background:#fbf6ea;border:1px solid #e6d9bd;border-radius:12px;padding:10px 12px;margin:6px 0 10px;font-size:14px}
 .dexp b{display:block;margin-bottom:4px}
 .dres{display:flex;gap:10px;margin:8px 0}.dres div{flex:1;background:#fbf6ea;border-radius:10px;padding:8px;text-align:center}.dres b{display:block;font-size:22px;color:#6b1d2a}.dres span{font-size:12px;color:#6b5a48}
+/* painel do mês: gráficos, por Missa, servos e distintivos (22/12/2026) */
+.pnapps{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
+.pnapps button.app{min-height:96px;font-size:13px}
+.pnapps button.app[aria-pressed=true]{color:var(--red);font-weight:700}
+.pnapps button.app[aria-pressed=true]:before{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--red)}
+#pnAGraf{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Crect x='5' y='11' width='3.5' height='7' rx='1'/%3E%3Crect x='10.25' y='5' width='3.5' height='13' rx='1'/%3E%3Crect x='15.5' y='8' width='3.5' height='10' rx='1'/%3E%3C/svg%3E")}
+#pnAMissa{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4h10a5 5 0 0 1-10 0Z'/%3E%3Cpath d='M12 9v8'/%3E%3Cpath d='M8 20h8'/%3E%3Cpath d='M12 17l-2.5 3M12 17l2.5 3'/%3E%3C/svg%3E")}
+#pnAServos{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.2'/%3E%3Ccircle cx='17' cy='9.5' r='2.6'/%3E%3Cpath d='M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5'/%3E%3Cpath d='M15.5 14.3c2.5-.3 4.8 1.2 5.5 4.2'/%3E%3C/svg%3E")}
+#pnADist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='5.5'/%3E%3Cpath d='m12 6.3.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.4l2-.3z'/%3E%3Cpath d='M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5'/%3E%3C/svg%3E")}
+.pnk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.pnk div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:13px/1.3 var(--label);color:var(--muted)}
+.pnk b{display:block;font:700 28px/1.1 var(--display);color:var(--red)}
+.pnsvg{width:100%;height:auto;display:block;margin:4px 0 2px}
+.pnbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line);font:15px/1.3 var(--label)}
+.pnbar>b{color:var(--red);font:700 14px var(--label);white-space:nowrap}
+.pnbar .tr{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.pnbar .tr i{display:block;height:100%;background:var(--red);border-radius:4px}
+button.pnnome{background:none;border:0;padding:2px 0;margin:0;font:500 15px/1.3 var(--label);color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--gold-soft);text-decoration-thickness:2px;text-underline-offset:3px;min-height:28px}
+button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:var(--muted);text-decoration:none}
+.pnzero button.pnnome{color:var(--muted)}.pnzero b{color:var(--muted)!important;font-weight:500}
+.pnchips{margin-top:12px}
+.pnmissa{border-bottom:1px solid var(--line)}
+.pnmissa>button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:12px 0;text-align:left;cursor:pointer;font:15px/1.35 var(--label);color:var(--ink)}
+.pnmissa>button>div{flex:1;min-width:0}
+.pnmissa>button svg{width:46px;height:46px;flex:none}
+.pnmissa b{display:block;font-weight:600}
+.pnmissa small{display:block;color:var(--muted);font-size:13px}
+.pnmissa .n{font:700 24px var(--display);color:var(--red);min-width:30px;text-align:right}
+.pnmissa.zero .n,.pnmissa.zero b{color:var(--muted)}
+.pngr{display:inline-block;margin:4px 6px 0 0;padding:2px 8px;border-radius:999px;background:var(--paper);border:1px solid var(--line);font:12.5px var(--label);color:var(--muted)}
+.pndet{padding:0 0 12px}
+.pnfn{font:600 13px var(--label);color:var(--red);text-align:right}
+.pndist{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}
+.pndist svg{width:52px;height:52px;flex:none}
+.pndist b{display:block}.pndist small{display:block;color:var(--muted);font-size:13px}
+.pnquem{margin-top:4px}
+.pnemp{font:500 13px/1.35 var(--label);color:var(--red);margin-top:2px}
+.pnaviso{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff7e6;border:1px solid var(--gold-soft);font:14px/1.4 var(--label)}
+#pnPessoa h2{margin-top:4px}
 </style>
 </head>
 <body>
@@ -569,11 +608,23 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
         <button class="main hide" type="button" id="eSalvar">Salvar escala do mês</button>
       </div>
       <div id="kBoxPainel" class="hide">
-        <label for="pnMes">Mês</label><input type="month" id="pnMes">
-        <label for="pnGrupo">Grupo</label><select id="pnGrupo"></select>
-        <button class="sec" type="button" id="pnVer">Ver o painel do mês</button>
-        <div id="pnRes"></div>
-        <div class="msg" id="msgPn" role="alert"></div>
+        <div id="pnFiltros">
+          <label for="pnMes">Mês</label><input type="month" id="pnMes">
+          <label for="pnGrupo">Grupo</label><select id="pnGrupo"></select>
+          <button class="sec" type="button" id="pnVer">Ver o painel do mês</button>
+          <div class="msg" id="msgPn" role="alert"></div>
+          <div id="pnRes"></div>
+        </div>
+        <div id="pnNovo" class="hide">
+          <div class="apps pnapps">
+            <button class="app" type="button" id="pnAGraf" aria-pressed="true">Gráficos</button>
+            <button class="app" type="button" id="pnAMissa" aria-pressed="false">Por Missa</button>
+            <button class="app" type="button" id="pnAServos" aria-pressed="false">Servos</button>
+            <button class="app" type="button" id="pnADist" aria-pressed="false">Distintivos</button>
+          </div>
+          <div id="pnVGraf"></div><div id="pnVMissa" class="hide"></div><div id="pnVServos" class="hide"></div><div id="pnVDist" class="hide"></div>
+        </div>
+        <div id="pnPessoa" class="hide"></div>
       </div>
       <div id="kBoxCart" class="hide">
         <div class="kmissa">Fotos para aprovar</div>
@@ -1726,13 +1777,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var b = el("button", "dpin" + (d.ganho ? "" : " nao")); b.type = "button";
       var rec = d.id === "recorde";
       b.innerHTML = pinSvg(d.id, d.mensal, rec && d.recorde >= 2 ? d.recorde : 0); b.appendChild(el("b", "", d.nome));
-      if(d.capela) b.appendChild(el("small", "", d.ganho ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") : (d.meuRecorde ? "você: " + d.meuRecorde + (d.meuRecorde > 1 ? " vezes" : " vez") : "ainda não")));
-      else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando) : (d.falta || "ainda não")));
+      var emp = d.empate && d.empate.length ? d.empate : [], empP = d.empates || [];
+      if(d.capela) b.appendChild(el("small", "", d.ganho ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") + (emp.length ? " · empatado" : "") : (d.meuRecorde ? "você: " + d.meuRecorde + (d.meuRecorde > 1 ? " vezes" : " vez") : "ainda não")));
+      else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" + (emp.length ? " · empatado" : "") : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0] + (empP.length ? " · empatado" : "")) : d.quando) : (d.falta || "ainda não")));
       b.addEventListener("click", function(){
         [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
         ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic));
-        var q = d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : "Ninguém serviu nesta capela ainda. ") + (d.ganho ? "O pin é seu!" : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? "O recorde é seu!" : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? (d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : "Conquistado em " + d.quando + ".") : "Ainda não conquistado." + (d.falta ? " Para chegar lá, " + d.falta + "." : "");
-        ex.appendChild(el("div", "priv", q)); ex.classList.remove("hide"); if(ex.scrollIntoView) ex.scrollIntoView({block:"nearest"});
+        var q = d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : "Ninguém serviu nesta capela ainda. ") + (d.ganho ? (emp.length ? "O pin é seu, empatado com " + pnLista(emp) + "!" : "O pin é seu!") : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? (emp.length ? "O recorde é seu, empatado com " + pnLista(emp) + "!" : "O recorde é seu!") : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? (d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : "Conquistado em " + d.quando + ".") : "Ainda não conquistado." + (d.falta ? " Para chegar lá, " + d.falta + "." : "");
+        ex.appendChild(el("div", "priv", q)); if(d.ganho) empP.forEach(function(e){ ex.appendChild(el("div", "pnemp", "Em " + e.periodo + ", empatado com " + pnLista(e.com) + ".")); }); ex.classList.remove("hide"); if(ex.scrollIntoView) ex.scrollIntoView({block:"nearest"});
       });
       gr.appendChild(b);
     });
@@ -1797,19 +1849,34 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       return cartK({ver:"cartAssinatura", img: png}, bt).then(function(r){ if(r && r.ok){ $("kAssFile").value = ""; m.textContent = "Assinatura salva. Ela já aparece nas carteirinhas."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; } }); })
     .catch(function(){ erro(m, "Não foi possível ler a foto. Tente outra."); });
   });
-  // ---- painel do mês ----
+  // ---- painel do mês: gráficos, presença por Missa, servos e distintivos (pedido de 22/12/2026) ----
+  // O servidor manda as presenças do mês (acao "painelServos"); a página faz as contas e os gráficos.
+  // Enquanto o servidor antigo responde "Pedido desconhecido", aparece o painel de antes.
+  var pn = {r: null, vista: "graf", filtro: "todos", dist: null, abertas: {}};
+  var MES_PT = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"], DIA_PT = ["dom","seg","ter","qua","qui","sex","sáb"];
+  function pnIsoBr(iso){ return iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4); }
+  function pnDow(iso){ return new Date(iso + "T12:00:00Z").getUTCDay(); }
+  function pnMin(h){ var m = /^(\d+)h(\d*)$/.exec(h || ""); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 0; }
+  function pnChave(n){ return String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim(); }
+  function pnNomeGrupo(id){ var g = GRUPOS.filter(function(x){ return x.id === id; })[0]; return g ? g.nome : id; }
+  function pnLista(a){ return a.length < 2 ? (a[0] || "") : a.slice(0, -1).join(", ") + " e " + a[a.length - 1]; }
+  function pnPlural(n, um, varios){ return n + " " + (n === 1 ? um : varios); }
   function prepPainel(){
     var r = coord.dados; if(!r) return;
     var g = $("pnGrupo"), atual = g.value; g.innerHTML = "";
-    GRUPOS.filter(function(x){ return r.grupos.indexOf(x.nome) >= 0; }).forEach(function(x){ var o = document.createElement("option"); o.value = x.id; o.textContent = x.nome; g.appendChild(o); });
+    var meus = GRUPOS.filter(function(x){ return r.grupos.indexOf(x.nome) >= 0; });
+    if(meus.length > 1){ var t = document.createElement("option"); t.value = "todos"; t.textContent = "Todos os grupos"; g.appendChild(t); }
+    meus.forEach(function(x){ var o = document.createElement("option"); o.value = x.id; o.textContent = x.nome; g.appendChild(o); });
     if(atual) g.value = atual;
     if(!$("pnMes").value){ var h = r.hoje || new Date().toISOString().slice(0,10); $("pnMes").value = h.slice(0,7); }
   }
   function linhaRk(box, nome, total, rot){ var d = document.createElement("div"); d.className = "rk"; var a = document.createElement("span"); a.textContent = nome; var b = document.createElement("b"); b.textContent = total + (rot ? " " + rot : ""); d.appendChild(a); d.appendChild(b); box.appendChild(d); }
-  $("pnVer").addEventListener("click", function(){
-    var m = $("msgPn"); limpa(m); var box = $("pnRes"); box.innerHTML = ""; var b = this; b.disabled = true; b.textContent = "Abrindo…";
-    post({acao:"historico", ver:"painel", senha: coord.senha, grupo: $("pnGrupo").value, mes: $("pnMes").value}).then(function(r){
-      b.disabled = false; b.textContent = "Ver o painel do mês";
+  // painel de antes (servidor antigo)
+  function pnAntigo(){
+    var box = $("pnRes"), m = $("msgPn"), g = $("pnGrupo").value;
+    var av = el("div", "priv", "Os gráficos, os detalhes de cada servo, a presença por Missa e a lista de distintivos aparecem assim que o servidor novo for ligado." + (g === "todos" ? " Por enquanto, escolha um grupo para ver o painel de antes." : " Por enquanto, este é o painel de antes.")); box.appendChild(av);
+    if(g === "todos") return;
+    post({acao:"historico", ver:"painel", senha: coord.senha, grupo: g, mes: $("pnMes").value}).then(function(r){
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o painel."); return; }
       var info = document.createElement("div"); info.className = "priv"; info.textContent = r.grupo + " · " + r.missas + (r.missas === 1 ? " Missa com presença marcada" : " Missas com presença marcada"); box.appendChild(info);
       if(!r.ranking.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhuma presença neste mês."; box.appendChild(v); return; }
@@ -1819,8 +1886,311 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         var t2 = document.createElement("div"); t2.className = "kmissa"; t2.textContent = "Quem ficou mais vezes em cada função"; box.appendChild(t2);
         r.funcoes.forEach(function(f){ var h = document.createElement("div"); h.className = "emissa"; var tt = document.createElement("div"); tt.className = "t"; tt.textContent = f.funcao; h.appendChild(tt); f.pessoas.forEach(function(x){ linhaRk(h, x.nome, x.total, x.total === 1 ? "vez" : "vezes"); }); box.appendChild(h); });
       }
+    }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("pnVer").addEventListener("click", function(){
+    var m = $("msgPn"); limpa(m); $("pnRes").innerHTML = ""; $("pnNovo").classList.add("hide"); $("pnPessoa").classList.add("hide");
+    var b = this; b.disabled = true; b.textContent = "Abrindo…";
+    post({acao:"painelServos", senha: coord.senha, grupo: $("pnGrupo").value, mes: $("pnMes").value}).then(function(r){
+      b.disabled = false; b.textContent = "Ver o painel do mês";
+      if(!r.ok && /Pedido desconhecido/i.test(r.erro || "")){ pnAntigo(); return; }
+      if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o painel."); return; }
+      pn.r = r; pn.dist = null; pn.filtro = "todos"; pn.abertas = {};
+      $("pnNovo").classList.remove("hide"); pnVista(pn.vista);
     }).catch(function(){ b.disabled = false; b.textContent = "Ver o painel do mês"; erro(m, "Sem conexão. Tente de novo."); });
   });
+  function pnVista(v){
+    pn.vista = v;
+    [["graf","pnAGraf","pnVGraf"],["missa","pnAMissa","pnVMissa"],["servos","pnAServos","pnVServos"],["dist","pnADist","pnVDist"]].forEach(function(x){
+      $(x[1]).setAttribute("aria-pressed", x[0] === v ? "true" : "false"); $(x[2]).classList.toggle("hide", x[0] !== v);
+    });
+    if(v === "graf") pnGraficos(); else if(v === "missa") pnMissas(); else if(v === "servos") pnServos(); else pnDistintivos();
+  }
+  $("pnAGraf").addEventListener("click", function(){ pnVista("graf"); });
+  $("pnAMissa").addEventListener("click", function(){ pnVista("missa"); });
+  $("pnAServos").addEventListener("click", function(){ pnVista("servos"); });
+  $("pnADist").addEventListener("click", function(){ pnVista("dist"); });
+  // nome que abre os detalhes do servo
+  function pnNome(nome, sub){
+    var b = el("button", "pnnome", nome); b.type = "button";
+    if(sub) b.appendChild(el("small", "", sub));
+    b.addEventListener("click", function(){ pnAbrePessoa(nome); });
+    return b;
+  }
+  function pnTitulo(box, t, sub){ var h = el("div", "kmissa", t); if(sub){ h.appendChild(document.createTextNode(" ")); h.appendChild(el("small", "", sub)); } box.appendChild(h); }
+  // barras deitadas: itens [{rot (texto ou elemento), valor, txt}]
+  function pnBarras(box, itens){
+    var mx = 0; itens.forEach(function(x){ mx = Math.max(mx, x.valor); });
+    itens.forEach(function(x){
+      var d = el("div", "pnbar"), e = typeof x.rot === "string" ? el("span", "", x.rot) : x.rot;
+      d.appendChild(e); d.appendChild(el("b", "", x.txt != null ? x.txt : String(x.valor)));
+      var tr = el("div", "tr"), i = el("i"); i.style.width = (mx ? Math.max(2, Math.round(x.valor / mx * 100)) : 0) + "%"; tr.appendChild(i); d.appendChild(tr);
+      box.appendChild(d);
+    });
+  }
+  // colunas em pé (SVG): itens [{rot, valor, forte, titulo}]
+  function pnColunas(box, itens, rotuloCada){
+    var n = itens.length, W = 320, H = 150, base = 124, topo = 16, mx = 0; itens.forEach(function(x){ mx = Math.max(mx, x.valor); });
+    var passo = W / Math.max(n, 1), larg = Math.max(3, Math.min(30, passo * 0.68)), svg = '<svg class="pnsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Gráfico de colunas">';
+    svg += '<line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" stroke="var(--line)" stroke-width="1"/>';
+    itens.forEach(function(x, i){
+      var h = mx ? (x.valor / mx) * (base - topo) : 0, cx = passo * i + passo / 2;
+      if(x.valor > 0){
+        svg += '<rect x="' + (cx - larg / 2).toFixed(1) + '" y="' + (base - h).toFixed(1) + '" width="' + larg.toFixed(1) + '" height="' + Math.max(h, 1).toFixed(1) + '" rx="2" fill="' + (x.forte ? "var(--dark)" : "var(--red)") + '"><title>' + x.titulo + '</title></rect>';
+        if(n <= 16 || x.valor === mx) svg += '<text x="' + cx.toFixed(1) + '" y="' + (base - h - 4).toFixed(1) + '" text-anchor="middle" font-size="10" font-family="Jost,Arial,sans-serif" fill="var(--ink)">' + x.valor + '</text>';
+      }
+      if(i % (rotuloCada || 1) === 0) svg += '<text x="' + cx.toFixed(1) + '" y="' + (base + 14) + '" text-anchor="middle" font-size="10" font-family="Jost,Arial,sans-serif" fill="var(--muted)">' + x.rot + '</text>';
+    });
+    box.insertAdjacentHTML("beforeend", svg + '</svg>');
+  }
+  function pnKpis(box, itens){ var g = el("div", "pnk"); itens.forEach(function(x){ var d = el("div"); d.appendChild(el("b", "", String(x[0]))); d.appendChild(document.createTextNode(x[1])); g.appendChild(d); }); box.appendChild(g); }
+  function pnMissaChave(x){ return x.iso + "|" + x.hora + "|" + x.local; }
+  // ---- Gráficos ----
+  function pnGraficos(){
+    var r = pn.r, box = $("pnVGraf"), P = r.presencas; box.innerHTML = "";
+    var nomeMes = MES_PT[Number(r.mes.slice(5,7)) - 1] + "/" + r.mes.slice(0,4);
+    box.appendChild(el("div", "priv", r.grupos.map(function(g){ return g.nome; }).join(", ") + " · " + nomeMes));
+    var missas = {}, servos = {}, cad = {};
+    P.forEach(function(x){ missas[pnMissaChave(x)] = 1; servos[pnChave(x.nome)] = 1; });
+    Object.keys(r.pessoas).forEach(function(g){ r.pessoas[g].forEach(function(n){ cad[pnChave(n)] = 1; }); });
+    var nM = Object.keys(missas).length, nS = Object.keys(servos).length, nC = Object.keys(cad).length;
+    pnKpis(box, [[P.length, "presenças no mês"], [nM, nM === 1 ? "Missa com presença" : "Missas com presença"], [nS, "servos serviram" + (nC ? " (de " + nC + " cadastrados)" : "")], [nM ? String(Math.round(P.length / nM * 10) / 10).replace(".", ",") : "0", "servos por Missa, em média"]]);
+    if(!P.length){ box.appendChild(el("div", "kvazio", "Nenhuma presença neste mês.")); }
+    // por dia
+    var ult = new Date(Date.UTC(Number(r.mes.slice(0,4)), Number(r.mes.slice(5,7)), 0)).getUTCDate(), porDia = {};
+    if(r.mes === r.hoje.slice(0,7)) ult = Number(r.hoje.slice(8,10));
+    P.forEach(function(x){ var d = Number(x.iso.slice(8,10)); porDia[d] = (porDia[d] || 0) + 1; });
+    if(P.length){
+      pnTitulo(box, "Presenças por dia", "domingos em cor mais escura");
+      var dias = []; for(var d = 1; d <= ult; d++){ var iso = r.mes + "-" + ("0" + d).slice(-2), dw = pnDow(iso); dias.push({rot: String(d), valor: porDia[d] || 0, forte: dw === 0, titulo: DIA_PT[dw] + ", " + d + ": " + pnPlural(porDia[d] || 0, "presença", "presenças")}); }
+      pnColunas(box, dias, ult > 16 ? 2 : 1);
+    }
+    // por grupo
+    if(r.grupos.length > 1 && P.length){
+      pnTitulo(box, "Por grupo", "presenças · quem serviu");
+      pnBarras(box, r.grupos.map(function(g){
+        var pg = P.filter(function(x){ return x.g === g.id; }), qs = {}; pg.forEach(function(x){ qs[pnChave(x.nome)] = 1; });
+        return {rot: g.nome, valor: pg.length, txt: pg.length + " · " + Object.keys(qs).length + " de " + (r.pessoas[g.id] || []).length};
+      }).sort(function(a, b){ return b.valor - a.valor; }));
+    }
+    // quem mais serviu
+    var porNome = {};
+    P.forEach(function(x){ var k = pnChave(x.nome); porNome[k] = porNome[k] || {nome: x.nome, total: 0, g: {}}; porNome[k].total++; porNome[k].g[x.g] = 1; });
+    var rk = Object.keys(porNome).map(function(k){ return porNome[k]; }).sort(function(a, b){ return b.total - a.total || a.nome.localeCompare(b.nome); });
+    if(rk.length){
+      pnTitulo(box, "Quem mais serviu", "toque no nome para ver os detalhes");
+      pnBarras(box, rk.slice(0, 10).map(function(x){ return {rot: pnNome(x.nome, r.grupos.length > 1 ? Object.keys(x.g).map(pnNomeGrupo).join(", ") : ""), valor: x.total}; }));
+    }
+    // por horário
+    if(P.length){
+      var hor = {};
+      P.forEach(function(x){ var k = DIA_PT[pnDow(x.iso)] + " " + x.hora + (x.local !== "Santuário" ? " · " + x.local : ""); hor[k] = hor[k] || {n: 0, m: {}, ord: pnDow(x.iso) * 2000 + pnMin(x.hora)}; hor[k].n++; hor[k].m[pnMissaChave(x)] = 1; });
+      pnTitulo(box, "Por horário", "presenças · média por Missa");
+      pnBarras(box, Object.keys(hor).map(function(k){ var nm = Object.keys(hor[k].m).length; return {rot: k, valor: hor[k].n, txt: hor[k].n + " · " + String(Math.round(hor[k].n / nm * 10) / 10).replace(".", ",")}; }).sort(function(a, b){ return b.valor - a.valor; }).slice(0, 8));
+    }
+    // últimos 6 meses
+    if(r.meses && r.meses.length){
+      pnTitulo(box, "Últimos 6 meses", "presenças");
+      pnColunas(box, r.meses.map(function(m){ var t = 0; Object.keys(m.porGrupo).forEach(function(g){ t += m.porGrupo[g]; }); return {rot: MES_PT[Number(m.mes.slice(5,7)) - 1], valor: t, forte: m.mes === r.mes, titulo: MES_PT[Number(m.mes.slice(5,7)) - 1] + "/" + m.mes.slice(0,4) + ": " + pnPlural(t, "presença", "presenças") + " em " + pnPlural(m.missas, "Missa", "Missas")}; }), 1);
+    }
+    // funções
+    var fn = {};
+    P.forEach(function(x){ if(!x.funcao || /outra função/i.test(x.funcao)) return; fn[x.funcao] = fn[x.funcao] || {}; var k = pnChave(x.nome); fn[x.funcao][k] = fn[x.funcao][k] || {nome: x.nome, total: 0}; fn[x.funcao][k].total++; });
+    var fks = Object.keys(fn);
+    if(fks.length){
+      pnTitulo(box, "Quem ficou mais vezes em cada função");
+      fks.sort(function(a, b){ return a.localeCompare(b); }).forEach(function(f){
+        var h = el("div", "emissa"); h.appendChild(el("div", "t", f));
+        Object.keys(fn[f]).map(function(k){ return fn[f][k]; }).sort(function(a, b){ return b.total - a.total || a.nome.localeCompare(b.nome); }).slice(0, 3).forEach(function(x){
+          var l = el("div", "rk"); l.appendChild(pnNome(x.nome)); l.appendChild(el("b", "", pnPlural(x.total, "vez", "vezes"))); h.appendChild(l);
+        });
+        box.appendChild(h);
+      });
+    }
+  }
+  // ---- Por Missa ----
+  function pnMissas(){
+    var r = pn.r, box = $("pnVMissa"); box.innerHTML = "";
+    if(r.grupos.length > 1){
+      var ch = el("div", "pnchips");
+      [{id: "todos", nome: "Todos"}].concat(r.grupos).forEach(function(g){
+        var b = el("button", "servir", g.nome); b.type = "button"; b.setAttribute("aria-pressed", pn.filtro === g.id ? "true" : "false");
+        b.addEventListener("click", function(){ pn.filtro = g.id; pnMissas(); }); ch.appendChild(b);
+      });
+      box.appendChild(ch);
+    }
+    var filtro = r.grupos.length > 1 ? pn.filtro : "todos", P = r.presencas.filter(function(x){ return filtro === "todos" || x.g === filtro; });
+    var ms = {};
+    (r.agenda || []).forEach(function(a){ var k = pnMissaChave(a); ms[k] = ms[k] || {iso: a.iso, hora: a.hora, local: a.local, cel: a.cel, p: []}; });
+    P.forEach(function(x){ var k = pnMissaChave(x); ms[k] = ms[k] || {iso: x.iso, hora: x.hora, local: x.local, cel: x.cel, p: []}; ms[k].p.push(x); });
+    var lista = Object.keys(ms).map(function(k){ ms[k].k = k; return ms[k]; }).sort(function(a, b){ return a.iso < b.iso ? 1 : a.iso > b.iso ? -1 : pnMin(b.hora) - pnMin(a.hora); });
+    var com = lista.filter(function(m){ return m.p.length; }).length;
+    box.appendChild(el("div", "priv", pnPlural(lista.length, "celebração", "celebrações") + " no mês" + (filtro !== "todos" ? ", " + pnNomeGrupo(filtro) : "") + " · " + com + " com presença. Toque numa Missa para ver quem estava."));
+    if(!lista.length){ box.appendChild(el("div", "kvazio", "Nenhuma Missa neste mês.")); return; }
+    lista.forEach(function(m){
+      var d = el("div", "pnmissa" + (m.p.length ? "" : " zero")), bt = el("button"); bt.type = "button";
+      var esq = el("div"); esq.appendChild(el("b", "", DIA_PT[pnDow(m.iso)] + ", " + m.iso.slice(8,10) + "/" + m.iso.slice(5,7) + " · " + m.hora));
+      esq.appendChild(el("small", "", m.cel + (m.local !== "Santuário" ? " · " + m.local : "")));
+      if(filtro === "todos" && r.grupos.length > 1 && m.p.length){
+        var cont = {}; m.p.forEach(function(x){ cont[x.g] = (cont[x.g] || 0) + 1; });
+        var gl = el("div"); r.grupos.forEach(function(g){ if(cont[g.id]) gl.appendChild(el("span", "pngr", g.nome + " " + cont[g.id])); }); esq.appendChild(gl);
+      }
+      bt.appendChild(esq); bt.appendChild(el("span", "n", String(m.p.length)));
+      bt.setAttribute("aria-expanded", pn.abertas[m.k] ? "true" : "false");
+      var det = el("div", "pndet" + (pn.abertas[m.k] ? "" : " hide"));
+      if(!m.p.length) det.appendChild(el("div", "priv", "Ninguém marcou presença" + (filtro !== "todos" ? " de " + pnNomeGrupo(filtro) : "") + " nesta Missa."));
+      r.grupos.forEach(function(g){
+        var pg = m.p.filter(function(x){ return x.g === g.id; }).sort(function(a, b){ return a.nome.localeCompare(b.nome); });
+        if(!pg.length) return;
+        det.appendChild(el("div", "kgrupo", g.nome + " · " + pg.length));
+        pg.forEach(function(x){ var l = el("div", "rk"); l.appendChild(pnNome(x.nome)); if(x.funcao) l.appendChild(el("span", "pnfn", x.funcao)); det.appendChild(l); });
+      });
+      bt.addEventListener("click", function(){ pn.abertas[m.k] = !pn.abertas[m.k]; det.classList.toggle("hide", !pn.abertas[m.k]); bt.setAttribute("aria-expanded", pn.abertas[m.k] ? "true" : "false"); });
+      d.appendChild(bt); d.appendChild(det); box.appendChild(d);
+    });
+  }
+  // ---- Servos ----
+  function pnServos(){
+    var r = pn.r, box = $("pnVServos"); box.innerHTML = "";
+    var busca = el("input"); busca.type = "text"; busca.placeholder = "Procurar pelo nome"; busca.autocomplete = "off"; busca.style.marginTop = "14px"; box.appendChild(busca);
+    var info = el("div", "priv"), lst = el("div"); box.appendChild(info); box.appendChild(lst);
+    var pes = {};
+    Object.keys(r.pessoas).forEach(function(g){ r.pessoas[g].forEach(function(n){ var k = pnChave(n); pes[k] = pes[k] || {nome: n, total: 0, g: {}}; pes[k].g[g] = 1; }); });
+    r.presencas.forEach(function(x){ var k = pnChave(x.nome); pes[k] = pes[k] || {nome: x.nome, total: 0, g: {}}; pes[k].total++; pes[k].g[x.g] = 1; });
+    var todos = Object.keys(pes).map(function(k){ pes[k].k = k; return pes[k]; }).sort(function(a, b){ return b.total - a.total || a.nome.localeCompare(b.nome); });
+    function desenha(){
+      var t = pnChave(busca.value), vis = todos.filter(function(x){ return !t || x.k.indexOf(t) >= 0; }); lst.innerHTML = "";
+      var serv = todos.filter(function(x){ return x.total; }).length;
+      info.textContent = serv + " de " + pnPlural(todos.length, "servo serviu", "servos serviram") + " no mês. Toque no nome para ver os detalhes.";
+      vis.forEach(function(x){
+        var l = el("div", "rk" + (x.total ? "" : " pnzero")); l.appendChild(pnNome(x.nome, Object.keys(x.g).map(pnNomeGrupo).join(", ")));
+        l.appendChild(el("b", "", x.total ? pnPlural(x.total, "presença", "presenças") : "não serviu")); lst.appendChild(l);
+      });
+      if(!vis.length) lst.appendChild(el("div", "kvazio", "Ninguém com esse nome."));
+    }
+    busca.addEventListener("input", desenha); desenha();
+  }
+  // ---- Distintivos ----
+  function pnGanhoTxt(g){
+    var t = g.periodos && g.periodos.length ? g.periodos.join(", ") : (g.quando || "");
+    return t;
+  }
+  function pnEmpateTxt(g){
+    var out = [];
+    if(g.empate && g.empate.length) out.push("empatado com " + pnLista(g.empate));
+    (g.empates || []).forEach(function(e){ out.push(e.periodo + ": empatado com " + pnLista(e.com)); });
+    return out;
+  }
+  function pnDistintivos(){
+    var box = $("pnVDist");
+    if(pn.dist){ pnDesenhaDist(); return; }
+    box.innerHTML = ""; box.appendChild(el("div", "priv", "Juntando os distintivos de todos…"));
+    var g = pn.r.grupos.length > 1 ? "todos" : pn.r.grupos[0].id;
+    post({acao:"painelServos", parte:"distintivos", senha: coord.senha, grupo: g}).then(function(r){
+      if(!r.ok){ box.innerHTML = ""; erro(box.appendChild(el("div", "msg")), r.erro || "Não foi possível abrir os distintivos."); return; }
+      pn.dist = r; pnDesenhaDist();
+    }).catch(function(){ box.innerHTML = ""; erro(box.appendChild(el("div", "msg")), "Sem conexão. Tente de novo."); });
+  }
+  function pnDesenhaDist(){
+    var r = pn.dist, box = $("pnVDist"); box.innerHTML = "";
+    box.appendChild(el("div", "priv", "Toque num distintivo para ver quem ganhou. Toque no nome para ver os detalhes do servo."));
+    r.conjuntos.forEach(function(c){
+      pnTitulo(box, c.titulo);
+      var com = c.distintivos.filter(function(d){ return d.ganhadores.length; }), sem = c.distintivos.filter(function(d){ return !d.ganhadores.length && !(d.donos && d.donos.length); });
+      var recs = c.distintivos.filter(function(d){ return d.donos && d.donos.length; });
+      if(recs.length){
+        box.appendChild(el("div", "kgrupo", "Recordes"));
+        recs.forEach(function(d){
+          var l = el("div", "pndist"); l.insertAdjacentHTML("beforeend", pinSvg(d.id, d.mensal, d.id === "recorde" ? d.valor : 0));
+          var tx = el("div"); tx.appendChild(el("b", "", d.nome));
+          tx.appendChild(el("small", "", d.id === "recorde" ? pnPlural(d.valor, "dia seguido", "dias seguidos") : pnPlural(d.valor, "vez", "vezes") + " nesta capela"));
+          var nm = el("div", "pnquem");
+          d.donos.forEach(function(n, i){ if(i) nm.appendChild(document.createTextNode(i === d.donos.length - 1 ? " e " : ", ")); nm.appendChild(pnNome(n)); });
+          tx.appendChild(nm);
+          if(d.donos.length > 1) tx.appendChild(el("div", "pnemp", "Empatados: " + pnPlural(d.donos.length, "pessoa", "pessoas") + " com o mesmo recorde."));
+          l.appendChild(tx); box.appendChild(l);
+        });
+      }
+      var outros = com.filter(function(d){ return !(d.donos && d.donos.length); });
+      if(outros.length) box.appendChild(el("div", "kgrupo", "Quem ganhou"));
+      outros.forEach(function(d){
+        var w = el("div", "pnmissa"), bt = el("button"); bt.type = "button";
+        bt.insertAdjacentHTML("beforeend", pinSvg(d.id, d.mensal, 0));
+        var tx = el("div"); tx.appendChild(el("b", "", d.nome)); tx.appendChild(el("small", "", d.explic)); bt.appendChild(tx);
+        bt.appendChild(el("span", "n", String(d.ganhadores.length)));
+        var det = el("div", "pndet hide");
+        d.ganhadores.slice().sort(function(a, b){ return (b.periodos || []).length - (a.periodos || []).length || a.nome.localeCompare(b.nome); }).forEach(function(g){
+          var l = el("div", "rk"), esq = el("div"); esq.appendChild(pnNome(g.nome, (pn.r.grupos.length > 1 ? g.grupos.join(", ") + " · " : "") + pnGanhoTxt(g)));
+          pnEmpateTxt(g).forEach(function(t){ esq.appendChild(el("div", "pnemp", t)); });
+          l.appendChild(esq); det.appendChild(l);
+        });
+        bt.addEventListener("click", function(){ det.classList.toggle("hide"); });
+        w.appendChild(bt); w.appendChild(det); box.appendChild(w);
+      });
+      if(sem.length) box.appendChild(el("div", "priv", "Ainda sem ganhador: " + pnLista(sem.map(function(d){ return d.nome; })) + "."));
+    });
+    if(r.semDistintivos && r.semDistintivos.length) box.appendChild(el("div", "priv", pnLista(r.semDistintivos) + (r.semDistintivos.length > 1 ? " ainda não têm" : " ainda não tem") + " distintivos."));
+  }
+  // ---- detalhes de um servo ----
+  function pnAbrePessoa(nome){
+    var box = $("pnPessoa"); box.innerHTML = ""; box.classList.remove("hide"); $("pnNovo").classList.add("hide"); $("pnFiltros").classList.add("hide");
+    var volta = el("button", "link", "‹ Voltar ao painel"); volta.type = "button"; volta.addEventListener("click", pnFechaPessoa); box.appendChild(volta);
+    box.appendChild(el("h2", "", nome)); var carreg = el("div", "priv", "Abrindo os detalhes…"); box.appendChild(carreg);
+    window.scrollTo(0, $("kPainel").offsetTop || 0);
+    post({acao:"painelServos", parte:"pessoa", senha: coord.senha, grupo: "todos", nome: nome}).then(function(r){
+      carreg.remove();
+      if(!r.ok){ erro(box.appendChild(el("div", "msg")), r.erro || "Não foi possível abrir os detalhes."); return; }
+      pnDesenhaPessoa(box, r);
+    }).catch(function(){ carreg.remove(); erro(box.appendChild(el("div", "msg")), "Sem conexão. Tente de novo."); });
+  }
+  function pnFechaPessoa(){ $("pnPessoa").classList.add("hide"); $("pnPessoa").innerHTML = ""; $("pnFiltros").classList.remove("hide"); $("pnNovo").classList.remove("hide"); }
+  function pnDesenhaPessoa(box, r){
+    box.querySelector("h2").textContent = r.nome;
+    r.fichas.forEach(function(f){
+      var t = [f.grupo]; if(f.servoDesde) t.push("serve desde " + f.servoDesde); if(f.cadastradoEm) t.push("cadastro em " + pnIsoBr(f.cadastradoEm)); if(f.situacao && f.situacao !== "Ativo") t.push(f.situacao);
+      box.appendChild(el("div", "priv", t.join(" · ")));
+      if(f.outraPastoral) box.appendChild(el("div", "priv", "Outra pastoral: " + f.outraPastoral));
+      if(f.turma) box.appendChild(el("div", "priv", "Turma: " + f.turma));
+    });
+    pnKpis(box, [[r.noMes, "presenças neste mês"], [r.total, "presenças no total"], [r.sequencia, r.sequencia === 1 ? "dia seguido (maior sequência)" : "dias seguidos (maior sequência)"], [r.primeira ? pnIsoBr(r.primeira).slice(0, 5) + "/" + r.primeira.slice(2, 4) : "–", "primeira presença"]]);
+    r.ausencias.forEach(function(a){ box.appendChild(el("div", "pnaviso", (a.agora ? "Ausente agora" : "Vai se ausentar") + " (" + a.motivo.toLowerCase() + "): de " + a.de + " até " + a.ate + ".")); });
+    pnTitulo(box, "Últimos 12 meses", "presenças");
+    pnColunas(box, r.porMes.map(function(m){ return {rot: MES_PT[Number(m.mes.slice(5,7)) - 1].slice(0, 1).toUpperCase(), valor: m.total, titulo: MES_PT[Number(m.mes.slice(5,7)) - 1] + "/" + m.mes.slice(0,4) + ": " + pnPlural(m.total, "presença", "presenças")}; }), 1);
+    if(r.distintivos.length){
+      pnTitulo(box, "Distintivos ganhos", String(r.distintivos.length));
+      var ex = el("div", "dexp hide"), gr = el("div", "dgrid");
+      r.distintivos.forEach(function(d){
+        var b = el("button", "dpin"); b.type = "button"; b.innerHTML = pinSvg(d.id, d.mensal, d.id === "recorde" ? (d.recorde || d.valor) : 0); b.appendChild(el("b", "", d.nome));
+        var emp = d.empate && d.empate.length || d.empates && d.empates.length;
+        b.appendChild(el("small", "", emp ? "empatado" : (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando)));
+        b.addEventListener("click", function(){
+          [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
+          ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome + (r.distintivos.some(function(o){ return o.conjunto !== d.conjunto; }) ? " · " + d.conjunto : ""))); ex.appendChild(el("div", "", d.explic));
+          var q = d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : d.quando ? "Conquistado em " + d.quando + "." : "";
+          if(d.id === "recorde") q = "Recorde de " + pnPlural(d.recorde || d.valor, "dia seguido", "dias seguidos") + ".";
+          if(d.capela) q = "Serviu " + pnPlural(d.recorde, "vez", "vezes") + " nesta capela.";
+          if(q) ex.appendChild(el("div", "priv", q));
+          pnEmpateTxt(d).forEach(function(t){ ex.appendChild(el("div", "pnemp", t.charAt(0).toUpperCase() + t.slice(1) + ".")); });
+          ex.classList.remove("hide");
+        });
+        gr.appendChild(b);
+      });
+      box.appendChild(ex); box.appendChild(gr);
+    }
+    [["Funções", r.funcoes, "vez", "vezes"], ["Igrejas", r.igrejas, "vez", "vezes"], ["Horários em que mais serve", r.horarios, "vez", "vezes"]].forEach(function(s){
+      if(!s[1].length) return; pnTitulo(box, s[0]);
+      pnBarras(box, s[1].map(function(x){ return {rot: x.nome, valor: x.total, txt: pnPlural(x.total, s[2], s[3])}; }));
+    });
+    if(r.escalas.length){
+      pnTitulo(box, "Próximas escalas");
+      r.escalas.forEach(function(e){ var l = el("div", "rk"); var a = el("span", "", DIA_PT[pnDow(e.iso)] + ", " + e.iso.slice(8,10) + "/" + e.iso.slice(5,7) + " · " + e.hora + (e.local !== "Santuário" ? " · " + e.local : "")); l.appendChild(a); l.appendChild(el("b", "", e.funcao || e.grupo)); box.appendChild(l); });
+    }
+    if(r.ultimas.length){
+      pnTitulo(box, "Últimas presenças");
+      r.ultimas.forEach(function(x){ var l = el("div", "rk"), a = el("span", "", DIA_PT[pnDow(x.iso)] + ", " + pnIsoBr(x.iso).slice(0, 5) + " · " + x.hora); a.appendChild(el("small", "pnsub", x.cel + (x.local !== "Santuário" ? " · " + x.local : "") + (r.fichas.length > 1 ? " · " + x.grupo : ""))); l.appendChild(a); l.appendChild(el("b", "", x.funcao || "")); box.appendChild(l); });
+    }
+    var v2 = el("button", "sec", "Voltar ao painel"); v2.type = "button"; v2.addEventListener("click", function(){ pnFechaPessoa(); window.scrollTo(0, $("kPainel").offsetTop || 0); }); box.appendChild(v2);
+  }
   // ---- escala do mês (coordenação) ----
   var escM = null;
   function prepEscala(){
