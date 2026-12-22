@@ -2986,21 +2986,17 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   $("colVoltar").addEventListener("click", function(){ $("cardColoc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   // ---- fim do serviço dos coroinhas: mensagem ao entrar e linha no menu (pedido do Pe. Rodrigo em 22/12/2026) ----
-  // Para trocar os textos, mexa só aqui. {n} é o primeiro nome. "convite" aparece só para os Tarcisinhos. Etapa com texto vazio não aparece.
+  // Para trocar os textos, mexa só aqui. {n} é o primeiro nome. Etapa com texto vazio não aparece.
   // Quem decide a etapa e a data é o servidor (FimAvisos.gs), que manda só o da própria pessoa. Servidor antigo: nada aparece.
   var FIM_TXT = {
     ano: {titulo: "Seu último ano no altar", linha: "Seu último ano no altar, até {d}",
-      texto: "{n}, este é o seu último ano servindo ao altar. Obrigado por cada Missa. Viva este tempo com alegria, pertinho de Jesus!",
-      convite: "Que tal começar a se preparar para ser cerimoniário? Fale com o seu coordenador."},
+      texto: "{n}, este é o seu último ano servindo ao altar. Obrigado por cada Missa. Viva este tempo com alegria, pertinho de Jesus!"},
     semestre: {titulo: "Seu último semestre no altar", linha: "Seu último semestre no altar, até {d}",
-      texto: "{n}, este é o seu último semestre servindo ao altar. Cada Missa é um presente, seu para nós e de Deus para você. Vamos aproveitar juntos!",
-      convite: "Para ser cerimoniário, são duas provas: a de Missa, com o Padre Rodrigo, e a de Missal. Comece a treinar!"},
+      texto: "{n}, este é o seu último semestre servindo ao altar. Cada Missa é um presente, seu para nós e de Deus para você. Vamos aproveitar juntos!"},
     mes: {titulo: "Seu último mês no altar", linha: "Seu último mês no altar, até {d}",
-      texto: "{n}, este é o seu último mês servindo ao altar. A sua dedicação deixou marcas bonitas na nossa comunidade. Conte sempre com o nosso carinho!",
-      convite: "Já marcou as suas provas de Missa e de Missal? Estamos torcendo por você!"},
+      texto: "{n}, este é o seu último mês servindo ao altar. A sua dedicação deixou marcas bonitas na nossa comunidade. Conte sempre com o nosso carinho!"},
     semana: {titulo: "Sua última semana no altar", linha: "Sua última semana no altar, até {d}",
-      texto: "{n}, chegou a sua última semana no altar. Obrigado por tudo! O serviço termina, mas o seu lugar na casa de São Benedito continua. Deus abençoe o seu caminho!",
-      convite: "O altar continua de portas abertas: com as duas provas aprovadas, você pode voltar como cerimoniário."},
+      texto: "{n}, chegou a sua última semana no altar. Obrigado por tudo! O serviço termina, mas o seu lugar na casa de São Benedito continua. Deus abençoe o seu caminho!"},
     preparo: {titulo: "Rumo a Cerimoniário", linha: "Em preparação para Cerimoniário",
       texto: "{n}, estamos preparando você para ser cerimoniário! São duas provas: a de Missa, com o Padre Rodrigo, e a de Missal. Continue firme, que o altar conta com você!"}
   };
@@ -3061,7 +3057,6 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(store.get("fimLido") === chave){ avisa(); return; } // já leu neste aparelho, mas o servidor não ficou sabendo (sem internet)
     var j = fsJanela(t.titulo, r.fim.data ? "até " + r.fim.data : ""), b = j.corpo, bt = el("button", "main", "Eu li"); bt.type = "button"; bt.id = "fsOk";
     b.appendChild(el("p", "", t.texto.replace("{n}", r.nome)));
-    if(t.convite && r.fim.grupo === "tarcisinhos") b.appendChild(el("p", "fsconv", t.convite));
     b.appendChild(el("small", "", "Santuário Arquidiocesano de São Benedito")); b.appendChild(bt);
     setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 500);
     bt.addEventListener("click", function(){ if(j.cedo()) return; store.set("fimLido", chave); avisa(); j.fecha(); });
