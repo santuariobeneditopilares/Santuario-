@@ -243,6 +243,17 @@ button.app .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:2
 .apst.ok{color:#1f5c3f}.apst.alerta{color:#a15c00}.apst.mau{color:#b3261e}
 .apnota{margin-top:6px;padding:6px 10px;border-radius:8px;background:#fff;border-left:3px solid #b3261e;font:13.5px/1.4 var(--label);color:#3d0a07}
 .apnota.novo{border-left-color:var(--gold);background:#fffaf0;color:var(--ink)}
+/* setor de Veste dos coroinhas e cerimoniários (22/12/2026) */
+#vsAInv{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3h6l1.5 3L20 8l-1.8 3.6L16 10.5V21H8V10.5l-2.2 1.1L4 8l3.5-2z'/%3E%3Cpath d='M12 12v6M10 14h4'/%3E%3C/svg%3E")}
+#vsAProva{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='4' width='14' height='17' rx='2'/%3E%3Cpath d='M9 4V2.8h6V4'/%3E%3Cpath d='m8.5 13 2.5 2.5 4.5-5'/%3E%3C/svg%3E")}
+#vsASem{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 5.5a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V9'/%3E%3Cpath d='M12 9 3.4 15.2a1 1 0 0 0 .6 1.8h16a1 1 0 0 0 .6-1.8z'/%3E%3C/svg%3E")}
+#vsATroca{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11a7.5 7.5 0 0 1 13.3-4.2L19.5 9'/%3E%3Cpath d='M19.5 4.5V9H15'/%3E%3Cpath d='M19.5 13a7.5 7.5 0 0 1-13.3 4.2L4.5 15'/%3E%3Cpath d='M4.5 19.5V15H9'/%3E%3C/svg%3E")}
+.vsbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.vsbt button{min-height:38px;padding:6px 12px;font-size:13.5px;width:auto}
+#vsNovo textarea{min-height:60px}
+.vsreg{padding:8px 0;border-bottom:1px solid var(--line);font:14px/1.35 var(--label)}
+.vsreg small{display:block;color:var(--muted);font-size:12.5px}
+
 /* painel do mês: gráficos, por Missa, servos e distintivos (22/12/2026) */
 .pnapps{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px}
 .pnapps button.app{min-height:96px;font-size:13px}
@@ -704,7 +715,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <div class="kmodo" id="kModo"></div>
       <h2 id="kNome" style="margin-top:4px"></h2>
       <div class="priv" style="margin-top:0" id="kGrupos"></div>
-      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button><button type="button" id="tAprov" role="tab" aria-selected="false" class="hide">Aprovações</button></div>
+      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button><button type="button" id="tVeste" role="tab" aria-selected="false" class="hide">Veste</button><button type="button" id="tAprov" role="tab" aria-selected="false" class="hide">Aprovações</button></div>
       <div class="msg" id="msgPainel" role="alert"></div>
       <div id="kBoxPres">
         <div class="kdata"><button class="sec" type="button" id="kAnt" aria-label="Dia anterior">‹</button><input type="date" id="kData" aria-label="Dia"><button class="sec" type="button" id="kProx" aria-label="Dia seguinte">›</button></div>
@@ -765,6 +776,26 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
         <div id="apLista"></div>
         <button class="sec" type="button" id="apAtualizar">Atualizar</button>
         <div class="priv">Para aprovar ou renovar, use a <a href="catequese.html" target="_blank" rel="noopener">página da Catequese</a> com a mesma senha.</div>
+      </div>
+      <div id="kBoxVeste" class="hide">
+        <div class="kmissa">Veste dos coroinhas e cerimoniários</div>
+        <div class="priv" style="margin-top:0" id="vsInfo">Montado com o que cada um informou no cadastro: nascimento, sacramentos e veste. O próprio servo pode corrigir em Atualizar cadastro.</div>
+        <div class="apps apapps">
+          <button class="app" type="button" id="vsAInv" aria-pressed="true">Investidura</button>
+          <button class="app" type="button" id="vsAProva" aria-pressed="false">Prova de Cerimoniário</button>
+          <button class="app" type="button" id="vsASem" aria-pressed="false">Sem veste</button>
+          <button class="app" type="button" id="vsATroca" aria-pressed="false">Trocar a veste</button>
+        </div>
+        <div class="msg" id="msgVeste" role="alert"></div>
+        <div id="vsLista"></div>
+        <div id="vsNovo" class="hide">
+          <div class="kmissa">Registrar que uma veste precisa ser trocada</div>
+          <label for="vsPessoa">Quem</label><select id="vsPessoa"></select>
+          <label for="vsMotivo">Motivo</label><textarea id="vsMotivo" maxlength="200" placeholder="Ex.: está curta, rasgou na gola, zíper quebrado"></textarea>
+          <button class="sec" type="button" id="vsRegistrar">Registrar troca</button>
+        </div>
+        <div id="vsRegBox" class="hide"><div class="kmissa">Últimos registros</div><div id="vsReg"></div></div>
+        <button class="sec" type="button" id="vsAtualizar">Atualizar</button>
       </div>
       <div id="kBoxCad" class="hide">
         <input type="text" id="kBusca" placeholder="Procurar pelo nome" autocomplete="off" style="margin-top:14px">
@@ -1821,6 +1852,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var r = coord.dados;
     $("kModo").textContent = r.modo; $("kNome").textContent = r.nome;
     var ehPar = r.modo === "Modo pároco"; $("tAprov").classList.toggle("hide", !ehPar); if(!ehPar){ aprov.dados = null; if($("tAprov").getAttribute("aria-selected") === "true") aba("pres"); }
+    var temVs = (r.gruposIds || []).some(function(k){ return VS_GRUPOS.indexOf(k) >= 0; }); $("tVeste").classList.toggle("hide", !temVs); if(!temVs && $("tVeste").getAttribute("aria-selected") === "true") aba("pres");
     $("kGrupos").textContent = (r.grupos.length === GRUPOS.length ? "Todos os grupos" : r.grupos.join(", ")) + " · " + diaBr(r.data);
     $("kData").value = r.data; $("kProx").disabled = r.data >= r.hoje;
     var box = $("kLista"); box.innerHTML = "";
@@ -1881,6 +1913,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function aba(qual){
     $("tPres").setAttribute("aria-selected", qual === "pres" ? "true" : "false"); $("tCad").setAttribute("aria-selected", qual === "cad" ? "true" : "false"); $("tEsc").setAttribute("aria-selected", qual === "esc" ? "true" : "false"); $("tPainel").setAttribute("aria-selected", qual === "painel" ? "true" : "false"); $("kBoxPainel").classList.toggle("hide", qual !== "painel"); $("tCart").setAttribute("aria-selected", qual === "cart" ? "true" : "false"); $("kBoxCart").classList.toggle("hide", qual !== "cart"); if(qual === "cart") carregaCart();
     $("tAprov").setAttribute("aria-selected", qual === "aprov" ? "true" : "false"); $("kBoxAprov").classList.toggle("hide", qual !== "aprov"); if(qual === "aprov") carregaAprov();
+    $("tVeste").setAttribute("aria-selected", qual === "veste" ? "true" : "false"); $("kBoxVeste").classList.toggle("hide", qual !== "veste"); if(qual === "veste") carregaVeste();
     $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
     if(qual === "esc") prepEscala();
     if(qual === "painel") prepPainel();
@@ -1961,6 +1994,158 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   [["apAPend","pend"],["apARec","rec"],["apAApr","apr"],["apAVen","ven"]].forEach(function(x){ $(x[0]).addEventListener("click", function(){ aprov.vista = x[1]; desenhaAprov(); }); });
   $("apAtualizar").addEventListener("click", function(){ carregaAprov(true); });
   $("tAprov").addEventListener("click", function(){ aba("aprov"); });
+  // ---- setor de Veste (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // Pároco e coordenação geral veem todos os coroinhas e cerimoniários; o coordenador de grupo vê o seu grupo.
+  // As listas saem do cadastro (coordEntrar, ver "cadastros"). Registrar e passar de grupo usam acao "veste" (VesteSetor.gs).
+  var VS_GRUPOS = ["cerimoniarios","tarcisinhos","teresinhas"];
+  var VS_MESES_PERTO = 6; // "muito perto" dos 15 anos = faz 15 nos próximos 6 meses
+  var VS_NAO = "Não tenho veste", VS_BRANCA = "Tenho a veste branca";
+  var vs = {vista: "inv", reg: null, ligado: null, podeMudar: false};
+  function vsNomeGrupo(id){ var g = GRUPOS.filter(function(x){ return x.id === id; })[0]; return g ? g.nome : ""; }
+  function vsDoSetor(x){ return VS_GRUPOS.map(vsNomeGrupo).indexOf(x.grupo) >= 0; }
+  function vsNasc(br){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ""); return m ? {d: +m[1], m: +m[2], a: +m[3]} : null; }
+  function vsIdade(n, hoje){ if(!n) return null; var a = +hoje.slice(0,4) - n.a; if(hoje.slice(5) < String(n.m).padStart(2,"0") + "-" + String(n.d).padStart(2,"0")) a--; return a; }
+  function vsComunhao(x){ return /primeira comunh|crism/i.test(x.sacramentos || ""); }
+  function vsDias(n){ return n + (n === 1 ? " dia" : " dias"); }
+  function vsListas(){
+    var hoje = apHoje(), L = {inv: [], prova: [], sem: [], troca: []};
+    var lim = new Date(Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1 + VS_MESES_PERTO, +hoje.slice(8,10)));
+    (coord.cadastros || []).filter(vsDoSetor).filter(function(x){ return !/cancelad/i.test(x.situacao || ""); }).forEach(function(x0){
+      var x = Object.assign({}, x0), n = vsNasc(x.nascimento); x.idade = vsIdade(n, hoje); x.comunhao = vsComunhao(x);
+      var veste = x.veste || "";
+      if(x.comunhao && (veste === VS_BRANCA || veste === VS_NAO)) L.inv.push(x);
+      if(x.grupo === vsNomeGrupo("tarcisinhos") && n){
+        var faz15 = new Date(Date.UTC(n.a + 15, n.m - 1, n.d));
+        if(x.idade >= 15 || faz15 <= lim){ x.faz15 = String(n.d).padStart(2,"0") + "/" + String(n.m).padStart(2,"0") + "/" + (n.a + 15); x.falta15 = Math.round((faz15 - Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1, +hoje.slice(8,10))) / 86400000); L.prova.push(x); }
+      }
+      if(veste === VS_NAO || !veste){ x.destino = !veste ? "" : (!x.comunhao && x.idade !== null && x.idade < 15) ? "branca" : "oficial"; L.sem.push(x); }
+      if(/está pequena|outra situação/.test(veste) || (veste && veste !== VS_NAO && x.obsVeste)) { x.motivo = /está pequena/.test(veste) ? "Está pequena" : /outra situação/.test(veste) ? "Outro motivo" : "Pediu ajuste"; L.troca.push(x); }
+    });
+    var porNome = function(a, b){ return a.nome.localeCompare(b.nome); };
+    L.inv.sort(porNome); L.troca.sort(porNome);
+    L.prova.sort(function(a, b){ return a.falta15 - b.falta15 || porNome(a, b); });
+    L.sem.sort(function(a, b){ return (a.destino ? 0 : 1) - (b.destino ? 0 : 1) || (a.destino || "").localeCompare(b.destino || "") || porNome(a, b); });
+    return L;
+  }
+  function vsLinha(x, st, st2, cls){
+    var li = document.createElement("div"); li.className = "apli";
+    var esq = document.createElement("div"); var nb = document.createElement("b"); nb.textContent = x.nome; esq.appendChild(nb);
+    var sm = document.createElement("small");
+    sm.textContent = x.grupo + (x.idade !== null ? " · " + x.idade + " anos" : " · sem data de nascimento") + " · " + (x.comunhao ? "já fez a 1ª Comunhão" : "ainda sem 1ª Comunhão") + " · " + (x.veste ? x.veste.replace(/^Tenho a /, "").replace(/^Não tenho veste$/, "sem veste") : "veste não informada");
+    esq.appendChild(sm);
+    var d = document.createElement("div"); d.className = "apst" + (cls ? " " + cls : ""); d.textContent = st;
+    if(st2){ var s2 = document.createElement("small"); s2.textContent = st2; d.appendChild(s2); }
+    li.appendChild(esq); li.appendChild(d); return {li: li, esq: esq};
+  }
+  function vsBotao(esq, txt, fn, cls){
+    var bt = esq.querySelector(".vsbt"); if(!bt){ bt = document.createElement("div"); bt.className = "vsbt"; esq.appendChild(bt); }
+    var b = document.createElement("button"); b.type = "button"; b.className = cls || "sec"; b.textContent = txt; b.addEventListener("click", function(){ fn(b); }); bt.appendChild(b);
+  }
+  function desenhaVeste(){
+    var L = vsListas(), ids = {inv: "vsAInv", prova: "vsAProva", sem: "vsASem", troca: "vsATroca"};
+    var rot = {inv: "Investidura", prova: "Prova de Cerimoniário", sem: "Sem veste", troca: "Trocar a veste"};
+    Object.keys(ids).forEach(function(k){
+      var b = $(ids[k]); b.textContent = rot[k]; b.setAttribute("aria-pressed", k === vs.vista ? "true" : "false");
+      var n = document.createElement("span"); n.className = "apn"; n.textContent = L[k].length; b.appendChild(n);
+    });
+    var box = $("vsLista"); box.innerHTML = "";
+    var tit = document.createElement("div"); tit.className = "kmissa";
+    tit.textContent = {inv: "Já fizeram a 1ª Comunhão e estão de veste branca ou sem veste", prova: "Coroinhas Tarcisinhos com 15 anos ou que fazem 15 nos próximos " + VS_MESES_PERTO + " meses", sem: "Não têm veste", troca: "Precisam trocar ou ajustar a veste"}[vs.vista];
+    box.appendChild(tit);
+    var lista = L[vs.vista];
+    $("vsNovo").classList.toggle("hide", vs.vista !== "troca");
+    if(!lista.length){
+      var v = document.createElement("div"); v.className = "kvazio";
+      v.textContent = {inv: "Ninguém esperando a investidura.", prova: "Nenhum Tarcisinho na idade da prova agora.", sem: "Todos têm veste.", troca: "Nenhuma veste para trocar."}[vs.vista];
+      box.appendChild(v);
+    }
+    lista.forEach(function(x){
+      var r;
+      if(vs.vista === "inv"){
+        r = vsLinha(x, "Investidura", x.veste === VS_NAO ? "e veste oficial" : "deixa a veste branca", "alerta");
+        vsBotao(r.esq, "Investidura feita", function(b){ vsMarcar(x, "investidura", "", b); });
+      } else if(vs.vista === "prova"){
+        r = vsLinha(x, x.idade >= 15 ? x.idade + " anos" : "Faz 15 em " + vsDias(x.falta15), "15 anos em " + x.faz15, x.idade >= 15 ? "mau" : "alerta");
+        if(vs.podeMudar) vsBotao(r.esq, "Aprovado na prova: passar para Cerimoniários", function(b){ vsMudar(x, b); }, "main");
+        else { var nt = document.createElement("small"); nt.textContent = "Se for aprovado na prova, o pároco ou a coordenação geral passa para os Cerimoniários aqui."; r.esq.appendChild(nt); }
+      } else if(vs.vista === "sem"){
+        if(!x.destino){ r = vsLinha(x, "Não informou", "pedir para atualizar o cadastro", ""); }
+        else {
+          r = vsLinha(x, x.destino === "branca" ? "Veste branca" : "Veste oficial", x.destino === "branca" ? "menor de 15, sem 1ª Comunhão" : (x.comunhao ? "com a investidura" : "15 anos ou mais"), x.destino === "branca" ? "ok" : "alerta");
+          vsBotao(r.esq, x.destino === "branca" ? "Recebeu a veste branca" : "Recebeu a veste oficial", function(b){ vsMarcar(x, x.destino === "branca" ? "branca" : (x.comunhao ? "investidura" : "oficial"), "", b); });
+        }
+      } else {
+        r = vsLinha(x, x.motivo, "", x.motivo === "Pediu ajuste" ? "alerta" : "mau");
+        if(x.obsVeste){ var mo = document.createElement("div"); mo.className = "apnota"; mo.textContent = "Motivo: " + x.obsVeste; r.esq.insertBefore(mo, r.esq.querySelector(".vsbt")); }
+        vsBotao(r.esq, "Veste trocada ou consertada", function(b){ vsMarcar(x, "trocada", "", b); });
+      }
+      box.appendChild(r.li);
+    });
+    if(vs.vista === "troca"){
+      var sel = $("vsPessoa"), atual = sel.value; sel.innerHTML = "";
+      var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Escolha"; sel.appendChild(o0);
+      (coord.cadastros || []).filter(vsDoSetor).filter(function(x){ return x.veste && x.veste !== VS_NAO && !/cancelad/i.test(x.situacao || ""); }).sort(function(a, b){ return a.nome.localeCompare(b.nome); }).forEach(function(x){
+        var o = document.createElement("option"); o.value = x.grupo + "|" + x.nome; o.textContent = x.nome + " · " + x.grupo; sel.appendChild(o);
+      });
+      sel.value = atual;
+    }
+    desenhaVsReg();
+  }
+  function desenhaVsReg(){
+    var rb = $("vsReg"); rb.innerHTML = ""; $("vsRegBox").classList.toggle("hide", !vs.reg || !vs.reg.length);
+    (vs.reg || []).slice(0, 30).forEach(function(g){
+      var d = document.createElement("div"); d.className = "vsreg"; d.textContent = g.nome + ": " + g.oque + (g.motivo ? " (" + g.motivo + ")" : "");
+      var sm = document.createElement("small"); sm.textContent = g.grupo + " · " + g.em.slice(8,10) + "/" + g.em.slice(5,7) + "/" + g.em.slice(0,4) + (g.por ? " · por " + g.por : ""); d.appendChild(sm); rb.appendChild(d);
+    });
+  }
+  var VS_LIGANDO = "O registro da veste ainda está sendo ligado. As listas já valem; os botões funcionam em breve.";
+  function vsResp(r, m){ if(!r.ok && /desconhecido/i.test(r.erro || "")){ vs.ligado = false; erro(m, VS_LIGANDO); return false; } if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return false; } return true; }
+  function vsOk(m, txt){ m.textContent = txt; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; }
+  function vsMarcar(x, tipo, motivo, b){
+    var m = $("msgVeste"); limpa(m); if(vs.ligado === false){ erro(m, VS_LIGANDO); return; }
+    b.disabled = true;
+    return post({acao: "veste", ver: "marcar", senha: coord.senha, grupo: x.grupo, nome: x.nome, tipo: tipo, motivo: motivo}).then(function(r){
+      b.disabled = false; if(!vsResp(r, m)) return false;
+      (coord.cadastros || []).forEach(function(c){ if(c.grupo === x.grupo && c.nome === x.nome){ c.veste = r.veste; c.obsVeste = r.obsVeste; } });
+      vs.reg = r.registros || vs.reg; desenhaVeste(); vsOk(m, "Registrado: " + x.nome + "."); return true;
+    }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function vsMudar(x, b){
+    var m = $("msgVeste"); limpa(m); if(vs.ligado === false){ erro(m, VS_LIGANDO); return; }
+    if(!window.confirm(x.nome + " foi aprovado na prova e passa para os Cerimoniários, com a mesma senha e as presenças. Confirmar?")) return;
+    b.disabled = true;
+    post({acao: "veste", ver: "mudarGrupo", senha: coord.senha, grupo: x.grupo, nome: x.nome}).then(function(r){
+      b.disabled = false; if(!vsResp(r, m)) return;
+      vs.reg = r.registros || vs.reg;
+      carregaCadastros().then(function(){ desenhaVeste(); vsOk(m, x.nome + " agora está nos Cerimoniários" + (r.presencas ? ", com " + r.presencas + (r.presencas === 1 ? " presença." : " presenças.") : ".")); });
+    }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function carregaVeste(forca){
+    var m = $("msgVeste"); limpa(m);
+    var precisa = forca || !coord.cadastros;
+    if(precisa) $("vsLista").innerHTML = '<div class="kvazio">Carregando…</div>';
+    var bt = $("vsAtualizar"); bt.disabled = true;
+    var p1 = precisa ? carregaCadastros() : Promise.resolve();
+    var p2 = post({acao: "veste", ver: "registros", senha: coord.senha}).then(function(r){
+      if(r.ok){ vs.ligado = true; vs.reg = r.registros || []; vs.podeMudar = !!r.podeMudar; }
+      else if(/desconhecido/i.test(r.erro || "")){ vs.ligado = false; vs.reg = null; }
+    }).catch(function(){});
+    Promise.all([p1, p2]).then(function(){
+      bt.disabled = false;
+      if(!vs.ligado) vs.podeMudar = coord.dados && (coord.dados.modo === "Modo pároco" || coord.dados.modo === "Modo coordenador geral");
+      if(coord.cadastros) desenhaVeste();
+    });
+  }
+  [["vsAInv","inv"],["vsAProva","prova"],["vsASem","sem"],["vsATroca","troca"]].forEach(function(x){ $(x[0]).addEventListener("click", function(){ vs.vista = x[1]; limpa($("msgVeste")); desenhaVeste(); }); });
+  $("vsAtualizar").addEventListener("click", function(){ carregaVeste(true); });
+  $("tVeste").addEventListener("click", function(){ aba("veste"); });
+  $("vsRegistrar").addEventListener("click", function(){
+    var m = $("msgVeste"); limpa(m); var v = $("vsPessoa").value, mot = $("vsMotivo").value.replace(/\s+/g, " ").trim();
+    if(!v){ erro(m, "Escolha quem precisa trocar a veste."); return; }
+    if(!mot){ erro(m, "Escreva o motivo."); return; }
+    var i = v.indexOf("|"), x = {grupo: v.slice(0, i), nome: v.slice(i + 1)};
+    var p = vsMarcar(x, "trocar", mot, this); if(p) p.then(function(ok){ if(ok){ $("vsMotivo").value = ""; $("vsPessoa").value = ""; } });
+  });
   // ---- carteirinha ----
   function lerImagem(file){ return new Promise(function(ok, falha){ var fr = new FileReader(); fr.onload = function(){ var im = new Image(); im.onload = function(){ ok(im); }; im.onerror = falha; im.src = fr.result; }; fr.onerror = falha; fr.readAsDataURL(file); }); }
   function fotoJpeg(im){
