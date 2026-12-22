@@ -2018,7 +2018,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var espera = esc.presentes.some(function(x){ if(!x.espera) return false; var s = document.querySelector('#escLista select[data-ref="' + x.ref + '"]'); return s && s.value === "Vela"; });
     if(t > 1) return "Turíbulo: só uma pessoa.";
     if(v === 1 && !espera) return "Vela é sempre em dupla. Dê a outra Vela a mais uma pessoa ou tire esta.";
-    if(t && !esc.regras.adoracao){ if(!c["Cruz"]) f.push("a Cruz"); if(v < 2) f.push("as duas Velas"); if(f.length) return "Para ter Turíbulo, é preciso Cruz e duas Velas. Falta dar " + f.join(" e ") + "."; }
+    if(t && !esc.regras.adoracao){ if(!c["Cruz"]) f.push("a Cruz"); if(v < 2) f.push("as duas Velas"); if(f.length) return "Para ter Turíbulo, é preciso Cruz e duas Velas. Falta escolher " + f.join(" e ") + "."; }
     if(esc.regras.naveta && c["Naveta"] && !t) return "A Naveta acompanha o Turíbulo. Dê o Turíbulo a alguém ou tire a Naveta.";
     return "";
   }
