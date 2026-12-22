@@ -8,7 +8,11 @@ else if(q.acao==="colocacao")r=P?P.coloc:{ok:false,erro:"-"};
 else if(q.acao==="painelServos")r=q.parte==="pessoa"?M.pessoa:q.parte?{ok:true,conjuntos:[],especiais:[],semDistintivos:[]}:x.pn;
 else if(q.acao==="historico"&&q.ver==="entrar")r=P?P.entrar:M.entrar;else if(q.acao==="coordEntrar")r=P?P.coord:M.coord;else r={ok:true};
 return new Promise(function(ok){setTimeout(function(){ok({json:function(){return Promise.resolve(JSON.parse(JSON.stringify(r)));}});},q.acao==="rankingServos"?500:60);});};
-window.addEventListener("load",function(){setTimeout(function(){document.getElementById("senha").value={p:"0000",g:"0001",t:"0002",k:"0003",d:"0004"}[s];document.getElementById("fPres").dispatchEvent(new Event("submit",{cancelable:true}));},300);});})();</script>
+window.addEventListener("load",function(){setTimeout(function(){document.getElementById("senha").value={p:"0000",g:"0001",t:"0002",k:"0003",d:"0004"}[s];document.getElementById("fPres").dispatchEvent(new Event("submit",{cancelable:true}));},300);
+var passos=s==="d"?["Minha colocação|Colocação"]:["Entrar no Modo coordenador|Entrar no Modo coordenador geral","Abrir a área da coordenação","Painel do mês","Ver o painel do mês","Colocação"],k=0,n=0;
+var vis=function(e){return e.offsetParent!==null&&!e.disabled;};
+var iv=setInterval(function(){if(++n>60||k>=passos.length){clearInterval(iv);document.title="Passos: "+k+" de "+passos.length;return;}var t=passos[k].split("|"),b=[].slice.call(document.querySelectorAll("button")).filter(function(e){return vis(e)&&t.indexOf(e.textContent.trim())>=0;})[0];
+if(b){k++;b.click();}else if(s==="p"&&k<2)k++;},350);});})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servos do Altar – Santuário de São Benedito</title>
