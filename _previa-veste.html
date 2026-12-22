@@ -48,7 +48,7 @@
       $("fCoord").dispatchEvent(new Event("submit", {cancelable: true}));
       setTimeout(function(){ $("tVeste").click();
         var v = (location.hash.match(/inv|prova|sem|troca/) || ["inv"])[0];
-        setTimeout(function(){ $({inv: "vsAInv", prova: "vsAProva", sem: "vsASem", troca: "vsATroca"}[v]).click(); }, 500);
+        setTimeout(function(){ $({inv: "vsAInv", prova: "vsAProva", sem: "vsASem", troca: "vsATroca"}[v]).click(); setTimeout(function(){ var y = $(location.hash.indexOf("baixo") >= 0 ? "vsLista" : "kBoxVeste").getBoundingClientRect().top + window.scrollY - (location.hash.indexOf("baixo") >= 0 ? 260 : 40); window.scrollTo(0, y); }, 300); }, 500);
       }, 400);
     }, 600);
   });
