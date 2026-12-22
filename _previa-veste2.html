@@ -2711,8 +2711,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function vsSituacao(g){
     if(!g.atendido) return null;
     var st = document.createElement("span"); st.className = "vsst";
-    if(g.confirmacao === VC_AGUARDA){ st.className += " ag"; st.textContent = "Atendido por " + g.atendido + " · aguardando a confirmação dele"; }
-    else if(/^Não confirmado/.test(g.confirmacao || "")){ st.className += " nao"; st.textContent = g.atendido + " disse que não foi ele" + (g.confirmadoEm ? " (" + vsDia(g.confirmadoEm) + ")" : ""); }
+    if(g.confirmacao === VC_AGUARDA){ st.className += " ag"; st.textContent = "Atendido por " + g.atendido + " · aguardando confirmação"; }
+    else if(/^Não confirmado/.test(g.confirmacao || "")){ st.className += " nao"; st.textContent = g.atendido + " informou que não atendeu" + (g.confirmadoEm ? " (" + vsDia(g.confirmadoEm) + ")" : ""); }
     else if(g.origem === "Servo"){ st.className += " ok"; st.textContent = "Atendido por " + g.atendido + " · confirmado em " + vsDia(g.confirmadoEm); }
     else { st.className += " ok"; st.textContent = "Atendido por " + g.atendido + " · valeu na hora (registro da coordenação)"; }
     return st;
@@ -2761,7 +2761,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function vsConfirmar(g, decisao, b){
     var m = $("msgVeste"); limpa(m);
-    if(decisao === "nao" && !window.confirm("Dizer que não foi você quem atendeu " + g.nome + "? O registro não vale e a veste no cadastro não muda.")) return;
+    if(decisao === "nao" && !window.confirm("Informar que você não atendeu " + g.nome + "? O registro não vale e a veste no cadastro não muda.")) return;
     b.disabled = true;
     post({acao: "veste", ver: "confirmar", senha: coord.senha, linha: g.linha, decisao: decisao}).then(function(r){
       b.disabled = false; if(!vsResp(r, m)) return;
