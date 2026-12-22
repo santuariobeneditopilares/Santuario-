@@ -662,12 +662,12 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       </div>
       <label>Sacramentos <span class="opt">(marque todos que valem)</span></label>
       <div id="sacr">
-        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Batismo"> Batismo</label>
-        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Na catequese"> Na catequese</label>
+        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Batismo"> Sou batizado(a)</label>
+        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Na catequese"> Estou na catequese</label>
         <label class="chk" style="margin:6px 0"><input type="checkbox" value="Já fiz primeira comunhão"> Já fiz primeira comunhão</label>
-        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Crismando"> Crismando</label>
-        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Crismado"> Crismado</label>
-        <label class="chk hide" style="margin:6px 0" id="sacrMatr"><input type="checkbox" value="Matrimônio (na igreja)"> Matrimônio (na igreja)</label>
+        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Crismando"> Estou fazendo Crisma</label>
+        <label class="chk" style="margin:6px 0"><input type="checkbox" value="Crismado"> Sou crismado(a)</label>
+        <label class="chk hide" style="margin:6px 0" id="sacrMatr"><input type="checkbox" value="Matrimônio (na igreja)"> Sou casado(a) (na igreja)</label>
       </div>
       <div id="boxVeste">
       <label for="cVeste">Veste</label>
@@ -1603,7 +1603,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- cadastro ----
   var gbox = $("grupos");
   // Na inscrição, para ajudar a identificar os grupos (pedido do Pe. Rodrigo em 22/12/2026). Só o texto da tela; o nome do grupo não muda.
-  var ROTULO_INSCRICAO = {tarcisinhos: "Coroinha Tarcisinhos (Meninos)", teresinhas: "Coroinha Teresinha (Meninas)"};
+  var ROTULO_INSCRICAO = {tarcisinhos: "Coroinha Tarcisinhos (Meninos)", teresinhas: "Coroinha Teresinhas (Meninas)"};
   function rotuloInscricao(g){ return ROTULO_INSCRICAO[g.id] || g.nome; }
   GRUPOS.forEach(function(g){ var b = document.createElement("button"); b.type = "button"; b.textContent = rotuloInscricao(g); b.setAttribute("aria-pressed","false"); b.dataset.id = g.id;
     b.addEventListener("click", function(){ estado.grupo = g.id; [].forEach.call(gbox.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); renderOutros(); ajustaGrupos(); });
@@ -1632,7 +1632,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function ajustaGrupos(){
     var sel = selGrupos(), cor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; }), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; });
     $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
-    $("sacrMatr").classList.toggle("hide", soCor || !sel.length); if(soCor) $("sacrMatr").querySelector("input").checked = false;
+    ajustaMatr();
     $("boxDesde").classList.toggle("hide", !desdeAberto() || !sel.some(function(k){ return k !== "mesc"; }));
     var cer = sel.indexOf("cerimoniarios") >= 0;
     $("boxOutraPast").classList.toggle("hide", !cer);
@@ -1728,6 +1728,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       m.textContent = "Pedido enviado para " + quem + ". Procure também conversar pessoalmente."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
     }).catch(function(){ bt.disabled = false; bt.textContent = "Enviar o pedido"; erro(m, "Sem conexão. Tente de novo."); });
   });
+  // "Sou casado(a) (na igreja)" só aparece para maiores de idade (pedido do Pe. Rodrigo em 22/12/2026) e não para quem é só coroinha.
+  function ajustaMatr(){
+    var sel = selGrupos(), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; }), i = idade();
+    var esconde = soCor || !sel.length || i === null || i < 18;
+    $("sacrMatr").classList.toggle("hide", esconde); if(esconde) $("sacrMatr").querySelector("input").checked = false;
+  }
   function idade(){ var v = $("cNasc").value; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null; var h = new Date(), a = h.getFullYear() - Number(v.slice(0,4)); var md = String(h.getMonth()+1).padStart(2,"0") + "-" + String(h.getDate()).padStart(2,"0"); if(md < v.slice(5)) a--; return a; }
   function ajustaResp(){ var i = idade(); var menor = i === null || i < 18;
     $("respTit").textContent = menor ? "Responsável" : "Contato de emergência";
@@ -1736,6 +1742,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("respLTel").textContent = menor ? "Celular do responsável" : "Celular do contato";
     $("aceiteTxt").textContent = (i !== null && i < 18) ? "Sou o responsável, ou tenho a autorização dele, e autorizo o Santuário a guardar estes dados para organizar as escalas e falar com a família." : "Autorizo o Santuário a guardar estes dados para organizar as escalas e falar comigo."; }
   $("cNasc").addEventListener("change", ajustaResp); $("cNasc").addEventListener("input", ajustaResp);
+  $("cNasc").addEventListener("change", ajustaMatr); $("cNasc").addEventListener("input", ajustaMatr);
   function mostra(v){ ["vPresenca","vCadastro","vCoord"].forEach(function(x){ $(x).classList.toggle("hide", x !== v); }); window.scrollTo(0,0); }
   function abreCad(){ mostra("vCadastro"); }
   function abrePres(){ mostra("vPresenca"); }
