@@ -593,7 +593,7 @@ function corLiturgica(iso) {
   Array.prototype.forEach.call(document.querySelectorAll("[data-volta]"), function(b){ b.addEventListener("click", function(){ vista("cardIni"); }); });
   function mostra(r){
     $("mTit").textContent = "Olá, " + r.nome;
-    $("mSub").textContent = r.modo === "paroco" ? "Modo pároco" : (r.turma + (r.modo === "coord" ? " · Coordenação" : ""));
+    $("mSub").textContent = r.adm ? "Modo administrativo" : r.modo === "paroco" ? "Modo pároco" : (r.turma + (r.modo === "coord" ? " · Coordenação" : ""));
     $("boxEnc").classList.toggle("hide", r.modo === "paroco");
     var e = r.encontro; $("encSt").className = "st" + (e ? " on" : "");
     $("encTit").textContent = e ? e.titulo : "Nenhum encontro ou formação agora";
