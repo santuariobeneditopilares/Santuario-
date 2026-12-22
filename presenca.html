@@ -283,6 +283,24 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .pnemp{font:500 13px/1.35 var(--label);color:var(--red);margin-top:2px}
 .pnaviso{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff7e6;border:1px solid var(--gold-soft);font:14px/1.4 var(--label)}
 #pnPessoa h2{margin-top:4px}
+.pnapps5{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pnIRes{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.6'/%3E%3Cpath d='M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6'/%3E%3C/svg%3E")}
+#pnIGraf{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16'/%3E%3Crect x='5' y='11' width='3.5' height='7' rx='1'/%3E%3Crect x='10.25' y='5' width='3.5' height='13' rx='1'/%3E%3Crect x='15.5' y='8' width='3.5' height='10' rx='1'/%3E%3C/svg%3E")}
+#pnIPres{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='m9 15 2 2 4-4'/%3E%3C/svg%3E")}
+#pnIAviso{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E")}
+#pnIEsp{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='5.5'/%3E%3Cpath d='m12 6.3.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.4l2-.3z'/%3E%3Cpath d='M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5'/%3E%3C/svg%3E")}
+.pnfim{margin-top:14px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font:14px/1.45 var(--label)}
+.pnfim>b{display:block;font-weight:600;color:var(--red);margin-bottom:2px}
+.pnfim .l{padding:3px 0}.pnfim .l small{display:block;color:var(--muted);font-size:12.5px}
+.pnfim .alerta{color:#9a5b00;font-weight:600}
+.pnruim{color:#b3261e;font-weight:600}
+.pnescolhe{margin-top:18px}
+.pnduo{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.pnicones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pnicones .dpin svg{width:52px;height:52px}
+.pnicones .dpin.sel{outline:2px solid var(--red);border-radius:12px}
+.pnlido{font:600 13px var(--label);color:var(--green);margin-top:4px}
+.pnnaolido{font:600 13px var(--label);color:#9a5b00;margin-top:4px}
 /* Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) */
 .cqv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,8,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cqFundo .35s ease-out both;overflow:hidden}
 .cqcard{position:relative;width:100%;max-width:380px;border-radius:26px;padding:26px 20px 20px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px rgba(236,210,138,.55);animation:cqEntra .6s cubic-bezier(.2,1.5,.4,1) both;overflow:hidden}
@@ -1992,6 +2010,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     espbatismo:["#1f5f8b","gota"],espadoracao:["#8a6214","sol"],espcomunhao:["#9a6e1f","calice"],recorde:["#a3285e","num","+"],
     sac_primeiro:["#2e7d4f","vela"],sac_credencia:["#5a6b2e","credencia"],sac_galhetas:["#3b6d8f","galhetas"],sac_calice:["#8a5a1c","calice"],sac_paramentos:["#7a1f2b","paramento"],sac_chaves:["#8a6214","chave"],
     sac_bat1:["#2a7fb8","gota"],sac_bat5:["#1f5f8b","gota"],sac_bat15:["#17496b","gota"],sac_cas1:["#b5476b","aliancas"],sac_cas5:["#93365a","aliancas"],sac_cas15:["#702646","aliancas"],sac_espbc:["#3d5a8a","aliancas"],sac_fiel:["#2a6f6a","star"]};
+  // distintivo especial (concedido pela coordenação): o servidor manda a cor e o desenho em d.pin
+  function pinEsp(d){ if(d && d.pin && /^esp_/.test(d.id)) PIN[d.id] = d.pin; }
   function pinSvg(id, mensal, num){
     var p = (PIN[id] || ["#555","star"]).slice(), c = p[0], ic = p[1], w = "#fff", g = ""; if(num) p[2] = String(num);
     var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
@@ -2014,6 +2034,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="44" fill="#d8ccb6"/><circle cx="50" cy="50" r="44" fill="#c9a227"/><circle cx="50" cy="50" r="38" fill="'+c+'"/><circle cx="50" cy="50" r="33" fill="none" stroke="#f3e7c2" stroke-width="1.5"/>'+g+extra+'</svg>';
   }
   function mostraDist(r){
+    (r.distintivos || []).forEach(pinEsp);
     $("distTit").textContent = "Distintivos de " + r.nome; $("distGanhos").textContent = r.ganhos; $("distTotal").textContent = r.total;
     $("distTotRot").textContent = r.rotuloTotal || "celebrações servidas";
     var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); if(temPts) $("distPontos").textContent = r.pontos;
@@ -2060,6 +2081,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cqNovos(r){
     if(!r || !r.ok || !r.distintivos) return [];
+    r.distintivos.forEach(pinEsp);
     var sac = r.distintivos.some(function(d){ return /^sac_/.test(d.id); });
     var vistos = (cqLocal()[r.nome] || []).concat(r.vistos || []), novos = [];
     r.distintivos.forEach(function(d){
@@ -2386,6 +2408,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- Servos ----
   function pnServos(){
     var r = pn.r, box = $("pnVServos"); box.innerHTML = "";
+    box.appendChild(pnEscolhe(""));
     var busca = el("input"); busca.type = "text"; busca.placeholder = "Procurar pelo nome"; busca.autocomplete = "off"; busca.style.marginTop = "14px"; box.appendChild(busca);
     var info = el("div", "priv"), lst = el("div"); box.appendChild(info); box.appendChild(lst);
     var pes = {};
@@ -2463,9 +2486,33 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       });
       if(sem.length) box.appendChild(el("div", "priv", "Ainda sem ganhador: " + pnLista(sem.map(function(d){ return d.nome; })) + "."));
     });
+    if(r.especiais && r.especiais.length){
+      pnTitulo(box, "Distintivos especiais", String(r.especiais.length));
+      r.especiais.forEach(function(e){
+        var l = el("div", "pndist"); PIN["esp_" + e.id] = ["#6e2a8a", e.icone]; l.insertAdjacentHTML("beforeend", pinSvg("esp_" + e.id, false, 0));
+        var tx = el("div"); tx.appendChild(el("b", "", e.titulo)); tx.appendChild(pnNome(e.nome, (pn.r.grupos.length > 1 ? e.grupo + " · " : "") + "concedido por " + e.por + " em " + e.quando));
+        if(e.motivo) tx.appendChild(el("small", "", e.motivo)); l.appendChild(tx); box.appendChild(l);
+      });
+    }
     if(r.semDistintivos && r.semDistintivos.length) box.appendChild(el("div", "priv", pnLista(r.semDistintivos) + (r.semDistintivos.length > 1 ? " ainda não têm" : " ainda não tem") + " distintivos."));
   }
-  // ---- detalhes de um servo ----
+  // ---- detalhes de um servo (escolher a pessoa, resumo, gráficos dela, presenças, aviso só para ela, distintivo especial) ----
+  function pnTodosNomes(){
+    var r = pn.r, pes = {};
+    if(!r) return [];
+    Object.keys(r.pessoas || {}).forEach(function(g){ r.pessoas[g].forEach(function(n){ var k = pnChave(n); pes[k] = pes[k] || {nome: n, g: {}}; pes[k].g[g] = 1; }); });
+    (r.presencas || []).forEach(function(x){ var k = pnChave(x.nome); pes[k] = pes[k] || {nome: x.nome, g: {}}; pes[k].g[x.g] = 1; });
+    return Object.keys(pes).map(function(k){ return pes[k]; }).sort(function(a, b){ return a.nome.localeCompare(b.nome); });
+  }
+  // lista para escolher a pessoa (no Servos e nos detalhes)
+  function pnEscolhe(atual){
+    var w = el("div", "pnescolhe"), lb = el("label", "", "Escolher a pessoa"), s = el("select"), id = "pnEsc" + Math.floor(Math.random() * 1e6);
+    lb.htmlFor = s.id = id; w.appendChild(lb);
+    var o0 = el("option", "", atual ? "Ver outra pessoa…" : "Escolha um servo…"); o0.value = ""; s.appendChild(o0);
+    pnTodosNomes().forEach(function(x){ var o = el("option", "", x.nome + " · " + Object.keys(x.g).map(pnNomeGrupo).join(", ")); o.value = x.nome; if(atual && pnChave(atual) === pnChave(x.nome)) o.disabled = true; s.appendChild(o); });
+    s.addEventListener("change", function(){ if(s.value) pnAbrePessoa(s.value); });
+    w.appendChild(s); return w;
+  }
   function pnAbrePessoa(nome){
     var box = $("pnPessoa"); box.innerHTML = ""; box.classList.remove("hide"); $("pnNovo").classList.add("hide"); $("pnFiltros").classList.add("hide");
     var volta = el("button", "link", "‹ Voltar ao painel"); volta.type = "button"; volta.addEventListener("click", pnFechaPessoa); box.appendChild(volta);
@@ -2474,33 +2521,69 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"painelServos", parte:"pessoa", senha: coord.senha, grupo: "todos", nome: nome}).then(function(r){
       carreg.remove();
       if(!r.ok){ erro(box.appendChild(el("div", "msg")), r.erro || "Não foi possível abrir os detalhes."); return; }
-      pnDesenhaPessoa(box, r);
+      pn.pessoa = r; pnDesenhaPessoa(box, r, "resumo");
     }).catch(function(){ carreg.remove(); erro(box.appendChild(el("div", "msg")), "Sem conexão. Tente de novo."); });
   }
   function pnFechaPessoa(){ $("pnPessoa").classList.add("hide"); $("pnPessoa").innerHTML = ""; $("pnFiltros").classList.remove("hide"); $("pnNovo").classList.remove("hide"); }
-  function pnDesenhaPessoa(box, r){
-    box.querySelector("h2").textContent = r.nome;
+  function pnFaltam(br, hoje){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ""); if(!m) return null; return Math.round((Date.UTC(+m[3], +m[2] - 1, +m[1]) - Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1, +hoje.slice(8,10))) / 86400000); }
+  function pnFaltamTxt(n){ return n === null ? "" : n < 0 ? "venceu há " + pnPlural(-n, "dia", "dias") : n === 0 ? "termina hoje" : "faltam " + pnPlural(n, "dia", "dias"); }
+  // quando termina de servir, por grupo
+  function pnFim(box, r){
+    var fs = r.fichas.filter(function(f){ return f.fim; }); if(!fs.length) return;
+    var w = el("div", "pnfim"); w.appendChild(el("b", "", "Até quando serve"));
+    fs.forEach(function(f){
+      var x = f.fim, l = el("div", "l"), t = fs.length > 1 ? f.grupo + ": " : "", fal = pnFaltam(x.data, r.hoje);
+      if(x.tipo === "aprovacao"){
+        if(x.estado === "aprovado") l.appendChild(document.createTextNode(t + "aprovado pelo catequista até " + x.data + " · " + pnFaltamTxt(fal)));
+        else { var e = el("span", "pnruim", t + x.motivo); l.appendChild(e); }
+        if(fal !== null && fal <= 30) l.className += " alerta";
+        if(x.limite) l.appendChild(el("small", "", "Como coroinha, " + x.limite.motivo + ": " + x.limite.data + " (" + pnFaltamTxt(pnFaltam(x.limite.data, r.hoje)) + ")."));
+      } else if(x.tipo === "idade") l.appendChild(document.createTextNode(t + "serve até " + x.data + " (" + x.motivo + ") · " + pnFaltamTxt(fal)));
+      else l.appendChild(document.createTextNode(t + x.motivo + "."));
+      w.appendChild(l);
+    });
+    box.appendChild(w);
+  }
+  var PN_ABAS = [["resumo","Resumo","pnIRes"],["graf","Gráficos","pnIGraf"],["pres","Presenças","pnIPres"],["aviso","Mandar aviso","pnIAviso"],["esp","Distintivo especial","pnIEsp"]];
+  function pnDesenhaPessoa(box, r, aba){
+    box.innerHTML = "";
+    var volta = el("button", "link", "‹ Voltar ao painel"); volta.type = "button"; volta.addEventListener("click", pnFechaPessoa); box.appendChild(volta);
+    box.appendChild(el("h2", "", r.nome));
     r.fichas.forEach(function(f){
-      var t = [f.grupo]; if(f.servoDesde) t.push("serve desde " + f.servoDesde); if(f.cadastradoEm) t.push("cadastro em " + pnIsoBr(f.cadastradoEm)); if(f.situacao && f.situacao !== "Ativo") t.push(f.situacao);
+      var t = [f.grupo]; if(r.idade !== null && r.idade !== undefined) t.push(r.idade + " anos"); if(f.servoDesde) t.push("serve desde " + f.servoDesde); if(f.cadastradoEm) t.push("cadastro em " + pnIsoBr(f.cadastradoEm)); if(f.situacao && f.situacao !== "Ativo") t.push(f.situacao);
       box.appendChild(el("div", "priv", t.join(" · ")));
+    });
+    var ap = el("div", "apps pnapps pnapps5");
+    PN_ABAS.forEach(function(a){ var b = el("button", "app", a[1]); b.type = "button"; b.id = a[2]; b.setAttribute("aria-pressed", a[0] === aba ? "true" : "false"); b.addEventListener("click", function(){ pnDesenhaPessoa(box, r, a[0]); }); ap.appendChild(b); });
+    box.appendChild(ap);
+    var c = el("div"); box.appendChild(c);
+    if(aba === "graf") pnPGraf(c, r); else if(aba === "pres") pnPPres(c, r); else if(aba === "aviso") pnPAviso(c, r); else if(aba === "esp") pnPEsp(c, r); else pnPResumo(c, r);
+    box.appendChild(pnEscolhe(r.nome));
+    var v2 = el("button", "sec", "Voltar ao painel"); v2.type = "button"; v2.addEventListener("click", function(){ pnFechaPessoa(); window.scrollTo(0, $("kPainel").offsetTop || 0); }); box.appendChild(v2);
+  }
+  function pnPResumo(box, r){
+    r.fichas.forEach(function(f){
       if(f.outraPastoral) box.appendChild(el("div", "priv", "Outra pastoral: " + f.outraPastoral));
       if(f.turma) box.appendChild(el("div", "priv", "Turma: " + f.turma));
     });
+    pnFim(box, r);
     pnKpis(box, [[r.noMes, "presenças neste mês"], [r.total, "presenças no total"], [r.sequencia, r.sequencia === 1 ? "dia seguido (maior sequência)" : "dias seguidos (maior sequência)"], [r.primeira ? pnIsoBr(r.primeira).slice(0, 5) + "/" + r.primeira.slice(2, 4) : "–", "primeira presença"]]);
     r.ausencias.forEach(function(a){ box.appendChild(el("div", "pnaviso", (a.agora ? "Ausente agora" : "Vai se ausentar") + " (" + a.motivo.toLowerCase() + "): de " + a.de + " até " + a.ate + ".")); });
     pnTitulo(box, "Últimos 12 meses", "presenças");
     pnColunas(box, r.porMes.map(function(m){ return {rot: MES_PT[Number(m.mes.slice(5,7)) - 1].slice(0, 1).toUpperCase(), valor: m.total, titulo: MES_PT[Number(m.mes.slice(5,7)) - 1] + "/" + m.mes.slice(0,4) + ": " + pnPlural(m.total, "presença", "presenças")}; }), 1);
-    if(r.distintivos.length){
-      pnTitulo(box, "Distintivos ganhos", String(r.distintivos.length));
+    var todos = (r.especiais || []).map(function(e){ return {id: "esp_" + e.id, nome: e.titulo, explic: e.motivo || "Distintivo especial.", ganho: true, quando: e.quando, periodos: [], mensal: false, especial: true, pin: ["#6e2a8a", e.icone], conjunto: "Distintivo especial · " + e.papel}; }).concat(r.distintivos);
+    todos.forEach(pinEsp);
+    if(todos.length){
+      pnTitulo(box, "Distintivos ganhos", String(todos.length));
       var ex = el("div", "dexp hide"), gr = el("div", "dgrid");
-      r.distintivos.forEach(function(d){
+      todos.forEach(function(d){
         var b = el("button", "dpin"); b.type = "button"; b.innerHTML = pinSvg(d.id, d.mensal, d.id === "recorde" ? (d.recorde || d.valor) : 0); b.appendChild(el("b", "", d.nome));
         var emp = d.empate && d.empate.length || d.empates && d.empates.length;
-        b.appendChild(el("small", "", emp ? "empatado" : (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando)));
+        b.appendChild(el("small", "", d.especial ? "especial · " + d.quando : emp ? "empatado" : (d.periodos.length ? (d.periodos.length > 1 ? d.periodos.length + " vezes" : d.periodos[0]) : d.quando)));
         b.addEventListener("click", function(){
           [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
-          ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome + (r.distintivos.some(function(o){ return o.conjunto !== d.conjunto; }) ? " · " + d.conjunto : ""))); ex.appendChild(el("div", "", d.explic));
-          var q = d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : d.quando ? "Conquistado em " + d.quando + "." : "";
+          ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome + (d.especial ? " · distintivo especial" : todos.some(function(o){ return !o.especial && o.conjunto !== d.conjunto; }) ? " · " + d.conjunto : ""))); ex.appendChild(el("div", "", d.explic));
+          var q = d.periodos.length ? "Conquistado em: " + d.periodos.join(", ") + "." : d.quando ? (d.especial ? "Concedido em " : "Conquistado em ") + d.quando + "." : "";
           if(d.id === "recorde") q = "Recorde de " + pnPlural(d.recorde || d.valor, "dia seguido", "dias seguidos") + ".";
           if(d.capela) q = "Serviu " + pnPlural(d.recorde, "vez", "vezes") + " nesta capela.";
           if(q) ex.appendChild(el("div", "priv", q));
@@ -2511,19 +2594,146 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       });
       box.appendChild(ex); box.appendChild(gr);
     }
-    [["Funções", r.funcoes, "vez", "vezes"], ["Igrejas", r.igrejas, "vez", "vezes"], ["Horários em que mais serve", r.horarios, "vez", "vezes"]].forEach(function(s){
+    [["Funções", r.funcoes], ["Igrejas", r.igrejas], ["Horários em que mais serve", r.horarios]].forEach(function(s){
       if(!s[1].length) return; pnTitulo(box, s[0]);
-      pnBarras(box, s[1].map(function(x){ return {rot: x.nome, valor: x.total, txt: pnPlural(x.total, s[2], s[3])}; }));
+      pnBarras(box, s[1].map(function(x){ return {rot: x.nome, valor: x.total, txt: pnPlural(x.total, "vez", "vezes")}; }));
     });
     if(r.escalas.length){
       pnTitulo(box, "Próximas escalas");
-      r.escalas.forEach(function(e){ var l = el("div", "rk"); var a = el("span", "", DIA_PT[pnDow(e.iso)] + ", " + e.iso.slice(8,10) + "/" + e.iso.slice(5,7) + " · " + e.hora + (e.local !== "Santuário" ? " · " + e.local : "")); l.appendChild(a); l.appendChild(el("b", "", e.funcao || e.grupo)); box.appendChild(l); });
+      r.escalas.forEach(function(e){ var l = el("div", "rk"); l.appendChild(el("span", "", DIA_PT[pnDow(e.iso)] + ", " + e.iso.slice(8,10) + "/" + e.iso.slice(5,7) + " · " + e.hora + (e.local !== "Santuário" ? " · " + e.local : ""))); l.appendChild(el("b", "", e.funcao || e.grupo)); box.appendChild(l); });
     }
-    if(r.ultimas.length){
-      pnTitulo(box, "Últimas presenças");
-      r.ultimas.forEach(function(x){ var l = el("div", "rk"), a = el("span", "", DIA_PT[pnDow(x.iso)] + ", " + pnIsoBr(x.iso).slice(0, 5) + " · " + x.hora); a.appendChild(el("small", "pnsub", x.cel + (x.local !== "Santuário" ? " · " + x.local : "") + (r.fichas.length > 1 ? " · " + x.grupo : ""))); l.appendChild(a); l.appendChild(el("b", "", x.funcao || "")); box.appendChild(l); });
+  }
+  // ---- gráficos dela: o que mostrar e de que período ----
+  var PN_GVER = [["mes","Por mês"],["semana","Por dia da semana"],["horario","Por horário"],["funcao","Por função"],["igreja","Por igreja"],["tipo","Por tipo de celebração"],["grupo","Por grupo"]];
+  var PN_GPER = [["1","Este mês"],["3","Últimos 3 meses"],["6","Últimos 6 meses"],["12","Últimos 12 meses"],["0","Desde o início"]];
+  pn.gver = "mes"; pn.gper = "6";
+  function pnPeriodo(r, per){
+    if(per === "0") return r.todas.slice();
+    var h = r.hoje, a = Number(h.slice(0,4)), m = Number(h.slice(5,7)) - Number(per) + 1; while(m < 1){ m += 12; a--; }
+    var ini = a + "-" + ("0" + m).slice(-2); return r.todas.filter(function(x){ return x.iso.slice(0,7) >= ini; });
+  }
+  function pnSel(lista, atual, rot, fn){
+    var w = el("div"), lb = el("label", "", rot), s = el("select"); s.id = "pnS" + Math.floor(Math.random() * 1e6); lb.htmlFor = s.id;
+    lista.forEach(function(x){ var o = el("option", "", x[1]); o.value = x[0]; if(x[0] === atual) o.selected = true; s.appendChild(o); });
+    s.addEventListener("change", function(){ fn(s.value); }); w.appendChild(lb); w.appendChild(s); return w;
+  }
+  function pnTipoCel(x){ var c = pnChave(x.cel); if(/batismo/.test(c)) return "Batismo"; if(/casamento/.test(c)) return "Casamento"; if(/adoracao/.test(c)) return "Adoração"; if(/via[\s-]*sacra/.test(c)) return "Via Sacra"; var d = pnDow(x.iso); return d === 0 || (d === 6 && pnMin(x.hora) >= 900) ? "Missa de domingo (e sábado à tarde)" : "Missa durante a semana"; }
+  function pnPGraf(box, r){
+    if(!r.todas){ box.appendChild(el("div", "priv", "Os gráficos da pessoa aparecem assim que o servidor novo for ligado.")); return; }
+    var f = el("div", "pnduo"); box.appendChild(f);
+    var ver = PN_GVER.filter(function(x){ return x[0] !== "grupo" || r.fichas.length > 1; });
+    f.appendChild(pnSel(ver, pn.gver, "Mostrar", function(v){ pn.gver = v; pnDesenhaPessoa($("pnPessoa"), r, "graf"); }));
+    f.appendChild(pnSel(PN_GPER, pn.gper, "Período", function(v){ pn.gper = v; pnDesenhaPessoa($("pnPessoa"), r, "graf"); }));
+    var L = pnPeriodo(r, pn.gper), nomeV = PN_GVER.filter(function(x){ return x[0] === pn.gver; })[0][1], nomeP = PN_GPER.filter(function(x){ return x[0] === pn.gper; })[0][1].toLowerCase();
+    pnTitulo(box, nomeV, pnPlural(L.length, "presença", "presenças") + " · " + nomeP);
+    if(!L.length){ box.appendChild(el("div", "kvazio", "Nenhuma presença neste período.")); return; }
+    if(pn.gver === "mes"){
+      var meses = {}; L.forEach(function(x){ var k = x.iso.slice(0,7); meses[k] = (meses[k] || 0) + 1; });
+      var ks = Object.keys(meses).sort(), ini = ks[0], fim = r.hoje.slice(0,7), lista = [];
+      if(pn.gper !== "0"){ var a = Number(fim.slice(0,4)), m = Number(fim.slice(5,7)) - Number(pn.gper) + 1; while(m < 1){ m += 12; a--; } ini = a + "-" + ("0" + m).slice(-2); }
+      for(var k = ini; k <= fim; ){ lista.push(k); var y = Number(k.slice(0,4)), mm = Number(k.slice(5,7)) + 1; if(mm > 12){ mm = 1; y++; } k = y + "-" + ("0" + mm).slice(-2); }
+      pnColunas(box, lista.map(function(k){ return {rot: lista.length > 8 ? MES_PT[Number(k.slice(5,7)) - 1].slice(0,1).toUpperCase() : MES_PT[Number(k.slice(5,7)) - 1], valor: meses[k] || 0, forte: k === fim, titulo: MES_PT[Number(k.slice(5,7)) - 1] + "/" + k.slice(0,4) + ": " + pnPlural(meses[k] || 0, "presença", "presenças")}; }), lista.length > 14 ? 2 : 1);
+      return;
     }
-    var v2 = el("button", "sec", "Voltar ao painel"); v2.type = "button"; v2.addEventListener("click", function(){ pnFechaPessoa(); window.scrollTo(0, $("kPainel").offsetTop || 0); }); box.appendChild(v2);
+    if(pn.gver === "semana"){
+      var ds = [0,0,0,0,0,0,0]; L.forEach(function(x){ ds[pnDow(x.iso)]++; });
+      pnColunas(box, [1,2,3,4,5,6,0].map(function(d){ return {rot: DIA_PT[d], valor: ds[d], forte: d === 0, titulo: DIA_PT[d] + ": " + pnPlural(ds[d], "presença", "presenças")}; }), 1);
+      return;
+    }
+    var chave = {horario: function(x){ return DIA_PT[pnDow(x.iso)] + " " + x.hora + (x.local !== "Santuário" ? " · " + x.local : ""); }, funcao: function(x){ return x.funcao || "Sem função marcada"; }, igreja: function(x){ return x.local; }, tipo: pnTipoCel, grupo: function(x){ return x.g; }}[pn.gver];
+    var c = {}; L.forEach(function(x){ var k = chave(x); c[k] = (c[k] || 0) + 1; });
+    pnBarras(box, Object.keys(c).map(function(k){ return {rot: k, valor: c[k], txt: pnPlural(c[k], "vez", "vezes") + " · " + Math.round(c[k] / L.length * 100) + "%"}; }).sort(function(a, b){ return b.valor - a.valor; }).slice(0, 12));
+  }
+  // ---- todas as presenças dela, mês a mês ----
+  function pnPPres(box, r){
+    if(!r.todas){ box.appendChild(el("div", "priv", "A lista completa aparece assim que o servidor novo for ligado.")); return; }
+    box.appendChild(pnSel(PN_GPER, pn.gper, "Período", function(v){ pn.gper = v; pnDesenhaPessoa($("pnPessoa"), r, "pres"); }));
+    var L = pnPeriodo(r, pn.gper);
+    box.appendChild(el("div", "priv", pnPlural(L.length, "presença", "presenças") + " neste período."));
+    var mesAt = "";
+    L.forEach(function(x){
+      var mm = x.iso.slice(0,7);
+      if(mm !== mesAt){ mesAt = mm; var n = L.filter(function(y){ return y.iso.slice(0,7) === mm; }).length; box.appendChild(el("div", "kgrupo", MES_PT[Number(mm.slice(5,7)) - 1] + "/" + mm.slice(0,4) + " · " + n)); }
+      var l = el("div", "rk"), a = el("span", "", DIA_PT[pnDow(x.iso)] + ", " + pnIsoBr(x.iso).slice(0, 5) + " · " + x.hora);
+      a.appendChild(el("small", "pnsub", x.cel + (x.local !== "Santuário" ? " · " + x.local : "") + (r.fichas.length > 1 ? " · " + x.g : ""))); l.appendChild(a); l.appendChild(el("b", "", x.funcao || "")); box.appendChild(l);
+    });
+    if(!L.length) box.appendChild(el("div", "kvazio", "Nenhuma presença neste período."));
+  }
+  // ---- aviso só para esta pessoa ----
+  function pnPAviso(box, r){
+    var pn1 = r.nome.split(" ")[0];
+    if(!r.podeAviso){ box.appendChild(el("div", "priv", r.avisos ? "Só dá para mandar aviso para quem tem cadastro com senha." : "O aviso só para uma pessoa aparece assim que o servidor novo for ligado.")); return; }
+    box.appendChild(el("div", "priv", "O aviso aparece só para " + pn1 + ", na página dos Servos do Altar, quando entrar com a senha. Fica lá até tocar em \"Eu li\"."));
+    var lb = el("label", "", "Aviso para " + pn1), t = el("textarea"); t.id = "pnAvTxt"; t.rows = 4; t.maxLength = 600; lb.htmlFor = "pnAvTxt"; box.appendChild(lb); box.appendChild(t);
+    var m = el("div", "msg"), b = el("button", "main", "Mandar aviso para " + pn1); b.type = "button"; box.appendChild(m); box.appendChild(b);
+    b.addEventListener("click", function(){
+      limpa(m); if(t.value.trim().length < 3){ erro(m, "Escreva o aviso."); return; }
+      b.disabled = true; b.textContent = "Mandando…";
+      post({acao:"painelServos", parte:"aviso", senha: coord.senha, nome: r.nome, de: r.fichas[0] ? r.fichas[0].id : "", texto: t.value}).then(function(q){
+        b.disabled = false; b.textContent = "Mandar aviso para " + pn1;
+        if(!q.ok){ erro(m, /Pedido desconhecido|ver o painel/i.test(q.erro || "") ? "O aviso só para uma pessoa ainda está sendo ligado. Tente de novo mais tarde." : (q.erro || "Não foi possível mandar o aviso.")); return; }
+        r.avisos = q.avisos; t.value = ""; pnDesenhaPessoa($("pnPessoa"), r, "aviso");
+        var m2 = $("pnPessoa").querySelector(".msg"); if(m2){ m2.textContent = "Aviso mandado para " + pn1 + "."; m2.style.display = "block"; m2.style.background = "var(--ok)"; }
+      }).catch(function(){ b.disabled = false; b.textContent = "Mandar aviso para " + pn1; erro(m, "Sem conexão. Tente de novo."); });
+    });
+    if((r.avisos || []).length){
+      pnTitulo(box, "Avisos já mandados para " + pn1);
+      r.avisos.forEach(function(a){
+        var d = el("div", "emissa"), tt = el("div", "t", a.de + " · " + pnIsoBr(a.quando.slice(0, 10)).slice(0, 5) + " às " + a.quando.slice(11, 16)); d.appendChild(tt);
+        d.appendChild(el("div", "", a.texto)); d.appendChild(el("div", a.lido ? "pnlido" : "pnnaolido", a.lido ? "✓ " + pn1 + " já leu" : "Ainda não leu")); box.appendChild(d);
+      });
+    }
+  }
+  // ---- distintivo especial ----
+  var PN_ICONES = {star: "Estrela", coroa: "Coroa", cruz: "Cruz", calice: "Cálice", lirio: "Lírio", vela: "Vela", sol: "Ostensório", gota: "Água"};
+  function pnPEsp(box, r){
+    var pn1 = r.nome.split(" ")[0];
+    if(!r.icones){ box.appendChild(el("div", "priv", "O distintivo especial aparece assim que o servidor novo for ligado.")); return; }
+    if(!r.podeAviso){ box.appendChild(el("div", "priv", "Só dá para conceder distintivo para quem tem cadastro com senha.")); return; }
+    box.appendChild(el("div", "priv", "Um distintivo só para " + pn1 + ", com o nome e o motivo que você escolher. Na próxima vez que entrar, " + pn1 + " vê o Parabéns e o distintivo fica entre os dela."));
+    var l1 = el("label", "", "Nome do distintivo"), ti = el("input"); ti.type = "text"; ti.id = "pnEspTit"; ti.maxLength = 40; ti.placeholder = "Ex.: Servo do Natal"; l1.htmlFor = ti.id;
+    var l2 = el("label", "", "Motivo (aparece para " + pn1 + ")"), mo = el("textarea"); mo.id = "pnEspMot"; mo.rows = 3; mo.maxLength = 200; mo.placeholder = "Ex.: Ajudou a preparar a Missa de Natal com muito cuidado."; l2.htmlFor = mo.id;
+    box.appendChild(l1); box.appendChild(ti); box.appendChild(l2); box.appendChild(mo);
+    box.appendChild(el("label", "", "Desenho do distintivo"));
+    var ic = pn.espIcone || "star", gr = el("div", "pnicones");
+    r.icones.forEach(function(k){
+      var b = el("button", "dpin" + (k === ic ? " sel" : "")); b.type = "button"; b.setAttribute("aria-pressed", k === ic ? "true" : "false");
+      PIN["esp_previa_" + k] = ["#6e2a8a", k]; b.innerHTML = pinSvg("esp_previa_" + k, false, 0); b.appendChild(el("small", "", PN_ICONES[k] || k));
+      b.addEventListener("click", function(){ pn.espIcone = k; [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); }); b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); });
+      gr.appendChild(b);
+    });
+    box.appendChild(gr);
+    var m = el("div", "msg"), bt = el("button", "main", "Conceder o distintivo a " + pn1); bt.type = "button"; box.appendChild(m); box.appendChild(bt);
+    bt.addEventListener("click", function(){
+      limpa(m); if(ti.value.trim().length < 3){ erro(m, "Dê um nome ao distintivo."); return; }
+      bt.disabled = true; bt.textContent = "Concedendo…";
+      post({acao:"painelServos", parte:"especial", senha: coord.senha, nome: r.nome, de: r.fichas[0] ? r.fichas[0].id : "", titulo: ti.value, motivo: mo.value, icone: pn.espIcone || "star"}).then(function(q){
+        bt.disabled = false; bt.textContent = "Conceder o distintivo a " + pn1;
+        if(!q.ok){ erro(m, q.erro || "Não foi possível conceder o distintivo."); return; }
+        r.especiais = q.especiais; pnDesenhaPessoa($("pnPessoa"), r, "esp");
+        var m2 = $("pnPessoa").querySelector(".msg"); if(m2){ m2.textContent = "Distintivo concedido. " + pn1 + " vê o Parabéns na próxima vez que entrar."; m2.style.display = "block"; m2.style.background = "var(--ok)"; }
+      }).catch(function(){ bt.disabled = false; bt.textContent = "Conceder o distintivo a " + pn1; erro(m, "Sem conexão. Tente de novo."); });
+    });
+    if((r.especiais || []).length){
+      pnTitulo(box, "Distintivos especiais de " + pn1);
+      r.especiais.forEach(function(e){
+        var l = el("div", "pndist"); PIN["esp_" + e.id] = ["#6e2a8a", e.icone]; l.insertAdjacentHTML("beforeend", pinSvg("esp_" + e.id, false, 0));
+        var tx = el("div"); tx.appendChild(el("b", "", e.titulo)); if(e.motivo) tx.appendChild(el("div", "", e.motivo)); tx.appendChild(el("small", "", "Concedido por " + e.por + " em " + e.quando));
+        if(e.meu){
+          var tb = el("button", "link", "Tirar este distintivo"); tb.type = "button";
+          tb.addEventListener("click", function(){
+            if(!window.confirm("Tirar o distintivo \"" + e.titulo + "\" de " + pn1 + "?")) return;
+            tb.disabled = true;
+            post({acao:"painelServos", parte:"tirarEspecial", senha: coord.senha, id: e.id}).then(function(q){
+              if(!q.ok){ tb.disabled = false; erro(m, q.erro || "Não foi possível tirar."); return; }
+              r.especiais = q.especiais; pnDesenhaPessoa($("pnPessoa"), r, "esp");
+            }).catch(function(){ tb.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+          });
+          tx.appendChild(tb);
+        }
+        l.appendChild(tx); box.appendChild(l);
+      });
+    }
   }
   // ---- escala do mês (coordenação) ----
   var escM = null;
