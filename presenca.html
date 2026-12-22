@@ -384,6 +384,27 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <button class="main" id="btPres" type="submit">Entrar</button>
       <div class="msg" id="msgPres" role="alert"></div>
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irCad">Primeira vez? Faça o seu cadastro</button></div>
+      <div style="text-align:center;margin-top:2px"><button class="link" type="button" id="irEsq">Esqueci minha senha</button></div>
+    </form>
+    <!-- Esqueci minha senha (pedido do Pe. Rodrigo em 22/12/2026): celular, nome e nascimento conferem com o cadastro e a pessoa cria a senha nova no mesmo cadastro -->
+    <form class="card hide" id="fEsq" autocomplete="off" novalidate>
+      <h2>Esqueci minha senha</h2>
+      <p class="priv" style="margin-top:0">Escreva os dados como estão no seu cadastro. Se conferirem, você cria uma senha nova agora mesmo. Suas presenças, distintivos e carteirinha continuam os mesmos.</p>
+      <label for="eNome">Nome completo</label>
+      <input type="text" id="eNome" autocomplete="name" maxlength="80">
+      <label for="eNasc">Data de nascimento</label>
+      <input type="date" id="eNasc" max="2026-12-31">
+      <label for="eTel">Celular do cadastro</label>
+      <input type="tel" id="eTel" inputmode="numeric" placeholder="(21) 98765-4321" maxlength="16">
+      <label for="eSenha">Crie uma senha nova <span class="opt">(pelo menos 4 números ou letras)</span></label>
+      <input type="password" id="eSenha" class="senha" inputmode="numeric" autocomplete="new-password" maxlength="20">
+      <label for="eSenha2">Repita a senha nova</label>
+      <input type="password" id="eSenha2" class="senha" inputmode="numeric" autocomplete="new-password" maxlength="20">
+      <input class="hp" type="text" id="site3" tabindex="-1" aria-hidden="true">
+      <button class="main" id="btEsq" type="submit">Criar senha nova</button>
+      <div class="msg" id="msgEsq" role="alert"></div>
+      <p class="priv">Para menores de 18 anos, vale também o celular do responsável que está no cadastro. Se os dados não conferirem, fale com a coordenação do seu grupo.</p>
+      <div style="text-align:center"><button class="link" type="button" id="esqVoltar">Voltar para Entrar</button></div>
     </form>
 
     <div class="card natal hide" id="cardNatal">
@@ -694,7 +715,8 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <input class="hp" type="text" id="site2" tabindex="-1" aria-hidden="true">
       <button class="main" id="btCad" type="submit">Fazer cadastro</button>
       <div class="msg" id="msgCad" role="alert"></div>
-      <p class="priv">Os dados ficam só com a coordenação do Santuário e não aparecem nesta página. A senha é guardada de forma protegida: nem a coordenação consegue vê-la. Se esquecer, fale com a coordenação para refazer o cadastro.</p>
+      <div class="hide" id="cadEsqBox" style="text-align:center;margin-top:8px"><button class="sec" type="button" id="cadEsq">Esqueci minha senha</button></div>
+      <p class="priv">Os dados ficam só com a coordenação do Santuário e não aparecem nesta página. A senha é guardada de forma protegida: nem a coordenação consegue vê-la. Se esquecer, toque em “Esqueci minha senha” na tela de entrar.</p>
       <div style="text-align:center"><button class="link" type="button" id="voltar">Já tenho cadastro</button></div>
     </form>
     <div class="card okcard hide" id="okCad">
@@ -724,7 +746,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <div class="priv" style="margin-top:0" id="kGrupos"></div>
       <div class="priv hide" id="kCarrega" role="status" style="margin-top:8px"></div>
       <button class="sec hide" type="button" id="kTentar">Tentar de novo</button>
-      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button><button type="button" id="tVeste" role="tab" aria-selected="false" class="hide">Veste</button><button type="button" id="tAprov" role="tab" aria-selected="false" class="hide">Aprovações</button></div>
+      <div class="ktabs" role="tablist"><button type="button" id="tPres" role="tab" aria-selected="true">Presenças</button><button type="button" id="tCad" role="tab" aria-selected="false">Cadastros</button><button type="button" id="tEsc" role="tab" aria-selected="false">Escala do mês</button><button type="button" id="tPainel" role="tab" aria-selected="false">Painel do mês</button><button type="button" id="tCart" role="tab" aria-selected="false">Carteirinhas</button><button type="button" id="tVeste" role="tab" aria-selected="false" class="hide">Veste</button><button type="button" id="tAprov" role="tab" aria-selected="false" class="hide">Aprovações</button><button type="button" id="tSenhas" role="tab" aria-selected="false">Senhas</button></div>
       <div class="msg" id="msgPainel" role="alert"></div>
       <div id="kBoxPres">
         <div class="kdata"><button class="sec" type="button" id="kAnt" aria-label="Dia anterior">‹</button><input type="date" id="kData" aria-label="Dia"><button class="sec" type="button" id="kProx" aria-label="Dia seguinte">›</button></div>
@@ -786,6 +808,13 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
         <div id="apLista"></div>
         <button class="sec" type="button" id="apAtualizar">Atualizar</button>
         <div class="priv">Para aprovar ou renovar, use a <a href="catequese.html" target="_blank" rel="noopener">página da Catequese</a> com a mesma senha.</div>
+      </div>
+      <div id="kBoxSenhas" class="hide">
+        <div class="kmissa">Senhas trocadas</div>
+        <div class="priv" style="margin-top:0">Quem esqueceu a senha criou uma nova em “Esqueci minha senha”, depois de conferir celular, nome completo e data de nascimento com o cadastro. O cadastro continua o mesmo. Aparecem também as tentativas bloqueadas.</div>
+        <div class="msg" id="msgSenhas" role="alert"></div>
+        <div id="snLista"></div>
+        <button class="sec" type="button" id="snAtualizar">Atualizar</button>
       </div>
       <div id="kBoxVeste" class="hide">
         <div class="kmissa">Veste dos coroinhas e cerimoniários</div>
@@ -1709,6 +1738,39 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function abrePres(){ mostra("vPresenca"); }
   $("cVeste").addEventListener("change", function(){ $("obsOpt").textContent = /outra situação/.test(this.value) ? "(conte como está)" : "(opcional)"; });
   $("irCad").addEventListener("click", abreCad);
+  // ---- Esqueci minha senha ----
+  function abreEsq(dados){
+    abrePres(); $("fPres").classList.add("hide"); $("fEsq").classList.remove("hide"); limpa($("msgEsq"));
+    if(dados){ if(dados.nome) $("eNome").value = dados.nome; if(dados.nasc) $("eNasc").value = dados.nasc; if(dados.tel) $("eTel").value = dados.tel; }
+    window.scrollTo(0,0); $(dados && dados.nome ? "eSenha" : "eNome").focus();
+  }
+  function fechaEsq(){ $("fEsq").classList.add("hide"); $("fEsq").reset(); limpa($("msgEsq")); $("fPres").classList.remove("hide"); }
+  $("irEsq").addEventListener("click", function(){ abreEsq(null); });
+  $("irCad").addEventListener("click", function(){ $("cadEsqBox").classList.add("hide"); });
+  $("esqVoltar").addEventListener("click", function(){ fechaEsq(); window.scrollTo(0,0); });
+  $("cadEsq").addEventListener("click", function(){ abreEsq({nome: $("cNome").value, nasc: $("cNasc").value, tel: $("cTel").value}); });
+  $("fEsq").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var m = $("msgEsq"); limpa(m);
+    var nome = $("eNome").value.replace(/\s+/g, " ").trim(), nasc = $("eNasc").value, tel = $("eTel").value.replace(/\D/g, "");
+    var s1 = $("eSenha").value.trim(), s2 = $("eSenha2").value.trim();
+    if(nome.split(" ").length < 2){ erro(m, "Escreva o seu nome completo, como está no cadastro."); return; }
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(nasc)){ erro(m, "Escreva a data de nascimento."); return; }
+    if(tel.length < 10){ erro(m, "Escreva o celular do cadastro com DDD."); return; }
+    if(s1.length < 4){ erro(m, "A senha nova precisa ter pelo menos 4 números ou letras."); return; }
+    if(s1 !== s2){ erro(m, "As duas senhas não são iguais."); return; }
+    var bt = $("btEsq"); bt.disabled = true; bt.textContent = "Conferindo…";
+    post({acao: "senhaNova", ver: "trocar", nome: nome, nascimento: nasc, telefone: tel, senha: s1, site: $("site3").value}).then(function(r){
+      bt.disabled = false; bt.textContent = "Criar senha nova";
+      if(!r.ok){
+        erro(m, /desconhecido/i.test(r.erro || "") ? "O “Esqueci minha senha” ainda está sendo ligado. Enquanto isso, fale com a coordenação do seu grupo." : (r.erro || "Não foi possível criar a senha nova.")); return;
+      }
+      fechaEsq(); $("senha").value = s1; store.del("presencaSenha"); $("lembrar").checked = false;
+      var mp = $("msgPres"); mp.textContent = (r.mesma ? "Essa já era a sua senha, " : "Senha nova criada, ") + r.nome + "! Entrando…"; mp.className = "msg"; mp.style.display = "block"; mp.style.background = "var(--ok)";
+      window.scrollTo(0,0);
+      setTimeout(function(){ $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); }, 900);
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Criar senha nova"; erro(m, "Sem conexão. Tente de novo."); });
+  });
   ["cNome", "cResp", "cCateq", "pNome"].forEach(function(id){ var c = $(id); if(c) c.addEventListener("blur", function(){ if(!c.readOnly && c.value.trim()) c.value = nomePadrao(c.value); }); });
   $("voltar").addEventListener("click", function(){ if(estado.atualizando){ sairAtualizar(); abrePres(); return; } abrePres(); });
   $("fCad").addEventListener("submit", function(ev){
@@ -1752,7 +1814,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), encontro: cateq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
       senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
       bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : "Fazer cadastro";
-      if(!r.ok){ erro(m, r.erro || "Não foi possível cadastrar."); return; }
+      if(!r.ok){ erro(m, r.erro || "Não foi possível cadastrar."); $("cadEsqBox").classList.toggle("hide", atu || !/esque(ceu|ci) (a|minha) senha/i.test(r.erro || "")); return; }
+      $("cadEsqBox").classList.add("hide");
       $("okCadNome").textContent = (atu ? "Cadastro atualizado, " : "Cadastro feito, ") + r.nome + "!";
       $("okCadGrupo").textContent = r.grupo + (r.coordenadora ? " · Você já tem o acesso de coordenação deste grupo." : "");
       $("fCad").classList.add("hide"); $("okCad").classList.remove("hide"); window.scrollTo(0,0);
@@ -1939,6 +2002,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("tPres").setAttribute("aria-selected", qual === "pres" ? "true" : "false"); $("tCad").setAttribute("aria-selected", qual === "cad" ? "true" : "false"); $("tEsc").setAttribute("aria-selected", qual === "esc" ? "true" : "false"); $("tPainel").setAttribute("aria-selected", qual === "painel" ? "true" : "false"); $("kBoxPainel").classList.toggle("hide", qual !== "painel"); $("tCart").setAttribute("aria-selected", qual === "cart" ? "true" : "false"); $("kBoxCart").classList.toggle("hide", qual !== "cart"); if(qual === "cart") carregaCart();
     $("tAprov").setAttribute("aria-selected", qual === "aprov" ? "true" : "false"); $("kBoxAprov").classList.toggle("hide", qual !== "aprov"); if(qual === "aprov") carregaAprov();
     $("tVeste").setAttribute("aria-selected", qual === "veste" ? "true" : "false"); $("kBoxVeste").classList.toggle("hide", qual !== "veste"); if(qual === "veste") carregaVeste();
+    $("tSenhas").setAttribute("aria-selected", qual === "senhas" ? "true" : "false"); $("kBoxSenhas").classList.toggle("hide", qual !== "senhas"); if(qual === "senhas") carregaSenhas();
     $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
     if(qual === "esc") prepEscala();
     if(qual === "painel") prepPainel();
@@ -2057,6 +2121,30 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   [["apAPend","pend"],["apARec","rec"],["apAApr","apr"],["apAVen","ven"],["apAFim","fim"]].forEach(function(x){ $(x[0]).addEventListener("click", function(){ aprov.vista = x[1]; desenhaAprov(); }); });
   $("apAtualizar").addEventListener("click", function(){ carregaAprov(true); });
   $("tAprov").addEventListener("click", function(){ aba("aprov"); });
+  // ---- Senhas trocadas (Esqueci minha senha) ----
+  function carregaSenhas(){
+    var m = $("msgSenhas"), box = $("snLista"), bt = $("snAtualizar"); limpa(m);
+    box.innerHTML = '<div class="kvazio">Carregando…</div>'; bt.disabled = true;
+    post({acao: "senhaNova", ver: "trocadas", senha: coord.senha}).then(function(r){
+      bt.disabled = false; box.innerHTML = "";
+      if(!r.ok){
+        if(/desconhecido/i.test(r.erro || "")){ box.innerHTML = '<div class="kvazio">O “Esqueci minha senha” ainda está sendo ligado. Quando estiver, as trocas aparecem aqui.</div>'; return; }
+        erro(m, r.erro || "Não foi possível abrir as senhas trocadas."); return;
+      }
+      if(!r.lista.length){ box.innerHTML = '<div class="kvazio">Ninguém trocou a senha ainda.</div>'; return; }
+      r.lista.forEach(function(x){
+        var li = document.createElement("div"); li.className = "apli";
+        var esq = document.createElement("div"); var nb = document.createElement("b"); nb.textContent = x.nome || "(sem nome)"; esq.appendChild(nb);
+        var sm = document.createElement("small"); var q = x.quando || ""; sm.textContent = (q.length >= 16 ? q.slice(8,10) + "/" + q.slice(5,7) + "/" + q.slice(0,4) + " às " + q.slice(11,16) : q) + (x.grupos ? " · " + x.grupos : ""); esq.appendChild(sm);
+        var st = document.createElement("div"); st.className = "apst " + (/^Senha trocada|^Lembrou/.test(x.resultado) ? "ok" : /Bloquead/.test(x.resultado) ? "mau" : "alerta");
+        st.textContent = /^Senha trocada/.test(x.resultado) ? "Trocada" : /^Lembrou/.test(x.resultado) ? "Mesma senha" : /Bloquead/.test(x.resultado) ? "Bloqueada" : "Não trocada";
+        if(!/^Senha trocada|^Lembrou/.test(x.resultado)){ var s2 = document.createElement("small"); s2.textContent = x.resultado.replace(/^Não trocada: /, ""); st.appendChild(s2); }
+        li.appendChild(esq); li.appendChild(st); box.appendChild(li);
+      });
+    }).catch(function(){ bt.disabled = false; box.innerHTML = ""; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("snAtualizar").addEventListener("click", carregaSenhas);
+  $("tSenhas").addEventListener("click", function(){ aba("senhas"); });
   // ---- setor de Veste (pedido do Pe. Rodrigo em 22/12/2026) ----
   // Pároco e coordenação geral veem todos os coroinhas e cerimoniários; o coordenador de grupo vê o seu grupo.
   // As listas saem do cadastro (coordEntrar, ver "cadastros"). Registrar e passar de grupo usam acao "veste" (VesteSetor.gs).
