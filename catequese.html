@@ -428,6 +428,45 @@ function corLiturgica(iso) {
   var API = "https://script.google.com/macros/s/AKfycbz9L4erd4o3XiTjHKJYb526eOdGZloD5iIXPAwnMcGDt6m9NlZSosLZGWNx1aYp648Y/exec";
   function $(id){ return document.getElementById(id); }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
+  // ---- toque firme (pedido do Pe. Rodrigo em 22/12/2026: "vou tocar num ícone mas ele clica outro ponto da tela") ----
+  // Quando um botão acaba de aparecer ou de mudar de lugar sozinho, o dedo já vinha para o que estava ali antes. Por menos de meio segundo esse toque não vale.
+  // Rolar a tela com o dedo não conta. Quem não saiu do lugar aceita o toque na hora.
+  var TF = {t: 450, y: window.scrollY, foto: [], mexeu: new WeakMap(), pede: false, barra: false}, TF_ALVO = "button,select,input,textarea,a,label";
+  function tfFoto(){
+    var l = [], y = window.scrollY;
+    [].forEach.call(document.querySelectorAll(TF_ALVO), function(e){ var r = e.getBoundingClientRect(); if(r.width) l.push({e: e, x: r.left, y: r.top + y, s: e.id || e.getAttribute("aria-label") || (e.nodeName === "SELECT" ? "" : e.textContent)}); });
+    return l;
+  }
+  function tfMudou(){
+    if(TF.pede) return; TF.pede = true; var y0 = TF.y;
+    requestAnimationFrame(function(){ setTimeout(function(){
+      TF.pede = false; var antes = new Map(), nova = tfFoto(), y1 = window.scrollY, h = performance.now(); TF.foto.forEach(function(a){ antes.set(a.e, a); });
+      nova.forEach(function(n){
+        var a = antes.get(n.e), dy = a ? (n.y - y1) - (a.y - y0) : 0;
+        // lista refeita igual, no mesmo lugar: é o mesmo botão
+        if(a ? Math.abs(dy) > 12 || Math.abs(n.x - a.x) > 12 : !TF.foto.some(function(v){ return !v.e.isConnected && v.s === n.s && Math.abs((n.y - y1) - (v.y - y0)) <= 12 && Math.abs(n.x - v.x) <= 12; })) TF.mexeu.set(n.e, h);
+      });
+      TF.foto = nova; TF.y = y1;
+    }, 0); });
+  }
+  function tfCedo(alvo){ var e = alvo && alvo.closest ? alvo.closest(TF_ALVO) : null, h = e && TF.mexeu.get(e); return !!h && performance.now() - h < TF.t; }
+  document.addEventListener("pointerdown", function(ev){ TF.toque = performance.now(); TF.barra = tfCedo(ev.target); }, true);
+  ["mousedown", "click"].forEach(function(q){ document.addEventListener(q, function(ev){ if(ev.isTrusted && ev.detail && (TF.barra || tfCedo(ev.target))){ ev.preventDefault(); ev.stopImmediatePropagation(); } }, true); });
+  window.addEventListener("scroll", function(){ if(!TF.pede) TF.y = window.scrollY; }, {passive: true});
+  if(window.MutationObserver) new MutationObserver(tfMudou).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style"]});
+  if(window.ResizeObserver) new ResizeObserver(tfMudou).observe(document.body);
+  TF.foto = tfFoto();
+  // semPular(fn): muda a tela sem tirar os botões do lugar. O que entra ou sai acima deles rola a página, em vez de empurrar os botões para baixo do dedo.
+  function semPular(fn){
+    var a0 = window.scrollY, ver = tfFoto().filter(function(v){ return v.y + 20 > a0 && v.y < a0 + window.innerHeight; }); fn();
+    var a1 = window.scrollY, nomes = {}, votos = {}, dy = 0, n = 0;
+    tfFoto().forEach(function(v){ nomes[v.s] = nomes[v.s] ? {} : v; });
+    ver.forEach(function(v){
+      var y = v.e.isConnected ? (v.e.getBoundingClientRect().width ? v.e.getBoundingClientRect().top + a1 : null) : nomes[v.s] ? nomes[v.s].y : null; if(y == null) return;
+      var d = Math.round((y - a1) - (v.y - a0)); votos[d] = (votos[d] || 0) + 1; if(votos[d] >= n){ n = votos[d]; dy = d; }
+    });
+    if(Math.abs(dy) > 1) window.scrollBy(0, dy);
+  }
   // ---- sinal de "carregando" em tudo o que espera o servidor (pedido do Pe. Rodrigo em 22/12/2026) ----
   // O botão tocado gira e não aceita outro toque; uma faixa corre no alto da tela; se demorar, um aviso diz que ainda está carregando.
   // Só aparece depois de CG_ESPERA, para não piscar quando a resposta vem na hora. Sem som e sem vibração.
@@ -573,8 +612,8 @@ function corLiturgica(iso) {
       if(p.novoPedido) c.appendChild(el("div", "pinfo novo", p.nome.split(" ")[0] + " pediu para apresentar outro pedido em " + p.novoPedido.em + "." + (p.novoPedido.mensagem ? " Mensagem: \u201C" + p.novoPedido.mensagem + "\u201D" : "")));
       {
         var bx = el("div", "bts");
-        var a = el("button", "main", p.estado === "aprovado" ? "Renovar" : "Aprovar"); a.type = "button";
-        var n = el("button", "sec", "Não aprovar"); n.type = "button";
+        var a = el("button", "main", p.estado === "aprovado" ? "Renovar" : "Aprovar"); a.type = "button"; a.setAttribute("aria-label", a.textContent + " " + p.nome);
+        var n = el("button", "sec", "Não aprovar"); n.type = "button"; n.setAttribute("aria-label", "Não aprovar " + p.nome);
         a.addEventListener("click", function(){ decide(p, "aprovar", a); });
         n.addEventListener("click", function(){ abreMotivo(c, p, bx); });
         bx.appendChild(a); if(p.estado !== "recusado" || p.novoPedido) bx.appendChild(n); c.appendChild(bx);
@@ -614,7 +653,7 @@ function corLiturgica(iso) {
       b.disabled = false;
       if(!r.ok){ msg(m, r.erro); return; }
       msg(m, d === "aprovar" ? p.nome + " aprovado até " + r.ate + "." : "Resposta registrada para " + p.nome + ".", true);
-      post({ver:"entrar", senha:$("senha").value.trim()}).then(function(x){ if(x.ok){ ultimo = x; mostra(x); msg(m, d === "aprovar" ? p.nome + " aprovado até " + r.ate + "." : "Resposta registrada para " + p.nome + ".", true); } });
+      post({ver:"entrar", senha:$("senha").value.trim()}).then(function(x){ if(x.ok){ ultimo = x; semPular(function(){ mostra(x); }); msg(m, d === "aprovar" ? p.nome + " aprovado até " + r.ate + "." : "Resposta registrada para " + p.nome + ".", true); } });
     }, function(){ b.disabled = false; falha(m)(); });
   }
   var geoAtual = null;

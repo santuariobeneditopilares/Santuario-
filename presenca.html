@@ -95,7 +95,7 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .hide{display:none!important}
 /* menu do servo em quadrados, como apps */
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
-button.app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;background:none;border:0;padding:0 2px 4px;min-height:104px;font:500 13.5px/1.22 var(--label);color:var(--ink);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+button.app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;background:none;border:0;padding:0 2px 4px;min-height:108px;font:500 13.5px/1.22 var(--label);color:var(--ink);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
 button.app:before{content:"";flex:none;width:62px;height:62px;border-radius:18px;background:linear-gradient(155deg,var(--red2),var(--red) 60%,var(--dark));box-shadow:0 3px 8px rgba(42,23,20,.22),inset 0 1px 0 rgba(255,255,255,.25)}
 button.app:after{content:"";position:absolute;top:15px;left:50%;width:32px;height:32px;margin-left:-16px;background:#fff;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 #mOfert{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h18l-1.8 8.6a2 2 0 0 1-2 1.6H6.8a2 2 0 0 1-2-1.6Z'/%3E%3Cpath d='M7 10l3-6M17 10l-3-6'/%3E%3Cpath d='M9 14v3M12 14v3M15 14v3'/%3E%3C/svg%3E")}
@@ -378,6 +378,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 @keyframes cgRespira{0%,100%{opacity:1}50%{opacity:.35}}
 button.girando,button.girando:disabled{opacity:1;cursor:progress;text-decoration:none}
 button.girando:not(.app):before{content:"";display:inline-block;box-sizing:border-box;width:1.15em;height:1.15em;margin-right:.55em;vertical-align:-.2em;border-radius:50%;border:.17em solid currentColor;border-right-color:transparent;animation:cgGira .8s linear infinite}
+#cardMenu:has(button.girando) .app:not(.girando){opacity:.5}
 button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;box-sizing:border-box;border-radius:50%;border:3.5px solid #fff;border-right-color:rgba(255,255,255,.25);animation:cgGira .8s linear infinite}
 .kdata button.girando{font-size:0}.kdata button.girando:before{font-size:17px;margin:0}
 .funcs.esperando button:disabled{text-decoration:none}
@@ -413,7 +414,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
   <!-- MARCAR PRESENÇA -->
   <section id="vPresenca">
     <div class="card">
-      <div class="st espera" id="estado"><span class="dot"></span><div><span id="estTit">Carregando as Missas de hoje…</span><small id="estSub"></small></div></div>
+      <div class="st espera" id="estado"><span class="dot"></span><div><span id="estTit">Carregando as Missas de hoje…</span><small id="estSub">&nbsp;</small></div></div>
       <select id="cel" class="hide" aria-hidden="true" tabindex="-1"></select>
       <div id="boxLocal" class="hide">
         <label for="loc">Igreja</label>
@@ -1063,6 +1064,45 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
 
   function erro(el, t){ el.textContent = t; el.className = "msg err"; }
   function limpa(el){ el.textContent = ""; el.className = "msg"; el.removeAttribute("style"); }
+  // ---- toque firme (pedido do Pe. Rodrigo em 22/12/2026: "vou tocar num ícone mas ele clica outro ponto da tela") ----
+  // Quando um botão acaba de aparecer ou de mudar de lugar sozinho, o dedo já vinha para o que estava ali antes. Por menos de meio segundo esse toque não vale.
+  // Rolar a tela com o dedo não conta. Quem não saiu do lugar aceita o toque na hora.
+  var TF = {t: 450, y: window.scrollY, foto: [], mexeu: new WeakMap(), pede: false, barra: false}, TF_ALVO = "button,select,input,textarea,a,label";
+  function tfFoto(){
+    var l = [], y = window.scrollY;
+    [].forEach.call(document.querySelectorAll(TF_ALVO), function(e){ var r = e.getBoundingClientRect(); if(r.width) l.push({e: e, x: r.left, y: r.top + y, s: e.id || e.getAttribute("aria-label") || (e.nodeName === "SELECT" ? "" : e.textContent)}); });
+    return l;
+  }
+  function tfMudou(){
+    if(TF.pede) return; TF.pede = true; var y0 = TF.y;
+    requestAnimationFrame(function(){ setTimeout(function(){
+      TF.pede = false; var antes = new Map(), nova = tfFoto(), y1 = window.scrollY, h = performance.now(); TF.foto.forEach(function(a){ antes.set(a.e, a); });
+      nova.forEach(function(n){
+        var a = antes.get(n.e), dy = a ? (n.y - y1) - (a.y - y0) : 0;
+        // lista refeita igual, no mesmo lugar: é o mesmo botão
+        if(a ? Math.abs(dy) > 12 || Math.abs(n.x - a.x) > 12 : !TF.foto.some(function(v){ return !v.e.isConnected && v.s === n.s && Math.abs((n.y - y1) - (v.y - y0)) <= 12 && Math.abs(n.x - v.x) <= 12; })) TF.mexeu.set(n.e, h);
+      });
+      TF.foto = nova; TF.y = y1;
+    }, 0); });
+  }
+  function tfCedo(alvo){ var e = alvo && alvo.closest ? alvo.closest(TF_ALVO) : null, h = e && TF.mexeu.get(e); return !!h && performance.now() - h < TF.t; }
+  document.addEventListener("pointerdown", function(ev){ TF.toque = performance.now(); TF.barra = tfCedo(ev.target); }, true);
+  ["mousedown", "click"].forEach(function(q){ document.addEventListener(q, function(ev){ if(ev.isTrusted && ev.detail && (TF.barra || tfCedo(ev.target))){ ev.preventDefault(); ev.stopImmediatePropagation(); } }, true); });
+  window.addEventListener("scroll", function(){ if(!TF.pede) TF.y = window.scrollY; }, {passive: true});
+  if(window.MutationObserver) new MutationObserver(tfMudou).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style"]});
+  if(window.ResizeObserver) new ResizeObserver(tfMudou).observe(document.body);
+  TF.foto = tfFoto();
+  // semPular(fn): muda a tela sem tirar os botões do lugar. O que entra ou sai acima deles rola a página, em vez de empurrar os botões para baixo do dedo.
+  function semPular(fn){
+    var a0 = window.scrollY, ver = tfFoto().filter(function(v){ return v.y + 20 > a0 && v.y < a0 + window.innerHeight; }); fn();
+    var a1 = window.scrollY, nomes = {}, votos = {}, dy = 0, n = 0;
+    tfFoto().forEach(function(v){ nomes[v.s] = nomes[v.s] ? {} : v; });
+    ver.forEach(function(v){
+      var y = v.e.isConnected ? (v.e.getBoundingClientRect().width ? v.e.getBoundingClientRect().top + a1 : null) : nomes[v.s] ? nomes[v.s].y : null; if(y == null) return;
+      var d = Math.round((y - a1) - (v.y - a0)); votos[d] = (votos[d] || 0) + 1; if(votos[d] >= n){ n = votos[d]; dy = d; }
+    });
+    if(Math.abs(dy) > 1) window.scrollBy(0, dy);
+  }
   // ---- sinal de "carregando" em tudo o que espera o servidor (pedido do Pe. Rodrigo em 22/12/2026) ----
   // O botão tocado gira e não aceita outro toque; uma faixa corre no alto da tela; se demorar, um aviso diz que ainda está carregando.
   // Só aparece depois de CG_ESPERA, para não piscar quando a resposta vem na hora. Sem som e sem vibração.
@@ -1071,11 +1111,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   document.addEventListener("click", function(ev){
     var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if(!b) return;
     if(b.cgN){ ev.preventDefault(); ev.stopImmediatePropagation(); return; } // toque duplo: o pedido já está a caminho
+    // menu: enquanto um ícone abre, os outros esperam; senão a segunda tela abria por cima da primeira
+    var oc = b.id !== "menuSair" && b.closest("#cardMenu") && document.querySelector("#cardMenu button[aria-busy]"); if(oc && oc !== b && Date.now() - oc.cgDesde < CG_DEMAIS){ ev.preventDefault(); ev.stopImmediatePropagation(); return; }
     if(b.matches("[role=tab],.pnapps button,.apapps button")) return; // nas abas, quem mostra a espera é a área que abre
     CG.toque = b; setTimeout(function(){ if(CG.toque === b) CG.toque = null; }, 0);
   }, true);
   function cgVisivel(b){ return !!(b && b.isConnected && b.offsetParent !== null); }
-  function cgPrende(b){ b.cgN = (b.cgN || 0) + 1; b.setAttribute("aria-busy", "true"); if(b.cgN === 1) b.cgT = setTimeout(function(){ b.classList.add("girando"); }, CG_ESPERA); }
+  function cgPrende(b){ b.cgN = (b.cgN || 0) + 1; b.setAttribute("aria-busy", "true"); if(b.cgN === 1) b.cgDesde = Date.now(); if(b.cgN === 1) b.cgT = setTimeout(function(){ b.classList.add("girando"); }, CG_ESPERA); }
   function cgSolta(b){ b.cgN = Math.max(0, (b.cgN || 0) - 1); if(b.cgN) return; clearTimeout(b.cgT); b.classList.remove("girando"); b.removeAttribute("aria-busy"); }
   function cgNota(t){
     if(!CG.nota){ CG.nota = document.createElement("div"); CG.nota.className = "cgnota"; CG.nota.setAttribute("role", "status"); var s = document.createElement("i"); s.className = "cgs"; CG.nota.appendChild(s); CG.nota.appendChild(document.createElement("span")); document.body.appendChild(CG.nota); }
@@ -1139,7 +1181,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
 
   // ---- celebrações de agora ----
   function carregar(){
-    $("estTit").textContent = "Carregando as Missas de hoje…"; $("estSub").textContent = ""; $("estado").className = "st espera";
+    $("estTit").textContent = "Carregando as Missas de hoje…"; $("estSub").textContent = "\u00a0"; $("estado").className = "st espera";
     espera(fetch(API + "?local=" + encodeURIComponent(estado.local)).then(function(r){return r.json()}), {solto: true}).then(function(d){
       if(!d.ok) throw new Error(d.erro || "erro");
       estado.dados = d; if(d.agora) aplicaCor(d.agora.slice(0,10));
@@ -1149,8 +1191,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       sel.value = d.sugerida || "fora";
       var loc = $("loc"); if(!loc.options.length){ d.locais.forEach(function(l){ var o = document.createElement("option"); o.value = l.id; o.textContent = l.nome; loc.appendChild(o); }); }
       loc.value = d.local;
-      if(d.local !== "santuario") $("boxLocal").classList.remove("hide");
-      mostraEstado();
+      semPular(function(){ if(d.local !== "santuario") $("boxLocal").classList.remove("hide"); mostraEstado(); });
     }).catch(function(){
       $("estado").className = "st"; $("estTit").textContent = "Não foi possível carregar as Missas."; $("estSub").textContent = "Confira a internet e abra a página de novo.";
     });
@@ -1428,31 +1469,33 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       ofDesenha(r); m.textContent = "Ofertório registrado."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
     }).catch(function(){ bt.disabled = false; bt.textContent = "Salvar"; erro(m, "Sem conexão. Tente de novo."); });
   });
-  function linhaOf(box, rot, nome){ var d = document.createElement("div"); d.className = "ofl"; var a = document.createElement("span"); a.textContent = rot; var b = document.createElement("b"); b.textContent = nome || "ainda não registrado"; if(!nome) b.style.color = "var(--muted)"; d.appendChild(a); d.appendChild(b); box.appendChild(d); }
+  function linhaOf(box, rot, nome, vazio){ var d = document.createElement("div"); d.className = "ofl"; var a = document.createElement("span"); a.textContent = rot; var b = document.createElement("b"); b.textContent = nome || vazio || "ainda não registrado"; if(!nome) b.style.color = "var(--muted)"; d.appendChild(a); d.appendChild(b); box.appendChild(d); }
   // No painel da Missa: aparece para quem vê a Pastoral dos Sacristão (coordenação dela, coordenação geral e pároco).
   function ofAgora(r){
-    var bx = $("agOfBox"); bx.classList.add("hide");
-    if(r.fora || (r.grupos || []).indexOf("Sacristão") < 0) return;
+    var bx = $("agOfBox"), tem = !(r.fora || (r.grupos || []).indexOf("Sacristão") < 0); bx.classList.toggle("hide", !tem);
+    if(!tem) return;
+    // o espaço fica guardado desde o começo, para os botões não descerem quando a resposta chega
+    var tira = function(){ semPular(function(){ bx.classList.add("hide"); }); };
+    if(!$("agOf").children.length) ["Recolheu","Entregou","Recebeu"].forEach(function(t){ linhaOf($("agOf"), t, "", "carregando…"); });
     post({acao:"ofertorio", senha: $("senha").value.trim(), local: estado.local}, {quieto: true}).then(function(q){
-      if(!q.ok || q.fora) return;
+      if(!q.ok || q.fora){ tira(); return; }
       var b = $("agOf"); b.innerHTML = ""; linhaOf(b, "Recolheu", q.recolheu); linhaOf(b, "Entregou", q.entregou); linhaOf(b, "Recebeu", q.recebeu);
       $("agOfReg").textContent = (q.recolheu || q.entregou) ? "Corrigir o ofertório" : "Registrar o ofertório"; if(q.recebeu) $("agOfReg").textContent = "Corrigir o ofertório";
-      bx.classList.remove("hide");
-    }).catch(function(){});
+    }).catch(tira);
   }
   // Na área da coordenação (presenças do dia): o ofertório de cada Missa, abaixo do título dela.
   function ofDia(r){
     if((r.grupos || []).indexOf("Sacristão") < 0) return;
     post({acao:"ofertorio", ver:"dia", senha: coord.senha, data: r.data}, {quieto: true}).then(function(q){
       if(!q.ok || coord.dados !== r) return;
-      (q.lista || []).forEach(function(o){
+      semPular(function(){ (q.lista || []).forEach(function(o){
         var h = document.querySelector('#kLista .kmissa[data-chave="' + (o.hora + "|" + o.local).replace(/"/g, "") + '"]'); if(!h) return;
         var d = document.createElement("div"); d.className = "kof";
         d.appendChild(document.createTextNode("Ofertório · recolheu ")); var b1 = document.createElement("b"); b1.textContent = o.recolheu || "—"; d.appendChild(b1);
         d.appendChild(document.createTextNode(" · entregou ")); var b2 = document.createElement("b"); b2.textContent = o.entregou || "—"; d.appendChild(b2);
         d.appendChild(document.createTextNode(" · recebeu ")); var b3 = document.createElement("b"); b3.textContent = o.recebeu || "—"; d.appendChild(b3);
         h.parentNode.insertBefore(d, h.nextSibling);
-      });
+      }); });
     }).catch(function(){});
   }
   // ---- painel da Missa agora (pároco e coordenação) ----
@@ -1496,7 +1539,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"historico", ver:"missaAgora", senha: $("senha").value.trim(), local: estado.local}, {bt: bt}).then(function(r){
       bt.disabled = false; bt.textContent = txt;
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o painel."); return; }
-      desenhaAgora(r); $("cardMenu").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0);
+      if(!$("cardAgora").classList.contains("hide")){ semPular(function(){ desenhaAgora(r); }); return; } // atualização: fica onde a pessoa está
+      desenhaAgora(r); if($("cardMenu").classList.contains("hide")) return; // já foi para outra tela (as funções, por exemplo)
+      $("cardMenu").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = txt; erro(m, "Sem conexão. Tente de novo."); });
   }
   $("mPainel").addEventListener("click", function(){ abreAgora(this); });
@@ -1550,7 +1595,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     kp.classList.add("carregando"); kp.classList.remove("hide"); limpa($("msgPainel"));
     $("kModo").textContent = r.modo; $("kNome").textContent = r.nome; $("kGrupos").textContent = "";
     carregandoGrande($("kCarrega"), "Abrindo o Modo pároco…", "Presenças, cadastros, escala e painel do mês. Aguarde um instante."); $("kCarrega").classList.remove("hide"); $("kTentar").classList.add("hide");
-    kEntrar("", adiantado).then(function(){ window.scrollTo(0,0); });
+    window.scrollTo(0,0); kEntrar("", adiantado);
   }
   function saiParoco(){
     var kp = $("kPainel"); if(!kp.classList.contains("emb")) return;
@@ -1558,7 +1603,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("kCarrega").classList.add("hide"); $("kTentar").classList.add("hide");
     coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("agCoord").classList.remove("hide");
   }
-  $("agSair").addEventListener("click", function(){ estado.servir = ""; saiParoco(); $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
+  $("agSair").addEventListener("click", function(){ estado.servir = ""; $("agOf").innerHTML = ""; saiParoco(); $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardAgora").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
   $("agCoord").addEventListener("click", function(){ $("cardAgora").classList.add("hide"); $("fPres").classList.remove("hide"); $("kSenha").value = $("senha").value.trim(); abreCoord(); $("fCoord").dispatchEvent(new Event("submit", {cancelable: true})); });
   // ---- histórico ----
   function abreHist(){
@@ -1672,7 +1717,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // quem passa por outra tela antes (escolha do modo, histórico...) encontra o quadro ao chegar no menu
   document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(ALTAR.r && !ALTAR.ocupado && c && ALTAR.visto.indexOf(c) !== 0) altarDesenha(); }, 0); });
   function altarMostra(r){
-    ALTAR.r = r; altarDesenha();
+    ALTAR.r = r; semPular(altarDesenha);
     if(r.fora || !r.presente || r.sou02 || r.inicio < -1800) return;
     // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
     altarMarca(r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.funcao || r.inicio < 0 ? 60 : 25);
@@ -1737,18 +1782,20 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var esc = null;
   function carregaEscala(){
     var m = $("msgFuncoes"); limpa(m); carregando($("escLista"), "Carregando quem está presente…");
-    return post({acao:"escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}).then(function(r){
+    // a escala prioritária vem junto com a lista; antes chegava depois e empurrava os nomes para baixo do dedo
+    var pr = post({acao:"historico", ver:"prioridade", local: estado.local}, {quieto: true}).catch(function(){ return {}; }), prCedo = Promise.race([pr, new Promise(function(ok){ setTimeout(ok, 6000); })]);
+    return post({acao:"escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}).then(function(r){ return r.ok ? espera(prCedo, {solto: true}).then(function(q){ if(q) mostraPrio(q); else pr.then(function(q2){ semPular(function(){ mostraPrio(q2); }); }); return r; }) : r; }).then(function(r){
       if(!r.ok){ $("escLista").textContent = ""; erro(m, r.erro || "Não foi possível abrir a lista."); return; }
       esc = r; $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
       var esk = Object.keys(r.escalados || {}); $("escEscalados").classList.toggle("hide", !esk.length || !!r.paroco);
       $("escEscalados").textContent = esk.length ? ("Escala desta Missa: " + esk.map(function(f){ return f + " – " + r.escalados[f]; }).join("; ") + ". " + (r.aviso || "")) : "";
-      post({acao:"historico", ver:"prioridade", local: estado.local}, {quieto: true}).then(function(q){
-        var bx = $("escPrio"), espQ = (q.ok && q.especial) || []; bx.classList.toggle("hide", !(q.ok && (q.prioridade || espQ.length)));
-        if(espQ.length){ bx.textContent = "Escala especial: " + textoEspecial(espQ) + ". Dê cada função primeiro ao grupo indicado; se sobrar, o outro grupo completa."; return; }
-        if(q.ok && q.prioridade) bx.textContent = "Escala prioritária: " + q.prioridade + ". Distribua as funções primeiro para eles; se sobrar função, o outro grupo completa.";
-      }).catch(function(){});
       desenhaEscala();
     }).catch(function(){ $("escLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function mostraPrio(q){
+    var bx = $("escPrio"), espQ = (q.ok && q.especial) || []; bx.classList.toggle("hide", !(q.ok && (q.prioridade || espQ.length)));
+    if(espQ.length){ bx.textContent = "Escala especial: " + textoEspecial(espQ) + ". Dê cada função primeiro ao grupo indicado; se sobrar, o outro grupo completa."; return; }
+    if(q.ok && q.prioridade) bx.textContent = "Escala prioritária: " + q.prioridade + ". Distribua as funções primeiro para eles; se sobrar função, o outro grupo completa.";
   }
   function contagem(){
     var c = {};
@@ -1786,7 +1833,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Só vai para o servidor o que mudou nesta tela: assim a função que um coroinha escolheu enquanto a lista estava aberta não se apaga.
   function eraFunc(ref){ return ((esc && esc.presentes.filter(function(x){ return x.ref === ref; })[0]) || {}).funcao || ""; }
   $("funcoesVoltar").addEventListener("click", function(){ $("cardEscala").classList.add("hide");
-    if(estado.voltaEsc === "agora"){ estado.voltaEsc = ""; $("cardAgora").classList.remove("hide"); abreAgora($("agAtualizar")); return; }
+    if(estado.voltaEsc === "agora"){ estado.voltaEsc = ""; $("cardAgora").classList.remove("hide"); window.scrollTo(0,0); abreAgora($("agAtualizar")); return; }
     altarVe();
     if(estado.voltaEsc === "menu"){ estado.voltaEsc = ""; $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); return; }
     $("ok").classList.remove("hide"); });
@@ -2048,7 +2095,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
 
   // ---- coordenação (só leitura) ----
   var coord = {senha: "", dados: null};
-  function kTela(id){ ["fCoord","kPainel","fPedido","okPedido"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
+  function kTela(id){ var ja = !$(id).classList.contains("hide"); ["fCoord","kPainel","fPedido","okPedido"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); if(!ja) window.scrollTo(0,0); }
   function abreCoord(){ mostra("vCoord"); kTela(coord.dados ? "kPainel" : "fCoord"); }
   // Entrada única: não há mais botão de coordenação na tela inicial. O coordenador entra com a senha e escolhe lá dentro o modo coordenador.
   $("kVoltar").addEventListener("click", abrePres);
@@ -2064,11 +2111,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var tx = document.createElement("div"); tx.className = "tx"; tx.textContent = a.texto; d.appendChild(tx);
     var b = document.createElement("button"); b.type = "button"; b.className = "main"; b.textContent = "Eu li";
     b.addEventListener("click", function(){
-      b.disabled = true; b.textContent = "Salvando…";
-      post({acao:"historico", ver:"lerAviso", senha: senhaFn(), id: a.id}).then(function(r){
-        if(!r.ok){ b.disabled = false; b.textContent = "Eu li"; return; }
-        d.parentNode.removeChild(d); aoLer();
-      }).catch(function(){ b.disabled = false; b.textContent = "Eu li"; });
+      // o aviso sai na hora do toque; antes saía só com a resposta, e os ícones subiam debaixo do dedo. Se não salvar, ele volta.
+      var pai = d.parentNode, prox = d.nextSibling; pai.removeChild(d); aoLer();
+      var volta = function(){ semPular(function(){ if(!pai.isConnected) return; pai.insertBefore(d, prox && prox.parentNode === pai ? prox : null); var cx = pai.closest("#cardAvisos,#kAvParaMimBox"); if(cx) cx.classList.remove("hide"); }); };
+      post({acao:"historico", ver:"lerAviso", senha: senhaFn(), id: a.id}, {quieto: true}).then(function(r){ if(!r.ok) volta(); }).catch(volta);
     });
     d.appendChild(b); return d;
   }
@@ -2752,7 +2798,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       box.appendChild(c);
     }
   }
+  // a janela espera um momento calmo: nada abrindo, dedo parado há mais de 1 segundo, menu ou presença na tela
+  function cqCalmo(){ return !CG.n && !(performance.now() - TF.toque < 1200) && ["cardMenu","ok","cardDist"].some(function(id){ return cgVisivel($(id)); }); }
   function cqMostra(){
+    if(!cqCalmo() && !CQ.feitos){ CQ.aberto = true; setTimeout(function(){ if($("fPres").classList.contains("hide")) cqMostra(); else { CQ.fila = []; CQ.aberto = false; } }, 400); return; }
     var n = CQ.fila.shift(); if(!n){ CQ.aberto = false; return; }
     CQ.aberto = true; CQ.feitos = (CQ.feitos || 0) + 1;
     var d = n.d, prim = String(CQ.nome || "").split(" ")[0];
@@ -2781,10 +2830,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
     if(ext) c.appendChild(el("div", "cqextra", ext.trim()));
     var am = el("div", "cqamem"), bt = el("button", "app", "Amém!"); bt.type = "button"; bt.id = "cqOk"; am.appendChild(bt); c.appendChild(am);
-    v.appendChild(c); cqConfete(v); document.body.appendChild(v);
+    v.appendChild(c); cqConfete(v); document.body.appendChild(v); var nasceu = performance.now();
     setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 400);
     bt.addEventListener("click", function(){
-      if(bt.disabled) return; bt.disabled = true;
+      if(bt.disabled || performance.now() - nasceu < 700) return; bt.disabled = true; // toque que já vinha para outro lugar não aceita o distintivo
       cqGuardaLocal(CQ.nome, n.chaves);
       if(CQ.servidor) for(var i = 0; i < n.chaves.length; i += 40) post({acao:"distintivoAceito", senha: $("senha").value.trim(), chaves: n.chaves.slice(i, i + 40)}, {quieto: true}).catch(function(){}); // o servidor guarda até 40 por pedido
       c.classList.add("sai");
