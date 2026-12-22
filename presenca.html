@@ -125,6 +125,17 @@ button.app:disabled{opacity:.55;cursor:default}
 #irHist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
 #mAus{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='m10 13.5 4 4M14 13.5l-4 4'/%3E%3C/svg%3E")}
 #mCart{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2'/%3E%3Ccircle cx='8.5' cy='11' r='2'/%3E%3Cpath d='M5.5 16c.6-1.4 1.7-2 3-2s2.4.6 3 2'/%3E%3Cpath d='M14 10h4.5M14 13.5h3'/%3E%3C/svg%3E")}
+#mColoc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21V9h6v12'/%3E%3Cpath d='M9 13H3v8h18v-5h-6'/%3E%3Cpath d='m12 2.6.8 1.7 1.8.2-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.2z'/%3E%3C/svg%3E")}
+/* colocação do mês dos coroinhas (22/12/2026): cada um vê só a sua */
+.colg{border-radius:20px;padding:20px 16px 18px;margin-top:14px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:inset 0 0 0 2px rgba(236,210,138,.55)}
+.colg .gr{font:600 14px var(--label);letter-spacing:.06em;text-transform:uppercase;opacity:.95}
+.colg .lg{font:700 68px/1.05 var(--display);margin:8px 0 0}
+.colg .lg small{display:block;font:500 17px/1.3 var(--label);margin-top:2px}
+.colg .tx{font:16px/1.45 var(--label);margin-top:10px}
+.colg .ant{margin-top:14px;padding-top:12px;border-top:1px solid rgba(236,210,138,.5);font:15px/1.4 var(--label)}
+.colg .ant svg{width:64px;height:64px;display:block;margin:0 auto 6px}
+.colpin{display:flex;justify-content:center;gap:18px;margin:10px 0 4px;text-align:center;font:600 13px/1.25 var(--label)}.colpin svg{width:62px;height:62px;display:block;margin:0 auto 4px}
+.colpts{margin:8px 0 0;padding-left:20px;font:15px/1.5 var(--label)}
 #mDist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='5.5'/%3E%3Cpath d='m12 6.3.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.4l2-.3z'/%3E%3Cpath d='M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5'/%3E%3C/svg%3E")}
 #mAtu{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2.5 20c.8-3.5 3.3-5.5 6.5-5.5 1.3 0 2.5.3 3.5 1'/%3E%3Cpath d='M18.5 12.5l2 2-5.5 5.5-2.7.7.7-2.7z'/%3E%3C/svg%3E")}
 #mPainel{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='9' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='5' rx='1.5'/%3E%3Crect x='13.5' y='11' width='7.5' height='10' rx='1.5'/%3E%3Crect x='3' y='15' width='7.5' height='6' rx='1.5'/%3E%3C/svg%3E")}
@@ -454,6 +465,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <button class="app hide" type="button" id="mOfert">Ofertório</button>
       <button class="app hide" type="button" id="mCart">Carteirinha</button>
       <button class="app hide" type="button" id="mDist">Distintivos</button>
+      <button class="app hide" type="button" id="mColoc">Colocação</button>
       <button class="app" type="button" id="irHist">Histórico</button>
       <button class="app" type="button" id="mEsc">Escala</button>
       <button class="app" type="button" id="mAus">Aviso de ausência</button>
@@ -553,6 +565,19 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
       <div class="msg" id="msgCart" role="alert"></div>
       <button class="main" type="button" id="cartEnviar">Enviar a foto</button>
       <button class="sec" type="button" id="cartVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardColoc">
+      <h2 id="colTit">Minha colocação</h2>
+      <div class="priv" style="margin-top:0" id="colSub">Só você vê a sua colocação.</div>
+      <div id="colLista"></div>
+      <div class="kmissa">No fim do mês</div>
+      <div class="colpin" id="colPins"></div>
+      <div class="priv" style="margin-top:6px">Os três primeiros lugares de cada grupo ganham o distintivo. Para concorrer, é preciso servir em pelo menos 3 dias de Missa e em todos os fins de semana do mês. O Aviso de ausência livra a falta.</div>
+      <div class="priv hide" id="colNota" style="margin-top:6px"></div>
+      <div class="kmissa">Como ganhar pontos</div>
+      <ul class="colpts" id="colPts"></ul>
+      <button class="sec" type="button" id="colVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardDist">
@@ -1180,6 +1205,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("mCart").classList.toggle("hide", r.servindo === "mesc" && !(r.servirOpcoes || []).some(function(o){ return o.id !== "mesc"; }));
       var coro = ["cerimoniarios","tarcisinhos","teresinhas","sacristao"];
       $("mDist").classList.toggle("hide", !(coro.indexOf(r.servindo) >= 0 || (r.servirOpcoes || []).some(function(o){ return coro.indexOf(o.id) >= 0; })));
+      var ehColoc = function(id){ return id !== "sacristao" && coro.indexOf(id) >= 0; };
+      $("mColoc").classList.toggle("hide", !(ehColoc(r.servindo) || (r.servirOpcoes || []).some(function(o){ return ehColoc(o.id); })));
       $("mOfert").classList.toggle("hide", r.servindo !== "sacristao");
       setTimeout(cqProcura, 900);
       var cq = r.cateq, mc = $("menuCateq");
@@ -2382,7 +2409,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return d;
   }
   // ---- distintivos ----
-  var PIN = {natal:["#1b2a55","star"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],casamento:["#b5476b","coroa"],destaque:["#c08a12","star"],adoracao:["#a8781c","sol"],
+  var PIN = {natal:["#1b2a55","star"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],casamento:["#b5476b","coroa"],destaque:["#c08a12","medalha","1","#e3bf4a"],destaque_prata:["#7d8790","medalha","2","#c9d0d6"],destaque_bronze:["#96562a","medalha","3","#cd8a55"],adoracao:["#a8781c","sol"],
     padroeiro:["#5a3b22","lirio"],viasacra:["#6d2c7a","cruz"],semanasanta:["#7a1f2b","vela"],triduo:["#9b1c2c","cruz"],semanacompleta:["#c0392b","coroa"],
     corpus:["#b03a2e","sol"],advento:["#5b2a86","vela"],primeiro:["#2e7d4f","star"],fidelidade:["#2a6f6a","star"],segunda:["#3f5f2a","calice"],
     m10:["#3b6d8f","num","10"],m25:["#2f5d7c","num","25"],m50:["#24496a","num","50"],m100:["#1a3654","num","100"],
@@ -2403,6 +2430,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
     if(ic==="star") g = star(50,51,24,w);
     else if(ic==="num") g = '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="'+(p[2].length>2?24:32)+'" fill="'+w+'">'+p[2]+'</text>';
+    else if(ic==="medalha") g = '<path d="M36 22 H47 L52 38 H43 Z M64 22 H53 L48 38 H57 Z" fill="#f3e7c2"/><circle cx="50" cy="55" r="19" fill="'+w+'"/><circle cx="50" cy="55" r="15.5" fill="none" stroke="'+c+'" stroke-width="1.5"/><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="24" fill="'+c+'">'+p[2]+'</text>';
     else if(ic==="calice") g = '<path d="M34 36 H66 A16 16 0 0 1 34 36 Z" fill="'+w+'"/><rect x="47.5" y="50" width="5" height="16" fill="'+w+'"/><ellipse cx="50" cy="68" rx="12" ry="3.5" fill="'+w+'"/><circle cx="50" cy="29" r="6" fill="'+w+'"/>';
     else if(ic==="gota") g = '<path d="M50 26 C50 26 34 46 34 56 A16 16 0 0 0 66 56 C66 46 50 26 50 26 Z" fill="'+w+'"/>';
     else if(ic==="sol"){ for(var i=0;i<16;i++){ var a=i*22.5*Math.PI/180; g += '<line x1="50" y1="48" x2="'+(50+23*Math.cos(a)).toFixed(1)+'" y2="'+(48+23*Math.sin(a)).toFixed(1)+'" stroke="'+w+'" stroke-width="2.4"/>'; } g += '<circle cx="50" cy="48" r="9" fill="'+w+'"/><rect x="48" y="58" width="4" height="13" fill="'+w+'"/><ellipse cx="50" cy="72" rx="9" ry="3" fill="'+w+'"/>'; }
@@ -2423,7 +2451,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       extra = '<path '+arco+' stroke="#f1cf6b" stroke-width="19"/><path '+arco+' stroke="#2a1714" stroke-width="16"/>';
       for(var k=0;k<n;k++){ var q = pt((k-(n-1)/2)*27); extra += star(Number(q[0]),Number(q[1]),8.6,"#ffe08a"); }
     }
-    return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="44" fill="#d8ccb6"/><circle cx="50" cy="50" r="44" fill="#c9a227"/><circle cx="50" cy="50" r="38" fill="'+c+'"/><circle cx="50" cy="50" r="33" fill="none" stroke="#f3e7c2" stroke-width="1.5"/>'+g+extra+'</svg>';
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="44" fill="#d8ccb6"/><circle cx="50" cy="50" r="44" fill="'+(p[3] || "#c9a227")+'"/><circle cx="50" cy="50" r="38" fill="'+c+'"/><circle cx="50" cy="50" r="33" fill="none" stroke="#f3e7c2" stroke-width="1.5"/>'+g+extra+'</svg>';
   }
   function mostraDist(r){
     (r.distintivos || []).forEach(pinEsp);
@@ -2459,6 +2487,47 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("distVoltar").addEventListener("click", function(){ $("cardDist").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+  // ---- colocação do mês dos coroinhas (pedido do Pe. Rodrigo em 22/12/2026) ----
+  // A disputa é dentro de cada grupo e cada um vê só a sua colocação: o servidor não manda nada sobre os outros.
+  function mostraColoc(r){
+    var box = $("colLista"), cer = false, cor = false; box.innerHTML = "";
+    var maiusc = function(t){ return t.charAt(0).toUpperCase() + t.slice(1); };
+    $("colTit").textContent = "Colocação de " + r.nome;
+    $("colNota").textContent = r.nota || ""; $("colNota").classList.toggle("hide", !r.nota);
+    r.grupos.forEach(function(g){
+      if(g.id === "cerimoniarios") cer = true; else cor = true;
+      var c = el("div", "colg"); c.appendChild(el("div", "gr", g.nome));
+      var lg = el("div", "lg", g.lugar ? g.lugar + "º" : "–"); lg.appendChild(el("small", "", (g.lugar ? "lugar em " : "") + r.mes)); c.appendChild(lg);
+      var tx = !g.lugar ? "Você ainda não tem colocação neste mês. Ela aparece depois da sua primeira presença."
+        : !g.concorre ? "Neste mês você não concorre mais ao distintivo, porque passou um fim de semana sem presença. Continue servindo: no mês que vem a contagem recomeça."
+        : g.lugar === 1 ? "Você está na frente. Continue firme até o fim do mês!"
+        : g.lugar <= 3 ? "Você está entre os três primeiros. Continue firme!"
+        : "Cada presença ajuda você a subir.";
+      c.appendChild(el("div", "tx", tx));
+      if(g.anterior){
+        var a = el("div", "ant"), id = {ouro: "destaque", prata: "destaque_prata", bronze: "destaque_bronze"}[g.anterior.distintivo];
+        if(id) a.insertAdjacentHTML("beforeend", pinSvg(id));
+        a.appendChild(document.createTextNode(maiusc(g.anterior.mes) + ": você terminou em " + g.anterior.lugar + "º lugar" + (id ? " e ganhou o Destaque " + g.anterior.distintivo + "!" : ".")));
+        c.appendChild(a);
+      }
+      box.appendChild(c);
+    });
+    var pins = $("colPins"); pins.innerHTML = "";
+    [["destaque", "Ouro", "1º lugar"], ["destaque_prata", "Prata", "2º lugar"], ["destaque_bronze", "Bronze", "3º lugar"]].forEach(function(x){ var d = el("div"); d.innerHTML = pinSvg(x[0]); d.appendChild(el("div", "", x[1])); d.appendChild(el("div", "", x[2])); pins.appendChild(d); });
+    var ul = $("colPts"); ul.innerHTML = "";
+    ["Cada dia servido: 1 ponto (até 8 no mês)", "Cada função diferente: 2 pontos", "Cada tipo diferente de celebração: 2 pontos", "Batismo ou Casamento: mais 3 pontos", "Missa de semana pela manhã: mais 3 pontos", "Missa de semana à tarde ou à noite: mais 2 pontos", "Os extras de Batismo, Casamento e Missa de semana somam até 12 no mês", "Servir sozinho, sem outro coroinha ou cerimoniário na celebração: mais 2 pontos"]
+      .concat(cer ? ["Cerimoniário escalado que veio: mais 2 pontos. Se faltar sem Aviso de ausência: menos 2 pontos"] : [], cor ? ["Tarcisinhos e Teresinhas: mais 1 ponto quando servem na Missa em que o grupo tem a preferência"] : [], ["No empate, fica na frente quem serviu em mais dias"])
+      .forEach(function(t){ ul.appendChild(el("li", "", t)); });
+  }
+  $("mColoc").addEventListener("click", function(){
+    var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
+    post({acao:"colocacao", senha: $("senha").value.trim()}).then(function(r){
+      bt.disabled = false; bt.textContent = t;
+      if(!r.ok){ erro(m, /Pedido desconhecido/.test(r.erro || "") ? "A colocação do mês ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir a colocação.")); return; }
+      mostraColoc(r); $("cardMenu").classList.add("hide"); $("cardColoc").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
+  });
+  $("colVoltar").addEventListener("click", function(){ $("cardColoc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   // ---- Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) ----
   // Cada distintivo novo aparece uma vez, com festa, e a pessoa aceita no botão "Amém!".
   // O que já foi aceito fica guardado no servidor (aba "Distintivos vistos") quando ele estiver ligado; até lá, só neste aparelho.
