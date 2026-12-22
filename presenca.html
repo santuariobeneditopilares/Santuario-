@@ -544,6 +544,15 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .dpm{padding:12px 0;border-bottom:1px solid var(--line)}.dpm small{display:block;font:14px/1.35 var(--label);color:var(--muted)}
 .dpn{margin:6px 0 0;padding-left:20px;font:16px/1.5 var(--label);color:var(--ink);overflow-wrap:anywhere}
 .dpv{font:15px/1.45 var(--label);color:var(--muted);margin-top:6px}
+/* Opção Seminarista (pedido do Pe. Rodrigo em 22/12/2026) */
+.inent .apps{grid-template-columns:repeat(3,minmax(0,1fr))}
+#irSem{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5v6M9.8 4.7h4.4'/%3E%3Cpath d='M12 12.5c-2-1.500-5-2-8.500-1.700V20c3.500-.3 6.500.1 8.500 1.500 2-1.400 5-1.800 8.500-1.500v-9.200c-3.500-.3-6.500.2-8.500 1.700zM12 12.500v9'/%3E%3C/svg%3E")}
+#smMarcar{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='m9 15 2 2 4-4'/%3E%3C/svg%3E")}
+.smpres{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ok);font:500 15px/1.4 var(--label)}
+.smpres .link{padding:4px 0;min-height:36px}
+.smtira{flex:none;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--red);background:#fff;color:var(--red);font:600 15px/1.1 var(--label);cursor:pointer}
+.smtira:disabled{opacity:.55}
+.smmais{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:6px}.smmais .smtira{min-height:50px}
 /* Parabéns ao ganhar distintivo (pedido do Pe. Rodrigo em 22/12/2026) */
 .cqv{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,8,6,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:cqFundo .35s ease-out both;overflow:hidden}
 .cqcard{position:relative;width:100%;max-width:380px;border-radius:26px;padding:26px 20px 20px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px rgba(236,210,138,.55);animation:cqEntra .6s cubic-bezier(.2,1.5,.4,1) both;overflow:hidden}
@@ -701,9 +710,36 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div class="msg" id="msgPres" role="alert"></div>
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irEsq">Esqueci minha senha</button></div>
       <div class="inent"><b>Primeira vez aqui?</b>
-        <div class="apps"><button class="app" type="button" id="irCad"><span>Já sirvo<small>Fazer o meu cadastro</small></span></button><button class="app" type="button" id="irIns"><span>Novo coroinha<small>Quero começar a servir</small></span></button></div>
+        <div class="apps"><button class="app" type="button" id="irCad"><span>Já sirvo<small>Fazer o meu cadastro</small></span></button><button class="app" type="button" id="irIns"><span>Novo coroinha<small>Quero começar a servir</small></span></button><button class="app" type="button" id="irSem"><span>Seminarista<small>Fazer o meu cadastro</small></span></button></div>
       </div>
     </form>
+    <!-- Seminarista (pedido do Pe. Rodrigo em 22/12/2026): cadastro curto; só quem ele indicou, e só vale depois da aprovação dele (Seminarista.gs) -->
+    <form class="card hide" id="fSem" autocomplete="off" novalidate>
+      <h2>Cadastro de seminarista</h2>
+      <p class="priv" style="margin-top:0">Só para os seminaristas indicados pelo Padre Rodrigo. O acesso começa a valer depois que ele aprovar.</p>
+      <label for="smNome">Nome completo</label>
+      <input type="text" id="smNome" autocomplete="name" maxlength="80">
+      <label for="smNasc">Data de nascimento</label>
+      <input type="date" id="smNasc">
+      <label for="smTel">Celular <span class="opt">(para refazer a senha, se esquecer)</span></label>
+      <input type="tel" id="smTel" inputmode="numeric" placeholder="(21) 98765-4321" maxlength="16">
+      <label for="smSenha">Crie uma senha <span class="opt">(pelo menos 4 números ou letras)</span></label>
+      <input type="password" id="smSenha" class="senha" autocapitalize="none" autocomplete="new-password" maxlength="20">
+      <label for="smSenha2">Repita a senha</label>
+      <input type="password" id="smSenha2" class="senha" autocapitalize="none" autocomplete="new-password" maxlength="20">
+      <label class="chk"><input type="checkbox" id="smAceite"> <span>Autorizo o Santuário a guardar estes dados para o meu acesso e para falar comigo.</span></label>
+      <input class="hp" type="text" id="smSite" tabindex="-1" aria-hidden="true">
+      <button class="main" id="smEnviar" type="submit">Enviar o cadastro</button>
+      <div class="msg" id="msgSm" role="alert"></div>
+      <div style="text-align:center"><button class="link" type="button" id="smVoltar">Voltar para Entrar</button></div>
+    </form>
+    <div class="card okcard hide" id="okSem">
+      <div class="ic">✓</div>
+      <div class="nm" id="okSemNome"></div>
+      <div class="ms">Cadastro enviado</div>
+      <div class="sm">Agora o Padre Rodrigo precisa aprovar. Depois disso, entre nesta página com a sua senha.</div>
+      <button class="main" type="button" id="okSemOk">Voltar ao início</button>
+    </div>
     <!-- Esqueci minha senha (pedido do Pe. Rodrigo em 22/12/2026): celular, nome e nascimento conferem com o cadastro e a pessoa cria a senha nova no mesmo cadastro -->
     <form class="card hide" id="fEsq" autocomplete="off" novalidate>
       <h2>Esqueci minha senha</h2>
@@ -797,6 +833,18 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <h2 id="agTit">Missa agora</h2>
       <div class="priv" style="margin-top:0" id="agSub"></div>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="agMissa"></span><small id="agLocal"></small></div></div>
+      <!-- só para o seminarista: a presença é um ícone como os outros, sem obrigação -->
+      <div id="smBox" class="hide">
+        <div class="smpres hide" id="smPres"><span id="smPresTx"></span><br><button class="link" type="button" id="smDesm">Desmarcar</button></div>
+        <div class="msg" id="msgSmMenu" role="alert"></div>
+        <div class="apps">
+        <button class="app" type="button" id="smMarcar">Marcar presença</button>
+        <button class="app" type="button" id="smHist" data-ic="irHist">Histórico</button>
+        <button class="app" type="button" id="smPadres" data-ic="mPadres">Escala dos padres</button>
+        <button class="app" type="button" id="smCoord" data-ic="mPainel">Coordenação</button>
+        <button class="app" type="button" id="smCad" data-ic="mAtu">Meu cadastro</button>
+        </div>
+      </div>
       <div class="priv hide" id="agPrio" style="margin-top:10px"></div>
       <div class="hnum"><div><b id="agTotal">0</b><span>presentes</span></div><div><b id="agSemFunc">0</b><span>sem função</span></div></div>
       <div id="agEscBox" class="hide"><div class="kmissa">Escala dos Cerimoniários</div><div id="agEsc"></div></div>
@@ -820,6 +868,25 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <button class="sec hide" type="button" id="agComum">Voltar ao modo comum</button>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="agSair">Sair</button></div>
     </div>
+
+    <div class="card hide" id="cardSmHist">
+      <h2>Histórico</h2>
+      <div class="priv" style="margin-top:0">As vezes em que você marcou presença. Só para você se lembrar: não há número mínimo.</div>
+      <div class="hnum"><div><b id="smHTotal">0</b><span>no total</span></div><div><b id="smHMes">0</b><span>neste mês</span></div></div>
+      <div id="smHLista"></div>
+      <button class="sec" type="button" id="smHVoltar">Voltar</button>
+    </div>
+
+    <form class="card hide" id="cardSmCad" autocomplete="off" novalidate>
+      <h2>Meu cadastro</h2>
+      <div class="priv" style="margin-top:0">Se um dia esquecer a senha, estes três dados servem para criar outra. Confira se estão certos.</div>
+      <label for="smCNome">Nome completo</label><input type="text" id="smCNome" disabled>
+      <label for="smCNasc">Data de nascimento</label><input type="date" id="smCNasc">
+      <label for="smCTel">Celular</label><input type="tel" id="smCTel" inputmode="numeric" maxlength="16">
+      <div class="msg" id="msgSmCad" role="alert"></div>
+      <button class="main" type="submit" id="smCSalvar">Salvar</button>
+      <button class="sec" type="button" id="smCVoltar">Voltar</button>
+    </form>
 
     <div class="card hide" id="cardOfert">
       <h2>Ofertório</h2>
@@ -1505,6 +1572,17 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <div id="kModos"></div>
         <div class="msg" id="msgModos" role="alert"></div>
       </div>
+      <div id="kSemBox" class="hide">
+        <h2 style="margin-top:26px">Seminaristas</h2>
+        <div class="priv" style="margin-top:0">Têm o mesmo alcance do Modo administrativo, menos as fichas dos doentes do MESC, a aprovação dos novos coroinhas e a passagem para Cerimoniário. A Prova de Missal eles podem aprovar. Cada um só entra depois da aprovação do senhor, em Pedidos de acesso.</div>
+        <div class="kmissa">Com acesso</div><div id="kSemAp"></div>
+        <div class="kmissa">Quem pode se cadastrar</div>
+        <div class="priv" style="margin-top:0">Tirar um nome daqui impede um cadastro novo. Quem já tem acesso continua até o senhor tocar em Retirar acesso.</div>
+        <div id="kSemLista"></div>
+        <label for="kSemNome">Acrescentar um nome</label>
+        <div class="smmais"><input type="text" id="kSemNome" maxlength="80" autocomplete="off"><button class="smtira" type="button" id="kSemMais">Acrescentar</button></div>
+        <div class="msg" id="msgSemK" role="alert"></div>
+      </div>
       <button class="sec" type="button" id="kSair">Sair</button>
     </div>
 
@@ -1967,7 +2045,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!semEscolha) inBoasVindas(r);
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
       var ehParoco = !!(r.coordenacao && r.modo === "Modo pároco"); if(ehParoco) store.set("presencaParoco", "1"); else store.del("presencaParoco");
-      if(ehParoco){ entraParoco(r, senha, adiantado); return; }
+      if(ehParoco){ entraParoco(r, senha, adiantado); return; } if(r.seminarista){ smEntra(r, senha); return; }
       if(r.coordenacao || (r.temCoord && !semEscolha)){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
@@ -2431,7 +2509,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // ---- painel da Missa agora (pároco e coordenação) ----
   function desenhaAgora(r){
-    $("agTit").textContent = "Olá, " + r.nome; $("agSub").textContent = r.modo + " · " + (r.grupos.length === GRUPOS.length ? "Todas as pastorais" : r.grupos.join(", "));
+    $("agTit").textContent = "Olá, " + r.nome; $("agSub").textContent = (r.rotulo || r.modo) + " · " + (r.grupos.length === GRUPOS.length ? "Todas as pastorais" : r.grupos.join(", "));
     $("agMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
     $("agLocal").textContent = r.local;
     var espA = r.especial || [];
@@ -3425,9 +3503,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   function desenhaPainel(){
     var r = coord.dados;
-    $("kModo").textContent = r.modo; $("kNome").textContent = r.nome;
+    $("kModo").textContent = r.rotulo || r.modo; $("kNome").textContent = r.nome;
     epAbaPode(r);
-    $("kAlcance").textContent = mdAlcance(r); mdDesenha(r.acessos);
+    $("kAlcance").textContent = mdAlcance(r) + (r.rotulo ? " As fichas dos doentes do MESC não aparecem aqui, e os novos coroinhas são aprovados só pelos padres." : ""); mdDesenha(r.acessos); smPainel(r.seminaristas);
     var ehPar = r.pode ? !!r.pode.aprovacoes : r.modo === "Modo pároco"; $("tAprov").classList.toggle("hide", !ehPar); if(!ehPar){ aprov.dados = null; if($("tAprov").getAttribute("aria-selected") === "true") aba("pres"); }
     inPainel(r); rgPainel(); $("tAssist").classList.toggle("hide", !asPodeVerTodas(r)); if(!asPodeVerTodas(r) && $("tAssist").getAttribute("aria-selected") === "true") aba("pres");
     var temVs = (r.gruposIds || []).some(function(k){ return VS_GRUPOS.indexOf(k) >= 0; }); $("tVeste").classList.toggle("hide", !temVs); if(!temVs && $("tVeste").getAttribute("aria-selected") === "true") aba("pres");
@@ -3493,13 +3571,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var d = document.createElement("div"); d.className = "kped";
       d.appendChild(document.createTextNode(p.nome));
       var sm = document.createElement("small"); sm.textContent = p.modo + (p.grupo ? " · " + p.grupo : "") + " · pedido em " + p.pedidoEm.slice(8,10) + "/" + p.pedidoEm.slice(5,7) + " às " + p.pedidoEm.slice(11) + (p.tel ? " · celular " + p.tel : ""); d.appendChild(sm);
-      if(p.mesmoNome){ var ig = document.createElement("small"); ig.style.fontWeight = "600"; ig.textContent = p.mesmoNome === "aprovado" ? "Atenção: já existe um acesso aprovado com este nome neste grupo, com outra senha." : "Atenção: há outro pedido com este mesmo nome neste grupo. Confira o celular."; d.appendChild(ig); }
+      if(p.seminarista) smPedido(d, p); else if(p.mesmoNome){ var ig = document.createElement("small"); ig.style.fontWeight = "600"; ig.textContent = p.mesmoNome === "aprovado" ? "Atenção: já existe um acesso aprovado com este nome neste grupo, com outra senha." : "Atenção: há outro pedido com este mesmo nome neste grupo. Confira o celular."; d.appendChild(ig); }
       if(p.soPlanilha){ var n = document.createElement("small"); n.textContent = "O Modo pároco só se aprova na planilha da coordenação."; d.appendChild(n); }
       else {
         var bt = document.createElement("div"); bt.className = "bt";
         [["Aprovado","Aprovar","main"],["Recusado","Recusar","sec"]].forEach(function(o){
           var b = document.createElement("button"); b.type = "button"; b.className = o[2]; b.textContent = o[1];
-          b.addEventListener("click", function(){ decide(p.linha, o[0], b); }); bt.appendChild(b);
+          b.addEventListener("click", function(){ if(o[0] === "Aprovado" && !smConfirma(p)) return; decide(p.linha, o[0], b); }); bt.appendChild(b);
         });
         d.appendChild(bt);
       }
@@ -3511,7 +3589,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"coordDecidir", senha: coord.senha, linha: linha, decisao: decisao}).then(function(r){
       b.disabled = false;
       if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
-      coord.dados.pedidos = r.pedidos; desenhaPedidos(r.pedidos);
+      coord.dados.pedidos = r.pedidos; desenhaPedidos(r.pedidos); if(r.seminaristas){ coord.dados.seminaristas = r.seminaristas; smPainel(r.seminaristas); }
       m.textContent = decisao === "Aprovado" ? "Pedido aprovado." : "Pedido recusado."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
     }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
   }
@@ -3739,7 +3817,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
   });
   // ---- aba "Novos coroinhas": os padres veem todas e aprovam; a coordenação só vê as do seu grupo ----
-  function inPadre(r){ return !!r && (r.modo === "Modo pároco" || r.modo === "Modo administrativo"); }
+  function inPadre(r){ return !!r && !r.rotulo && (r.modo === "Modo pároco" || r.modo === "Modo administrativo"); }
   function inPode(r){ return inPadre(r) || (!!r && (r.gruposIds || []).some(function(k){ return ["cerimoniarios","tarcisinhos","teresinhas"].indexOf(k) >= 0; })); }
   function inPainel(r){
     var t = $("tIns"), pode = inPode(r);
@@ -6050,10 +6128,128 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   (function(){
     var d = el("div"), b = el("button", "link", "Como usar esta página?"); d.style.textAlign = "center"; b.type = "button"; b.id = "gdEntrada"; d.appendChild(b); $("fPres").appendChild(d);
     b.addEventListener("click", function(){
-      gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#senha", "A sua senha", "Escreva aqui a senha que você criou no cadastro."], ["#lembrar", "Lembrar a senha", "Marque só se o celular for seu. Assim, não precisa escrever a senha toda vez."], ["#btPres", "Entrar", "Toque aqui. Na tela seguinte você marca a sua presença."], ["#irEsq", "Esqueci minha senha", "Com o celular, o nome e a data de nascimento, você cria outra."], ["#irCad", gdVe($("irIns")) ? "Já sirvo" : "Primeira vez", "Se você já serve e nunca entrou aqui, faça o seu cadastro."], ["#irIns", "Novo coroinha", "Para quem quer começar a servir no altar."]]
+      gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#senha", "A sua senha", "Escreva aqui a senha que você criou no cadastro."], ["#lembrar", "Lembrar a senha", "Marque só se o celular for seu. Assim, não precisa escrever a senha toda vez."], ["#btPres", "Entrar", "Toque aqui. Na tela seguinte você marca a sua presença."], ["#irEsq", "Esqueci minha senha", "Com o celular, o nome e a data de nascimento, você cria outra."], ["#irCad", gdVe($("irIns")) ? "Já sirvo" : "Primeira vez", "Se você já serve e nunca entrou aqui, faça o seu cadastro."], ["#irIns", "Novo coroinha", "Para quem quer começar a servir no altar."], ["#irSem", "Seminarista", "Só para os seminaristas indicados pelo Padre Rodrigo."]]
         .filter(function(p){ return !p[0] || gdVe(document.querySelector(p[0])); }).map(function(p){ return {q: p[0] === "#lembrar" ? "#fPres .chk" : p[0], t: p[1], x: p[2], ic: p[0] === "#irCad" || p[0] === "#irIns" ? getComputedStyle(document.querySelector(p[0])).getPropertyValue("--ic") : ""}; }), {comeca: "Começar", fim: "Pronto"});
     });
   })();
+  // ==== SEMINARISTA (pedidos do Pe. Rodrigo em 22/12/2026; servidor: Seminarista.gs) ====
+  // O seminarista tem o alcance do Modo administrativo. O servidor manda modo = "Modo administrativo" e rotulo = "Seminarista": a página obedece ao
+  // modo e mostra o rótulo. Quem decide o que ele pode é o servidor.
+  var SM = {on: false, vez: null, senha: ""};
+  function smErro(r, padrao){ return /desconhecido/i.test(r.erro || "") ? "O cadastro de seminarista ainda está sendo ligado. Tente de novo mais tarde." : (r.erro || padrao); }
+  // ---- cadastro ----
+  mascara($("smTel")); mascara($("smCTel"));
+  $("irSem").addEventListener("click", function(){ abrePres(); $("fPres").classList.add("hide"); $("fSem").classList.remove("hide"); limpa($("msgSm")); $("smNasc").max = hojeSP(); window.scrollTo(0,0); });
+  function smFecha(){ $("fSem").reset(); limpa($("msgSm")); $("fSem").classList.add("hide"); $("okSem").classList.add("hide"); $("fPres").classList.remove("hide"); window.scrollTo(0,0); }
+  $("smVoltar").addEventListener("click", smFecha); $("okSemOk").addEventListener("click", smFecha);
+  $("fSem").addEventListener("submit", function(ev){
+    ev.preventDefault(); var m = $("msgSm"), nome = nomePadrao($("smNome").value), s = $("smSenha").value.trim(); limpa(m);
+    if(nome.split(" ").length < 2){ erro(m, "Escreva o seu nome completo."); return; }
+    if(!$("smNasc").value){ erro(m, "Escreva a data de nascimento."); return; }
+    if($("smTel").value.replace(/\D/g, "").length < 10){ erro(m, "Escreva o celular com DDD."); return; }
+    if(s.length < 4){ erro(m, "A senha precisa ter pelo menos 4 números ou letras."); return; }
+    if(s !== $("smSenha2").value.trim()){ erro(m, "As duas senhas não são iguais."); return; }
+    if(!$("smAceite").checked){ erro(m, "Marque a autorização para o Santuário guardar os seus dados."); return; }
+    var bt = $("smEnviar"), volta = ptTexto(bt, "Enviando…");
+    post({acao: "seminarista", ver: "cadastrar", nome: nome, nascimento: $("smNasc").value, telefone: $("smTel").value, senha: s, site: $("smSite").value}, {bt: bt}).then(function(r){
+      volta(); if(!r.ok){ erro(m, smErro(r, "Não foi possível enviar.")); return; }
+      $("fSem").reset(); $("fSem").classList.add("hide"); $("okSemNome").textContent = r.nome; $("okSem").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
+  });
+  // ---- entrada: vai direto à tela dele, com os ícones ----
+  function smEntra(r, senha){
+    SM.on = true; SM.senha = senha; SM.vez = r.seminarista;
+    desenhaAgora(r); $("fPres").classList.add("hide"); $("cardAgora").classList.remove("hide"); limpa($("msgSmMenu"));
+    $("agCoord").classList.add("hide"); $("agComum").classList.add("hide"); $("agGuia").classList.add("hide"); $("smBox").classList.remove("hide"); $("kSair").textContent = "Voltar ao início";
+    smDesenha(); window.scrollTo(0,0);
+  }
+  function smSai(){
+    if(!SM.on) return; SM.on = false; SM.vez = null; SM.senha = "";
+    $("smBox").classList.add("hide"); $("agCoord").classList.remove("hide"); $("agGuia").classList.remove("hide"); $("kSair").textContent = "Sair"; $("smHLista").textContent = ""; $("cardSmCad").reset(); $("cardSmCad").classList.add("hide"); $("cardSmHist").classList.add("hide");
+  }
+  function smDesenha(){
+    var v = SM.vez || {}; $("smPres").classList.toggle("hide", !v.ja); $("smPresTx").textContent = v.ja ? "✓ Presença marcada nesta celebração" + (v.as ? ", às " + v.as : "") + "." : "";
+    $("smMarcar").textContent = v.ja ? "Presença marcada" : "Marcar presença";
+  }
+  function smTela(id){ ["cardAgora","cardSmHist","cardSmCad","cardPadres"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
+  [].forEach.call(document.querySelectorAll("#smBox .app[data-ic]"), function(b){ b.style.setProperty("--ic", getComputedStyle($(b.dataset.ic)).getPropertyValue("--ic")); });
+  // ---- presença: sem obrigação; o servidor diz quando não há celebração ----
+  $("smMarcar").addEventListener("click", function(){
+    var bt = this, m = $("msgSmMenu"), sen = SM.senha; limpa(m);
+    if(SM.vez && SM.vez.ja){ vsOk(m, "A sua presença já está marcada."); return; }
+    var volta = ptTexto(bt, "Marcando…");
+    function manda(g, tentou){
+      return post({acao: "seminarista", ver: "marcar", senha: sen, local: estado.local, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}, {bt: bt}).then(function(r){
+        if(r.precisaLocal && !tentou) return comLocal();
+        volta(); if(SM.senha !== sen) return; if(r.longe) geoAtual = null;
+        if(!r.ok){ erro(m, r.erro || "Não foi possível marcar."); return; }
+        SM.vez = r.vez; semPular(smDesenha); abreAgora($("agAtualizar"));
+      });
+    }
+    function comLocal(){ return espera(pegaLocal(), {bt: bt}).then(function(g){ if(g.erro){ volta(); erro(m, g.erro); return; } return manda(g, true); }); }
+    var g0 = geoAtual && Date.now() - geoAtual.t < 120000 ? geoAtual : null;
+    (SM.vez && SM.vez.local && !g0 ? comLocal() : manda(g0, false)).catch(function(){ volta(); erro(m, "Sem conexão. Toque de novo para conferir."); });
+  });
+  $("smDesm").addEventListener("click", function(){
+    if(!window.confirm("Desmarcar a sua presença nesta celebração?")) return; var bt = this, m = $("msgSmMenu"), sen = SM.senha, volta = ptTexto(bt, "Desmarcando…"); limpa(m);
+    post({acao: "seminarista", ver: "desmarcar", senha: sen, local: estado.local, celebracao: SM.vez && SM.vez.id}, {bt: bt}).then(function(r){
+      volta(); if(SM.senha !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível desmarcar."); return; } SM.vez = r.vez; semPular(smDesenha);
+    }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
+  });
+  // ---- os outros ícones ----
+  function smPede(bt, o, m, fn){
+    var volta = ptTexto(bt, "Abrindo…"), sen = SM.senha; limpa(m); o.acao = "seminarista"; o.senha = sen;
+    post(o, {bt: bt}).then(function(r){ volta(); if(SM.senha !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível abrir."); return; } fn(r); }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("smHist").addEventListener("click", function(){ smPede(this, {ver: "historico"}, $("msgSmMenu"), function(r){
+    $("smHTotal").textContent = r.total; $("smHMes").textContent = r.noMes; var b = $("smHLista"); b.textContent = "";
+    if(!r.lista.length) b.appendChild(el("div", "kvazio", "Você ainda não marcou nenhuma presença."));
+    r.lista.forEach(function(x){ var d = el("div", "kli"), e = el("div", "", x.dia + ", " + x.data + " · " + x.hora); e.appendChild(el("small", "", x.celebracao + " · " + x.local)); d.appendChild(e); b.appendChild(d); });
+    smTela("cardSmHist");
+  }); });
+  $("smCad").addEventListener("click", function(){ smPede(this, {ver: "meu"}, $("msgSmMenu"), function(r){ $("smCNome").value = r.nome; $("smCNasc").value = r.nascimento; $("smCNasc").max = hojeSP(); $("smCTel").value = r.telefone; limpa($("msgSmCad")); smTela("cardSmCad"); }); });
+  $("cardSmCad").addEventListener("submit", function(ev){ ev.preventDefault(); smPede($("smCSalvar"), {ver: "salvar", nascimento: $("smCNasc").value, telefone: $("smCTel").value}, $("msgSmCad"), function(){ vsOk($("msgSmCad"), "Cadastro salvo. A sua senha continua a mesma."); }); });
+  $("smHVoltar").addEventListener("click", function(){ smTela("cardAgora"); }); $("smCVoltar").addEventListener("click", function(){ smTela("cardAgora"); });
+  $("smPadres").addEventListener("click", function(){ smTela("cardPadres"); epBusca($("epCorpo"), $("msgPadres"), SM.senha); });
+  $("epVoltar").addEventListener("click", function(){ if(SM.on){ $("cardMenu").classList.add("hide"); smTela("cardAgora"); } });
+  $("smCoord").addEventListener("click", function(){ $("agCoord").click(); });
+  $("kSair").addEventListener("click", function(){ if(!SM.on) return; abrePres(); $("fPres").classList.add("hide"); smTela("cardAgora"); });
+  $("agSair").addEventListener("click", smSai);
+  // ---- Modo pároco: quem tem acesso e quem pode se cadastrar ----
+  function smPainel(d){
+    $("kSemBox").classList.toggle("hide", !d); var a = $("kSemAp"), l = $("kSemLista"); a.textContent = ""; l.textContent = ""; if(!d){ limpa($("msgSemK")); $("kSemNome").value = ""; return; }
+    if(!d.aprovados.length) a.appendChild(el("div", "kvazio", "Nenhum seminarista com acesso ainda."));
+    d.aprovados.forEach(function(x){ smLinha(a, x, x.desde ? "Aprovado em " + x.desde : "", "Retirar acesso", "retirar", x.nome + " deixa de entrar agora mesmo. O cadastro e as presenças ficam guardados. Retirar o acesso?"); });
+    if(!d.lista.length) l.appendChild(el("div", "kvazio", "Nenhum nome na lista: ninguém consegue se cadastrar como seminarista."));
+    d.lista.forEach(function(x){ smLinha(l, x, "", "Tirar", "tirar", "Tirar " + x.nome + " da lista de quem pode se cadastrar?"); });
+  }
+  function smLinha(box, x, sub, txt, ver, perg){
+    var d = el("div", "mdli"), n = el("div", "", x.nome), b = el("button", "smtira", txt); if(sub) n.appendChild(el("small", "", sub)); b.type = "button"; b.setAttribute("aria-label", txt + ": " + x.nome); d.appendChild(n); d.appendChild(b); box.appendChild(d);
+    b.addEventListener("click", function(){ if(window.confirm(perg)) smMuda(b, {ver: ver, linha: x.linha, nome: x.nome}, ver === "retirar" ? "Acesso retirado: " + x.nome + "." : x.nome + " saiu da lista."); });
+  }
+  function smMuda(b, o, feito){
+    var m = $("msgSemK"), sen = coord.senha, volta = ptTexto(b, "Salvando…"); limpa(m); o.acao = "seminarista"; o.senha = sen;
+    return post(o, {bt: b}).then(function(r){ volta(); if(coord.senha !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
+      if(coord.dados) coord.dados.seminaristas = r.seminaristas; if(o.ver === "acrescentar") $("kSemNome").value = ""; semPular(function(){ smPainel(r.seminaristas); }); vsOk(m, feito);
+    }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("kSemMais").addEventListener("click", function(){ var n = nomePadrao($("kSemNome").value); if(n.length < 2){ erro($("msgSemK"), "Escreva o nome."); return; } smMuda(this, {ver: "acrescentar", nome: n}, n + " já pode fazer o cadastro."); });
+  // no pedido de acesso: o que a aprovação abre, e o aviso de nome repetido
+  function smPedido(d, p){
+    d.appendChild(el("small", "", "Nascimento " + p.nascimento + ". Com a aprovação, vê todas as pastorais e os cadastros dos menores. Não vê as fichas dos doentes do MESC."));
+    if(p.mesmoNome){ var a = el("small", "", p.mesmoNome === "aprovado" ? "Atenção: já existe um seminarista aprovado com este nome da lista, com outra senha." : "Atenção: há outro cadastro esperando com este mesmo nome da lista. Confira o celular."); a.style.fontWeight = "600"; d.appendChild(a); }
+  }
+  function smConfirma(p){ return !p.seminarista || window.confirm("Aprovar " + p.nome + " como seminarista? Confira antes se o celular é mesmo dessa pessoa" + (p.tel ? ": " + p.tel : "") + "."); }
+  // ---- modo guiado ----
+  GD_TX.smMarcar = {m: "Se você servir no altar, pode marcar a presença. Não é obrigatório.", u: 0};
+  GD_TX.smHist = {m: "As vezes em que você marcou presença.", u: [["#smHLista", "Cada presença, com o dia, a hora e a igreja."]]};
+  GD_TX.smPadres = {m: GD_TX.mPadres.m, u: GD_TX.mPadres.u};
+  GD_TX.smCoord = {m: "Presenças, cadastros, escalas, painel do mês e avisos de todas as pastorais.", u: 0};
+  GD_TX.smCad = {m: "O seu nascimento e o seu celular, que servem para refazer a senha.", u: [["#smCNasc,#smCTel", "Confira os dois. Se mudar o celular, corrija aqui e toque em Salvar."]]};
+  GD_ROT[1].itens.splice(2, 0, "#smBox button.app");
+  GD_ROT[1].itens.splice(GD_ROT[1].itens.length - 1, 0, ["seminaristas", "#kSemBox", "Seminaristas", "Quem tem acesso e quem pode se cadastrar. O senhor acrescenta e tira nomes por aqui."]);
+  $("smCad").parentNode.appendChild(gdBotao(GD_ROT[1], "app", "smGuia")); GD_TX.smGuia = GD_TX.mGuia; $("smGuia").style.setProperty("--ic", getComputedStyle($("mGuia")).getPropertyValue("--ic"));
+
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
   (function(){
