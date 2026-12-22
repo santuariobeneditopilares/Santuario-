@@ -69,6 +69,25 @@ div.sis{background:transparent;border-style:dashed}
 @keyframes g{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.esp i{animation-duration:4s}}
 @media (min-width:560px){.grade{grid-template-columns:1fr 1fr}.grade .sis{grid-template-columns:1fr;align-content:space-between}.grade .st{justify-self:start}}
+.larga{grid-column:1/-1;font:inherit;text-align:left;width:100%}
+.sis.larga{grid-template-columns:minmax(0,1fr) auto}
+.volta{display:inline-block;padding-left:0}
+#busca{font:500 18px var(--label);letter-spacing:0;margin-bottom:14px}
+button.sal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:60px}
+button.sal:active{background:var(--soft)}
+button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
+.sal b{font-weight:600;line-height:1.3}
+.sal small{grid-column:1/-1;color:var(--muted);font-size:15px;line-height:1.35}
+.val{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--red2)}
+.resumo{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.resumo small,.saldoG small{display:block;color:var(--muted);font-size:15px}
+.saldoG .val{font-size:32px;line-height:1.2}
+.mov{list-style:none;margin:0;padding:0}
+.mov li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.mov small{color:var(--muted);font-size:15px}
+.mov span{overflow-wrap:anywhere}
+.mov li>:nth-child(even){text-align:right}
 </style>
 </head>
 <body>
@@ -96,6 +115,20 @@ div.sis{background:transparent;border-style:dashed}
     <section class="leve" id="sAco"><h2>Para acompanhar</h2><ul class="lista" id="lAco"></ul></section>
     <section><h2>Outras páginas</h2><div class="outros" id="outros"></div></section>
     <div class="fim"><span class="nota" style="margin:0" id="vale"></span><button class="link" type="button" id="sair">Sair</button></div>
+  </div>
+  <div class="hide" id="saldos">
+    <button class="link volta" type="button" id="vCentral">‹ Central do Pároco</button>
+    <h2 id="tSal" tabindex="-1">Saldo das pastorais</h2>
+    <p class="quando" id="qSal"></p>
+    <div class="msg" id="mSal" role="alert" style="margin:0 0 16px"></div>
+    <button class="main hide" type="button" id="denovo" style="margin:0 0 16px">Tentar de novo</button>
+    <div id="cSal"><input type="search" id="busca" placeholder="Procurar uma pastoral" aria-label="Procurar uma pastoral" autocomplete="off"><ul class="lista" id="lSal"></ul></div>
+  </div>
+  <div class="hide" id="extrato">
+    <button class="link volta" type="button" id="vSal">‹ Saldo das pastorais</button>
+    <h2 id="tExt" tabindex="-1"></h2>
+    <p class="quando" id="qExt"></p>
+    <div id="cExt"></div>
   </div>
 </div></main>
 <script>
@@ -143,7 +176,7 @@ div.sis{background:transparent;border-style:dashed}
     return fetch(API, {method: "POST", body: JSON.stringify(o), signal: c ? c.signal : undefined}).then(function(r){ return r.json(); }).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
   }
   function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
-  function so(id){ ["fEnt", "esp", "painel"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
+  function so(id){ ["fEnt", "esp", "painel", "saldos", "extrato"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
   function item(x){
     var i = ITENS[x.id]; if(!i || !(x.n > 0)) return null;
     var li = el("li"), a = el("a", "it"), d = el("div"); a.href = url(i.ir);
@@ -167,6 +200,7 @@ div.sis{background:transparent;border-style:dashed}
       a.appendChild(el("span", "st" + (s.emBreve || !s.ok || (s.semNumero && !n) ? " neutro" : n ? " tem" : ""), s.emBreve ? "Em breve" : !s.ok ? "Não respondeu" : n ? n + (n === 1 ? " pendente" : " pendentes") : s.semNumero ? "Ver a fila" : "Em dia"));
       g.appendChild(a);
     });
+    porta();
     $("conta").textContent = "Padre " + r.nome + ", " + (total === 0 ? "nenhuma pendência para resolver." : total === 1 ? "1 pendência para resolver." : total + "\u00a0pendências para resolver.");
     $("quando").textContent = "Visto em " + r.quando.slice(0, 5) + " às " + r.quando.slice(11) + (sem.length ? ". O número da fila de " + sem.join(" e ") + " aparece só na página dela." : "");
     $("lDec").classList.toggle("hide", !dec.children.length);
@@ -176,9 +210,99 @@ div.sis{background:transparent;border-style:dashed}
     var h = passe ? new Date(passe.ate) : null;
     $("vale").textContent = h ? "Esta entrada vale até as " + h.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) + "." : "";
     document.title = (total ? "(" + total + ") " : "") + "Central do Pároco";
-    so("painel");
+    if($("saldos").classList.contains("hide") && $("extrato").classList.contains("hide")) so("painel");
   }
   OUTROS.forEach(function(o){ var a = el("a", "", o[0]); a.href = url(o[1]); $("outros").appendChild(a); });
+
+  // ---- Saldo das pastorais ----
+  // A senha do Pároco é conferida pelo programa dos Servos do Altar, que devolve um bilhete de 10 minutos; o programa Saldo da Pastoral só responde com ele.
+  // Nenhum saldo fica guardado no aparelho: tudo some ao sair ou fechar a página.
+  var SALDOS = "https://script.google.com/macros/s/AKfycbySDqiP_pm80aCiRclInZ6Bcvv5Gftjt2d7S15KxTfX9qk-xrwi18Q0ix072ijqDC3U/exec", bil = null, sal = null, vez = 0;
+  function brl(v){ return (v < 0 ? "-" : "") + "R$\u00a0" + Math.abs(v).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  function val(v){ return el("span", "val" + (v < 0 ? " neg" : ""), brl(v)); }
+  function dia(s){ return s ? s.split("-").reverse().join("/") : ""; }
+  function liso(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function esquece(){ bil = sal = null; vez++; ["lSal", "cExt", "qSal", "qExt", "tExt", "mSal"].forEach(function(i){ $(i).textContent = ""; }); $("busca").value = ""; }
+  function bilhete(){
+    if(bil && bil.ate > Date.now()) return Promise.resolve(bil.b);
+    var x = le(); if(!x) return Promise.reject({terminou: true, erro: "Por segurança, a Central pede a senha de novo depois de 2 horas."});
+    return pede({ver: "saldos", senha: x.p}).then(function(r){ if(!r.ok) throw r; if(!r.bilhete) throw {erro: "Os saldos ainda estão sendo ligados. Tente mais tarde."}; bil = {b: r.bilhete, ate: Date.now() + (r.vale - 30) * 1000}; return bil.b; });
+  }
+  function pedeSaldo(o, outra){
+    return bilhete().then(function(b){
+      var c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if(c) c.abort(); }, 90000);
+      return fetch(SALDOS, {method: "POST", body: JSON.stringify(Object.assign({bilhete: b}, o)), signal: c ? c.signal : undefined}).then(function(r){ return r.json(); }).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
+    }).then(function(r){
+      if(r.ok) return r;
+      if(r.terminou){ bil = null; if(!outra) return pedeSaldo(o, true); throw {erro: "Não consegui abrir os saldos agora. Tente de novo daqui a pouco."}; }
+      throw r;
+    });
+  }
+  function erroSal(e){ return e && e.erro ? e.erro : "Sem conexão. Confira a internet e tente de novo."; }
+  function vai(v, novo){ if(novo) history.pushState({v: v}, ""); so(v); window.scrollTo(0, 0); }
+  function lista(){
+    var u = $("lSal"), q = liso($("busca").value.trim()), n = 0; u.textContent = "";
+    sal.pastorais.forEach(function(p){
+      if(q && liso(p.nome + " " + (p.subgrupos || []).map(function(s){ return s.nome; }).join(" ")).indexOf(q) < 0) return;
+      n++; var li = el("li"), b = el("button", "sal"); b.type = "button"; b.appendChild(el("b", "", p.nome));
+      if(p.erro){ b.disabled = true; b.appendChild(el("small", "", "Não consegui ler esta aba da planilha.")); }
+      else {
+        b.appendChild(val(p.saldo));
+        if((p.subgrupos || []).length) b.appendChild(el("small", "", "Também: " + p.subgrupos.map(function(s){ return s.nome + " " + brl(s.saldo); }).join(" · ")));
+        b.addEventListener("click", function(){ abreExt(p.nome, true); });
+      }
+      li.appendChild(b); u.appendChild(li);
+    });
+    if(!n) u.appendChild(el("li", "nota", "Nenhuma pastoral com esse nome."));
+  }
+  function abreSal(novo){
+    vai("saldos", novo); $("tSal").focus({preventScroll: true}); $("mSal").textContent = ""; $("denovo").classList.add("hide");
+    if(sal){ lista(); return; }
+    var eu = ++vez; $("cSal").classList.add("hide"); $("qSal").textContent = "Lendo a planilha do Controle Financeiro…";
+    pedeSaldo({}).then(function(r){
+      if(eu !== vez) return;
+      r.pastorais.sort(function(a, b){ return a.nome.localeCompare(b.nome, "pt-BR"); }); sal = r;
+      $("qSal").textContent = r.pastorais.length + " pastorais. Planilha atualizada em " + dia(r.atualizadoEm) + ".";
+      $("cSal").classList.remove("hide"); lista();
+    }).catch(function(e){ if(eu !== vez) return; if(e && e.terminou){ fora(e.erro); return; } $("qSal").textContent = ""; $("mSal").textContent = erroSal(e); $("denovo").classList.remove("hide"); });
+  }
+  function bloco(e, titulo){
+    var s = el("section"), c = el("div", "card"), g = el("div", "saldoG"), r = el("div", "resumo"), u = el("ul", "mov"), L = e.linhas.slice().reverse(), ate = 0;
+    if(titulo) s.appendChild(el("h2", "", e.pastoral));
+    g.appendChild(el("small", "", "Saldo atual")); g.appendChild(val(e.saldo)); c.appendChild(g);
+    [["Entradas", e.entradas], ["Saídas", e.saidas]].forEach(function(x){ var d = el("div"); d.appendChild(el("small", "", x[0])); d.appendChild(val(x[1])); r.appendChild(d); });
+    c.appendChild(r); s.appendChild(c);
+    var m = el("div", "card"), b = el("button", "link", "Mostrar os anteriores"); b.type = "button"; m.appendChild(el("b", "", L.length ? "Lançamentos, do mais novo ao mais antigo" : "Nenhum lançamento.")); m.appendChild(u); m.appendChild(b);
+    function mais(){
+      L.slice(ate, ate + 40).forEach(function(l){ var li = el("li"); li.appendChild(el("span", "", l.desc || "Sem descrição")); li.appendChild(val(l.valor)); li.appendChild(el("small", "", dia(l.data) || "Sem data")); li.appendChild(el("small", "", "Saldo " + brl(l.saldo))); u.appendChild(li); });
+      ate += 40; b.classList.toggle("hide", ate >= L.length);
+    }
+    b.addEventListener("click", mais); mais(); s.appendChild(m); return s;
+  }
+  function abreExt(nome, novo){
+    var eu = ++vez, c = $("cExt"); $("tExt").textContent = nome; $("qExt").textContent = "Abrindo o extrato…"; c.textContent = "";
+    vai("extrato", novo); $("tExt").focus({preventScroll: true});
+    pedeSaldo({pastoral: nome}).then(function(r){
+      if(eu !== vez) return; var e = r.extrato;
+      $("qExt").textContent = "Planilha atualizada em " + dia(e.atualizadoEm) + "."; c.appendChild(bloco(e));
+      (e.subgrupos || []).forEach(function(x){ c.appendChild(bloco(x, true)); });
+    }).catch(function(e){ if(eu !== vez) return; if(e && e.terminou){ fora(e.erro); return; } $("qExt").textContent = ""; c.appendChild(el("div", "msg", erroSal(e))); var b = el("button", "main", "Tentar de novo"); b.type = "button"; b.addEventListener("click", function(){ abreExt(nome, false); }); c.appendChild(b); });
+  }
+  function porta(){ // o cartão que abre os saldos, no fim de "Abrir um sistema"
+    if(!/^https:/.test(SALDOS)) return;
+    var b = el("button", "sis larga"), d = el("div"); b.type = "button"; b.id = "abreSaldos"; d.appendChild(el("b", "", "Saldo das pastorais")); d.appendChild(el("small", "", "Saldo e extrato de cada uma, sem digitar o código"));
+    b.appendChild(d); b.appendChild(el("span", "seta")); b.addEventListener("click", function(){ abreSal(true); }); $("grade").appendChild(b);
+  }
+  $("busca").addEventListener("input", lista);
+  $("denovo").addEventListener("click", function(){ abreSal(false); });
+  $("vCentral").addEventListener("click", function(){ history.back(); });
+  $("vSal").addEventListener("click", function(){ history.back(); });
+  window.addEventListener("popstate", function(ev){ // o Voltar do celular anda pelas telas da Central
+    if($("esp").offsetParent || $("fEnt").offsetParent) return;
+    if(!le()){ fora("Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
+    var v = (ev.state || {}).v; vez++;
+    if(v === "saldos") abreSal(false); else so("painel");
+  });
 
   $("ver").addEventListener("click", function(){ var s = $("senha"), v = s.type === "password"; s.type = v ? "text" : "password"; this.textContent = v ? "Esconder" : "Mostrar"; });
   $("fEnt").addEventListener("submit", function(ev){
@@ -192,7 +316,7 @@ div.sis{background:transparent;border-style:dashed}
       poe({p: r.passe, ate: Date.now() + (r.vale - 60) * 1000}); desenha(r); window.scrollTo(0, 0); $("conta").focus({preventScroll: true});
     }, function(){ b.disabled = false; b.textContent = "Entrar"; m.textContent = "Sem conexão. Confira a internet e tente de novo."; });
   });
-  function fora(texto){ poe(null); so("fEnt"); $("msgEnt").textContent = texto || ""; document.title = "Central do Pároco"; }
+  function fora(texto){ esquece(); poe(null); so("fEnt"); $("msgEnt").textContent = texto || ""; document.title = "Central do Pároco"; }
   function atualiza(inicio){
     var x = le(); if(!x){ fora(inicio ? "" : "Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
     passe = x; var b = $("atu"); $("msgPainel").textContent = ""; b.disabled = true; b.textContent = "Olhando…"; if(inicio) so("esp");
@@ -206,7 +330,7 @@ div.sis{background:transparent;border-style:dashed}
     });
   }
   $("atu").addEventListener("click", function(){ atualiza(false); });
-  $("sair").addEventListener("click", function(){ var x = le(); if(x) pede({ver: "sair", senha: x.p}).catch(function(){}); fora(""); window.scrollTo(0, 0); });
+  $("sair").addEventListener("click", function(){ var x = le(); if(x) pede({ver: "sair", senha: x.p, bilhete: bil ? bil.b : ""}).catch(function(){}); fora(""); window.scrollTo(0, 0); });
   // Ao voltar de um sistema, olha tudo de novo: o que ele resolveu já sai da lista.
   window.addEventListener("pageshow", function(ev){ if(ev.persisted && !$("painel").classList.contains("hide")) atualiza(false); });
   if(le()) atualiza(true);
