@@ -1686,6 +1686,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
     var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || ""]);
     if(chave === ALTAR.visto && $("altar")) return;
+    // o quadro entra e empurra os botões: por meio segundo o cartão não aceita toque, para ninguém acertar outro botão (ou uma função) sem querer
+    var cx = $(onde); cx.style.pointerEvents = "none"; clearTimeout(ALTAR.pausa); ALTAR.pausa = setTimeout(function(){ ["cardMenu","ok"].forEach(function(id){ $(id).style.pointerEvents = ""; }); }, 500);
     ALTAR.visto = chave; altarTira();
     var d = document.createElement("div"); d.id = "altar"; d.className = "altar"; d.setAttribute("aria-live", "polite");
     var tit = function(t){ var b = document.createElement("b"); b.textContent = t; d.appendChild(b); }, txt = function(t){ var e = document.createElement("div"); e.textContent = t; d.appendChild(e); };
