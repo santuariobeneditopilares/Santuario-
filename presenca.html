@@ -1116,7 +1116,7 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
         <div class="regped hide" id="regPed"></div>
         <button class="main" type="button" id="regBt">Regularizar minha situação na pastoral</button>
       </div>
-      <div class="aviso hide" id="menuPend"><div class="de">Complete o seu cadastro</div><ul id="menuPendLista" style="margin:6px 0 0;padding-left:18px"></ul><button class="main" type="button" id="menuPendBt">Atualizar cadastro</button></div>
+      <div class="aviso hide" id="menuPend"><div class="de">Complete o seu cadastro</div><ul id="menuPendLista" style="margin:6px 0 0;padding-left:18px"></ul><div class="tx hide" id="menuPendPt">Completo, ele vale 1 ponto.</div><button class="main" type="button" id="menuPendBt">Atualizar cadastro</button></div>
       <div class="aviso hide" id="menuComp"><div class="de">A sua Santa Missa da semana</div><div class="tx">Qual Santa Missa entre segunda e sábado você assume?</div><div class="msg" id="msgMenuComp" role="alert"></div><button class="main" type="button" id="menuCompBt">Escolher</button></div>
       <div class="aviso hide" id="menuDispo"><div class="de" id="menuDispoTit"></div><div class="tx">De quais Santas Missas você vai participar?</div><div class="msg" id="msgMenuDispo" role="alert"></div><button class="main" type="button" id="menuDispoBt">Responder</button></div>
       <button class="main" type="button" id="mPres">Marcar presença</button>
@@ -1771,7 +1771,7 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
       </div>
       <div class="resp hide" id="boxDatas" role="group" aria-labelledby="dsRot">
         <div class="rk" id="dsRot">Datas dos sacramentos <span class="opt">(opcional)</span></div>
-        <div class="priv" style="margin-top:4px">Se não lembrar o dia, ponha só o mês e o ano. <span id="dsPts">No mês de cada aniversário, você ganha meio ponto.</span></div>
+        <div class="priv" style="margin-top:4px">Se não lembrar o dia, ponha só o mês e o ano. <span id="dsPts">Com todas as datas dos sacramentos, você ganha 1 ponto, uma vez só. No mês de cada aniversário, mais meio ponto.</span></div>
         <div id="dsCampos"></div>
       </div>
       <div class="resp pdq hide" id="boxPad">
@@ -2735,7 +2735,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       mostraReg(cq);
       var pend = r.pendencias || [], pl = $("menuPendLista"); pl.innerHTML = "";
       pend.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; pl.appendChild(li); });
-      $("menuPend").classList.toggle("hide", !pend.length);
+      $("menuPend").classList.toggle("hide", !pend.length); $("menuPendPt").classList.toggle("hide", !kdVale(r, "cadastro"));
       var sv = $("menuServir"), op = r.servirOpcoes || []; sv.innerHTML = ""; estado.opcoes = op; estado.servindo = r.servindo; op.forEach(function(o){ GRUPO_NOME[o.id] = o.nome; }); sv.classList.toggle("hide", op.length < 2);
       if(op.length > 1){
         sv.appendChild(document.createTextNode("Ver o menu de:"));
@@ -4620,6 +4620,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); mostra("vCadastro"); pdCarrega();
     }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
   }
+  // ---- pontos pelo cadastro completo, pela foto e pelo catequista (pedidos do Pe. Rodrigo em 23/12/2026; servidor: PontosCadastro.gs) ----
+  // O servidor diz o que ainda vale ponto para esta pessoa (r.pontosCadastro) e quantos ela acabou de ganhar (r.pontoNovo). Sem isso, nada aparece.
+  function kdVale(r, q){ return !!(r && r.pontosCadastro && r.pontosCadastro[q]); }
+  function kdGanhou(r){ return r && r.pontoNovo ? " Você ganhou " + poTotal(r.pontoNovo) + "." : ""; }
   // ---- "Cerimoniário desde": a data da investidura (pedido do Pe. Rodrigo em 22/12/2026; servidor: CarteirinhaDatas.gs) ----
   // Opcional. A página pergunta uma vez, ao entrar; depois fica só o campo em Meu cadastro. O servidor guarda que já perguntou.
   var CER = {espera: null};
@@ -4674,7 +4678,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function dsPergunta(r, senha){
     var q = r.perguntaDatas, so = q.campos.length === 1 && q.campos[0] === "investidura", j = fsJanela(so ? "Lembra a data da sua investidura?" : "Lembra estas datas?", so ? "" : "dos seus sacramentos" + (q.campos.indexOf("investidura") >= 0 ? " e da investidura" : "")), b = j.corpo, m = el("div", "msg"), c = {}, bts = [], w = el("div", "dsj");
     r.perguntaDatas = null; m.setAttribute("role", "alert");
-    b.appendChild(el("p", "", r.nome + ", se você souber, guarde aqui. Não é obrigatório." + (q.pontos ? " No mês de cada aniversário, você ganha meio ponto." : "")));
+    b.appendChild(el("p", "", r.nome + ", se você souber, guarde aqui. Não é obrigatório." + (kdVale(r, "datas") ? " Com todas as datas dos sacramentos, você ganha 1 ponto." : "") + (q.pontos ? " No mês de cada aniversário, você ganha meio ponto." : "")));
     DS_L.forEach(function(x){ if(q.campos.indexOf(x[0]) >= 0) c[x[0]] = dsLinha(w, x, "jDs"); }); b.appendChild(w);
     b.appendChild(el("small", "", "Se não lembrar o dia, ponha só o mês e o ano. Pode deixar em branco o que não souber.")); b.appendChild(m);
     function bot(cls, id, txt, faz){ var x = el("button", cls, txt); x.type = "button"; x.id = id; x.addEventListener("click", function(){ if(!j.cedo()) faz(x); }); bts.push(x); b.appendChild(x); }
@@ -4684,7 +4688,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bts.forEach(function(k){ k.disabled = true; });
       post({acao: "datas", senha: senha, resposta: "datas", datas: d}, {bt: x}).then(function(k){
         bts.forEach(function(y){ y.disabled = false; }); if(!k.ok){ erro(m, k.erro || "Não foi possível guardar."); return; }
-        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! Ficou guardado:")); var l = el("div", "dsj"); k.datas.forEach(function(y){ var n = el("div", "dsok"); n.appendChild(el("span", "", y.nome)); n.appendChild(el("b", "", y.data)); l.appendChild(n); }); b.appendChild(l);
+        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! Ficou guardado:")); var l = el("div", "dsj"); k.datas.forEach(function(y){ var n = el("div", "dsok"); n.appendChild(el("span", "", y.nome)); n.appendChild(el("b", "", y.data)); l.appendChild(n); }); b.appendChild(l); if(k.pontoNovo) b.appendChild(el("p", "", kdGanhou(k).trim()));
         bts = []; bot("main", "dsFim", "Fechar", function(){ j.fecha(); });
       }).catch(function(){ bts.forEach(function(y){ y.disabled = false; }); erro(m, "Sem conexão. Tente de novo."); });
     });
@@ -4705,7 +4709,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function cerPergunta(r, senha){
     var j = fsJanela("Lembra a data da sua investidura?"), b = j.corpo, m = el("div", "msg"), campo, bts = [];
     m.setAttribute("role", "alert"); r.perguntaInvestidura = false;
-    b.appendChild(el("p", "", r.nome + ", se você já foi Tarcisinho, a sua carteirinha pode mostrar também desde quando é Cerimoniário."));
+    b.appendChild(el("p", "", r.nome + ", se você já foi Tarcisinho, a sua carteirinha pode mostrar também desde quando é Cerimoniário." + (kdVale(r, "investidura") ? " Responder vale 1 ponto." : "")));
     campo = cerCampos(b, "jCer"); b.appendChild(el("small", "", "Se não lembrar o dia, ponha só o mês e o ano.")); b.appendChild(m);
     function bot(cls, id, txt, faz){ var x = el("button", cls, txt); x.type = "button"; x.id = id; x.addEventListener("click", function(){ if(!j.cedo()) faz(x); }); bts.push(x); b.appendChild(x); }
     function fecha(resposta){ post({acao: "cerimoniarioDesde", senha: senha, resposta: resposta}, {quieto: true}).catch(function(){}); j.fecha(); }
@@ -4715,7 +4719,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       post({acao: "cerimoniarioDesde", senha: senha, resposta: "data", data: campo.valor()}, {bt: x}).then(function(q){
         bts.forEach(function(k){ k.disabled = false; });
         if(!q.ok){ erro(m, q.erro || "Não foi possível salvar."); return; }
-        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! A sua carteirinha agora mostra: Cerimoniário desde " + q.data + "."));
+        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! A sua carteirinha agora mostra: Cerimoniário desde " + q.data + "." + kdGanhou(q)));
         bts = []; bot("main", "cerFim", "Fechar", function(){ j.fecha(); });
       }).catch(function(){ bts.forEach(function(k){ k.disabled = false; }); erro(m, "Sem conexão. Tente de novo."); });
     });
@@ -4894,6 +4898,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("okCadNome").textContent = (atu ? "Cadastro atualizado, " : "Cadastro feito, ") + r.nome + "!";
       $("okCadGrupo").textContent = r.grupo + (r.coordenadora ? " · Você já tem o acesso de coordenação deste grupo." : r.pedidoCoord ? ". O seu pedido de acesso de coordenação foi enviado e espera a aprovação do pároco." : "");
       if(r.equipe) $("okCadGrupo").textContent += lsFrase(r.equipe, atu);
+      if(r.pontoNovo && !r.trocou) $("okCadGrupo").textContent += (/\.$/.test($("okCadGrupo").textContent) ? "" : ".") + kdGanhou(r);
       if(r.trocou){
         var np = r.trocou.presencas, sd = r.trocou.saiuDaEscala || [];
         $("okCadNome").textContent = "Agora você está " + TRES_NOME[r.trocou.para][2] + ", " + r.nome + "!";
@@ -6994,13 +6999,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function pdPergunta(r, senha){
     var j = fsJanela("Quem foi o seu Padrinho de investidura?", r.perguntaPadrinho === "cerimoniario" ? "na investidura de Cerimoniário" : ""), b = j.corpo, m = el("div", "msg"), inv = r.perguntaPadrinho, lugar = el("div"); r.perguntaPadrinho = ""; m.setAttribute("role", "alert");
-    b.appendChild(el("p", "", r.nome + ", procure pelo nome. Se for servo do altar, de qualquer pastoral, ou catequista, ele confirma. O servo ganha o distintivo. Se não for, guarde só o nome.")); b.appendChild(lugar); b.appendChild(m);
+    b.appendChild(el("p", "", r.nome + ", procure pelo nome. Se for servo do altar, de qualquer pastoral, ou catequista, ele confirma. O servo ganha o distintivo. Se não for, guarde só o nome." + (kdVale(r, "padrinho") ? " Informar vale 1 ponto para você." : ""))); b.appendChild(lugar); b.appendChild(m);
     var pr = pdProcura(lugar, senha, {id: "pdJan", rot: "Nome do Padrinho de investidura", livre: true}, function(x, bt){ envia(x.livre ? {nome: x.nome} : {padrinho: x.id}, bt, x.nome, x.cat); });
     function envia(o, bt, nome, cat){
       limpa(m); o.ver = "informar"; o.inv = inv;
       pdPede(o, senha, {bt: bt}).then(function(q){
         if(!q.ok){ erro(m, pdErro(q)); return; } if(q.parecidos){ pr.parecidos(q.parecidos, o.nome, function(n){ envia({nome: o.nome, certo: true, outro: true}, n, o.nome); }); return; }
-        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! " + (o.padrinho ? "Agora falta " + nome + " confirmar. O pedido aparece " + (cat ? "na entrada da página da Catequese." : "quando ele entrar nesta página.") : "O nome de " + nome + " está guardado, e ninguém precisa confirmar."))); ppBotao(b, "main", "Fechar", function(){ j.fecha(); }).id = "pdFim";
+        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! " + (o.padrinho ? "Agora falta " + nome + " confirmar. O pedido aparece " + (cat ? "na entrada da página da Catequese." : "quando ele entrar nesta página.") : "O nome de " + nome + " está guardado, e ninguém precisa confirmar.") + kdGanhou(q))); ppBotao(b, "main", "Fechar", function(){ j.fecha(); }).id = "pdFim";
       }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
     }
     ppBotao(b, "link", "Não lembro, preencho depois", function(){ if(j.cedo()) return; pdPede({ver: "depois"}, senha).catch(function(){}); j.fecha(); }).id = "pdJDepois";
@@ -7718,7 +7723,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     CT.l = r.cartoes;
     var l = $("cartLista"); l.innerHTML = ""; r.cartoes.forEach(function(c, i){ var d = desenhaCartao(c); d.addEventListener("click", function(){ ctAbre(i); }); l.appendChild(d); });
     var fs = r.cartoes[0].fotoSituacao, info = {"Aprovada":"Sua foto está aprovada. Se quiser trocar, envie outra.","Aguardando":"Sua foto foi enviada e aguarda a aprovação da coordenação.","Recusada":"A coordenação pediu outra foto. Envie uma nova.","Trocada":"Sua foto foi enviada e aguarda a aprovação da coordenação."}[fs] || "Envie uma foto para a sua carteirinha. Ela aparece depois que a coordenação aprovar.";
-    $("cartFotoInfo").textContent = info;
+    $("cartFotoInfo").textContent = info + (r.fotoPonto ? " Quando ela for aprovada, você ganha 1 ponto." : "");
   }
   $("mCart").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
