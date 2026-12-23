@@ -93,6 +93,12 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .ptsv{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:12px 16px;min-height:64px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:600 18px/1.25 var(--label);text-align:left;cursor:pointer}
 .ptsv i{flex:none;box-sizing:border-box;width:30px;height:30px;border-radius:8px;border:2px solid var(--muted);font:700 20px/26px var(--label);text-align:center;color:transparent}
 .ptsv[aria-pressed=true]{border-color:#2e8b57;background:#f3fbf5}.ptsv[aria-pressed=true] i{border-color:#2e8b57;background:#2e8b57;color:#fff}
+/* "Qual Santa Missa?", quando a margem de uma celebração se cruza com a da seguinte (Pe. Rodrigo, 23/12/2026) */
+.qmon #estado,.qmon .prx{display:none}
+.qm b.qmt{display:block;font:600 25px/1.15 var(--display);color:var(--red)}.qm p{margin:4px 0 0;font:15px/1.4 var(--label);color:var(--muted)}
+.qm .ptsv{gap:12px;margin-top:10px;padding:10px 14px}.qm .ptsv i{flex:none;border-radius:50%}.qm .ptsv strong{flex:none;min-width:56px;font:600 23px/1 var(--label);color:var(--red)}
+.qm .ptsv span{min-width:0;overflow-wrap:anywhere;font:600 16px/1.25 var(--label)}.qm .ptsv small{display:block;margin-top:2px;font:400 14px/1.3 var(--label);color:var(--muted)}
+.qm.falta .ptsv{border-color:var(--gold);background:#fffaf0}.qm .msg{margin-top:10px}
 #escOk:disabled{opacity:.55}
 #ok .ptserv{margin:8px auto 0;display:inline-block;text-align:left;font:600 17px/1.5 var(--label);color:#1f5c3f}
 .ptoutras{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font:500 15px/1.4 var(--label)}
@@ -910,6 +916,8 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
   <section id="vPresenca">
     <div class="card">
       <div class="st espera" id="estado"><span class="dot"></span><div><span id="estTit">Carregando as Missas de hoje…</span><small id="estSub">&nbsp;</small></div></div>
+      <!-- só quando a presença de duas celebrações está aberta ao mesmo tempo: a pergunta fica no lugar da linha de cima -->
+      <div class="qm hide" id="qm" role="group" aria-labelledby="qmTit"><b class="qmt" id="qmTit"></b><p id="qmSub"></p><div id="qmOp"></div><div class="msg" id="msgQm" role="alert"></div></div>
       <select id="cel" class="hide" aria-hidden="true" tabindex="-1"></select>
       <div id="boxLocal" class="hide">
         <label for="loc">Igreja</label>
@@ -2181,7 +2189,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cgLinhas(c, n){ for(var i = 0; i < n; i++) c.appendChild(document.createElement("div")).className = "cgl"; }
   function carregandoGrande(box, titulo, txt){ carregando(box, titulo, 3, txt); }
-  function post(o, op){ if(estado.servir && o.servir === undefined) o.servir = estado.servir; return espera(fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}), op); }
+  function post(o, op){ qmPede(o); if(estado.servir && o.servir === undefined) o.servir = estado.servir; return espera(fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}), op); }
   function mascara(el){ el.addEventListener("input", function(){ var d = el.value.replace(/\D/g,"").slice(0,11); var s = d; if(d.length>2) s = "("+d.slice(0,2)+") "+d.slice(2); if(d.length>7) s = "("+d.slice(0,2)+") "+d.slice(2,d.length-4)+"-"+d.slice(-4); el.value = s; }); }
 
   // ---- cor litúrgica do dia (calculada pela data) ----
@@ -2205,19 +2213,91 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   aplicaCor(new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date()));
 
+  // ---- "Qual Santa Missa?" (Pe. Rodrigo, 23/12/2026; QualMissa.gs no servidor) ----
+  // A presença fecha 30 minutos depois do fim e a da seguinte abre 60 minutos antes. Só enquanto duas estão abertas ao mesmo tempo, o cartão de cima mostra as duas e pergunta.
+  // O começo e o fim de cada margem vêm do servidor (de, ate), pela agenda. Servidor antigo: não manda, e tudo fica como era.
+  // QM.id = a que a pessoa escolheu. QM.ctx = a que já valia quando ela entrou, antes de as duas se cruzarem: segura as telas nela (funções, painel), mas marcar presença pede a escolha.
+  var QM = {id: "", ctx: "", dif: 0, ja: {}, quer: "", troca: null, chave: "", tinha: false, indo: null, ok: false};
+  function qmAbertas(){ var d = estado.dados, t = Date.now() + QM.dif; return d && d.ms && d.local === estado.local ? d.celebracoes.filter(function(c){ return c.ate && t >= c.de && t <= c.ate; }) : []; }
+  function qmTem(id, l){ return !!id && l.some(function(c){ return c.id === id; }); }
+  function qmPerto(l){ var t = Date.now() + QM.dif; return (l.slice().sort(function(a, b){ return Math.abs(t - a.ini) - Math.abs(t - b.ini); })[0] || {}).id || ""; } // a mesma conta do servidor
+  function qmId(){ var l = qmAbertas(); return l.length < 2 ? "" : qmTem(QM.id, l) ? QM.id : qmTem(QM.ctx, l) ? QM.ctx : ""; }
+  function qmFalta(){ var l = qmAbertas(); return l.length > 1 && !qmTem(QM.id, l); }
+  function qmPede(o){ // todo pedido sobre a celebração de agora leva a escolhida: presença, funções, distribuição, painel, ofertório
+    if(o.celebracao || o.local !== estado.local || !/^(presenca|historico|funcaoAltar|escala|distribuir|ofertorio|dica|seminarista)$/.test(o.acao)) return;
+    var id = qmId(); if(id){ o.celebracao = id; o.qm = 1; }
+  }
+  function qmLeu(d){ QM.dif = d.ms ? d.ms - Date.now() : 0; }
+  function qmVisto(id){ return !$(id).classList.contains("hide"); }
+  function qmOnde(){ return qmVisto("fPres") ? "fPres" : qmVisto("cardMenu") ? "cardMenu" : qmVisto("cardAgora") ? "cardAgora" : qmVisto("ok") ? "ok" : ""; }
+  function qmDesenha(){
+    var l = qmAbertas(), onde = l.length > 1 ? qmOnde() : "", box = $("qm"), t = Date.now() + QM.dif, cartao = box.parentNode, foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.qm : "";
+    if(l.length < 2) QM.quer = "";
+    if(l.length > 1 || QM.tinha){ var qual = l.length > 1 ? qmId() || qmPerto(l) : (l[0] || {}).id || "fora"; if($("cel").value !== qual){ $("cel").value = qual; mostraEstado(); } }
+    QM.tinha = l.length > 1; cartao.classList.toggle("qmon", !!onde); box.classList.toggle("hide", !onde); if(!onde){ QM.chave = ""; limpa($("msgQm")); return; }
+    if(PT.vez && PT.vez.id && (onde === "cardMenu" || onde === "ok")) QM.ja[PT.vez.id] = ptJa().length > 0; if(SM.on && SM.vez) QM.ja[SM.vez.id] = !!SM.vez.ja;
+    var sel = qmFalta() && !QM.ja[qmId()] && (onde !== "cardAgora" || SM.on) ? "" : qmId(); // quem só vê o painel já tem uma à vista; quem vai marcar presença precisa escolher
+    var itens = l.map(function(c){ return {id: c.id, hora: c.hora, tit: c.titulo, on: c.id === sel, sub: QM.ja[c.id] ? "✓ presença marcada" : t < c.ini ? "ainda vai começar" : t <= c.fim ? "em andamento" : "já terminou"}; });
+    var hs = (itens.filter(function(x){ return x.on; })[0] || {}).hora, tit = l.every(function(c){ return /missa/i.test(c.titulo); }) ? "Qual Santa Missa?" : "Qual celebração?", sub = sel ? (onde === "cardAgora" && !SM.on ? "Você está vendo a das " + hs + ". Toque na outra para trocar." : onde === "ok" ? "Vai servir também na outra? Toque nela." : "Você está na das " + hs + ". Toque na outra para trocar.") : "A presença das " + (l.length === 2 ? "duas" : l.length) + " está aberta agora. Toque na sua.";
+    var ch = JSON.stringify([tit, sub, itens]); if(ch === QM.chave) return; QM.chave = ch; if(sel) limpa($("msgQm"));
+    $("qmTit").textContent = tit; $("qmSub").textContent = sub; box.classList.toggle("falta", !sel); var op = $("qmOp"); op.textContent = "";
+    itens.forEach(function(x){
+      var b = el("button", "ptsv"), i = el("i", "", "✓"), s = el("span", "", x.tit); b.type = "button"; b.dataset.qm = x.id; b.setAttribute("aria-pressed", x.on ? "true" : "false"); i.setAttribute("aria-hidden", "true");
+      s.appendChild(el("small", "", x.sub)); b.appendChild(i); b.appendChild(el("strong", "", x.hora)); b.appendChild(s); b.addEventListener("click", function(){ qmEscolhe(x.id); }); op.appendChild(b); if(foco === x.id) b.focus({preventScroll: true});
+    });
+  }
+  function qmBotao(id){ return [].filter.call($("qmOp").children, function(b){ return b.dataset.qm === id; })[0]; }
+  function qmEscolhe(id){
+    var onde = qmOnde(), antes = QM.id, era = onde === "cardMenu" || onde === "ok" ? (PT.vez || {}).id : SM.on ? (SM.vez || {}).id : qmId(), quer = QM.quer; if(QM.troca) return;
+    if(!qmTem(id, qmAbertas())){ qmDesenha(); return; } // a margem fechou agora
+    QM.id = id; limpa($("msgQm"));
+    if(onde === "fPres"){ QM.quer = ""; qmDesenha(); if(quer === "entrar") $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); return; }
+    if(era === id){ qmDesenha(); qmSegue(); return; } if(onde === "ok"){ ptSo("cardMenu"); onde = "cardMenu"; window.scrollTo(0,0); }
+    QM.troca = {antes: antes}; var b = qmBotao(id), volta = b ? qmGira(b) : function(){}; QM.troca.volta = volta;
+    if(onde === "cardMenu" || SM.on){ estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); return; }
+    // painel: até a outra chegar, a lista da primeira não aceita toque (o "Tirar" valeria para a outra)
+    QM.ok = false; $("cardAgora").style.pointerEvents = "none"; $("cardAgora").style.opacity = ".55";
+    abreAgora($("agAtualizar")).then(function(){ $("cardAgora").style.pointerEvents = $("cardAgora").style.opacity = ""; if(QM.ok) qmChegou(); else qmVoltou($("msgAgora").textContent); });
+  }
+  function qmGira(b){ var s = b.querySelector("small"), t = s.textContent; s.textContent = "Abrindo…"; [].forEach.call($("qmOp").children, function(x){ x.disabled = true; }); return function(){ s.textContent = t; [].forEach.call($("qmOp").children, function(x){ x.disabled = false; }); }; }
+  function qmChegou(){ var x = QM.troca; QM.troca = null; if(x) x.volta(); QM.chave = ""; qmDesenha(); qmSegue(); }
+  function qmVoltou(t){ var x = QM.troca; if(!x) return; QM.troca = null; QM.quer = ""; QM.id = x.antes; x.volta(); QM.chave = ""; qmDesenha(); erro($("msgQm"), (t || "Não foi possível trocar.") + " Continua valendo a de antes."); }
+  // o que a pessoa ia fazer quando a pergunta apareceu: marca agora, sem outro toque
+  function qmSegue(){ var q = QM.quer; QM.quer = ""; if(q === "marcar" && qmOnde() === "cardMenu" && !ptJa().length) $("mPres").click(); else if(q === "seminarista" && SM.on && !(SM.vez && SM.vez.ja)) $("smMarcar").click(); }
+  function qmPergunta(quer){ // verdadeiro = parou para perguntar; nada foi gravado
+    if(!qmFalta()) return false; qmDesenha(); if(!qmVisto("qm")) return false;
+    QM.quer = quer; erro($("msgQm"), quer === "entrar" ? "Toque na sua, e a entrada continua." : "A sua presença ainda não foi marcada. Toque na sua, e ela é marcada."); ptSobe("qm"); return true;
+  }
+  function qmAntesDeEntrar(bt){ // no começo da entrada. Verdadeiro = esta entrada parou aqui
+    var hoje = hojeSP(), velho = !estado.dados || String(estado.dados.agora || hoje).slice(0, 10) !== hoje;
+    if(velho && !QM.leu){ // a página ficou aberta de um dia para o outro, ou a lista ainda não chegou
+      var solta = ptTexto(bt, "Entrando…"), fim = false, segue = function(){ if(fim) return; fim = true; solta(); $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); QM.leu = false; }; QM.leu = true;
+      (QM.indo || carregar()).then(segue); setTimeout(segue, 6000); return true;
+    }
+    if(!estado.semEscolha && !QM.troca && qmPergunta("entrar")) return true;
+    var l = qmAbertas(); QM.ctx = qmId() || qmPerto(l); if(!estado.semEscolha) QM.ja = {}; return false;
+  }
+  ["menuSair","modoSair","agSair","kSair"].forEach(function(id){ $(id).addEventListener("click", function(){ QM.id = QM.ctx = QM.quer = ""; QM.ja = {}; qmDesenha(); }); });
+  $("loc").addEventListener("change", function(){ QM.id = QM.ctx = QM.quer = ""; });
+  $("agComum").addEventListener("click", function(){ var id = qmId(); if(id && PT.vez && PT.vez.id !== id) $("menuAtualizar").click(); }); // trocou no painel: o menu acompanha
+  if(window.MutationObserver) ["fPres","cardMenu","cardAgora","ok"].forEach(function(id){ new MutationObserver(function(){ if(QM.tinha || qmAbertas().length > 1) qmDesenha(); }).observe($(id), {attributes: true, attributeFilter: ["class"]}); });
+  setInterval(function(){ if(!document.hidden && !QM.troca && (QM.tinha || qmAbertas().length > 1)) semPular(qmDesenha); }, 15000);
+  document.addEventListener("visibilitychange", function(){ if(document.hidden || QM.troca) return; if(qmVisto("fPres") && estado.dados && String(estado.dados.agora || "").slice(0, 10) !== hojeSP()) carregar(); else if(QM.tinha || qmAbertas().length > 1) semPular(qmDesenha); });
+
   // ---- celebrações de agora ----
-  function carregar(){
+  function carregar(){ var x = QM.indo = carregaDia().then(function(){ if(QM.indo === x) QM.indo = null; }); return x; }
+  function carregaDia(){
     $("estTit").textContent = "Carregando as Missas de hoje…"; $("estSub").textContent = "\u00a0"; $("estado").className = "st espera";
-    espera(fetch(API + "?local=" + encodeURIComponent(estado.local)).then(function(r){return r.json()}), {solto: true}).then(function(d){
+    return espera(fetch(API + "?local=" + encodeURIComponent(estado.local)).then(function(r){return r.json()}), {solto: true}).then(function(d){
       if(!d.ok) throw new Error(d.erro || "erro");
-      estado.dados = d; if(d.agora) aplicaCor(d.agora.slice(0,10)); semPular(function(){ enInfo(d.entrada); });
+      estado.dados = d; qmLeu(d); if(d.agora) aplicaCor(d.agora.slice(0,10)); semPular(function(){ enInfo(d.entrada); });
       var sel = $("cel"); sel.innerHTML = "";
       d.celebracoes.forEach(function(c){ var o = document.createElement("option"); o.value = c.id; o.textContent = c.hora + " · " + c.titulo; sel.appendChild(o); });
       var f = document.createElement("option"); f.value = "fora"; f.textContent = "Fora do horário de Missa (ensaio, formação…)"; sel.appendChild(f);
       sel.value = d.sugerida || "fora";
       var loc = $("loc"); if(!loc.options.length){ d.locais.forEach(function(l){ var o = document.createElement("option"); o.value = l.id; o.textContent = l.nome; loc.appendChild(o); }); }
       loc.value = d.local;
-      semPular(function(){ if(d.local !== "santuario") $("boxLocal").classList.remove("hide"); mostraEstado(); });
+      semPular(function(){ if(d.local !== "santuario") $("boxLocal").classList.remove("hide"); mostraEstado(); qmDesenha(); });
     }).catch(function(){
       $("estado").className = "st"; $("estTit").textContent = "Não foi possível carregar as Missas."; $("estSub").textContent = "Confira a internet e abra a página de novo.";
     });
@@ -2403,6 +2483,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     ev.preventDefault(); var m = $("msgPres"); limpa(m); estado.mudar = false; estado.confirmado = false;
     var senha = $("senha").value.trim();
     if(senha.length < 4){ erro(m, "Digite a sua senha."); return; }
+    if(qmAntesDeEntrar($("btPres"))) return;
     var bt = $("btPres"); bt.disabled = true; bt.textContent = "Entrando…";
     var adiantado = store.get("presencaParoco") ? post({acao:"coordEntrar", senha: senha, data: ""}, {quieto: true}).catch(function(){ return null; }) : null;
     post({acao:"historico", ver:"entrar", senha: senha, local: estado.local}, {bt: bt}).then(function(r){
@@ -2411,13 +2492,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok && r.jaServiu){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); estado.entrada = {fora: true}; gdEntra(r.jaServiu.nome, senha); jsAbre(r.jaServiu, senha); pdEntra(r.jaServiu, senha); gtEntra(r.jaServiu, senha, true); return; }
       if(!r.ok && r.inscricao){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); inMostra(r.inscricao, senha, false); return; }
-      if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
+      if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); qmVoltou(r.erro); return; }
       if(!/^passe-/.test(senha)){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); }
       estado.entrada = r; gdEntra(r.nome, senha); jsMenu(r); var semEscolha = estado.semEscolha; estado.semEscolha = false;
       enEntrou(r, senha, semEscolha); if(!semEscolha) inBoasVindas(r);
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
       var ehParoco = !!(r.coordenacao && r.modo === "Modo pároco"); if(ehParoco) store.set("presencaParoco", "1"); else store.del("presencaParoco");
-      if(ehParoco){ entraParoco(r, senha, adiantado); return; } if(r.seminarista){ smEntra(r, senha); return; }
+      if(ehParoco){ entraParoco(r, senha, adiantado); return; } if(r.seminarista){ smEntra(r, senha); qmChegou(); return; }
       if(r.coordenacao || (r.temCoord && !semEscolha && !lsSimples(r))){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
@@ -2484,10 +2565,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
       lsMenu(r); if(!r.temCoord || semEscolha || lsSimples(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); }
-    }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); });
+      qmChegou();
+    }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); qmVoltou("Sem conexão."); });
   });
   $("menuAtualizar").addEventListener("click", function(){ estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
-  $("mPres").addEventListener("click", function(){ if(ptJa().length) ptToca(this, null, true); else if((estado.opcoes || []).length > 1) ptEscolhe(); else ptToca(this); });
+  $("mPres").addEventListener("click", function(){ if(!ptJa().length && qmPergunta("marcar")) return; if(ptJa().length) ptToca(this, null, true); else if((estado.opcoes || []).length > 1) ptEscolhe(); else ptToca(this); });
   $("escOk").addEventListener("click", function(){ ptToca(this, ptEscSel()); });
   $("escVoltar").addEventListener("click", function(){ ptSo("cardMenu"); window.scrollTo(0,0); });
   var GRUPO_NOME = {};
@@ -2887,7 +2969,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){});
   }
   // ---- painel da Missa agora (pároco e coordenação) ----
-  function desenhaAgora(r){
+  function desenhaAgora(r){ QM.ok = true;
     $("agTit").textContent = "Olá, " + r.nome; $("agSub").textContent = lsRot(r) + " · " + (r.grupos.length === GRUPOS.length ? "Todas as pastorais" : r.grupos.join(", "));
     $("agMissa").textContent = r.fora ? "Agora não há Missa neste horário" : ("Agora: " + r.celebracao + " das " + r.hora);
     $("agLocal").textContent = r.local;
@@ -2926,7 +3008,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function abreAgora(bt){
     var m = $("cardMenu").classList.contains("hide") ? $("msgAgora") : $("msgMenu"); limpa(m);
     var txt = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
-    post({acao:"historico", ver:"missaAgora", senha: $("senha").value.trim(), local: estado.local}, {bt: bt}).then(function(r){
+    return post({acao:"historico", ver:"missaAgora", senha: $("senha").value.trim(), local: estado.local}, {bt: bt}).then(function(r){
       bt.disabled = false; bt.textContent = txt;
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o painel."); return; }
       if(!$("cardAgora").classList.contains("hide")){ semPular(function(){ desenhaAgora(r); }); return; } // atualização: fica onde a pessoa está
@@ -8588,6 +8670,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("smMarcar").addEventListener("click", function(){
     var bt = this, m = $("msgSmMenu"), sen = SM.senha; limpa(m);
     if(SM.vez && SM.vez.ja){ vsOk(m, "A sua presença já está marcada."); return; }
+    if(qmPergunta("seminarista")) return;
     var volta = ptTexto(bt, "Marcando…");
     function manda(g, tentou){
       return post({acao: "seminarista", ver: "marcar", senha: sen, local: estado.local, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}, {bt: bt}).then(function(r){
