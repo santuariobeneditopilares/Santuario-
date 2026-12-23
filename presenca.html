@@ -229,6 +229,12 @@ button.app:disabled{opacity:.55;cursor:default}
 .altar>b{display:block;font-variant-numeric:lining-nums;font:700 20px/1.25 var(--display);color:var(--red);margin-bottom:4px}
 .altar .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
 .altar button.main{margin-top:12px}
+/* troca de função na hora da Santa Missa (pedido do Pe. Rodrigo em 23/12/2026) */
+#troca .altar,#trocaL .altar{text-align:left}#troca .altar>div,#trocaL .altar>div{overflow-wrap:anywhere}
+#trocaL{text-align:center}#trocaL .link{color:var(--muted);font-size:14px;padding:10px 8px}#thLista .link{display:block;margin:6px auto 0}
+.thde{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff}.thde div{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;font:15px/1.35 var(--label)}.thde div+div{border-top:1px solid var(--line)}.thde b{flex:none;max-width:56%;overflow-wrap:normal;color:var(--red);text-align:right}.thde span{color:var(--muted)}
+.thp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;margin-top:8px;padding:11px 14px;min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 16px/1.3 var(--label);cursor:pointer}.thp small{flex:none;max-width:45%;text-align:right;font:14px/1.3 var(--label);color:var(--red)}.thp:disabled{opacity:.6;cursor:default}.thp:disabled small{color:var(--muted)}
+.thn{margin-top:10px;font-size:14px;color:var(--muted)}
 /* dica depois da presença, para variar as funções (pedido do Pe. Rodrigo em 22/12/2026) */
 .dica{margin-top:16px;border-radius:18px;padding:16px;text-align:left;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:inset 0 0 0 2px rgba(236,210,138,.55);font:16px/1.45 var(--label)}
 .dica .dit{font:600 14px/1.3 var(--label);letter-spacing:.06em;text-transform:uppercase;opacity:.95}
@@ -2467,10 +2473,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mostraFuncoes(lista){
     var box = $("funcs"); box.innerHTML = "";
     lista.forEach(function(f){
-      var b = document.createElement("button"); b.type = "button"; b.disabled = !f.livre;
+      var b = document.createElement("button"); b.type = "button"; b.disabled = !f.livre || !!f.trava;
       b.appendChild(document.createTextNode(f.nome));
-      var sm = document.createElement("small"); if(f.fila) b.style.cssText = "opacity:.8;text-decoration:none";
-      sm.textContent = f.guarda ? "guardado para quem está na escala" : f.fila ? "a sua vez é às " + f.as + ", se ainda estiver vago" : f.vez ? "está vago, e é a sua vez" : f.escalado ? ("escala de " + f.escalado + "; fica livre 10 min antes, se ele não chegar") : !f.livre ? "já escolhido" : f.minhaEscala ? "você está na escala" : (f.nome.indexOf("Outra") === 0 ? "o 02 vai indicar" : "");
+      var sm = document.createElement("small"); if(f.fila || f.trava) b.style.cssText = "opacity:.8;text-decoration:none";
+      sm.textContent = f.trava ? "você está na escala em outra função" : f.guarda ? "guardado para quem está na escala" : f.fila ? "a sua vez é às " + f.as + ", se ainda estiver vago" : f.vez ? "está vago, e é a sua vez" : f.escalado ? ("escala de " + f.escalado + "; fica livre 10 min antes, se ele não chegar") : !f.livre ? "já escolhido" : f.minhaEscala ? "você está na escala" : (f.nome.indexOf("Outra") === 0 ? "o 02 vai indicar" : "");
       b.appendChild(sm);
       b.addEventListener("click", function(){ enviaPresenca(f.nome); });
       box.appendChild(b);
@@ -2983,6 +2989,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     r.escala.forEach(function(x){ var d = document.createElement("div"); d.className = "rk"; var a = document.createElement("span"); a.textContent = x.funcao; var b = document.createElement("span"); b.textContent = x.nome + (x.presente ? " · presente" : " · ainda não marcou"); if(!x.presente) b.style.color = "var(--muted)"; d.appendChild(a); d.appendChild(b); eb.appendChild(d); });
     $("agFunc").classList.toggle("hide", !(r.podeMudar && !r.fora && r.presentes.some(function(x){ return SEM_FUNCAO.indexOf(x.grupo) < 0; })));
     $("agDar").classList.toggle("hide", !(r.podeDar && !r.fora)); $("agDarBox").classList.add("hide");
+    thAgora(r);
     cpAgora(r);
     esmAgora(r);
     ofAgora(r);
@@ -3563,9 +3570,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Quem decide é o servidor (ação "funcaoAltar"); a tela só pergunta de novo na hora da liberação e, depois, de tempos em tempos.
   var ALTAR = {t: null, r: null, n: 0, visto: "", ocupado: false, desligado: false};
   function altarLiga(sim){
-    clearTimeout(ALTAR.t); ALTAR.n++; ALTAR.r = null; ALTAR.visto = ""; ALTAR.ocupado = false; altarTira();
+    clearTimeout(ALTAR.t); ALTAR.n++; ALTAR.r = null; ALTAR.visto = ""; ALTAR.ocupado = false; altarTira(); thTira();
     var gs = [estado.servindo].concat((estado.opcoes || []).map(function(o){ return o.id; }));
-    if(sim && !ALTAR.desligado && gs.some(function(g){ return ["cerimoniarios","tarcisinhos","teresinhas"].indexOf(g) >= 0; })) altarVe();
+    if(sim && !ALTAR.desligado && gs.some(function(g){ return ["cerimoniarios","tarcisinhos","teresinhas"].concat(TH_OUTRAS).indexOf(g) >= 0; })) altarVe();
   }
   function altarTira(){ var a = $("altar"); if(a) a.remove(); }
   function altarCartao(){ return ["cardMenu","ok"].filter(function(id){ return !$(id).classList.contains("hide"); })[0]; }
@@ -3583,7 +3590,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // quem passa por outra tela antes (escolha do modo, histórico...) encontra o quadro ao chegar no menu
   document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(ALTAR.r && !ALTAR.ocupado && c && ALTAR.visto.indexOf(c) !== 0) altarDesenha(); }, 0); });
   function altarMostra(r){
-    ALTAR.r = r; semPular(altarDesenha); diFuncao(r.funcao); vezLista();
+    ALTAR.r = r; semPular(altarDesenha); diFuncao(r.funcao); vezLista(); thMostra(r);
     if(r.fora || !r.presente || (r.sou02 && !r.temVez) || r.inicio < -1800) return;
     // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
     altarMarca(r.vez && r.faltam <= 0 ? 20 : r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25);
@@ -3698,6 +3705,99 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = document.createElement("div"); m.className = "msg"; m.id = "msgAltar"; m.setAttribute("role", "alert"); d.appendChild(m); if(r.erro) erro(m, r.erro);
     if(onde === "cardMenu") $("cardMenu").insertBefore(d, $("menuFuncBox").nextSibling); else { var eb = $("epBox"); $("ok").insertBefore(d, eb && eb.parentNode.id === "ok" ? eb : $("irEscala")); }
   }
+  // ---- troca de função na hora da Santa Missa (pedido do Pe. Rodrigo em 23/12/2026; servidor: TrocaHora.gs) ----
+  // "pelo sistema ele pode trocar com alguem e ambos devem concordar [...] so aconteça com os 2 feito o check-in na mesma missa (nao pode ser troca antecipada)".
+  // "A opcao de fazer troca deve estar discreta (nao quero incentivar) mas o painel de troca deve ser claro e fácil": um texto pequeno, sem ícone, sem modo guiado e sem convite; nada daqui fala de pontos ("Nao precisa falar de pontos").
+  // Quem confere tudo é o servidor. O quadro vem junto com a resposta de "funcaoAltar"; de poucos em poucos segundos a tela pergunta só se algo mudou ("trocaSinal").
+  var TH_OUTRAS = []; // igual a TH_OUTRAS_ do servidor: pastorais sem função no altar que também trocam
+  var TH = {r: null, t: null, n: 0, visto: "", aberta: false, com: null, erro: "", seg: 8};
+  function thTira(){ clearTimeout(TH.t); TH.n++; TH.r = null; TH.visto = ""; TH.aberta = false; TH.com = null; TH.erro = ""; [$("troca"), $("trocaL")].forEach(function(q){ if(q) q.remove(); }); }
+  function thHora(s){ var m = /^(\d\d):(\d\d)$/.exec(s || ""); return m ? Number(m[1]) + "h" + (m[2] === "00" ? "" : m[2]) : s || ""; }
+  function thMostra(r){ TH.r = r && !r.fora && r.troca ? r.troca : null; if(!TH.r){ thTira(); return; } semPular(thDesenha); thOuve(); }
+  function thOuve(){
+    clearTimeout(TH.t); var n = ++TH.n; if(!TH.r || !TH.r.aberta) return;
+    TH.t = setTimeout(function(){
+      if(n !== TH.n || !TH.r) return; var lista = !$("cardEscala").classList.contains("hide"); if(document.hidden || ALTAR.ocupado || !(altarCartao() || lista)){ thOuve(); return; }
+      post({acao: "trocaSinal", sinal: TH.r.sinal}, {quieto: true}).then(function(q){
+        if(n !== TH.n || !TH.r) return; var novo = q.ok && (q.n === "0" ? "" : q.n || "") !== (TH.r.n === "0" ? "" : TH.r.n || "");
+        if(novo && q.n){ TH.r.n = q.n; altarVe(); if(lista) thLista(); } thOuve();
+      }).catch(function(){ if(n === TH.n) thOuve(); });
+    }, TH.seg * 1000);
+  }
+  function thFn(f){ return f || "sem função por enquanto"; }
+  function thPar(d, eu, nome, dele){ // o que cada um passa a fazer
+    var q = el("div", "thde"); [["Você fica com", eu], [nome.split(" ")[0] + " fica com", dele]].forEach(function(x){ var l = el("div"); l.appendChild(el("span", "", x[0])); l.appendChild(el("b", "", thFn(x[1]))); q.appendChild(l); }); d.appendChild(q);
+  }
+  function thBt(d, cls, t, fn){ var b = el("button", cls, t); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); d.appendChild(b); return b; }
+  function thDesenha(){
+    var t = TH.r, onde = altarCartao(), box = $("troca"), lk = $("trocaL"); if(!onde) return;
+    var pode = !!t && t.aberta && !!t.lugar && t.com.length > 0 && !t.meu && !t.pedidos.length, tem = !!t && (pode || t.pedidos.length || t.meu || t.feita || (t.recusa && t.aberta) || TH.erro);
+    if(!tem){ if(box) box.remove(); if(lk) lk.remove(); TH.visto = ""; TH.aberta = false; TH.com = null; return; }
+    if(!pode){ TH.aberta = false; TH.com = null; } if(TH.com && !t.com.some(function(x){ return x.ref === TH.com.ref && x.lugar === TH.com.lugar && !x.nao; })) TH.com = null;
+    var chave = onde + JSON.stringify([t.aberta, t.lugar, t.com, t.pedidos, t.meu, t.feita, t.recusa, TH.aberta, TH.com, TH.erro]); if(chave === TH.visto && box) return; TH.visto = chave;
+    if(!box){ box = el("div"); box.id = "troca"; box.setAttribute("aria-live", "polite"); }
+    box.textContent = "";
+    if(box.parentNode !== $(onde)) $(onde).insertBefore(box, onde === "cardMenu" ? $("menuServir") : $("irEscala"));
+    var quadro = function(tit, tx){ var d = el("div", "altar"); box.appendChild(d); d.appendChild(el("b", "", tit)); if(tx) d.appendChild(el("div", "", tx)); return d; };
+    t.pedidos.forEach(function(x){
+      var d = quadro(x.nome + " quer trocar com você", t.soEscala ? "Se aceitar, você fica no lugar que era dessa pessoa na escala desta Santa Missa." : "A troca só acontece se você aceitar, e vale só nesta celebração."); if(!t.soEscala) thPar(d, x.recebo, x.nome, x.dou);
+      thBt(d, "main", "Aceitar a troca", function(b){ thManda({ver: "trocaSim", id: x.id}, b); }); thBt(d, "sec", "Não aceitar", function(b){ thManda({ver: "trocaNao", id: x.id}, b); });
+    });
+    if(t.meu){ var e = quadro("Pedido enviado", "Falta " + t.meu.nome + " aceitar. Até lá, a sua função continua a mesma: " + t.meu.dou + "."); e.appendChild(el("div", "thn", "O pedido aparece no celular dessa pessoa, com esta página aberta.")); thBt(e, "sec", "Desistir do pedido", function(b){ thManda({ver: "trocaDesistir", id: t.meu.id}, b); }); }
+    else if(t.recusa && t.aberta) quadro("A troca não foi aceita", t.recusa.nome + " não aceitou. A sua função continua: " + t.lugar + ".");
+    if(t.feita && !t.meu && !(t.recusa && t.aberta)){ var f = quadro("Troca feita às " + thHora(t.feita.as), "Você trocou com " + t.feita.nome + "." + (t.feita.vale && !t.feita.fiquei ? " Agora espere quem distribui as funções dar outra a você." : "")); if(t.feita.vale && !t.soEscala) thPar(f, t.feita.fiquei, t.feita.nome, t.feita.ficou); }
+    // o texto pequeno: no cartão da presença, no fim de tudo; na página da pessoa, embaixo da função dela. O painel abre no mesmo lugar.
+    if(!lk){ lk = el("div"); lk.id = "trocaL"; } lk.textContent = ""; lk.classList.toggle("hide", !pode); var pe = onde === "cardMenu" ? $("menuServir") : $("msgOk"); if(lk.nextSibling !== pe) pe.parentNode.insertBefore(lk, pe);
+    if(pode && !TH.aberta){ var li = thBt(lk, "link", t.soEscala ? "Passar o meu lugar" : "Trocar de função", function(){ TH.aberta = true; TH.com = null; TH.erro = ""; thDesenha(); altarVe(); }); li.id = "mTroca"; }
+    if(TH.aberta){
+      var d = el("div", "altar"), c = TH.com; d.id = "thLista"; lk.appendChild(d);
+      if(c){
+        d.appendChild(el("b", "", "Trocar com " + c.nome + "?")); if(!t.soEscala) thPar(d, c.lugar, c.nome, t.lugar);
+        if(!c.lugar && !t.soEscala) d.appendChild(el("div", "thn", "Depois da troca, você espera quem distribui dar outra função a você."));
+        thBt(d, "main", "Pedir a troca", function(b){ thManda({ver: "trocaPedir", com: c.ref}, b); }); thBt(d, "sec", "Escolher outra pessoa", function(){ TH.com = null; thDesenha(); });
+      } else {
+        d.appendChild(el("b", "", "Com quem você quer trocar?")); d.appendChild(el("div", "", "A sua função" + (t.daEscala ? " na escala" : "") + ": " + t.lugar + ". Toque em um nome."));
+        t.com.forEach(function(x){ var b = thBt(d, "thp", x.nome, function(){ TH.com = x; TH.erro = ""; thDesenha(); }); b.appendChild(el("small", "", x.nao ? "não aceitou" : x.lugar || "sem função")); b.disabled = !!x.nao; });
+      }
+      thBt(d, "link", "Cancelar", function(){ TH.aberta = false; TH.com = null; TH.erro = ""; thDesenha(); });
+    }
+    var m = el("div", "msg"); m.id = "msgTroca"; m.setAttribute("role", "alert"); (TH.aberta ? $("thLista") : box).appendChild(m); if(TH.erro) erro(m, TH.erro);
+  }
+  document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(TH.r && !ALTAR.ocupado && c && TH.visto.indexOf(c) !== 0) semPular(thDesenha); }, 0); }); // passou de um cartão para o outro
+  function thManda(o, b){
+    clearTimeout(ALTAR.t); var n = ++ALTAR.n, bs = [].slice.call(document.querySelectorAll("#troca button:not(:disabled),#trocaL button:not(:disabled)")); ALTAR.ocupado = true; bs.forEach(function(x){ x.disabled = true; }); if($("msgTroca")) limpa($("msgTroca"));
+    var solta = function(){ ALTAR.ocupado = false; bs.forEach(function(x){ x.disabled = false; }); }, falha = function(t, s){ TH.erro = t; TH.visto = ""; semPular(thDesenha); altarMarca(s); thOuve(); };
+    o.acao = "funcaoAltar"; o.senha = $("senha").value.trim(); o.local = estado.local;
+    post(o, {bt: b}).then(function(r){
+      if(n !== ALTAR.n) return; solta(); if(!r.ok && !r.hora){ falha(r.erro || "Não foi possível agora. Tente de novo.", 15); return; }
+      TH.erro = r.ok ? "" : r.erro || ""; r.erro = ""; TH.com = null; if(r.ok) TH.aberta = false; TH.visto = ""; altarMostra(r);
+    }).catch(function(){ if(n !== ALTAR.n) return; solta(); falha("Sem conexão. Tente de novo.", 15); });
+  }
+  // A lista de distribuir já aberta: entram as funções trocadas e fica o que a pessoa ainda não salvou.
+  function thDe(nome){ return ((esc && esc.trocas) || []).filter(function(x){ return x.de === nome || x.com === nome; }).map(function(x){ return x.de === nome ? x.com : x.de; }).pop() || ""; }
+  function thLista(){
+    var era = esc; if(!esc || !esc.trocas) return;
+    return post({acao: "escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}, {quieto: true}).then(function(r){
+      if(esc !== era || $("cardEscala").classList.contains("hide")) return; if(!r.ok){ erro($("msgFuncoes"), r.erro || "A lista mudou. Toque em Atualizar a lista."); return; }
+      var novas = (r.trocas || []).slice(era.trocas.length); if(!novas.length) return;
+      var pend = {}, mexidos = []; novas.forEach(function(x){ mexidos.push(x.de, x.com); }); [].forEach.call(document.querySelectorAll("#escLista select"), function(s){ if(s.value !== eraFunc(s.dataset.ref)) pend[s.dataset.ref] = s.value; });
+      semPular(function(){
+        esc = r; desenhaEscala(); r.presentes.forEach(function(x){ var s = pend[x.ref] === undefined || mexidos.indexOf(x.nome) >= 0 ? null : document.querySelector('#escLista select[data-ref="' + x.ref + '"]'); if(s) s.value = pend[x.ref]; }); ajustaOpcoes();
+        var k = Object.keys(r.escalados || {}); if(k.length && !r.paroco) $("escEscalados").textContent = "Escala desta Santa Missa: " + k.map(function(f){ return f + " – " + r.escalados[f]; }).join("; ") + ". " + (r.aviso || "");
+        thAvisoLista(novas);
+      });
+    }).catch(function(){});
+  }
+  function thAvisoLista(l){
+    var a = $("escTroca"); if(!a){ a = el("div", "altar"); a.id = "escTroca"; a.setAttribute("aria-live", "polite"); } var topo = $("escFun") || $("escLista"); if(a.nextSibling !== topo) topo.parentNode.insertBefore(a, topo); a.textContent = ""; a.classList.toggle("hide", !l.length);
+    l.forEach(function(x){ a.appendChild(el("b", "", "Trocaram de função")); a.appendChild(el("div", "", thFrase(x))); });
+  }
+  function thFrase(x){ return x.de + " passou " + (x.passou || "") + " a " + x.com + (x.recebeu ? " e ficou com " + x.recebeu : "") + ", às " + thHora(x.as) + "."; }
+  // painel da celebração (padres e coordenação) e presenças de cada dia
+  function thQuadroK(l, comHora){ var d = el("div"); d.className = "thk"; d.appendChild(el("div", "kmissa", "Trocas feitas na hora")); l.forEach(function(x){ var k = el("div", "kli"), e = el("div", "", x.de + " e " + x.com); e.appendChild(el("small", "", (comHora ? x.hora + " · " : "") + thFrase(x) + " Os dois concordaram.")); k.appendChild(e); d.appendChild(k); }); return d; }
+  function thAgora(r){ var a = $("agTrocas"); if(!a){ a = el("div"); a.id = "agTrocas"; $("agEscBox").parentNode.insertBefore(a, $("agEscBox").nextSibling); } a.textContent = ""; if((r.trocas || []).length) a.appendChild(thQuadroK(r.trocas, false)); }
+  function thDia(r){ if((r.trocas || []).length) $("kLista").appendChild(thQuadroK(r.trocas, true)); }
+
   // ---- quem assume quando o 01 ou o 02 não aparece (pedido do Pe. Rodrigo em 22/12/2026; VezDo01.gs no servidor) ----
   // Quem decide a vez é o servidor. A tela oferece o lugar a quem tem a vez e nunca diz o nome de quem faltou nem de quem está na frente.
   function vezN(f){ return /\(01\)/.test(f) ? "01" : "02"; }
@@ -3706,6 +3806,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     d.appendChild(el("b", "", v.minha ? "Você é o " + n + " da escala" : r.dizerFuncao ? "Chegou outro cerimoniário" : v.faltou ? "O " + n + " da escala não chegou" : "Falta o " + n));
     tx(v.minha ? "O lugar está guardado para você. Confirme a sua função nesta celebração." : r.sou02 ? "Você está de 02, e a prioridade é sua. Quer ficar de 01? Você continua distribuindo as funções até haver outro 02." : r.dizerFuncao && dois ? "Você chegou primeiro e escolhe primeiro. Qual é a sua função agora?" : dois ? "É a sua vez de escolher. Quer assumir?" : "É a sua vez de assumir o " + n + ". Quer ficar no lugar?");
     v.funcoes.forEach(function(g, i){ var b = el("button", i ? "sec" : "main", "Assumir o " + vezN(g)); b.type = "button"; b.addEventListener("click", function(){ vezManda({ver: "assumir", funcao: g}, b, d); }); d.appendChild(b); });
+    if(v.minha && r.troca && r.troca.cumpre) return;
     var nao = el("button", "sec", r.sou02 ? "Continuar como 02" : "Agora não"); nao.type = "button"; nao.addEventListener("click", function(){ vezManda({ver: "passar", funcoes: v.funcoes}, nao, d); }); d.appendChild(nao);
     if(v.ate){ var p = el("div", "", "Se você não responder, às " + v.ate + " o seguinte na ordem também pode assumir."); p.style.cssText = "margin-top:10px;font-size:14px;color:var(--muted)"; d.appendChild(p); }
   }
@@ -3904,7 +4005,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       esc = r; $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
       var esk = Object.keys(r.escalados || {}); $("escEscalados").classList.toggle("hide", !esk.length || !!r.paroco);
       $("escEscalados").textContent = esk.length ? ("Escala desta Santa Missa: " + esk.map(function(f){ return f + " – " + r.escalados[f]; }).join("; ") + ". " + (r.aviso || "")) : "";
-      desenhaEscala(); vezLista();
+      desenhaEscala(); thAvisoLista([]); vezLista();
     }).catch(function(){ $("escLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
   }
   // na lista de cada coroinha, as funções em que a pastoral dele tem preferência vêm primeiro (23/12/2026)
@@ -3963,7 +4064,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     ordem.forEach(function(x){
       var li = document.createElement("div"); li.className = "li";
       var nm = document.createElement("div"); nm.className = "nm2"; nm.textContent = x.nome;
-      var sm = document.createElement("small"); sm.textContent = x.grupo; nm.appendChild(sm); li.appendChild(nm);
+      var sm = document.createElement("small"); sm.textContent = x.grupo + (thDe(x.nome) ? " · trocou com " + thDe(x.nome) : ""); nm.appendChild(sm); li.appendChild(nm);
       if(x.fixa){ var f = document.createElement("div"); f.className = "fixa"; f.dataset.ref = x.ref; f.textContent = x.funcao; li.appendChild(f); }
       else {
         var s = document.createElement("select"); s.dataset.ref = x.ref; s.dataset.eq = x.equipe; s.setAttribute("aria-label", "Função de " + x.nome);
@@ -3988,9 +4089,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = $("msgFuncoes"); limpa(m); var fr = faltaRegra(); if(fr){ erro(m, fr); return; }
     var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
     var at = [].map.call(document.querySelectorAll("#escLista select"), function(s){ return {ref: s.dataset.ref, funcao: s.value}; }).filter(function(a){ return a.funcao !== eraFunc(a.ref); });
-    post({acao:"distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: "", atribuicoes: at}).then(function(r){
+    post({acao:"distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: "", trocas: esc && esc.trocas ? esc.trocas.length : undefined, atribuicoes: at}).then(function(r){
       bt.disabled = false; bt.textContent = "Salvar funções";
-      if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
+      if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); if(/trocaram de função agora/.test(r.erro || "")) thLista(); return; }
       if(esc) at.forEach(function(a){ esc.presentes.forEach(function(x){ if(x.ref === a.ref) x.funcao = a.funcao; }); });
       m.textContent = "Funções salvas."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; m.style.color = "#1f5c3f";
       setTimeout(function(){ m.removeAttribute("style"); }, 4000);
@@ -4481,6 +4582,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var fn = document.createElement("div"); fn.className = "fn"; fn.textContent = x.funcao || "";
       li.appendChild(esq); li.appendChild(fn); box.appendChild(li);
     });
+    thDia(r);
     var ka = $("kAus"); ka.innerHTML = ""; var avs = r.ausencias || []; $("kAusBox").classList.toggle("hide", !r.ausencias);
     if(!avs.length){ var va = document.createElement("div"); va.className = "kvazio"; va.textContent = "Nenhum aviso de ausência por agora."; ka.appendChild(va); }
     avs.forEach(function(a){ ka.appendChild(linhaAviso(a, true)); });
@@ -6017,7 +6119,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function dpMenu(r, denovo){ var d = r.disponibilidade; $("mDispo").classList.toggle("hide", !d); dpFalta(d ? d.faltam : []); if(!denovo) dpEntra(r); }
   // Aviso ao abrir (pedido do Pe. Rodrigo em 22/12/2026: "Coloca aviso ao abrir"): enquanto faltar resposta, abre a cada entrada, uma vez.
   // Uma janela por vez: espera as outras fecharem, os avisos por ler e, durante uma celebração, a presença marcada e as funções dadas.
-  function dpPode(){ return gdMarcada() && cqCalmo() && !CQ.aberto && !CQ.fila.length && !GD.aberto && gdVe($("cardMenu")) && !gdVe($("cardAvisos")) && !gdVe($("cardInBv")) && !gdVe(document.querySelector("#altar button:not(:disabled)")); }
+  function dpPode(){ return gdMarcada() && cqCalmo() && !CQ.aberto && !CQ.fila.length && !GD.aberto && gdVe($("cardMenu")) && !gdVe($("cardAvisos")) && !gdVe($("cardInBv")) && !gdVe(document.querySelector("#altar button:not(:disabled),#troca .main:not(:disabled),#trocaL .main:not(:disabled)")); }
   function dpEntra(r){
     clearInterval(DP.t); if(!DP.faltam.length) return; var senha = $("senha").value.trim(), saiu = 0;
     DP.t = setInterval(function(){
@@ -8586,7 +8688,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function GD_FORA(){ return gdVe($("fPres")) || gdVe($("fEsq")); }
   // Durante uma celebração, nada aparece sozinho antes de a presença estar marcada, nem enquanto a pessoa escolhe a função.
   function gdMarcada(){ var r = estado.entrada || {}; return !!r.fora || (typeof ptJa === "function" ? ptJa().length > 0 : !!r.ja); }
-  function gdPodeMenu(){ return gdMarcada() && !gdVe($("cardAvisos")) && !gdVe($("cardNatal")) && !gdVe(document.querySelector("#altar button:not(:disabled)")); }
+  function gdPodeMenu(){ return gdMarcada() && !gdVe($("cardAvisos")) && !gdVe($("cardNatal")) && !gdVe(document.querySelector("#altar button:not(:disabled),#troca .main:not(:disabled),#trocaL .main:not(:disabled)")); }
   var GD_ROT = [
     {telas: ["cardMenu"], trava: true, pode: gdPodeMenu, oi: ["Olá, {n}!", "Vou mostrar para que serve cada botão. Se não quiser ver agora, toque em Pular."], itens: [
       ["mPres", "#mPres,#mPresVarias button", "Presença", "Quando chegar para servir, toque aqui para marcar a presença. Depois, é aqui que você vê se ela está marcada."],
