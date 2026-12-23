@@ -634,7 +634,15 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .svt{margin-top:22px;font:600 16px/1.3 var(--label);color:var(--ink)}.svt+.asf{margin-top:2px}
 .svp .link{display:block;text-align:left}.svp .pnbar small{display:block;color:var(--muted);font-size:13px}
 .svesp{margin-top:8px;min-height:44px;font:15px/1.45 var(--label);color:var(--muted)}
-.svas .asf{margin:0 0 6px}.svas .vitx{padding:3px 0;font:15px/1.4 var(--label)}
+.svas .asf{margin:0 0 6px}
+/* as fotos na lista, na busca e na ficha; a ficha para a coordenação (pedidos do Pe. Rodrigo em 23/12/2026) */
+.ftav{flex:none;display:flex;align-items:center;justify-content:center;width:64px;height:80px;border-radius:10px;overflow:hidden;background:var(--paper);border:1px solid var(--line);font:600 20px/1 var(--label);color:var(--muted)}
+.ftav img{display:block;width:100%;height:100%;object-fit:cover}
+.pcn.ftn{display:flex;align-items:center;gap:12px;min-height:80px}.ftn>.ftx{flex:1;min-width:0}
+#svAch .ftav{width:48px;height:60px;font-size:16px}#svAch .pcn.ftn{min-height:60px}
+.ftcab{display:flex;align-items:center;gap:14px;margin-top:10px}.ftcab .ftav{width:88px;height:110px;font-size:28px}.ftcab .ftx{flex:1;min-width:0}.ftcab h2{margin:0}
+.ftnota{min-height:42px}
+.svas .vitx{padding:3px 0;font:15px/1.4 var(--label)}
 /* Padrinho de investidura (pedido do Pe. Rodrigo em 22/12/2026) */
 #jsPad{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8.5' cy='7' r='3.200'/%3E%3Cpath d='M2.500 20c.3-4.200 2.500-6.200 6-6.200 1.300 0 2.500.3 3.400.9'/%3E%3Ccircle cx='17' cy='11' r='2.500'/%3E%3Cpath d='M12.500 20.500c.3-3.200 1.900-4.700 4.500-4.700s4.200 1.500 4.500 4.700'/%3E%3Cpath d='M11.500 9.500l3 .8'/%3E%3C/svg%3E")}
 .pdq .rk{display:block;padding:0;border:0;margin-top:20px}.pdq .rk:first-child,.pdq .msg:first-child+.rk{margin-top:0}
@@ -648,10 +656,10 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .pdk{padding:12px 0;border-bottom:1px solid var(--line);font:16px/1.35 var(--label)}.pdk>b{display:block}.pdk>small{color:var(--muted);font-size:14px}.pdk .pdl{border:0;padding:6px 0 0}
 /* Servos, Ranking e Memorial no Modo pároco, e os distintivos à vista (pedidos do Pe. Rodrigo em 23/12/2026) */
 #kPainel.nopc:not(.naficha)>*:not(#kBoxPc){display:none!important}
-.pcapps{grid-template-columns:1fr 1fr;margin-top:16px;padding:16px 0 4px}
+.pcapps{grid-template-columns:1fr 1fr;margin-top:16px;padding:16px 0 4px}.pcapps.um{grid-template-columns:1fr}
 .pcg{margin-top:14px;padding-top:16px}.pcg small{display:block;min-height:17px;margin-top:2px;font:400 13px/1.3 var(--label);color:var(--muted)}
 .pcg button.app[aria-pressed=true]{color:var(--red);font-weight:700}.pcg button.app[aria-pressed=true]:before{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red)}
-.pcg+.pcg{grid-template-columns:1fr}
+.pcg+.pcg,.link+h2+.pcg{grid-template-columns:1fr}.pcg.pcdois{grid-template-columns:1fr 1fr}
 .pcli{padding:10px 0 8px;border-bottom:1px solid var(--line)}
 .pcn{position:relative;display:block;width:100%;min-height:44px;padding:2px 26px 2px 0;border:0;background:none;text-align:left;font:400 14px/1.35 var(--label);color:var(--muted);cursor:pointer;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 .pcn b{display:block;font:600 17px/1.3 var(--label);color:var(--ink)}
@@ -6139,7 +6147,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     r[v].forEach(function(x){ box.appendChild(jskCartao(x, v)); }); if(!r[v].length) box.appendChild(el("div", "kvazio", {perto: "Ninguém perto de sair.", marcadas: "Nenhuma saída marcada.", serviram: "Ninguém nesta lista ainda."}[v]));
   }
   function jsSem(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
-  function jsDoFim(box){ ppBotao(box, "sec", "Marcar quem deixa a pastoral", function(){ if(fiPode()){ JS.vista = "perto"; pcAbre("mem"); } else aba("js"); }).id = "apJs"; }
+  function jsDoFim(box){ ppBotao(box, "sec", "Marcar quem deixa a pastoral", function(){ if(pcPode()){ JS.vista = "perto"; pcAbre("mem"); } else aba("js"); }).id = "apJs"; }
 
   // ---- depois da data de implementação, só começa quem tem aprovação (pedidos do Pe. Rodrigo em 22/12/2026; servidor: Entrada.gs) ----
   // A data e a regra estão no servidor: aqui só se mostra. EN.info chega na primeira resposta da página: {ate: "15/01/2027", fechou: true ou false}.
@@ -6869,7 +6877,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     w.appendChild(s); return w;
   }
   function pnAbrePessoa(nome){
-    if(fiPode()){ fiAbre({nome: nome}); return; }
+    if(fiPode()){ fiAbre({nome: nome}); return; } if(PC.v){ pcPessoa(nome); return; }
     var box = $("pnPessoa"); box.innerHTML = ""; box.classList.remove("hide"); $("pnNovo").classList.add("hide"); $("pnFiltros").classList.add("hide");
     var volta = el("button", "link", "‹ Voltar ao painel"); volta.type = "button"; volta.addEventListener("click", pnFechaPessoa); box.appendChild(volta);
     box.appendChild(el("h2", "", nome)); var carreg = el("div"); carregando(carreg, "Abrindo os detalhes…"); box.appendChild(carreg);
@@ -6880,7 +6888,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       pn.pessoa = r; pnDesenhaPessoa(box, r, "resumo");
     }).catch(function(){ carreg.remove(); erro(box.appendChild(el("div", "msg")), "Sem conexão. Tente de novo."); });
   }
-  function pnFechaPessoa(){ if(FI.on) fiFecha(); $("pnPessoa").classList.add("hide"); $("pnPessoa").innerHTML = ""; $("pnFiltros").classList.remove("hide"); $("pnNovo").classList.remove("hide"); }
+  function pnFechaPessoa(){ if(PC.pes){ pcPesFecha(); return; } if(FI.on) fiFecha(); $("pnPessoa").classList.add("hide"); $("pnPessoa").innerHTML = ""; $("pnFiltros").classList.remove("hide"); $("pnNovo").classList.remove("hide"); }
   function pnFaltam(br, hoje){ var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(br || ""); if(!m) return null; return Math.round((Date.UTC(+m[3], +m[2] - 1, +m[1]) - Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1, +hoje.slice(8,10))) / 86400000); }
   function pnFaltamTxt(n){ return n === null ? "" : n < 0 ? "venceu há " + pnPlural(-n, "dia", "dias") : n === 0 ? "termina hoje" : "faltam " + pnPlural(n, "dia", "dias"); }
   // quando termina de servir, por grupo
@@ -6901,23 +6909,24 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     box.appendChild(w);
   }
-  var PN_ABAS = [["resumo","Resumo","pnIRes"],["graf","Gráficos","pnIGraf"],["pres","Presenças","pnIPres"],["aviso","Mandar aviso","pnIAviso"],["esp","Distintivo especial","pnIEsp"]];
+  var PN_ABAS = [["resumo","Resumo","pnIRes"],["serv","Serviço","fiIServ"],["dados","Dados","fiIDad"],["graf","Gráficos","pnIGraf"],["pres","Presenças","pnIPres"],["aviso","Mandar aviso","pnIAviso"],["esp","Distintivo especial","pnIEsp"]];
   function pnDesenhaPessoa(box, r, aba){
     if(FI.on){ if(aba === "aviso") FI.av = null; fiVista(aba); return; }
     box.innerHTML = "";
-    var volta = el("button", "link", "‹ Voltar ao painel"); volta.type = "button"; volta.addEventListener("click", pnFechaPessoa); box.appendChild(volta);
+    var volta = el("button", "link", PC.pes ? "‹ Voltar" : "‹ Voltar ao painel"); volta.type = "button"; volta.addEventListener("click", pnFechaPessoa); box.appendChild(volta);
     box.appendChild(el("h2", "", r.nome));
     r.fichas.forEach(function(f){
       var t = [f.grupo]; if(r.idade !== null && r.idade !== undefined) t.push(r.idade + " anos"); if(f.servoDesde) t.push("serve desde " + f.servoDesde); if(f.cadastradoEm) t.push("cadastro em " + pnIsoBr(f.cadastradoEm)); if(f.situacao && f.situacao !== "Ativo") t.push(f.situacao);
       box.appendChild(el("div", "priv", t.join(" · ")));
     });
-    var ap = el("div", "apps pnapps pnapps5");
+    ftCabeca(box, {nome: r.nome}, (r.fichas.filter(function(f){ return !/^serviu/i.test(f.situacao || ""); })[0] || {}).id);
+    var ap = el("div", "apps fiapps");
     PN_ABAS.forEach(function(a){ var b = el("button", "app", a[1]); b.type = "button"; b.id = a[2]; b.setAttribute("aria-pressed", a[0] === aba ? "true" : "false"); b.addEventListener("click", function(){ pnDesenhaPessoa(box, r, a[0]); }); ap.appendChild(b); });
     box.appendChild(ap);
     var c = el("div"); box.appendChild(c);
-    if(aba === "graf") pnPGraf(c, r); else if(aba === "pres") pnPPres(c, r); else if(aba === "aviso") pnPAviso(c, r); else if(aba === "esp") pnPEsp(c, r); else pnPResumo(c, r);
-    box.appendChild(pnEscolhe(r.nome));
-    var v2 = el("button", "sec", "Voltar ao painel"); v2.type = "button"; v2.addEventListener("click", function(){ pnFechaPessoa(); window.scrollTo(0, $("kPainel").offsetTop || 0); }); box.appendChild(v2);
+    if(aba === "serv") svCoord(c, r); else if(aba === "dados") svDados(c, r); else if(aba === "graf") pnPGraf(c, r); else if(aba === "pres") pnPPres(c, r); else if(aba === "aviso") pnPAviso(c, r); else if(aba === "esp") pnPEsp(c, r); else pnPResumo(c, r);
+    if(!PC.pes) box.appendChild(pnEscolhe(r.nome));
+    var v2 = el("button", "sec", PC.pes ? "Voltar" : "Voltar ao painel"); v2.type = "button"; v2.addEventListener("click", function(){ var p = PC.pes; pnFechaPessoa(); if(!p) window.scrollTo(0, $("kPainel").offsetTop || 0); }); box.appendChild(v2);
   }
   // histórico da veste nos detalhes da pessoa (pedido do Pe. Rodrigo em 22/12/2026)
   function pnVeste(box, r){
@@ -7549,7 +7558,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var box = $("pnPessoa"), r = FI.r; if(!r) return; if(!fiTem(a)) a = fiTem("dados") ? "dados" : "aju"; FI.aba = a;
     box.textContent = ""; box.appendChild(fiBt("link", "‹ Voltar", fiFecha)); box.appendChild(el("h2", "", r.nome));
     var l = (r.pastorais || []).map(function(x){ return x.nome + (x.ate ? " (serviu até " + x.ate + ")" : ""); }); if(r.idade !== null && r.idade !== undefined) l.push(r.idade + " anos");
-    box.appendChild(el("div", "priv", r.sumiu ? "Este cadastro foi removido." : r.espera ? "Ainda não tem cadastro: espera a aprovação." : l.join(" · ") || r.nota || ""));
+    box.appendChild(el("div", "priv", r.sumiu ? "Este cadastro foi removido." : r.espera ? "Ainda não tem cadastro: espera a aprovação." : l.join(" · ") || r.nota || "")); if(r.pastorais && r.pastorais.length && !r.sumiu) ftCabeca(box, {fi: r.id, nome: r.nome}, (r.pastorais.filter(function(x){ return x.ativa; })[0] || {}).id);
     var ap = el("div", "apps fiapps"); ap.id = "fiApps"; FI_ABAS.forEach(function(x){ if(!fiTem(x[0])) return; var b = fiBt("app", x[1], function(){ FI.conf = null; FI.feito = ""; fiVista(x[0]); }); b.id = x[2]; b.setAttribute("aria-pressed", x[0] === a ? "true" : "false"); ap.appendChild(b); });
     box.appendChild(ap); var c = el("div"); c.id = "fiC"; box.appendChild(c); fiNum("fiIAvi", fiNaoLidos()); fiNum("fiIAju", (r.pendentes || []).filter(function(x){ return !x.nao; }).length);
     if(a === "dados") fiDados(c, r); else if(a === "aju") fiAju(c, r); else if(a === "avisos") fiAvisos(c, r); else if(a === "coloc") fiColoc(c, r); else if(a === "serv") svServico(c, r);
@@ -7577,7 +7586,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // "quero poder achar o nome do servo por pastoral e ter acesso fácil ao cadastro (que so eu posso ajustar) e os dados, distintivos métricas e etc, assistidos etc de cada um segundo seu serviço".
   // Só mostra, e só com pedidos que o servidor já atendia: nada se muda aqui, cada parte leva à área onde se muda. Quem confere a senha é o servidor, em cada pedido.
   // Os assistidos do MESC só são pedidos quando o pároco toca no botão, e nada deles fica guardado: ao sair da parte, a tela é apagada.
-  // Para a coordenação ver o mesmo da sua pastoral, um dia: svParte(d, x, nome) não depende da ficha; falta só quem a chame e a lista de pastorais daquele acesso.
+  // A coordenação vê o mesmo, só da sua pastoral: svCoord.
   var SV = {r: null, q: {}, p: [], sen: "", vez: 0};
   var SV_COR = ["Acólito","Cruz","Vela","Naveta","Lavabo","Cesta","Patena","Carrilhão","Sino"], SV_FN = {cerimoniarios: ["Principal (01)","Secundário (02)","Procissão (03)","Turíbulo","Ambão"], tarcisinhos: SV_COR, teresinhas: SV_COR}; // as funções de FUNCOES (Funcoes.gs)
   function svServico(c, r){
@@ -7596,10 +7605,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     svPega(k, o).then(function(r){ if(vale()) semPular(function(){ w.textContent = ""; poe(w, r); }); }).catch(function(){ if(!vale()) return; w.textContent = ""; w.appendChild(el("div", "svesp", "Não foi possível abrir esta parte.")); w.appendChild(fiBt("link", "Tentar de novo", function(){ var n = el("div"); svChega(n, k, o, poe); w.parentNode.replaceChild(n, w); })); });
   }
   function svTit(d, t){ d.appendChild(el("div", "svt", t)); }
-  function svIr(d, t, a, b){ if(!$(b).classList.contains("hide")) d.appendChild(fiBt("link", t, function(){ fiFecha(); aba(a); window.scrollTo(0, $("kPainel").offsetTop || 0); })); }
+  function svIr(d, t, a, b){ if(!$(b).classList.contains("hide")) d.appendChild(fiBt("link", SV.co ? "Abrir " + $(b).textContent : t, function(){ if(SV.co) pnFechaPessoa(); else fiFecha(); aba(a); window.scrollTo(0, $("kPainel").offsetTop || 0); })); }
   // o que sai das presenças e do cadastro completo (já pedidos pela ficha) entra aqui quando chega
   function svQuando(d, fn){ var w = d.appendChild(el("div")); SV.p.push(function(p){ w.textContent = ""; fn(w, p); }); return w; }
-  function svP(){ if(!FI.p && !FI.falhou) return; var l = SV.p; SV.p = []; l.forEach(function(f){ f(FI.p); }); }
+  function svP(){ var q = SV.co || FI.p; if(!q && !FI.falhou) return; var l = SV.p; SV.p = []; l.forEach(function(f){ f(q); }); }
 
   function svParte(d, x, nome){
     var s = [], q = {d: d, x: x, nome: nome}; d.appendChild(el("h3", "", x.nome)); if(x.ate) s.push("serviu até " + x.ate); else if(x.preparo) s.push("em preparação para Cerimoniário"); if(x.coord) s.push("coordena esta pastoral"); if(x.desde) s.push("serve desde " + x.desde); if(x.cerimoniarioDesde) s.push("Cerimoniário desde " + x.cerimoniarioDesde);
@@ -7615,7 +7624,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var rot = ["presenças neste mês","nos últimos 3 meses","no total","última presença"], w = svQuando(q.d, function(w, p){
       if(!p){ w.appendChild(el("div", "svesp", FI.falhou)); return; } var l = svDela(p, q.x), n = function(k){ return l.filter(function(y){ return y.iso.slice(0,7) >= pcMudaMes(p.hoje.slice(0,7), -k); }).length; };
       pnKpis(w, [[n(0), rot[0]], [n(2), rot[1]], [l.length, rot[2]], [l.length ? l[0].iso.slice(8,10) + "/" + l[0].iso.slice(5,7) + "/" + l[0].iso.slice(2,4) : "–", rot[3]]]);
-    }); if(!FI.p) pnKpis(w, rot.map(function(t){ return ["…", t]; }));
+    }); if(!SV.co && !FI.p) pnKpis(w, rot.map(function(t){ return ["…", t]; }));
   }
   // cada função, quantas vezes e quando foi a última; e as que ainda não fez
   function svFuncoes(q){
@@ -7649,6 +7658,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
   }
   function svCompromisso(q){
+    if(tComp.classList.contains("hide")) return;
     svTit(q.d, "Compromisso semanal"); svChega(q.d, "comp", {acao: "compromisso", ver: "coord", semana: ""}, function(w, r){
       var y = r.pessoas.filter(function(z){ return svE(z.nome, q.nome); })[0]; if(!y){ w.appendChild(el("div", "svesp", "Não está na lista do compromisso.")); return; }
       fiDl(w, [["Santa Missa da semana", y.dia ? esmMai(cpEsc(y)) : "Ainda não escolheu o dia"], ["Mudança", y.muda ? "De " + cpDm(y.muda.desde) + " em diante: " + cpEsc(y.muda) : ""], ["Esta semana", r.comeca ? "Começa a contar " + cpNo(r.comeca) : cpSelo(y, r)[0]], ["Dispensa", y.dispensa ? (y.dispensa.ate ? "Até " + cpDm(y.dispensa.ate) : "Sem prazo") + ", dada por " + y.dispensa.por : ""]]);
@@ -7701,9 +7711,69 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     w.appendChild(el("div", "priv", "Toque no nome para abrir a ficha. Só o pároco, o Modo administrativo e a coordenação do MESC veem todas.")); svIr(w, "Corrigir ou encerrar em Assistidos do MESC", "assist", "tAssist");
   }
+  // ---- as fotos dos servos ("Eu nao sei o nome de todos. Preciso de uma ajuda com as fotos e lista de nomes", Pe. Rodrigo, 23/12/2026; servidor: ServosFotos.gs) ----
+  // São as da carteirinha, já aprovadas. O servidor confere a senha e a pastoral em cada pedido. Ficam só na memória desta tela: nada é guardado no aparelho, e ao trocar de pessoa somem.
+  // Vêm aos poucos, conforme a lista aparece. Sem foto, ou enquanto ela não chega, ficam as iniciais no mesmo lugar: nada se mexe.
+  var FT = {sen: "", g: {}, olho: null};
+  function ftG(g){ if(FT.sen !== coord.senha) FT = {sen: coord.senha, g: {}, olho: null}; return FT.g[g] || (FT.g[g] = {com: null, img: {}, fila: [], indo: false, falhou: false}); }
+  function ftGid(nome){ var x = GRUPOS.filter(function(y){ return y.nome === nome; })[0]; return x ? x.id : ""; }
+  function ftIni(n){ var p = String(n || "").split(/\s+/).filter(function(w){ return w && !/^(d[aeo]s?|e)$/i.test(w); }); return ((p[0] || "").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase(); }
+  // de quem é a foto: pelo número da pessoa (pároco) ou pelo nome com o nascimento; na dúvida entre dois de mesmo nome, nenhuma
+  function ftId(G, x){ if(!G.com) return ""; var l = G.com.filter(function(y){ return x.fi ? y.id === x.fi : pnChave(y.nome) === pnChave(x.nome) && (x.nascimento ? y.nasc === x.nascimento : y.so); }); return l.length === 1 ? l[0].id : ""; }
+  function ftAv(x, g){ var a = el("span", "ftav", ftIni(x.nome)); a.setAttribute("aria-hidden", "true"); a.ft = {x: x, g: g}; if(g && !ftPinta(a)) ftOlha(a); return a; }
+  function ftPinta(a){ var G = ftG(a.ft.g), id = ftId(G, a.ft.x); if(G.com && !id) return true; if(!id || !G.img[id]) return false; var i = el("img"); i.alt = ""; i.src = G.img[id]; a.textContent = ""; a.appendChild(i); return true; }
+  function ftOlha(a){
+    if(!window.IntersectionObserver){ ftQuer(a); return; }
+    if(!FT.olho) FT.olho = new IntersectionObserver(function(l){ l.forEach(function(e){ if(!e.isIntersecting) return; this.unobserve(e.target); ftQuer(e.target); }, this); }, {rootMargin: "300px 0px"});
+    FT.olho.observe(a);
+  }
+  function ftQuer(a){ var G = ftG(a.ft.g); G.fila.push(a); if(!G.marcado){ G.marcado = true; setTimeout(function(){ G.marcado = false; ftVai(a.ft.g, G); }, 80); } }
+  function ftVai(g, G){
+    if(G.indo || G.falhou || FT.g[g] !== G) return; G.fila = G.fila.filter(function(a){ return a.isConnected && !ftPinta(a); }); if(!G.fila.length) return;
+    var ids = G.fila.map(function(a){ return G.com ? ftId(G, a.ft.x) : a.ft.x.fi; }).filter(Boolean).slice(0, 12), o = {acao: "servosFotos", grupo: g, senha: coord.senha}; if(ids.length) o.ids = ids; G.indo = true;
+    post(o, {quieto: true}).then(function(r){
+      G.indo = false; if(FT.g[g] !== G || FT.sen !== coord.senha) return; if(!r.ok || !r.com){ G.falhou = true; return; } G.com = r.com;
+      Object.keys(r.img).forEach(function(k){ G.img[k] = r.img[k]; }); ids.forEach(function(k){ if(!G.img[k]) G.com = G.com.filter(function(y){ return y.id !== k; }); }); // imagem que não abriu não é pedida de novo
+      if(G.nota) G.nota(); ftVai(g, G);
+    }).catch(function(){ G.indo = false; }); // sem internet: tenta de novo na próxima vez que a lista for aberta
+  }
+  // põe a foto ao lado do que já estava escrito
+  function ftPoe(b, x, g){ var t = el("span", "ftx"); while(b.firstChild) t.appendChild(b.firstChild); b.classList.add("ftn"); b.appendChild(ftAv(x, g)); b.appendChild(t); }
+  function ftCabeca(box, x, g){ var c = el("div", "ftcab"), t = el("div", "ftx"), l = [].filter.call(box.children, function(e){ return e.matches("h2,.priv"); }); if(!l.length || !g) return; box.insertBefore(c, l[0]); l.forEach(function(e){ t.appendChild(e); }); c.appendChild(ftAv(x, g)); c.appendChild(t); }
+  // quantos têm foto, e como entra a de quem falta
+  function ftNota(w, l, g){
+    var n = el("div", "priv ftnota", "As fotos são as da carteirinha de cada um."), G = ftG(g); w.appendChild(n);
+    G.nota = function(){ if(!n.isConnected || !G.com) return; var c = l.filter(function(x){ return ftId(G, x); }).length; n.textContent = (c ? c + " de " + l.length + " com foto. " : "Ninguém com foto ainda. ") + (c === l.length ? "" : g === "mesc" ? "O MESC ainda não tem onde mandar a foto neste site." : "Quem falta manda a sua em Carteirinha."); }; G.nota();
+  }
+
+  // ---- a ficha para a coordenação ("Coordenador também", Pe. Rodrigo, 23/12/2026) ----
+  // Cada um só com a sua pastoral: tudo vem de pedidos em que o servidor já confere a senha e o alcance. O "Ajustar cadastro" continua só do pároco ("Mudando: so eu").
+  // Os assistidos do MESC só aparecem para quem já tem a área deles, e só depois do toque, como na ficha do pároco.
+  function svAbre(q){ if(fiPode()) fiAbre(q); else if(typeof pcVer === "function") pcVer(q); }
+  function svCads(nome){ return (coord.cadastros || []).filter(function(y){ return pnChave(y.nome) === pnChave(nome); }); }
+  function svComCad(c, fn){ // os cadastros são os mesmos da aba Cadastros: se já vieram, abre na hora
+    if(coord.cadastros){ fn(); return; } var s = coord.senha; carregando(c, "Abrindo…"); pcCad().then(function(ok){ if(coord.senha !== s || !c.isConnected) return; c.textContent = ""; if(ok) fn(); else pcSemCad(c, function(){ c.textContent = ""; svComCad(c, fn); }); });
+  }
+  function svCoord(c, r){ svComCad(c, function(){
+    var R = r.svR, R0 = []; if(!R){ var l = svCads(r.nome);
+      R = r.svR = {nome: r.nome, repetidos: [], pastorais: r.fichas.map(function(f){ var y = l.filter(function(z){ return z.grupo === f.grupo; }), x = y[0] || {}, at = /^serviu até (\S+)/i.exec(f.situacao || ""); if(y.length > 1) R0.push({grupo: f.grupo});
+        return {id: f.id, nome: f.grupo, ativa: !at, ate: at ? at[1] : "", desde: f.id === "mesc" ? "" : f.servoDesde, preparo: /preparação para Cerimoni/i.test(f.situacao || ""), coord: !!x.coord && !/geral/i.test(x.coord), veste: x.veste, obsVeste: x.obsVeste, ministerio: f.ministerio, nomeCad: x.nome || r.nome}; })};
+      R.repetidos = R0; }
+    if(SV.r !== R) SV = {r: R, q: {}, p: [], sen: coord.senha, vez: SV.vez}; SV.co = r; SV.p = []; SV.vez++;
+    R.pastorais.forEach(function(x){ var d = el("div", "svp"); c.appendChild(d); svParte(d, x, x.nomeCad); }); svP();
+  }); }
+  function svDados(c, r){ svComCad(c, function(){
+    var l = svCads(r.nome), um = l.every(function(x){ return x.nascimento === (l[0] || {}).nascimento; }); if(!l.length){ c.appendChild(el("div", "kvazio", "Não há cadastro com este nome.")); return; }
+    function gente(x){ var i = idadeDe(x.nascimento), m = /^(\d+)/.exec(i), ad = m && Number(m[1]) >= 18; fiDl(c, [["Nascimento", x.nascimento ? x.nascimento + (i ? " (" + i + ")" : "") : ""], ["Celular", x.telefone], [ad ? "Contato de emergência" : "Responsável", x.responsavel ? x.responsavel + (x.vinculo ? " (" + x.vinculo + ")" : "") : ""], [ad ? "Celular do contato" : "Celular do responsável", x.contatoResponsavel], ["Sacramentos", (x.sacramentos || "").replace("Já fiz primeira comunhão", "Primeira Comunhão")]]); }
+    if(!um) c.appendChild(el("div", "apnota", "Há mais de um cadastro com este nome. Confira pela data de nascimento.")); else gente(l[0]);
+    l.forEach(function(x){ var f = um ? r.fichas.filter(function(y){ return y.grupo === x.grupo; })[0] || {} : {}; c.appendChild(el("div", "kmissa", x.grupo)); if(!um) gente(x);
+      fiDl(c, [["Situação", x.situacao && x.situacao !== "Ativo" ? x.situacao.replace(/^Ativo · /, "").replace(/^e/, "E") : "Serve"], ["Função", x.coord && !/geral/i.test(x.coord) ? "Coordena esta pastoral" : ""], ["Serve desde", f.servoDesde], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm.slice(0,10)) : ""], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""], ["Outra pastoral", f.outraPastoral], ["Turma", f.turma]]); });
+    c.appendChild(el("div", "priv", "Para corrigir o cadastro, fale com o Padre Rodrigo."));
+  }); }
+
   // ---- achar um servo pelo nome, logo na abertura: um campo só, para todas as pastorais ----
   function svPainel(){
-    var b = $("svBox"), p = fiPode() && $("pcApps"); if(b && (!p || b.sen !== coord.senha)){ b.remove(); b = null; } if(!p || b) return;
+    var b = $("svBox"), p = $("pcApps"); if(b && (!p || b.sen !== coord.senha)){ b.remove(); b = null; } if(!p || b) return;
     b = el("div"); b.id = "svBox"; b.sen = coord.senha; var i = el("input"), a = el("div"); i.type = "text"; i.id = "svBusca"; i.placeholder = "Procurar um servo pelo nome"; i.autocomplete = "off"; i.setAttribute("aria-label", "Procurar um servo pelo nome"); a.id = "svAch"; a.setAttribute("aria-live", "polite"); b.appendChild(i); b.appendChild(a); p.parentNode.insertBefore(b, p.nextSibling);
     i.addEventListener("focus", function(){ if(!coord.cadastros) pcCad(); }); i.addEventListener("input", svAcha);
   }
@@ -7712,7 +7782,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!coord.cadastros){ a.appendChild(el("div", "priv", "Abrindo os cadastros…")); pcCad().then(function(ok){ if(coord.senha !== sen || $("svAch") !== a) return; if(ok) svAcha(); else pcSemCad(a, svAcha); }); return; }
     var o = {}, l = [], n = {}; coord.cadastros.forEach(function(x){ var k = x.fi || x.nome, c = pnChave(x.nome).split(" "); if(!t.every(function(w){ return c.some(function(y){ return y.indexOf(w) === 0; }); })) return; if(!o[k]){ l.push(o[k] = {q: {id: x.fi, nome: x.nome}, nome: x.nome, nasc: x.nascimento, gs: []}); n[pnChave(x.nome)] = (n[pnChave(x.nome)] || 0) + 1; } if(o[k].gs.indexOf(x.grupo) < 0) o[k].gs.push(x.grupo); });
     l.sort(function(x, y){ return (pnChave(y.nome).indexOf(t[0]) === 0) - (pnChave(x.nome).indexOf(t[0]) === 0) || x.nome.localeCompare(y.nome); });
-    l.slice(0, 8).forEach(function(x){ var b = fiBt("pcn", "", function(){ fiAbre(x.q); }, "Abrir a ficha de " + x.nome); b.appendChild(el("b", "", x.nome)); b.appendChild(document.createTextNode(x.gs.join(", ") + (n[pnChave(x.nome)] > 1 && x.nasc ? " · nascimento " + x.nasc : ""))); a.appendChild(b); });
+    l.slice(0, 8).forEach(function(x){ var b = fiBt("pcn", "", function(){ svAbre(x.q); }, "Abrir a ficha de " + x.nome); b.appendChild(el("b", "", x.nome)); b.appendChild(document.createTextNode(x.gs.join(", ") + (n[pnChave(x.nome)] > 1 && x.nasc ? " · nascimento " + x.nasc : ""))); a.appendChild(b); ftPoe(b, {fi: x.q.id, nome: x.nome, nascimento: x.nasc}, ftGid(x.gs[0])); });
     if(!l.length) a.appendChild(el("div", "priv", "Ninguém com esse nome entre quem serve hoje. Quem já serviu está em Servos, no Memorial.")); if(l.length > 8) a.appendChild(el("div", "priv", "E mais " + (l.length - 8) + ". Escreva mais do nome."));
   }
   // ---- Avisos lidos e não lidos ----
@@ -7833,15 +7903,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   new MutationObserver(fiLiga).observe($("kPainel"), {childList: true, subtree: true});
 
-  // ---- Servos, Ranking e Memorial, só no Modo pároco (pedidos do Pe. Rodrigo em 23/12/2026) ----
+  // ---- Servos, Ranking e Memorial, no Modo pároco e na coordenação (pedidos do Pe. Rodrigo em 23/12/2026) ----
   // "Servos > pastoral > lista > eu consigo ver a ficha"; "Ranking > eu consigo ver os Rankings"; "O servos pode substituir o quem ja serviu. E dentro ter a opção Memorial".
   // Só encurta o caminho: a lista é a de Cadastros, a ficha é a mesma, a conta dos pontos é a da Colocação, e o Memorial é a própria área "Quem já serviu", com tudo o que ela faz.
-  // Para os outros modos nada disto existe: os botões só são criados quando o servidor responde "Modo pároco".
+  // O que cada um alcança vem do servidor: o pároco tudo, os outros só as suas pastorais (ver pcPode, mais abaixo).
   var PC = {v: "", g: "", deServos: false, rol: 0, segura: false, sen: "", d: null, falhou: false, dVez: 0, cad: null, rk: {}, mes: "", k: null, vez: 0, marca: null};
   var PC_DIST = ["cerimoniarios","tarcisinhos","teresinhas","sacristao","acolhida"]; // pastorais com distintivos
   function pcPainel(){
-    var p = fiPode(), a = $("pcApps"), t = document.querySelector("#kPainel .ktabs");
-    if(PC.sen !== coord.senha || !p){ if(PC.v) pcFecha(); PC.sen = coord.senha; PC.d = PC.cad = PC.k = null; PC.rk = {}; PC.g = PC.mes = ""; }
+    var p = pcPode(), a = $("pcApps"), t = document.querySelector("#kPainel .ktabs");
+    if(PC.sen !== coord.senha || !p){ pcPesFecha(); if(PC.v) pcFecha(); PC.sen = coord.senha; PC.d = PC.cad = PC.k = null; PC.rk = {}; PC.g = PC.mes = ""; }
     tJs.classList.toggle("hide", p); // o lugar dele agora é dentro de Servos
     if(!p){ if(a){ a.remove(); $("kBoxPc").remove(); } return; }
     if(tJs.getAttribute("aria-selected") === "true") aba("pres");
@@ -7849,7 +7919,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       a = el("div", "apps pcapps"); a.id = "pcApps"; t.parentNode.insertBefore(a, t); var b = el("div", "hide"); b.id = "kBoxPc"; t.parentNode.insertBefore(b, t);
       [["pcServos","Servos","servos"],["pcRank","Ranking","rank"]].forEach(function(x){ var y = fiBt("app", x[1], function(){ pcAbre(x[2]); }); y.id = x[0]; a.appendChild(y); });
     }
-    pcNum(); if(!JS.k) pcOlha();
+    var rk = pcRkGrupos().length > 0; $("pcRank").classList.toggle("hide", !rk); a.classList.toggle("um", !rk); pcGuia();
+    pcNum(); if(!JS.k && fiPode()) pcOlha();
   }
   // quantas saídas esperam por ele: o número aparece em Servos e, dentro, no Memorial
   function pcOlha(){ var s = coord.senha; post({acao: "jaServi", ver: "lista", senha: s}, {quieto: true}).then(function(r){ if(!r.ok || coord.senha !== s || JS.k) return; JS.k = r; pcNum(); }).catch(function(){}); }
@@ -7859,10 +7930,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if($("pcMem")) $("pcMem").querySelector("small").textContent = !JS.k ? "" : JS.k.serviram.length ? pnPlural(JS.k.serviram.length, "pessoa", "pessoas") : JS.k.marcadas.length ? pnPlural(JS.k.marcadas.length, "saída marcada", "saídas marcadas") : "";
   }
   function pcAbre(v){
-    if(!fiPode()) return; if(!PC.v) PC.rol = window.pageYOffset; PC.deServos = v === "mem" && PC.v === "servos"; PC.v = v; $("kPainel").classList.add("nopc"); $("kBoxPc").classList.remove("hide");
-    if(v === "servos" || v === "rank") pcDist(); if(v === "rank") PC.rk = {}; pcDesenha(); window.scrollTo(0, $("kPainel").offsetTop || 0);
+    if(!pcPode()) return; if(!PC.v) PC.rol = window.pageYOffset; PC.deServos = v === "mem" && PC.v === "servos"; PC.v = v; $("kPainel").classList.add("nopc"); $("kBoxPc").classList.remove("hide");
+    if((v === "servos" || v === "rank") && pcTemDist()) pcDist(); if(v === "rank") PC.rk = {}; pcDesenha(); window.scrollTo(0, $("kPainel").offsetTop || 0);
   }
-  function pcFecha(){ if(!PC.v) return; pcJs(false); PC.v = ""; PC.vez++; var b = $("kBoxPc"); b.textContent = ""; b.classList.add("hide"); $("kPainel").classList.remove("nopc"); window.scrollTo(0, PC.rol); }
+  function pcFecha(){ if(!PC.v) return; pcPesFecha(); pcJs(false); PC.v = ""; PC.vez++; var b = $("kBoxPc"); b.textContent = ""; b.classList.add("hide"); $("kPainel").classList.remove("nopc"); window.scrollTo(0, PC.rol); }
   function pcVolta(){ if(PC.v === "lista" || (PC.v === "mem" && PC.deServos)) pcAbre("servos"); else pcFecha(); }
   // a área "Quem já serviu" inteira entra no Memorial e depois volta para o lugar dela
   function pcJs(on){
@@ -7886,29 +7957,29 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function pcSemCad(m, de){ m.textContent = ""; erro(m.appendChild(el("div", "msg")), "Não foi possível abrir os cadastros."); m.appendChild(fiBt("sec", "Tentar de novo", de)); }
   function pcPastorais(b){
-    b.appendChild(el("div", "priv", "Toque na pastoral para ver a lista."));
-    var g = pcIcones("", GRUPOS.map(function(x){ return {id: x.id, b: "pcG_" + x.id, nome: x.nome.replace("Coroinhas ", ""), sub: ""}; }), function(id){ PC.g = id; pcAbre("lista"); }); g.id = "pcG"; b.appendChild(g);
-    var m = pcIcones("", [{id: "mem", b: "pcMem", nome: "Memorial", sub: ""}], function(){ JS.vista = JS.k && !JS.k.serviram.length ? (JS.k.marcadas.length ? "marcadas" : "perto") : "serviram"; JS.confirma = ""; setTimeout(function(){ pcAbre("mem"); }, 0); /* depois do modo guiado, que ainda procura este botão na tela */ }); b.appendChild(m); pcNum(); var av = el("div"); b.appendChild(av);
-    var v = ++PC.vez, conta = function(){ GRUPOS.forEach(function(x){ $("pcG_" + x.id).querySelector("small").textContent = pnPlural(pcDaPastoral(x.id).length, "pessoa", "pessoas"); }); };
+    var G = pcGrupos(), um = G.length === 1; if(!JS.k && !fiPode()) pcOlha(); if(!um) b.appendChild(el("div", "priv", "Toque na pastoral para ver a lista."));
+    var g = um ? el("div") : pcIcones("", G.map(function(x){ return {id: x.id, b: "pcG_" + x.id, nome: x.nome.replace("Coroinhas ", ""), sub: ""}; }), function(id){ PC.g = id; pcAbre("lista"); }); if(!um){ g.id = "pcG"; b.appendChild(g); }
+    var m = pcIcones("", [{id: "mem", b: "pcMem", nome: "Memorial", sub: ""}], function(){ JS.vista = JS.k && !JS.k.serviram.length ? (JS.k.marcadas.length ? "marcadas" : "perto") : "serviram"; JS.confirma = ""; setTimeout(function(){ pcAbre("mem"); }, 0); /* depois do modo guiado, que ainda procura este botão na tela */ }); b.appendChild(m); pcNum(); if(um){ PC.g = G[0].id; pcLista(b); return; } var av = el("div"); b.appendChild(av);
+    var v = ++PC.vez, conta = function(){ G.forEach(function(x){ $("pcG_" + x.id).querySelector("small").textContent = pnPlural(pcDaPastoral(x.id).length, "pessoa", "pessoas"); }); };
     if(coord.cadastros) conta(); else pcCad().then(function(ok){ if(v !== PC.vez || PC.v !== "servos") return; if(ok) conta(); else pcSemCad(av, pcDesenha); });
   }
   function pcLista(b){
     var g = PC.g, v = ++PC.vez, w = el("div"); b.appendChild(w);
-    if(!coord.cadastros){ carregando(w, "Abrindo a lista…"); pcCad().then(function(ok){ if(v !== PC.vez || PC.v !== "lista") return; if(ok) pcDesenha(); else pcSemCad(w, pcDesenha); }); return; }
+    if(!coord.cadastros){ carregando(w, "Abrindo a lista…"); pcCad().then(function(ok){ if(v !== PC.vez || !pcNaLista()) return; if(ok) pcDesenha(); else pcSemCad(w, pcDesenha); }); return; }
     var l = pcDaPastoral(g), n = {}, box = el("div"), inf = el("div", "priv"); l.forEach(function(x){ var k = pnChave(x.nome); n[k] = (n[k] || 0) + 1; });
     if(!l.length){ w.appendChild(el("div", "kvazio", "Ninguém com cadastro nesta pastoral ainda.")); return; }
-    inf.textContent = pnPlural(l.length, "pessoa", "pessoas") + ". Toque no nome para abrir a ficha."; w.appendChild(inf);
+    inf.textContent = (PC.v === "servos" ? pnNomeGrupo(g) + " · " : "") + pnPlural(l.length, "pessoa", "pessoas") + ". Toque no nome para " + (fiPode() ? "abrir a ficha." : "ver os detalhes."); w.appendChild(inf); ftNota(w, l, g);
     function poe(t){ box.textContent = ""; var z = l.filter(function(x){ return !t || pnChave(x.nome).indexOf(t) >= 0; }); z.forEach(function(x){ box.appendChild(pcLinha(x, g, n[pnChave(x.nome)] > 1)); }); if(!z.length) box.appendChild(el("div", "kvazio", "Ninguém com esse nome nesta pastoral.")); }
     if(l.length > 8){ var i = el("input"); i.type = "text"; i.id = "pcBusca"; i.placeholder = "Procurar pelo nome"; i.autocomplete = "off"; i.setAttribute("aria-label", "Procurar pelo nome"); i.style.marginTop = "14px"; i.addEventListener("input", function(){ PC.termo = i.value; poe(pnChave(i.value)); }); if(PC.termoG !== g){ PC.termoG = g; PC.termo = ""; } i.value = PC.termo; w.appendChild(i); poe(pnChave(i.value)); } else poe("");
     w.appendChild(box);
   }
   function pcLinha(x, g, repete){
-    var q = {id: x.fi, nome: x.nome}, d = el("div", "pcli"), b = fiBt("pcn", "", function(){ fiAbre(q); }, "Abrir a ficha de " + x.nome), s = []; b.appendChild(el("b", "", x.nome));
+    var q = {id: x.fi, nome: x.nome}, d = el("div", "pcli"), b = fiBt("pcn", "", function(){ pcVer(q); }, (fiPode() ? "Abrir a ficha de " : "Ver os detalhes de ") + x.nome), s = []; b.appendChild(el("b", "", x.nome));
     if(x.nascimento) s.push(repete ? "nascimento " + x.nascimento : idadeDe(x.nascimento)); else if(repete) s.push("sem data de nascimento"); if(x.coord) s.push(/geral/i.test(x.coord) ? "coordenação geral" : "coordena"); if(/preparação/.test(x.situacao || "")) s.push("em preparação para Cerimoniário");
-    b.appendChild(document.createTextNode(s.join(" · "))); d.appendChild(b); if(PC_DIST.indexOf(g) >= 0) d.appendChild(pcMed(q)); return d;
+    b.appendChild(document.createTextNode(s.join(" · "))); d.appendChild(b); ftPoe(b, x, g); if(PC_DIST.indexOf(g) >= 0) d.appendChild(pcMed(q)); return d;
   }
   // os distintivos de cada um, em linha. A altura é fixa: quando chegam, nada sai do lugar
-  function pcMed(q){ var m = fiBt("pcm", "", function(){ fiAbre(q, "dist"); }); m.pcNome = q.nome; pcMedPoe(m); return m; }
+  function pcMed(q){ var m = fiBt("pcm", "", function(){ pcVer(q, "dist"); }); m.pcNome = q.nome; pcMedPoe(m); return m; }
   function pcMedPoe(m){
     m.textContent = ""; m.disabled = false; var l = PC.d ? PC.d[pnChave(m.pcNome)] || [] : null, cabe = window.innerWidth < 380 ? 5 : 6; if(m.closest && m.closest(".pnrk")) cabe -= 1;
     if(!l){ m.disabled = !PC.falhou; m.setAttribute("aria-label", "Distintivos de " + m.pcNome); if(PC.falhou) m.appendChild(el("span", "", "Ver os distintivos")); return; }
@@ -7927,19 +7998,47 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(dono) d.donos.forEach(function(n){ poe(n, {id: d.id, nome: d.nome, n: 1, num: d.id === "recorde" ? d.valor : 0}); }); else d.ganhadores.forEach(function(g){ poe(g.nome, {id: d.id, nome: d.nome, n: d.id === "recorde" ? 1 : dVezes(Object.assign({}, g, {id: d.id})), num: 0}); }); }); }); });
     return o;
   }
-  function pcMemorial(b){ b.appendChild(el("div", "priv", "A história de quem já serviu, guardada com gratidão. Toque no nome para abrir a ficha.")); pcJs(true); if(JS.k) jsDesenhaK(); else carregando($("jskLista"), "Abrindo o Memorial…"); jskPede({ver: "lista"}); }
+  function pcMemorial(b){ b.appendChild(el("div", "priv", "A história de quem já serviu, guardada com gratidão." + (fiPode() ? " Toque no nome para abrir a ficha." : ""))); pcJs(true); if(JS.k) jsDesenhaK(); else carregando($("jskLista"), "Abrindo o Memorial…"); jskPede({ver: "lista"}); }
   function pcMudaMes(m, n){ var t = +m.slice(0,4) * 12 + +m.slice(5,7) - 1 + n; return Math.floor(t / 12) + "-" + String(t % 12 + 1).padStart(2, "0"); }
   function pcRanking(b){
-    var atual = (coord.dados.hoje || apHoje()).slice(0,7), mes = PC.mes = PC.mes || atual, v = ++PC.vez, r = PC.rk[mes], g = PC.k && PC.k.rkGrupo || RANKING_GRUPOS[0], w = el("div"), k = el("div", "kdata"), nm = new Intl.DateTimeFormat("pt-BR", {month: "long", timeZone: "UTC"}).format(new Date(mes + "-15T12:00:00Z")); PC.k = {r: r, box: w, rkGrupo: g};
+    var atual = (coord.dados.hoje || apHoje()).slice(0,7), mes = PC.mes = PC.mes || atual, v = ++PC.vez, r = PC.rk[mes], RG = pcRkGrupos(), g = PC.k && PC.k.rkGrupo || RG[0], w = el("div"), k = el("div", "kdata"), nm = new Intl.DateTimeFormat("pt-BR", {month: "long", timeZone: "UTC"}).format(new Date(mes + "-15T12:00:00Z")); PC.k = {r: r, box: w, rkGrupo: g};
     [["‹","Mês anterior",-1,mes <= "2026-12"],["›","Mês seguinte",1,mes >= atual]].forEach(function(x, i){ if(i){ var c = el("div", "pcmes", nm.charAt(0).toUpperCase() + nm.slice(1) + " de " + mes.slice(0,4)); k.appendChild(c); } var y = fiBt("sec", x[0], function(){ PC.mes = pcMudaMes(mes, x[2]); pcDesenha(); }, x[1]); y.disabled = x[3]; k.appendChild(y); }); b.appendChild(k);
-    var q = pcIcones("", RANKING_GRUPOS.map(function(i){ return {id: i, b: "pcR_" + i, nome: pnNomeGrupo(i).replace("Coroinhas ", "")}; }), function(i){ PC.k.rkGrupo = i; marca(); if(PC.k.r) pnDesenhaColoc(PC.k); }); q.id = "pcR"; b.appendChild(q); b.appendChild(w);
-    function marca(){ RANKING_GRUPOS.forEach(function(i){ $("pcR_" + i).setAttribute("aria-pressed", i === PC.k.rkGrupo ? "true" : "false"); }); } marca();
+    var q = pcIcones(RG.length === 2 ? "pcdois" : "", RG.map(function(i){ return {id: i, b: "pcR_" + i, nome: pnNomeGrupo(i).replace("Coroinhas ", "")}; }), function(i){ PC.k.rkGrupo = i; marca(); if(PC.k.r) pnDesenhaColoc(PC.k); }); q.id = "pcR"; b.appendChild(q); if(RG.length < 2) q.classList.add("hide"); b.appendChild(w);
+    function marca(){ RG.forEach(function(i){ $("pcR_" + i).setAttribute("aria-pressed", i === PC.k.rkGrupo ? "true" : "false"); }); } marca();
     if(r){ pnDesenhaColoc(PC.k); return; } carregando(w, "Fazendo a conta dos pontos…"); var s = coord.senha, vale = function(){ return v === PC.vez && PC.v === "rank" && coord.senha === s; };
     var falha = function(t){ if(!vale()) return; w.textContent = ""; erro(w.appendChild(el("div", "msg")), t); w.appendChild(fiBt("sec", "Tentar de novo", pcDesenha)); };
     post({acao: "rankingServos", senha: s, grupo: "todos", mes: mes}).then(function(x){ if(!vale()) return; if(!x.ok){ falha(x.erro || "Não foi possível abrir o ranking."); return; } PC.rk[mes] = PC.k.r = x; pnDesenhaColoc(PC.k); }).catch(function(){ falha("Sem conexão. Tente de novo."); });
   }
   // depois de um ajuste na ficha: a lista, os números e o Memorial são lidos de novo
   function pcRefaz(){ if(!PC.v) return; var y = window.pageYOffset; PC.rk = {}; pcDist(); if(PC.v === "mem" || !JS.k) pcOlha(); pcDesenha(); window.scrollTo(0, y); if(!coord.cadastros) pcCad().then(function(){ if(PC.v === "lista" || PC.v === "servos") window.scrollTo(0, y); }); }
+
+  // ---- o mesmo para a coordenação ("Publicar, coordenação depois", 23/12/2026): cada um só com as pastorais que o servidor lhe dá (gruposIds) ----
+  // A ficha e o "Ajustar cadastro" continuam só do pároco. Aqui o nome abre os detalhes que a coordenação já via no Painel do mês.
+  function pcPode(){ return !!(coord.dados && coord.senha && (coord.dados.gruposIds || []).length); }
+  function pcGrupos(){ var m = (coord.dados && coord.dados.gruposIds) || []; return GRUPOS.filter(function(x){ return m.indexOf(x.id) >= 0; }); }
+  function pcRkGrupos(){ return pcGrupos().map(function(x){ return x.id; }).filter(function(k){ return RANKING_GRUPOS.indexOf(k) >= 0; }); }
+  function pcTemDist(){ return pcGrupos().some(function(x){ return PC_DIST.indexOf(x.id) >= 0; }); }
+  function pcNaLista(){ return PC.v === "lista" || (PC.v === "servos" && pcGrupos().length === 1); } // uma pastoral só: a lista já vem em Servos
+  function pcVer(q, dist){ if(fiPode()) fiAbre(q, dist); else pcPessoa(q.nome, dist); }
+  function pcPessoa(nome, dist){
+    var box = $("pnPessoa"), sen = coord.senha, k = $("kPainel"), v; if(!PC.pes) PC.pes = {casa: box.parentNode, rol: window.pageYOffset}; v = PC.pVez = (PC.pVez || 0) + 1;
+    k.appendChild(box); k.classList.add("naficha"); box.classList.remove("hide"); box.textContent = ""; box.appendChild(fiBt("link", "‹ Voltar", pnFechaPessoa)); box.appendChild(el("h2", "", nome)); var w = el("div"); box.appendChild(w); carregando(w, "Abrindo os detalhes…"); window.scrollTo(0, k.offsetTop || 0);
+    var vale = function(){ return PC.pes && v === PC.pVez && coord.senha === sen; }, falha = function(t){ if(!vale()) return; w.textContent = ""; erro(w.appendChild(el("div", "msg")), t); w.appendChild(fiBt("sec", "Tentar de novo", function(){ pcPessoa(nome, dist); })); };
+    post({acao: "painelServos", parte: "pessoa", senha: sen, grupo: "todos", nome: nome}).then(function(r){
+      if(!vale()) return; if(!r.ok){ falha(r.erro || "Não foi possível abrir os detalhes."); return; }
+      pn.pessoa = r; pnDesenhaPessoa(box, r, "resumo"); var g = dist && box.querySelector(".dgrid"); if(g) window.scrollTo(0, g.getBoundingClientRect().top + window.pageYOffset - 90);
+    }).catch(function(){ falha("Sem conexão. Tente de novo."); });
+  }
+  function pcPesFecha(){
+    var p = PC.pes, box = $("pnPessoa"); if(!p) return; PC.pes = null; $("kPainel").classList.remove("naficha"); p.casa.appendChild(box); box.classList.add("hide"); box.textContent = ""; window.scrollTo(0, p.rol);
+    if(coord.senha && PC.v && PC.v !== "mem" && pcTemDist()) pcDist(); // um distintivo especial pode ter sido dado agora
+  }
+  // o modo guiado diz o que cada um tem: os textos do pároco falam da ficha e de confirmar saídas
+  function pcGuia(){
+    if(!PC.gd) PC.gd = {pcServos: GD_TX.pcServos, pcMem: GD_TX.pcMem, pcRank: GD_TX.pcRank}; if(fiPode()){ Object.assign(GD_TX, PC.gd); return; }
+    var um = pcGrupos().length === 1; GD_TX.pcServos = {m: (um ? "A lista da sua pastoral" : "As pastorais, a lista de cada uma") + " e os detalhes de cada pessoa. Aqui dentro fica também o Memorial.", u: [["#pcG", "Toque na pastoral para ver a lista. Depois, toque no nome para ver os detalhes."], ["#kBoxPc .pcli", "Toque no nome para ver os detalhes da pessoa."], ["#pcMem", "O Memorial guarda a história de quem já serviu."]]};
+    GD_TX.pcMem = {m: "A história de quem já serviu.", u: GD_TX.tJs.u}; GD_TX.pcRank = {m: "A colocação do mês" + (pcRkGrupos().length === 1 ? " na sua pastoral." : " em cada pastoral que tem ranking."), u: [["#pcR", "Escolha a pastoral."], ["#kBoxPc .kdata", "As setas mudam o mês."], ["#kBoxPc .pnrk", "O nome abre os detalhes, os pontos mostram de onde vieram, e os distintivos mostram os que a pessoa ganhou."]]};
+  }
 
   // ---- os distintivos à vista na ficha ("Quero ver os distintivos nao so a quantidade", 23/12/2026) ----
   function pnDistDe(r){ return (r.especiais || []).map(function(e){ return {id: "esp_" + e.id, nome: e.titulo, explic: e.motivo || "Distintivo especial.", ganho: true, quando: e.quando, periodos: [], mensal: false, especial: true, pin: ["#6e2a8a", e.icone], conjunto: "Distintivo especial · " + e.papel}; }).concat(r.distintivos); }
@@ -8164,7 +8263,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       ["agHora", "", "Na hora da Santa Missa", "Aparecem aqui dois botões: um para dar presença a quem não conseguiu marcar e outro para mudar as funções.", "cardAgora"],
       ["agCoord", "#agCoord", "Área da coordenação", "Cadastros, escala, painel do mês e avisos ficam aqui dentro."],
       ["agComum", "#agComum", "Voltar ao seu menu", "Para marcar a sua própria presença e ver os seus botões."],
-      "#pcApps button.app", ["svBusca", "#svBusca", "Procurar um servo", "Escreva uma parte do nome e toque na pessoa para abrir a ficha, de qualquer pastoral."],
+      "#pcApps button.app", ["svBusca", "#svBusca", "Procurar um servo", "Escreva uma parte do nome e toque na pessoa para abrir a ficha."],
       ".ktabs button",
       ["avisar", "#kAvBox", "Mandar um aviso", "Escreva o aviso e escolha quem recebe. Cada pessoa vê ao entrar, até tocar em Eu li."],
       ["ausencias", "#kAusBox", "Avisos de ausência", "Quem avisou que não vem, e em quais dias."],
@@ -8177,9 +8276,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   GD_TX.fiIAvi = {m: "Os avisos que a pessoa já leu e os que ainda não leu.", u: [["#fiC", "Primeiro vem o que ela ainda não leu. Nos lidos aparece o dia em que tocou em Eu li."]]};
   GD_TX.fiIRk = {m: "O lugar e os pontos da pessoa neste mês.", u: [["#fiC", "O lugar dentro do grupo, os pontos e se concorre ao destaque do mês."]]};
   GD_TX.fiIDist = {m: "Os distintivos que a pessoa já ganhou.", u: [["#fiC", "Toque num distintivo para ver por que e quando ganhou."]]};
-  GD_TX.fiIServ = {m: "O serviço da pessoa em cada pastoral: presenças, escala, funções e o que é próprio de cada uma.", u: [["#fiC .svp", "Quem serve em mais de uma pastoral tem uma parte para cada."], ["#fiC .svas", "Os assistidos do MESC só abrem quando o senhor toca aqui."]]};
-  GD_TX.fiIDad = {m: "Os dados do cadastro, de todas as pastorais em que serve.", u: 0};
-  GD_TX.pcServos = {m: "As pastorais, a lista de cada uma e a ficha de cada pessoa. Aqui dentro fica também o Memorial.", u: [["#pcG", "Toque na pastoral para ver a lista. Depois, toque no nome para abrir a ficha."], ["#pcMem", "O Memorial guarda a história de quem já serviu. Quando há um número, alguém está perto de sair e espera a sua conversa."]]};
+  GD_TX.fiIServ = {m: "O serviço da pessoa em cada pastoral: presenças, escala, funções e o que é próprio de cada uma.", u: [["#fiC .svp", "Quem serve em mais de uma pastoral tem uma parte para cada."], ["#fiC .svas", "Os assistidos do MESC só abrem com um toque aqui."]]};
+  GD_TX.fiIDad = {m: "Os dados do cadastro da pessoa.", u: 0};
+  GD_TX.pcServos = {m: "As pastorais, a lista de cada uma e a ficha de cada pessoa. Aqui dentro fica também o Memorial.", u: [["#pcG", "Toque na pastoral para ver as fotos e os nomes. Depois, toque na pessoa para abrir a ficha."], ["#pcMem", "O Memorial guarda a história de quem já serviu. Quando há um número, alguém está perto de sair e espera a sua conversa."]]};
   GD_TX.pcMem = {m: "A história de quem já serviu.", u: [["#jskForam", "Quem já serviu, com o tempo de serviço de cada um. Toque no nome para abrir a ficha."], ["#jskPerto", "Quem está perto de completar o tempo. Aqui se marca Já conversei e se confirma a saída."], ["#jskMarc,#jskOutra", "As saídas já marcadas, e a busca para quem sai por decisão própria."]]};
   GD_TX.pcRank = {m: "A colocação do mês em cada pastoral que tem ranking.", u: [["#pcR", "Escolha a pastoral."], ["#kBoxPc .kdata", "As setas mudam o mês."], ["#kBoxPc .pnrk", "O nome abre a ficha, os pontos mostram de onde vieram, e os distintivos abrem todos os que a pessoa ganhou."]]};
   GD_TX.agGuia = GD_TX.tGuia = GD_TX.jsGuia = GD_TX.mGuia;
