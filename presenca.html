@@ -986,6 +986,18 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 /* a ficha aberta a partir de outra tela do Modo pároco (funções, por exemplo): o painel aparece, e a tela de baixo espera */
 #cardAgora.hide+#kPainel.emb.naficha{display:block!important}#kPainel.emb.naficha~.card,#cardAgora:has(+#kPainel.emb.naficha){display:none!important}
 @media print{.selos,.setip{display:none!important}}
+/* quem pode ver (Pe. Rodrigo, 23/12/2026) */
+#mQuem,#pcQuem{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.300C9.600 5.700 9 4.700 9 3.700a1.500 1.500 0 0 1 3-.3 1.500 1.500 0 0 1 3 .3c0 1-.6 2-3 3.600Z'/%3E%3Ccircle cx='6.800' cy='11.500' r='2.900'/%3E%3Ccircle cx='17.200' cy='11.500' r='2.900'/%3E%3Cpath d='M1.800 20.500c.4-3 2.300-4.700 5-4.700s4.600 1.700 5 4.700M12.200 20.500c.4-3 2.300-4.700 5-4.700s4.600 1.700 5 4.700'/%3E%3C/svg%3E")}
+#qvConvidar{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9.500' cy='8' r='4'/%3E%3Cpath d='M2.500 20c.8-3.500 3.500-5.500 7-5.500 1.500 0 2.800.4 3.900 1M18 13.500v7M14.500 17h7'/%3E%3C/svg%3E")}
+#cardMenu.aco:not(.mais) .apps:not(.acoco) #mQuem.qvtem{display:flex;order:2}
+#cardQuem h3{font:700 19px/1.25 var(--display);color:var(--red);margin:24px 0 0;padding-bottom:6px;border-bottom:2px solid var(--gold)}
+.qvl{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font:16px/1.35 var(--label)}
+.qvl>div .link{display:block;max-width:none;text-align:left}#cardQuem .qvl:last-child{border-bottom:0}.qvl>div{min-width:0;overflow-wrap:anywhere}.qvl b{display:block;font-weight:600}.qvl small{display:block;margin-top:2px;color:var(--muted);font-size:14px;line-height:1.4}
+.qvl .sec{flex:none;width:auto;margin:0;padding:0 20px;min-height:44px}.qvl .link{flex:none;padding:4px 0;min-height:44px;font-size:14px;max-width:38%;text-align:right}
+.qvm{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font:16px/1.35 var(--label)}.qvm b{font-variant-numeric:lining-nums tabular-nums;color:var(--red)}
+#qvCorpo .dpin{width:100%}#qvCorpo .dpin b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}#qvCorpo .dpin small{font-size:12px;line-height:1.3}
+.colg .qvpt{margin-top:10px;font:700 24px/1.2 var(--display);font-variant-numeric:lining-nums}
+.qvk{margin-top:6px;padding:2px 14px 14px;border:1.5px solid var(--gold);border-radius:14px;background:#fffdf7}.qvk .kgrupo{margin-top:16px}
 </style>
 </head>
 <body>
@@ -9856,6 +9868,133 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function zeErro(r){ return r.ok || /desconhecid/i.test(r.erro || "") ? "O Zelo por tua Casa ainda está sendo ligado. Tente de novo mais tarde." : r.erro || "Não foi possível dar o selo."; }
   GD_TX.pcZelo = {m: "Para dar o selo dourado a quem merece.", u: [["#zeTxt", "Escreva por que a pessoa merece. Cada vez é uma descrição nova."], ["#zeNome", "Escreva o nome e toque nele. Pode escolher mais de uma pessoa."], ["#zeDar", "Toque aqui para dar o selo. Ele fica ao lado do nome até o fim do mês."]]};
+
+  // ==== MEUS IRMÃOS DE ALTAR, antes "Quem pode ver" (18:52 UTC: "Meus irmãos de Altar (melhor)"; pedidos do Pe. Rodrigo em 23/12/2026; servidor: QuemPodeVer.gs) ====
+  // "Quem pode ver meus recordes, pontos e distintivos. Um servo pode permitir que outro veja. Mandando um convite". "Padrinho ja pode ver automaticamente. A qualquer momento o servo pode tirar o acesso (nunca o acesso dos coordenadores)".
+  // Menor e adulto nunca se convidam. O padrinho adulto de um menor vê a colocação, os pontos e os distintivos, nunca as Santas Missas. Quem decide é o servidor: o que a pessoa não pode ver não chega à página.
+  // "Irmão de altar" é só quem aceitou o convite. O padrinho, os padres e a coordenação ficam à parte: um adulto nunca aparece como irmão de altar de um menor.
+  var QV_NOME = "Meus Irmãos de Altar", QV = {d: null, sen: "", vez: 0, k: null, on: false, kVez: 0, abre: false};
+  function qvPede(o, sen, op){ o.acao = "quemVe"; o.senha = sen; return post(o, op || {quieto: true}); }
+  function qvErro(r){ return /desconhecid/i.test(r.erro || "") ? "Esta parte ainda está sendo ligada. Tente de novo mais tarde." : r.erro || "Não foi possível abrir."; }
+  function qvPrim(n){ return String(n || "").split(" ")[0]; }
+  (function(){
+    var b = el("button", "app", QV_NOME), c = el("div", "card hide"), h = el("h2", "", QV_NOME), x = el("div"), m = el("div", "msg"), v = el("button", "sec", "Voltar"); b.type = v.type = "button"; b.id = "mQuem"; c.id = "cardQuem"; h.id = "qvTit"; x.id = "qvCorpo"; m.id = "qvMsg"; m.setAttribute("role", "alert"); v.id = "qvVoltar";
+    $("mColoc").insertAdjacentElement("afterend", b); [h, m, x, v].forEach(function(e){ c.appendChild(e); }); $("cardDist").insertAdjacentElement("afterend", c);
+    b.addEventListener("click", function(){
+      var mm = $("msgMenu"), s = $("senha").value.trim(), t = ptTexto(b, "Abrindo…"); limpa(mm); b.disabled = true;
+      qvPede({}, s, {bt: b}).then(function(r){ b.disabled = false; t(); qvConta(QV.d && QV.sen === s ? QV.n : 0); if($("senha").value.trim() !== s || $("cardMenu").classList.contains("hide")) return; if(!r.ok){ erro(mm, qvErro(r)); return; } QV.sen = s; QV.abre = false; qvRecebe(r); $("cardMenu").classList.add("hide"); c.classList.remove("hide"); window.scrollTo(0,0); }).catch(function(){ b.disabled = false; t(); erro(mm, "Sem conexão. Tente de novo."); });
+    });
+    v.addEventListener("click", function(){ if(QV.p){ qvLista(); window.scrollTo(0, QV.rol || 0); return; } c.classList.add("hide"); $("cardMenu").classList.remove("hide"); QV.vez++; window.scrollTo(0,0); });
+    // ao entrar: só pergunta quantos convites esperam, sem atrasar a entrada. O número fica no botão; nenhuma janela
+    new MutationObserver(function(){ var s = $("senha").value.trim(); if($("cardMenu").classList.contains("hide") || !s || QV.viu === s + estado.servir) return; QV.viu = s + estado.servir; qvConta(0); setTimeout(function(){ qvPede({ver: "sinal"}, s).then(function(r){ if(r.ok && $("senha").value.trim() === s) qvConta(r.n); }).catch(function(){}); }, 2500); }).observe($("cardMenu"), {attributes: true, attributeFilter: ["class"]});
+    $("menuSair").addEventListener("click", function(){ QV.viu = QV.sen = ""; QV.d = QV.p = null; QV.vez++; x.textContent = ""; qvConta(0); });
+  })();
+  function qvConta(n){ QV.n = n; var b = $("mQuem"), s = b.querySelector(".apn"); b.classList.toggle("qvtem", n > 0); if(s) s.remove(); if(n) b.appendChild(el("span", "apn", String(n))); if(n) b.setAttribute("aria-label", QV_NOME + ": " + pnPlural(n, "convite", "convites") + " para responder"); else b.removeAttribute("aria-label"); }
+  function qvRecebe(r){ QV.d = r; qvConta(r.convites.length); qvLista(); }
+  function qvLinha(pai, nome, sub, bt){ var l = el("div", "qvl"), e = el("div"); e.appendChild(el("b", "", nome)); [].concat(sub || []).forEach(function(t){ e.appendChild(el("small", "", t)); }); l.appendChild(e); if(bt) l.appendChild(bt); pai.appendChild(l); return l; }
+  // pede, redesenha e diz o que aconteceu
+  function qvManda(o, bt, txt){
+    var m = $("qvMsg"), s = QV.sen, v = ++QV.vez; limpa(m); return qvPede(o, s, {bt: bt}).then(function(r){ if(v !== QV.vez) return; if(!r.ok){ erro(m, qvErro(r)); m.scrollIntoView({block: "nearest"}); return; } QV.abre = false; semPular(function(){ qvRecebe(r); }); vsOk(m, typeof txt === "function" ? txt(r) : txt); m.scrollIntoView({block: "nearest"}); }).catch(function(){ if(v === QV.vez) erro(m, "Sem conexão. Tente de novo."); });
+  }
+  var QV_VE = "a colocação, o total de pontos, os distintivos e recordes e as Santas Missas que já passaram", QV_VEM = "a colocação, o total de pontos e os distintivos";
+  function qvLista(){
+    var d = QV.d, b = $("qvCorpo"); QV.p = null; $("qvTit").textContent = QV_NOME; b.textContent = ""; limpa($("qvMsg"));
+    b.appendChild(el("div", "priv", "Irmãos de altar se veem: " + QV_VE + ". Você escolhe quem são os seus.")).style.marginTop = "0";
+    d.convites.forEach(function(c){
+      var q = el("div", "pdpede"), bs = el("div", "pdbts"); q.style.marginTop = "14px"; q.appendChild(el("b", "", c.nome + " convidou você")); q.appendChild(el("div", "", "Se você aceitar, vocês viram irmãos de altar, e os dois se veem: " + QV_VE + ". Você pode tirar o acesso quando quiser."));
+      ppBotao(bs, "sec", "Aceitar", function(x){ qvManda({ver: "responder", id: c.id, sim: true}, x, "Agora você e " + qvPrim(c.nome) + " são irmãos de altar e se veem."); }).setAttribute("aria-label", "Aceitar o convite de " + c.nome); ppBotao(bs, "sec", "Não aceitar", function(x){ qvManda({ver: "responder", id: c.id, sim: false}, x, "Convite recusado. " + qvPrim(c.nome) + " não recebe aviso."); }).setAttribute("aria-label", "Não aceitar o convite de " + c.nome); q.appendChild(bs); b.appendChild(q);
+    });
+    var am = d.vem.filter(function(x){ return x.id; }), A = el("div"), af = d.vejo.filter(function(x){ return !am.some(function(y){ return y.p === x.p; }); }), ver = function(x){ var bt = ppBotao(el("div"), "sec", "Ver", function(y){ qvAbre(x, y); }); bt.setAttribute("aria-label", "Ver " + x.nome); return bt; };
+    A.id = "qvIrmaos"; b.appendChild(A); A.appendChild(el("h3", "", "Irmãos de altar" + (am.length ? " · " + am.length : ""))); if(!am.length) A.appendChild(el("div", "kvazio", "Nenhum ainda."));
+    am.forEach(function(x){
+      var o = d.vejo.filter(function(y){ return y.p === x.p; })[0] || x, l = qvLinha(A, x.nome, ["Vocês se veem"].concat(x.padrinho ? "É também o seu Padrinho de investidura" : [], o.afilhado ? "Você é também o Padrinho de investidura" : []), ver(o));
+      ppBotao(l.firstChild, "link", "Tirar o acesso", function(y){ if(!window.confirm("Tirar o acesso de " + x.nome + "? Vocês dois deixam de se ver, sem aviso.")) return; qvManda({ver: "tirar", p: x.p}, y, "Você e " + qvPrim(x.nome) + " não se veem mais."); }).setAttribute("aria-label", "Tirar o acesso: " + x.nome);
+    });
+    var a = el("div"); a.id = "qvMeVe"; b.appendChild(a); a.appendChild(el("h3", "", "Também podem me ver"));
+    qvLinha(a, "Os padres e a coordenação", "Sempre. Este acesso não se tira.");
+    d.vem.forEach(function(x){
+      if(x.id) return; var bt;
+      if(x.tirado) bt = ppBotao(el("div"), "link", "Permitir de novo", function(y){ qvManda({ver: "voltar", p: x.p}, y, x.nome + " pode ver de novo."); });
+      else bt = ppBotao(el("div"), "link", "Tirar o acesso", function(y){ if(!window.confirm("Tirar o acesso de " + x.nome + "? Não há aviso, e você pode permitir de novo.")) return; qvManda({ver: "tirar", p: x.p}, y, x.nome + " não vê mais."); });
+      bt.setAttribute("aria-label", bt.textContent + ": " + x.nome); qvLinha(a, x.nome, "Padrinho de investidura" + (x.tirado ? ". Você tirou o acesso." : x.restrito ? ": vê " + QV_VEM + ". Não vê as suas Santas Missas." : ": vê o mesmo que os seus irmãos de altar."), bt);
+    });
+    a.appendChild(el("div", "priv", (typeof SE === "object" ? "Quem tem cada recorde e os três primeiros lugares do mês aparecem" : "Quem tem cada recorde aparece") + " para todos, com a senha.")).style.marginTop = "10px";
+    if(af.length){ var v = el("div"); v.id = "qvVejo"; b.appendChild(v); v.appendChild(el("h3", "", "Meus afilhados")); af.forEach(function(x){ qvLinha(v, x.nome, "Você é o Padrinho de investidura", ver(x)); }); }
+    if(d.enviados.length){ var e = el("div"); b.appendChild(e); e.appendChild(el("h3", "", "Convites que enviei")); d.enviados.forEach(function(x){ var bt = ppBotao(el("div"), "link", "Desfazer", function(y){ if(window.confirm("Desfazer o convite para " + x.nome + "? É um convite só para cada pessoa: depois, só ela pode convidar você.")) qvManda({ver: "desfazer", id: x.id}, y, "Convite desfeito."); }); bt.setAttribute("aria-label", "Desfazer o convite para " + x.nome); qvLinha(e, x.nome, "Enviado em " + x.em + ". Sem resposta em " + d.prazo + " dias, some.", bt); }); }
+    var c = el("div"); c.id = "qvNovo"; b.appendChild(c);
+    if(d.semNasc){ c.appendChild(el("div", "priv aviso", "Para convidar, falta a sua data de nascimento no cadastro. Corrija em Meu cadastro ou fale com a coordenação.")); }
+    else if(!QV.abre){ var ap = el("div", "apps lpbt"), bn = ppBotao(ap, "app", "Convidar irmão ou irmã", function(){ QV.abre = true; semPular(qvLista); $("qvNome").focus({preventScroll: true}); }); bn.id = "qvConvidar"; c.appendChild(ap); }
+    else qvProcura(c, d);
+    b.appendChild(el("div", "priv", "Ninguém vê por aqui a sua próxima escala, a hora e a igreja das Santas Missas, de onde veio cada ponto nem os dados do seu cadastro."));
+  }
+  function qvProcura(c, d){
+    var lb = el("label", "", "Quem você quer convidar"), i = el("input"), l = el("div", "pdres"), t = 0, v = 0; c.appendChild(el("h3", "", "Convidar irmão ou irmã")); i.type = "text"; i.id = "qvNome"; i.maxLength = 80; i.autocomplete = "off"; i.placeholder = "Escreva o nome"; lb.htmlFor = i.id; l.setAttribute("aria-live", "polite"); c.appendChild(lb); c.appendChild(i);
+    c.appendChild(el("div", "priv", d.menor ? "De qualquer pastoral, também menor de idade. Adultos não aparecem aqui." : "De qualquer pastoral, também maior de idade. Menores não aparecem aqui.")).style.marginTop = "6px"; c.appendChild(l);
+    i.addEventListener("input", function(){
+      clearTimeout(t); var q = i.value.trim(), z = ++v, s = QV.sen; if(q.replace(/\s/g, "").length < 3){ l.textContent = ""; return; }
+      t = setTimeout(function(){ qvPede({ver: "busca", q: q}, s).then(function(r){
+        if(z !== v || !l.isConnected) return; l.textContent = ""; if(!r.ok){ l.textContent = qvErro(r); return; }
+        r.pessoas.forEach(function(x){ var bt = el("button", "pdb"); bt.type = "button"; bt.appendChild(el("b", "", x.nome)); bt.appendChild(el("small", "", "Enviar o convite")); bt.addEventListener("click", function(){ if(!window.confirm("Convidar " + x.nome + "? Se aceitar, vocês viram irmãos de altar, e os dois se veem: " + QV_VE + ".")) return; qvManda({ver: "convidar", p: x.p}, bt, function(y){ return y.feito === "aceito" ? x.nome + " já tinha convidado você. Agora vocês são irmãos de altar e se veem." : "Convite enviado. Aparece para " + qvPrim(x.nome) + " em " + QV_NOME + "."; }); }); l.appendChild(bt); });
+        if(r.mais) l.appendChild(el("div", "priv", "Há mais pessoas com esse nome. Escreva também o sobrenome.")); if(!r.pessoas.length) l.appendChild(el("div", "priv", "Ninguém com esse nome que você possa convidar."));
+      }).catch(function(){ if(z === v) l.textContent = "Sem conexão. Tente de novo."; }); }, 450);
+    });
+    ppBotao(c, "link", "Agora não", function(){ QV.abre = false; semPular(qvLista); });
+  }
+  // ---- o que se vê de outra pessoa ----
+  function qvAbre(x, bt){
+    var m = $("qvMsg"), s = QV.sen, v = ++QV.vez; limpa(m); qvPede({ver: "abrir", p: x.p}, s, {bt: bt}).then(function(r){ if(v !== QV.vez || $("cardQuem").classList.contains("hide")) return; if(!r.ok){ erro(m, qvErro(r)); m.scrollIntoView({block: "nearest"}); if(/não tem mais acesso/.test(r.erro || "")) qvPede({}, s).then(function(q){ if(v === QV.vez && q.ok){ qvRecebe(q); erro(m, r.erro); } }).catch(function(){}); return; } QV.rol = window.pageYOffset; QV.p = r; qvPessoa(r); window.scrollTo(0,0); }).catch(function(){ if(v === QV.vez) erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function qvPessoa(r){
+    var b = $("qvCorpo"); $("qvTit").textContent = r.nome; b.textContent = "";
+    b.appendChild(el("div", "priv", (r.afilhado ? "Você é o Padrinho de investidura. " : "") + (r.restrito ? "Contado até o último domingo, " : "Contado até ontem, ") + r.ate + ".")).style.marginTop = "0";
+    r.coloc.forEach(function(g){
+      var c = el("div", "colg"), lg = el("div", "lg", g.lugar ? g.lugar + "º" : "–"), id = g.anterior && {ouro: "destaque", prata: "destaque_prata", bronze: "destaque_bronze"}[g.anterior.distintivo]; c.appendChild(el("div", "gr", g.nome)); lg.appendChild(el("small", "", (g.lugar ? "lugar em " : "") + g.mes)); c.appendChild(lg); c.appendChild(g.lugar ? el("div", "qvpt", poTotal(g.pontos)) : el("div", "tx", "Ainda sem colocação neste mês."));
+      if(g.anterior){ var a = el("div", "ant"); if(id) a.insertAdjacentHTML("beforeend", pinSvg(id)); a.appendChild(document.createTextNode(g.anterior.mes.charAt(0).toUpperCase() + g.anterior.mes.slice(1) + ": " + g.anterior.lugar + "º lugar, com " + poTotal(g.anterior.pontos) + ".")); c.appendChild(a); } b.appendChild(c);
+    });
+    var n = r.partes.reduce(function(a, p){ return a + p.dist.length; }, 0), D = el("div"); D.id = "qvDist"; b.appendChild(D); D.appendChild(el("h3", "", "Distintivos e recordes" + (n ? " · " + n : "")));
+    if(!n) D.appendChild(el("div", "kvazio", "Nenhum distintivo para mostrar ainda.")); else if(!r.restrito) D.appendChild(el("div", "priv", "Toque num deles para ver o que significa.")).style.marginTop = "8px";
+    r.partes.forEach(function(p){
+      if(r.partes.length > 1 || p.pontos) D.appendChild(el("div", "kmissa", p.nome + (p.pontos ? " · " + poNum(p.pontos) + " " + p.rotulo : "")));
+      var l = p.dist.map(function(d){ var q = Object.assign({}, d, {ganho: true}); if(typeof d.esp === "boolean"){ q.prata = d.prata ? [""] : []; q.mencao = d.mencao ? {dias: 0} : null; } return q; }), g = dfGrades(D, l), ex = el("div", "dexp hide");
+      l.forEach(function(d){
+        var bt = el(r.restrito ? "div" : "button", "dpin"); bt.innerHTML = pinSvg(d.id, d.n, d.num || 0, dfMarca(d)); bt.appendChild(el("b", "", d.nome)); if(d.n > 1) bt.appendChild(el("small", "", d.n + " vezes")); else if(d.q && d.q.length < 24) bt.appendChild(el("small", "", d.q));
+        if(!r.restrito){ bt.type = "button"; bt.addEventListener("click", function(){ dfSolta(D); bt.classList.add("sel"); ex.textContent = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.x)); if(d.q) ex.appendChild(el("div", "priv", d.q.charAt(0).toUpperCase() + d.q.slice(1) + ".")); ex.classList.remove("hide"); bt.parentNode.insertAdjacentElement("afterend", ex); ex.scrollIntoView({block: "nearest"}); }); } g[dfParte(d.id)].appendChild(bt);
+      });
+    });
+    if(r.missas){
+      var M = el("div"); M.id = "qvMissas"; b.appendChild(M); M.appendChild(el("h3", "", "Santas Missas em que serviu")); M.appendChild(el("div", "priv", "Ao todo, " + pnPlural(r.missas.total, "celebração", "celebrações") + ". Cada uma aparece no dia seguinte.")).style.marginTop = "8px";
+      r.missas.meses.forEach(function(m){ M.appendChild(el("div", "kmissa", m.mes.charAt(0).toUpperCase() + m.mes.slice(1) + " · " + m.itens.length)); m.itens.forEach(function(i){ var q = el("div", "qvm"); q.appendChild(el("b", "", i.d)); q.appendChild(el("span", "", i.c)); M.appendChild(q); }); if(!m.itens.length) M.appendChild(el("div", "priv", "Nenhuma ainda.")); });
+    } else b.appendChild(el("div", "priv", "Aqui não aparecem as Santas Missas nem os distintivos que falam de dia, horário ou igreja."));
+    if(!r.afilhado) ppBotao(b, "link", "Deixar de ver e de ser visto", function(y){ if(!window.confirm("Você e " + r.nome + " deixam de se ver, sem aviso. Continuar?")) return; qvManda({ver: "tirar", p: r.p}, y, "Você e " + qvPrim(r.nome) + " não se veem mais."); });
+  }
+  // ---- os textos que diziam que mais ninguém vê ----
+  // ---- "Irmãos de Altar" (quem vê quem), no Modo pároco: em Servos, abaixo do Memorial ----
+  pcPastorais = (function(antes){ return function(b){
+    antes(b); if(!qvkPode()) return; var m = $("pcMem"), w = pcIcones("", [{id: "quem", b: "pcQuem", nome: "Irmãos de Altar", sub: "quem vê quem"}], function(){ QV.on = !QV.on; if(QV.on) QV.k = null; qvkPoe(); }), c = el("div"); c.id = "qvCaixa"; m.parentNode.insertAdjacentElement("afterend", w); w.insertAdjacentElement("afterend", c); qvkPoe();
+  }; })(pcPastorais);
+  pcAbre = (function(antes){ return function(v){ if(v !== "servos" || PC.v !== "servos") QV.on = false; antes(v); }; })(pcAbre);
+  function qvkPode(){ return fiPode(); } // o servidor recusa os outros (QV_COORD_ em QuemPodeVer.gs; se ele liberar a coordenação, mudar os dois)
+  function qvkPoe(){
+    var c = $("qvCaixa"), b = $("pcQuem"); if(!c) return; c.textContent = ""; b.setAttribute("aria-pressed", QV.on ? "true" : "false"); b.setAttribute("aria-expanded", QV.on ? "true" : "false"); if(!QV.on) return;
+    var x = el("div", "qvk"), m = el("div", "msg"), li = el("div"); m.id = "qvkMsg"; li.id = "qvkLista"; m.setAttribute("role", "alert"); x.appendChild(m); x.appendChild(li); c.appendChild(x); if(QV.k) qvkDesenha(); else { carregando(li, "Abrindo a lista…"); qvkPede({ver: "coord"}); }
+  }
+  function qvkPede(o, bt, txt){ var s = coord.senha, v = ++QV.kVez; limpa($("qvkMsg")); qvPede(o, s, bt ? {bt: bt} : null).then(function(r){ if(v !== QV.kVez || coord.senha !== s || !$("qvkLista")) return; if(!r.ok){ if(!QV.k) $("qvkLista").textContent = ""; erro($("qvkMsg"), qvErro(r)); return; } QV.k = r; semPular(qvkDesenha); if(txt) vsOk($("qvkMsg"), txt); }).catch(function(){ if(v === QV.kVez && $("qvkMsg")){ if(!QV.k) $("qvkLista").textContent = ""; erro($("qvkMsg"), "Sem conexão. Tente de novo."); } }); }
+  function qvkDesenha(){
+    var r = QV.k, l = $("qvkLista"), tit = function(t, n){ l.appendChild(el("div", "kgrupo", t + " · " + n)); }, id = function(p){ return p.nome + (p.menor ? " (menor)" : ""); }, corta = function(txt, o, ok, quem){ if(!r.encerra) return null; var b = ppBotao(el("div"), "link", "Encerrar", function(y){ if(window.confirm(txt)) qvkPede(o, y, ok); }); b.setAttribute("aria-label", "Encerrar: " + quem); return b; }; l.textContent = "";
+    l.appendChild(el("div", "priv", "Quem vê a colocação, os pontos e os distintivos de quem. Menor e adulto nunca se convidam. O padrinho adulto vê o afilhado menor, mas não as Santas Missas."));
+    tit("Irmãos de altar", r.pares.length); r.pares.forEach(function(x){ qvLinha(l, id(x.a) + " e " + id(x.b), "Desde " + x.em + " · " + x.a.grupo + (x.a.grupo !== x.b.grupo ? " e " + x.b.grupo : ""), corta("Encerrar o acesso entre " + x.a.nome + " e " + x.b.nome + "? Eles deixam de se ver e não podem se convidar de novo.", {ver: "encerrar", id: x.id}, "Acesso encerrado.", x.a.nome + " e " + x.b.nome)); }); if(!r.pares.length) l.appendChild(el("div", "priv", "Nenhum ainda."));
+    if(r.esperam.length){ tit("Esperando a resposta", r.esperam.length); r.esperam.forEach(function(x){ qvLinha(l, id(x.a), "convidou " + id(x.b) + " em " + x.em, corta("Encerrar o convite de " + x.a.nome + " para " + x.b.nome + "?", {ver: "encerrar", id: x.id}, "Convite encerrado.", x.a.nome + " e " + x.b.nome)); }); }
+    tit("Padrinhos que veem o afilhado", r.padrinhos.filter(function(x){ return !x.tirado; }).length); r.padrinhos.forEach(function(x){
+      var bt = !x.tirado ? corta("Encerrar o acesso de " + x.b.nome + " a " + x.a.nome + "?", {ver: "encerrar", af: x.af, pad: x.pad}, "Acesso encerrado.", x.b.nome + " e " + x.a.nome) : x.tirado === "paroco" && r.encerra ? ppBotao(el("div"), "link", "Permitir de novo", function(y){ qvkPede({ver: "permitir", af: x.af, pad: x.pad}, y, "Acesso permitido de novo."); }) : null;
+      qvLinha(l, id(x.b), ["vê " + id(x.a), x.tirado ? (x.tirado === "paroco" ? "Encerrado pelo senhor" : "O afilhado tirou o acesso") : x.restrito ? "Sem as Santas Missas" : "Com as Santas Missas"], bt);
+    }); if(!r.padrinhos.length) l.appendChild(el("div", "priv", "Nenhum padrinho confirmado que esteja servindo."));
+    if(r.fim.length){ tit("Terminaram nos últimos 60 dias", r.fim.length); r.fim.forEach(function(x){ qvLinha(l, x.a + " e " + x.b, x.em + " · " + x.por); }); }
+  }
+  // ---- modo guiado ----
+  GD_TX.mQuem = {m: "Os servos que veem os seus distintivos, os seus pontos e a sua colocação, e você os deles.", u: [["#qvIrmaos", "Os seus irmãos de altar. Os dois se veem: toque em Ver. Você tira o acesso quando quiser, e ninguém é avisado."], ["#qvMeVe", "Quem mais pode ver você. O acesso do Padrinho de investidura você também pode tirar. O dos padres e da coordenação fica sempre."], ["#qvConvidar", "Toque aqui para convidar. Vale quando a pessoa aceita, e aí os dois se veem."]]};
+  GD_TX.qvConvidar = {m: "Para convidar um servo ou uma serva.", u: 0};
+  GD_TX.pcQuem = {m: "Os Irmãos de Altar: quem vê os dados de quem, por convite ou como padrinho.", u: [["#qvCaixa", "Os irmãos de altar, os convites e os padrinhos. O senhor pode encerrar qualquer um deles."]]};
+  if(GD_TX.mColoc && GD_TX.mColoc.u) GD_TX.mColoc.u = GD_TX.mColoc.u.map(function(x){ return x[0] === "#colMeus" ? [x[0], "Os seus pontos do mês e de onde veio cada um. De onde vieram, só você, os padres e a coordenação veem."] : x; });
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
