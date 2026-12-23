@@ -220,7 +220,7 @@ button.app:disabled{opacity:.55;cursor:default}
 .mfunc b.esp{font:600 16px var(--label);color:var(--muted)}
 .altar{margin-top:12px;border:2px solid var(--gold);border-radius:14px;padding:14px;background:#fffaf0;text-align:left;font:16px/1.45 var(--label)}
 .altar.calmo{border:1px solid var(--line);background:#fffdfa;font-size:14px;color:var(--muted);text-align:center;padding:10px 14px}
-.altar>b{display:block;font:700 20px/1.25 var(--display);color:var(--red);margin-bottom:4px}
+.altar>b{display:block;font-variant-numeric:lining-nums;font:700 20px/1.25 var(--display);color:var(--red);margin-bottom:4px}
 .altar .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
 .altar button.main{margin-top:12px}
 .hnum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -1215,7 +1215,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <h2 id="funcTit">Qual foi a sua função?</h2>
       <div class="priv" style="margin-top:0" id="funcSub"></div>
       <div class="funcs" id="funcs" style="grid-template-columns:1fr"></div>
-      <div class="priv aviso" id="funcAviso">As funções de Cerimoniário (01, 02 e Turíbulo) são de quem está na escala do mês. Se o escalado não marcar presença até 10 minutos antes do início da celebração, a função fica livre e outro cerimoniário presente pode assumi-la.</div>
+      <div class="priv aviso" id="funcAviso">As funções de Cerimoniário (01, 02 e Turíbulo) são de quem está na escala do mês. Se o 01 ou o 02 da escala não marcar presença até 10 minutos antes do início da celebração, o lugar passa a outro presente, nesta ordem: o 02, o 03, os outros da escala e, depois, quem marcou presença primeiro. O Turíbulo fica livre para quem distribui dar a outro.</div>
       <div class="msg" id="msgFunc" role="alert"></div>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="funcVoltar">Voltar</button></div>
       <div class="ptfim hide" id="funcFim">Tocou sem querer?<button class="link" type="button" data-desmarca>Desmarcar a minha presença</button></div>
@@ -1250,6 +1250,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
     <div class="card hide" id="cardEscala">
       <h2>Distribuir as funções</h2>
       <div class="priv" style="margin-top:0" id="escSub"></div>
+      <div class="altar hide" id="escVez" aria-live="polite"></div>
       <div class="mfunc hide" id="escPrio" style="text-align:left"></div>
       <div class="priv aviso hide" id="escEscalados"></div>
       <div class="esc" id="escLista"></div>
@@ -2149,8 +2150,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     lista.forEach(function(f){
       var b = document.createElement("button"); b.type = "button"; b.disabled = !f.livre;
       b.appendChild(document.createTextNode(f.nome));
-      var sm = document.createElement("small");
-      sm.textContent = f.escalado ? ("escala de " + f.escalado + "; fica livre 10 min antes, se ele não chegar") : !f.livre ? "já escolhido" : f.minhaEscala ? "você está na escala" : (f.nome.indexOf("Outra") === 0 ? "o 02 vai indicar" : "");
+      var sm = document.createElement("small"); if(f.fila) b.style.cssText = "opacity:.8;text-decoration:none";
+      sm.textContent = f.guarda ? "guardado para quem está na escala" : f.fila ? "a sua vez é às " + f.as + ", se ainda estiver vago" : f.vez ? "está vago, e é a sua vez" : f.escalado ? ("escala de " + f.escalado + "; fica livre 10 min antes, se ele não chegar") : !f.livre ? "já escolhido" : f.minhaEscala ? "você está na escala" : (f.nome.indexOf("Outra") === 0 ? "o 02 vai indicar" : "");
       b.appendChild(sm);
       b.addEventListener("click", function(){ enviaPresenca(f.nome); });
       box.appendChild(b);
@@ -3077,15 +3078,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       altarMostra(r);
     }).catch(function(){ if(n === ALTAR.n) altarMarca(30); });
   }
-  function altarMarca(seg){ clearTimeout(ALTAR.t); ALTAR.t = setTimeout(function(){ if(document.hidden || !altarCartao()){ altarMarca(20); return; } altarVe(); }, seg * 1000); }
+  function altarMarca(seg){ clearTimeout(ALTAR.t); ALTAR.t = setTimeout(function(){ if(document.hidden || !(altarCartao() || vezNaLista())){ altarMarca(20); return; } altarVe(); }, seg * 1000); }
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && ALTAR.r && !ALTAR.ocupado && altarCartao()) altarVe(); });
   // quem passa por outra tela antes (escolha do modo, histórico...) encontra o quadro ao chegar no menu
   document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(ALTAR.r && !ALTAR.ocupado && c && ALTAR.visto.indexOf(c) !== 0) altarDesenha(); }, 0); });
   function altarMostra(r){
-    ALTAR.r = r; semPular(altarDesenha);
-    if(r.fora || !r.presente || r.sou02 || r.inicio < -1800) return;
+    ALTAR.r = r; semPular(altarDesenha); vezLista();
+    if(r.fora || !r.presente || (r.sou02 && !r.temVez) || r.inicio < -1800) return;
     // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
-    altarMarca(r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25);
+    altarMarca(r.vez && r.faltam <= 0 ? 20 : r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25);
   }
   // Instruções de cada função (pedido do Pe. Rodrigo em 22/12/2026): aparecem para quem recebe a função. Os textos são só dele e ficam só aqui.
   // Para outra função: "Nome da função": "texto". Função fora da lista não mostra nada.
@@ -3109,7 +3110,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("menuFunc").classList.toggle("esp", !r.funcao); $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : ""; instrui(r.funcao);
       if(r.regra01){ $("irEscala").classList.toggle("hide", !(r.sou02 || (r.faltam > 0 && /\(02\)/.test(r.funcao)))); $("mudarFunc").classList.toggle("hide", r.sozinho && r.faltam <= 0); }
     }
-    var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || "", r.poucos, r.dizerFuncao, r.faltaDizer, r.coroinhas === undefined ? 9 : Math.min(r.coroinhas, 3), r.adoracao, r.esperaVela, r.faltaVela, r.velaSaiu]);
+    var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || "", r.poucos, r.dizerFuncao, r.faltaDizer, r.coroinhas === undefined ? 9 : Math.min(r.coroinhas, 3), r.adoracao, r.esperaVela, r.faltaVela, r.velaSaiu, r.vez, r.interino]);
     if(chave === ALTAR.visto && $("altar")) return;
     // o quadro entra e empurra os botões: por meio segundo o cartão não aceita toque, para ninguém acertar outro botão (ou uma função) sem querer
     var cx = $(onde); cx.style.pointerEvents = "none"; clearTimeout(ALTAR.pausa); ALTAR.pausa = setTimeout(function(){ ["cardMenu","ok"].forEach(function(id){ $(id).style.pointerEvents = ""; }); }, 500);
@@ -3117,7 +3118,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = document.createElement("div"); d.id = "altar"; d.className = "altar"; d.setAttribute("aria-live", "polite");
     var tit = function(t){ var b = document.createElement("b"); b.textContent = t; d.appendChild(b); }, txt = function(t){ var e = document.createElement("div"); e.textContent = t; d.appendChild(e); };
     // poucos servos (pedidos do Pe. Rodrigo em 22/12/2026): único cerimoniário = 01; um ou dois coroinhas (Tarcisinhos + Teresinhas) = Acólito
-    if(r.dizerFuncao || r.faltaDizer){
+    if(r.vez && r.vez.funcoes){
+      vezQuadro(r, d);
+    } else if(r.dizerFuncao || r.faltaDizer){
       if(r.dizerFuncao){ tit("Chegou outro cerimoniário"); txt("Você não é mais o único. Diga qual é a sua função agora."); }
       else { tit("Falta dizer a sua função"); txt("A sua presença já está marcada. Diga se você é o 01, o 02 ou se tem outra função."); }
       var bf = document.createElement("button"); bf.type = "button"; bf.className = "main"; bf.textContent = "Dizer a minha função";
@@ -3127,6 +3130,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       tit("Você é Acólito"); txt((r.coroinhas > 1 ? "Só dois coroinhas marcaram presença nesta celebração. Com um ou dois, todos são Acólitos." : "Só você marcou presença entre Tarcisinhos e Teresinhas nesta celebração. Com um ou dois coroinhas, a função é Acólito.") + " Se chegar mais alguém, a tela avisa.");
     } else if(r.modo === "unico" && r.regra01 && r.sozinho && r.poucos && !(r.adoracao && r.coroinhas)){
       tit("Você é o 01"); txt("Só você marcou presença como cerimoniário nesta celebração. " + (r.coroinhas ? (r.coroinhas > 1 ? "Há dois coroinhas, e os dois são Acólitos." : "Há um coroinha, e ele é Acólito.") + " Não é preciso distribuir as funções." : "Nenhum coroinha marcou presença ainda."));
+    } else if(r.interino){
+      tit("Você é o 01 e distribui as funções"); txt("Ainda não há 02. Até alguém assumir, as funções ficam com você."); altarDistribui(d, onde);
     } else if(r.modo === "unico"){
       tit("Você distribui as funções");
       txt((r.sozinho ? "Só você marcou presença como cerimoniário nesta celebração" : "Você era o único cerimoniário na hora da liberação") + ". Por isso, as funções ficam com você" + (/\(01\)/.test(r.funcao) ? ", mesmo sendo o 01" : "") + "." + (r.poucos && r.adoracao ? " Com um ou dois coroinhas, todos são Acólitos. Por ser adoração, você pode passar um deles para o Turíbulo." : ""));
@@ -3157,9 +3162,53 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       d.className += " calmo"; txt("Se nenhum cerimoniário marcar presença até " + r.liberaAs + ", você mesmo escolhe a sua função aqui.");
     } else if(r.presente && r.faltam > 0 && r.sozinho && !r.sou02){
       d.className += " calmo"; txt("Se até " + r.liberaAs + " você for o único cerimoniário, " + (r.regra01 ? "fica como 01 e distribui as funções aqui." : "vai poder distribuir as funções aqui."));
+    } else if(r.vez){
+      d.className += " calmo"; txt(vezCalmo(r));
     } else if(!r.erro) return;
     var m = document.createElement("div"); m.className = "msg"; m.id = "msgAltar"; m.setAttribute("role", "alert"); d.appendChild(m); if(r.erro) erro(m, r.erro);
-    if(onde === "cardMenu") $("cardMenu").insertBefore(d, $("menuFuncBox").nextSibling); else $("ok").insertBefore(d, $("irEscala"));
+    if(onde === "cardMenu") $("cardMenu").insertBefore(d, $("menuFuncBox").nextSibling); else { var eb = $("epBox"); $("ok").insertBefore(d, eb && eb.parentNode.id === "ok" ? eb : $("irEscala")); }
+  }
+  // ---- quem assume quando o 01 ou o 02 não aparece (pedido do Pe. Rodrigo em 22/12/2026; VezDo01.gs no servidor) ----
+  // Quem decide a vez é o servidor. A tela oferece o lugar a quem tem a vez e nunca diz o nome de quem faltou nem de quem está na frente.
+  function vezN(f){ return /\(01\)/.test(f) ? "01" : "02"; }
+  function vezQuadro(r, d){
+    var v = r.vez, f = v.funcoes[0], n = vezN(f), dois = v.funcoes.length > 1, tx = function(t){ d.appendChild(el("div", "", t)); };
+    d.appendChild(el("b", "", v.minha ? "Você é o " + n + " da escala" : r.dizerFuncao ? "Chegou outro cerimoniário" : v.faltou ? "O " + n + " da escala não chegou" : "Falta o " + n));
+    tx(v.minha ? "O lugar está guardado para você. Confirme a sua função nesta celebração." : r.sou02 ? "Você está de 02, e a prioridade é sua. Quer ficar de 01? Você continua distribuindo as funções até haver outro 02." : r.dizerFuncao && dois ? "Você chegou primeiro e escolhe primeiro. Qual é a sua função agora?" : dois ? "É a sua vez de escolher. Quer assumir?" : "É a sua vez de assumir o " + n + ". Quer ficar no lugar?");
+    v.funcoes.forEach(function(g, i){ var b = el("button", i ? "sec" : "main", "Assumir o " + vezN(g)); b.type = "button"; b.addEventListener("click", function(){ vezManda({ver: "assumir", funcao: g}, b, d); }); d.appendChild(b); });
+    var nao = el("button", "sec", r.sou02 ? "Continuar como 02" : "Agora não"); nao.type = "button"; nao.addEventListener("click", function(){ vezManda({ver: "passar", funcoes: v.funcoes}, nao, d); }); d.appendChild(nao);
+    if(v.ate){ var p = el("div", "", "Se você não responder, às " + v.ate + " o seguinte na ordem também pode assumir."); p.style.cssText = "margin-top:10px;font-size:14px;color:var(--muted)"; d.appendChild(p); }
+  }
+  function vezCalmo(r){
+    var v = r.vez, n = vezN(v.funcao);
+    if(v.antes) return "O " + n + " da escala ainda não chegou. Se ele não chegar até " + r.liberaAs + ", a vez de assumir é sua.";
+    return (v.faltou ? "O " + n + " da escala não chegou." : "Falta o " + n + ".") + " A vez de assumir é de outro cerimoniário. Se ele não quiser, a sua vez é às " + v.as + ".";
+  }
+  function vezManda(o, b, d){
+    clearTimeout(ALTAR.t); var n = ++ALTAR.n, naLista = d.id === "escVez", bs = [].slice.call(d.querySelectorAll("button")); ALTAR.ocupado = true;
+    var onde = function(){ return naLista ? $("msgFuncoes") : $("msgAltar"); }, solta = function(){ ALTAR.ocupado = false; bs.forEach(function(x){ x.disabled = false; }); }; limpa(onde()); bs.forEach(function(x){ x.disabled = true; });
+    o.acao = "funcaoAltar"; o.senha = $("senha").value.trim(); o.local = estado.local;
+    post(o, {bt: b}).then(function(r){
+      if(n !== ALTAR.n) return; solta();
+      if(!r.ok && !r.hora){ erro(onde(), r.erro || "Não foi possível agora. Tente de novo."); altarMarca(20); return; }
+      ALTAR.visto = ""; ALTAR.lista = ""; altarMostra(r);
+      if(naLista){ if(!r.ok) erro(onde(), r.erro); else if(o.ver === "assumir") vezNaLinha(r); }
+    }).catch(function(){ if(n !== ALTAR.n) return; solta(); erro(onde(), "Sem conexão. Tente de novo."); altarMarca(20); });
+  }
+  // Quem distribui costuma estar com a lista aberta na hora: o quadro aparece ali também, sem apagar as funções já escolhidas na tela.
+  function vezNaLista(){ return !!(ALTAR.r && ALTAR.r.temVez) && !$("cardEscala").classList.contains("hide"); }
+  function vezLista(){
+    var bx = $("escVez"), r = ALTAR.r, tem = vezNaLista() && !!(r.vez && r.vez.funcoes) && $("escLista").children.length > 0, k = tem ? JSON.stringify(r.vez) : "";
+    if(k === (ALTAR.lista || "") && tem !== bx.classList.contains("hide")) return;
+    ALTAR.lista = k; semPular(function(){ bx.textContent = ""; bx.classList.toggle("hide", !tem); if(tem) vezQuadro(r, bx); });
+  }
+  function vezNaLinha(r){ // a linha da própria pessoa passa a mostrar a função nova
+    var x = ((esc && esc.presentes) || []).filter(function(y){ return y.ref === r.ref; })[0], e = document.querySelector('#escLista [data-ref="' + r.ref + '"]'); if(!x || !e) return;
+    x.funcao = r.funcao; x.fixa = true; var f = el("div", "fixa", r.funcao); f.dataset.ref = r.ref; e.parentNode.replaceChild(f, e); ajustaOpcoes();
+  }
+  function altarDistribui(d, onde){
+    var bt = el("button", "main", "Distribuir as funções"); bt.type = "button"; d.appendChild(bt);
+    bt.addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = onde === "cardMenu" ? "menu" : ""; $(onde).classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   }
   function altarEscolhe(nome, b, g){
     clearTimeout(ALTAR.t); var n = ++ALTAR.n; ALTAR.ocupado = true; limpa($("msgAltar"));
@@ -3182,8 +3231,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!r.ok){ $("escLista").textContent = ""; erro(m, r.erro || "Não foi possível abrir a lista."); return; }
       esc = r; $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
       var esk = Object.keys(r.escalados || {}); $("escEscalados").classList.toggle("hide", !esk.length || !!r.paroco);
-      $("escEscalados").textContent = esk.length ? ("Escala desta Missa: " + esk.map(function(f){ return f + " – " + r.escalados[f]; }).join("; ") + ". " + (r.aviso || "")) : "";
-      desenhaEscala();
+      $("escEscalados").textContent = esk.length ? ("Escala desta Santa Missa: " + esk.map(function(f){ return f + " – " + r.escalados[f]; }).join("; ") + ". " + (r.aviso || "")) : "";
+      desenhaEscala(); vezLista();
     }).catch(function(){ $("escLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
   }
   function mostraPrio(q){
@@ -3231,7 +3280,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var li = document.createElement("div"); li.className = "li";
       var nm = document.createElement("div"); nm.className = "nm2"; nm.textContent = x.nome;
       var sm = document.createElement("small"); sm.textContent = x.grupo; nm.appendChild(sm); li.appendChild(nm);
-      if(x.fixa){ var f = document.createElement("div"); f.className = "fixa"; f.textContent = x.funcao; li.appendChild(f); }
+      if(x.fixa){ var f = document.createElement("div"); f.className = "fixa"; f.dataset.ref = x.ref; f.textContent = x.funcao; li.appendChild(f); }
       else {
         var s = document.createElement("select"); s.dataset.ref = x.ref; s.dataset.eq = x.equipe; s.setAttribute("aria-label", "Função de " + x.nome);
         var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Escolha a função"; s.appendChild(o0);
