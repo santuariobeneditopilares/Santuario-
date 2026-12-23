@@ -964,6 +964,23 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
 .gdabas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .gdabas button{border:1.5px solid var(--line);background:#fff;border-radius:12px;min-height:46px;padding:6px 8px;font:600 15px/1.2 var(--label);color:var(--ink);cursor:pointer}
 @keyframes gdSurge{from{opacity:0}to{opacity:1}}
+/* ---- ajuda para permitir a localização (pedido do Pe. Rodrigo em 23/12/2026) ---- */
+.gdv.lov{z-index:9999;background:var(--paper);overflow:auto;touch-action:auto;padding:22px 20px 30px;text-align:center}
+.loc{max-width:430px;margin:0 auto}
+.loc h2{font:700 38px/1.08 var(--display);margin:0 0 8px;color:var(--ink)}
+.loc p{margin:0;font:500 21px/1.35 var(--label);color:var(--ink)}
+.loped{max-width:270px;margin:22px auto 0;border:1.5px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;font:500 18px/1.2 var(--label);color:#9b8f86}
+.loped div{padding:13px}.loped div+div{border-top:1.5px solid var(--line)}
+.loped .sim{background:var(--red);color:#fff;font-weight:600;font-size:25px;padding:17px}
+.lops{list-style:none;margin:18px 0 0;padding:0;text-align:left}
+.lops li{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line);font:500 20px/1.3 var(--label)}
+.lops li b{font-weight:700}.lops small{display:block;margin-top:3px;font-size:16px;color:var(--muted)}
+.lops i{flex:none;display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:16px;border:2px solid var(--red);background:#fff}
+.lops svg{width:38px;height:38px;fill:none;stroke:#2a1714;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.loc .lona{min-height:1.35em;margin-top:14px;font-size:18px;color:#8e1b1f;font-weight:600}
+.loc button.main{margin-top:8px;min-height:70px;font-size:23px}
+.loc .losai{margin-top:24px;font-size:17px;color:var(--muted)}
+.loc button.link{font-size:17px;padding:8px 20px}
 @media (prefers-reduced-motion:reduce){.gdv{animation:none}.gdfoco,.gdk i b{transition:none}}
 /* selos ao lado do nome (Pe. Rodrigo, 23/12/2026): em linha, presos à última palavra do nome, sem mudar a altura da linha */
 .selos{display:inline;font-style:normal;font-weight:600;text-decoration:none;white-space:nowrap;padding:6px 2px 6px 0;-webkit-tap-highlight-color:transparent}
@@ -2603,16 +2620,119 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   if(salva){ $("senha").value = salva; $("lembrar").checked = true; }
   $("ver").addEventListener("click", function(){ var s = $("senha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
   var geoAtual = null;
-  function pegaLocal(){
-    return new Promise(function(res){
-      if(!navigator.geolocation){ res({erro:"Este celular não mostra a localização. Peça a um coordenador para dar a sua presença."}); return; }
-      navigator.geolocation.getCurrentPosition(function(p){
-        geoAtual = {lat: p.coords.latitude, lng: p.coords.longitude, prec: p.coords.accuracy, t: Date.now()}; res(geoAtual);
-      }, function(e){
-        res({erro: e && e.code === 1 ? "O celular não deixou ver a sua localização. Para marcar presença, toque em Permitir quando ele perguntar. Se ele não perguntar mais, libere a localização deste site nas configurações do navegador." : "Não consegui achar a sua localização. Confira se a localização do celular está ligada e tente de novo."});
-      }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+  // ---- ajuda para permitir a localização (Pe. Rodrigo, 23/12/2026: "algumas pessoas mais idosas acabam negando"; "Simplifique ao máximo a experiência do usuário") ----
+  // Quem já permitiu não vê nada disto. Para os outros, uma tela por vez, com uma frase e um botão:
+  // pedir = antes da pergunta do celular (a pergunta vem sozinha); denovo = negou, pergunta outra vez; site = o navegador bloqueou; ligar = localização do celular desligada;
+  // app = página aberta dentro de outro aplicativo; sinal = o celular não achou o lugar. Ao dar certo, a presença segue sozinha de onde estava.
+  // No iPhone, depois de negar, a pergunta só volta com a página aberta de novo: a página se reabre e continua (loVolta, só nesta aba, apagado ao ler).
+  // Nada disto fala com o servidor. O celular guarda só que já deu certo uma vez (presencaLocal), nunca a posição.
+  // Este trecho é igual em presenca.html e catequese.html; o que muda é LO_SAIDA, loLeva e a volta, logo abaixo.
+  var LO = {antes: "", espera: 2200}, LO_PIN = '<path d="M12 21s7-6.4 7-11.5A7 7 0 0 0 5 9.5C5 14.6 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>', LO_D = {
+    ajuste: '<path d="M4 7h7M17 7h3M4 17h3M13 17h7"/><circle cx="14" cy="7" r="2.7"/><circle cx="10" cy="17" r="2.7"/>', cadeado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    folha: '<rect x="4" y="4" width="16" height="10" rx="2.5"/><path d="M4 18h16M4 21h10"/>', lista: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>', pin: LO_PIN,
+    dedo: '<path d="M4 3h16M12 7v12M7 14.5l5 5 5-5"/>', pontos: '<path stroke-width="3.6" d="M12 5h.01M12 12h.01M12 19h.01"/>', bussola: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    roda: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>', mao: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/>'};
+  function loAparelho(){
+    var u = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), and = /Android/.test(u), o = ios && /(CriOS|FxiOS|EdgiOS|GSA)\//.exec(u);
+    return {ios: ios, outro: o ? {CriOS: "Chrome", FxiOS: "Firefox", EdgiOS: "Edge", GSA: "Google"}[o[1]] : "", samsung: /SamsungBrowser/.test(u),
+      app: /FBAN|FBAV|FB_IAB|Instagram/.test(u) || (and && /; wv\)/.test(u)) || (ios && !/Safari\//.test(u) && !navigator.standalone)};
+  }
+  function loPassos(tela, a){ // [desenho, texto, letra pequena]; entre ** vai em negrito
+    if(tela === "app") return [["pontos", "Toque nos **três pontinhos**, no canto da tela."], ["bussola", a.ios ? "Toque em **Abrir no Safari**." : "Toque em **Abrir no navegador** ou **Abrir no Chrome**."]];
+    if(tela === "site") return a.ios ? [["folha", "Toque neste desenho, ao lado do endereço do site.", "Em iPhone mais antigo, toque nas letras AA."], ["lista", "Toque em **Ajustes do Site**."], ["pin", "Em **Localização**, escolha **Permitir**."]]
+      : [[a.samsung ? "cadeado" : "ajuste", "Toque neste desenho, ao lado do endereço do site.", a.samsung ? "" : "Não achou? Toque nos três pontinhos e em Controles do site."], ["lista", "Toque em **Permissões**."], ["pin", "Em **Localização** ou **Local**, escolha **Permitir**."]];
+    if(tela === "ligar") return !a.ios ? [["dedo", "Passe o dedo de cima para baixo, no alto da tela."], ["pin", "Toque em **Localização** ou **Local**, para ligar."]]
+      : a.outro ? [["roda", "Abra os **Ajustes** do iPhone."], ["lista", "Toque em **Apps** e em **" + a.outro + "**."], ["pin", "Em **Localização**, escolha **Durante o Uso do App**."]]
+      : [["roda", "Abra os **Ajustes** do iPhone."], ["mao", "Toque em **Privacidade e Segurança** e em **Serviços de Localização**. Ligue."], ["pin", "Ali mesmo, em **Sites do Safari**, escolha **Durante o Uso do App**."]];
+    return [];
+  }
+  var LO_TELA = {pedir: ["Toque em Permitir", "O celular vai perguntar onde você está."], vendo: ["Só um instante", "Vendo onde você está…"], denovo: ["Vamos tentar de novo", "Quando o celular perguntar, toque em Permitir.", "Perguntar de novo"],
+    site: ["Libere a localização", "", "Já liberei"], ligar: ["Ligue a localização", "", "Já liguei"], app: ["Abra no navegador", "", "Tentar de novo"], sinal: ["O celular não achou você", "Chegue perto da porta da igreja e tente de novo.", "Tentar de novo"]};
+  function loQual(code, st, rapido, a, antes){ // qual tela ajuda. rapido = o celular respondeu sem perguntar nada
+    if(code === 3) return "sinal"; if(a.app) return "app"; if(code === 2) return antes === "ligar" ? "sinal" : "ligar";
+    if(a.ios) return !rapido || !antes ? "denovo" : a.outro || antes === "site" ? "ligar" : "site"; // o iPhone não diz qual dos dois é: mostra um, depois o outro
+    return st === "granted" ? "ligar" : st === "denied" ? "site" : !rapido || !antes ? "denovo" : antes === "ligar" ? "site" : "ligar";
+  }
+  function loEstado(){ // granted, denied, prompt, ou vazio quando o navegador não diz
+    return new Promise(function(ok){
+      var t = setTimeout(fim, 800); function fim(s){ clearTimeout(t); ok(s && s.state ? s : {state: ""}); }
+      try { navigator.permissions.query({name: "geolocation"}).then(fim, function(){ fim(); }); } catch(e){ fim(); }
     });
   }
+  function pegaLocal(){
+    return new Promise(function(res){
+      if(!navigator.geolocation){ res({erro: "Este celular não mostra a localização. " + LO_SAIDA}); return; }
+      var a = loAparelho(), v = null, tela = "", antes = LO.antes, vez = 0, indo = false, acabou = false, ps = null, fundo = [], antesFs = gdFs().aberto, relogio;
+      LO.antes = "";
+      function fecha(){
+        acabou = true; clearTimeout(relogio); document.removeEventListener("visibilitychange", voltou); if(ps) ps.onchange = null;
+        if(v){ v.remove(); v = null; fundo.forEach(function(e){ e.inert = false; }); gdFs().aberto = antesFs; }
+      }
+      function sai(){ if(acabou) return; fecha(); res({erro: "O celular precisa mostrar que você está aqui. Toque de novo para tentar. " + LO_SAIDA}); }
+      function pede(toque, quieto){ // toque = a pessoa apertou o botão da tela; quieto = tentativa sozinha, que não muda a tela
+        if(acabou || (indo && !toque)) return; indo = true; var n = ++vez, t0 = performance.now();
+        navigator.geolocation.getCurrentPosition(function(p){
+          if(acabou) return; fecha(); try { localStorage.setItem("presencaLocal", "1"); } catch(e){}
+          geoAtual = {lat: p.coords.latitude, lng: p.coords.longitude, prec: p.coords.accuracy, t: Date.now()}; res(geoAtual);
+        }, function(e){
+          var rapido = performance.now() - t0 < 500; if(acabou || n !== vez) return;
+          loEstado().then(function(s){
+            if(acabou || n !== vez) return; indo = false; if(quieto) return;
+            if(a.ios && !a.app && toque && rapido && e.code === 1 && loLeva(antes)){ location.reload(); return; }
+            mostra(loQual(e.code, s.state, rapido, a, antes), toque);
+          });
+        }, {enableHighAccuracy: true, timeout: 15000, maximumAge: 30000});
+      }
+      function voltou(){ if(!document.hidden && (tela === "site" || tela === "ligar")) pede(false, true); } // voltou das configurações do celular
+      function mostra(qual, repete){
+        var T = LO_TELA[qual], igual = repete && antes === qual, c = el("div", "loc"), h = el("h2", "", T[0]), ol = el("ol", "lops"), b = el("button", "main", T[2] || "Tentar de novo"), f = el("button", "link", "Fechar"), na; tela = qual; if(T[2]) antes = qual;
+        if(!v){ v = el("div", "gdv lov"); v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "loTit"); v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") sai(); });
+          document.body.appendChild(v); fundo = [].slice.call(document.querySelectorAll("header,main")); fundo.forEach(function(e){ e.inert = true; }); gdFs().aberto = true; }
+        v.textContent = ""; v.scrollTop = 0; h.id = "loTit"; h.tabIndex = -1; c.appendChild(h); if(T[1]) c.appendChild(el("p", "", T[1]));
+        if(qual === "pedir"){ var d = el("div", "loped"); d.setAttribute("aria-hidden", "true"); d.appendChild(el("div", "", "Não permitir")); d.appendChild(el("div", "sim", "Permitir")); d.addEventListener("click", function(){ pede(false); }); c.appendChild(d); }
+        loPassos(qual, a).forEach(function(x){
+          var li = el("li"), i = el("i"), s = el("span"); i.setAttribute("aria-hidden", "true"); i.innerHTML = '<svg viewBox="0 0 24 24">' + LO_D[x[0]] + "</svg>";
+          x[1].split("**").forEach(function(t, k){ s.appendChild(k % 2 ? el("b", "", t) : document.createTextNode(t)); }); if(x[2]) s.appendChild(el("small", "", x[2])); li.appendChild(i); li.appendChild(s); ol.appendChild(li);
+        });
+        if(ol.children.length) c.appendChild(ol);
+        na = el("p", "lona"); na.setAttribute("role", "alert"); c.appendChild(na); if(igual) na.textContent = "Ainda não deu. Faça de novo, com calma.";
+        b.type = f.type = "button"; b.addEventListener("click", function(){ na.textContent = ""; b.disabled = true; b.textContent = "Vendo…"; pede(true); });
+        c.appendChild(b); c.appendChild(el("p", "losai", "Não conseguiu? " + LO_SAIDA)); f.addEventListener("click", sai); c.appendChild(f); v.appendChild(c);
+        clearTimeout(relogio); if(qual === "pedir" || qual === "vendo"){ b.style.visibility = "hidden"; relogio = setTimeout(function(){ b.style.visibility = ""; }, 12000); } // só se a pergunta sumiu sem resposta
+        try { (b.style.visibility ? h : b).focus({preventScroll: true}); } catch(e){}
+      }
+      document.addEventListener("visibilitychange", voltou);
+      loEstado().then(function(s){
+        ps = s; s.onchange = function(){ if(s.state === "granted" && v && !acabou){ if(!indo) pede(false); else if(tela === "pedir") mostra("vendo"); } }; // liberou: segue sozinho
+        var ja = false; try { ja = localStorage.getItem("presencaLocal") === "1"; } catch(e){}
+        if(s.state === "granted" || s.state === "denied" || ja){ pede(false); return; }
+        var era = antes; mostra("pedir"); setTimeout(function(){ pede(false); }, era ? 700 : LO.espera);
+      });
+    });
+  }
+  var LO_SAIDA = "Um coordenador pode dar a sua presença.";
+  function loLeva(tela){ // antes de reabrir a página no iPhone: o que a pessoa já escolheu
+    var x = LO.volta || {senha: SM.on ? SM.senha : $("senha").value.trim(), local: estado.local, vez: (PT.vez || {}).id || "", sel: PT.sel || [], sem: SM.on ? 1 : 0}; x.t = Date.now(); x.tela = tela;
+    try { sessionStorage.setItem("loVolta", JSON.stringify(x)); return true; } catch(e){ return false; }
+  }
+  setTimeout(function(){ // reabriu: pede a localização primeiro; só depois de dar certo entra e marca
+    var x = null; try { x = JSON.parse(sessionStorage.getItem("loVolta") || "null"); sessionStorage.removeItem("loVolta"); } catch(e){}
+    if(!x || !x.senha || !(Date.now() - x.t < 900000)) return;
+    $("senha").value = x.senha; LO.antes = x.tela; LO.volta = x; // reabrir outra vez não perde a escolha
+    pegaLocal().then(function(g){
+      LO.volta = null;
+      if(g.erro){ erro($("msgPres"), g.erro); return; }
+      (QM.indo || Promise.resolve()).then(function(){
+        if(x.local !== estado.local || $("fPres").classList.contains("hide")) return;
+        $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); var fim = Date.now() + 90000, t = setInterval(function(){
+          if(Date.now() > fim || $("msgPres").textContent){ clearInterval(t); return; }
+          if(x.sem ? !SM.on : $("cardMenu").classList.contains("hide") || !PT.vez) return; clearInterval(t);
+          if(x.sem){ if(!(SM.vez && SM.vez.ja)) $("smMarcar").click(); return; }
+          if(ptJa().length || PT.vez.id !== x.vez) return; if(x.sel.length) ptToca($("mPres"), x.sel); else $("mPres").click();
+        }, 200);
+      });
+    });
+  }, 0);
   // A presença vale no primeiro toque (pedido do Pe. Rodrigo em 22/12/2026; PrimeiroToque.gs no servidor).
   // op.direto = grava já. Sem ele, só mostra a presença que existe. O servidor ainda pergunta, sem gravar, fora do horário e quando a celebração
   // de agora não é a que a pessoa viu ao entrar. Servidor antigo: não conhece "direto" e mostra a tela de confirmar, como antes.
