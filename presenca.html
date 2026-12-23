@@ -1428,7 +1428,7 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 
     <div class="card hide" id="cardColoc">
       <h2 id="colTit">Minha colocação</h2>
-      <div class="priv" style="margin-top:0" id="colSub">Os três primeiros lugares aparecem para todos, ao lado do nome. Os outros lugares e os pontos de cada um, só a própria pessoa, os padres e a coordenação veem.</div>
+      <div class="priv" style="margin-top:0" id="colSub">Os três primeiros lugares aparecem para todos, ao lado do nome. Os outros lugares e os pontos de cada um, só a própria pessoa, os padres, a coordenação, os irmãos de altar e o Padrinho de investidura veem.</div>
       <div id="colLista"></div>
       <div id="colFunc"></div>
       <div class="apps lpbt"><button class="app" type="button" id="colLivro">Livro de regras dos pontos</button></div>
@@ -6276,7 +6276,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mostraColoc(r){
     var box = $("colLista"); box.innerHTML = "";
     var maiusc = function(t){ return t.charAt(0).toUpperCase() + t.slice(1); };
-    $("colTit").textContent = "Colocação de " + r.nome; $("colSub").textContent = "Os três primeiros lugares aparecem para todos, ao lado do nome. Os outros lugares e os pontos de cada um, só a própria pessoa, os padres e a coordenação veem.";
+    $("colTit").textContent = "Colocação de " + r.nome; $("colSub").textContent = "Os três primeiros lugares aparecem para todos, ao lado do nome. Os outros lugares e os pontos de cada um, só a própria pessoa, os padres, a coordenação, os irmãos de altar e o Padrinho de investidura veem.";
     $("colNota").textContent = r.nota || ""; $("colNota").classList.toggle("hide", !r.nota);
     r.grupos.forEach(function(g){
       var c = el("div", "colg"); c.appendChild(el("div", "gr", g.nome));
@@ -7881,7 +7881,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       si.appendChild(document.createTextNode(pin || (r.encerrado ? (x.concorre ? "Cumpriu a regra" : "Não cumpriu a regra") : !x.concorre ? "Não concorre mais neste mês" : x.faltam ? "Concorre, " + (x.faltam === 1 ? "falta 1 dia" : "faltam " + x.faltam + " dias") + " de Santa Missa" : "Concorre ao destaque")));
       me.appendChild(si); pt.appendChild(el("small", "", pnPlural(x.dias, "dia servido", "dias servidos"))); l.appendChild(lu); l.appendChild(me); l.appendChild(pt); box.appendChild(l); poPainel(l, pt, x, g.id, r.mes); if(P) l.appendChild(pcMed({nome: x.nome}));
     });
-    box.appendChild(el("div", "priv", "Toque nos pontos para ver de onde vieram. Só os padres e a coordenação veem esta lista. Os três primeiros lugares aparecem para todos, ao lado do nome; fora isso, cada servo vê apenas a própria colocação e os próprios pontos."));
+    box.appendChild(el("div", "priv", "Toque nos pontos para ver de onde vieram. Só os padres e a coordenação veem esta lista. Os três primeiros lugares aparecem para todos, ao lado do nome; fora isso, cada servo vê apenas a própria colocação e os próprios pontos, e os dos seus irmãos de altar e afilhados."));
   }
   // nome que abre os detalhes do servo
   function pnNome(nome, sub){
