@@ -74,7 +74,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .grupos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .grupos button{border:1.5px solid var(--line);background:#fffdfa;border-radius:14px;padding:12px 10px;min-height:56px;font:500 15px/1.25 var(--label);color:var(--ink);cursor:pointer}
-.grupos button[aria-pressed=true]{border-color:var(--red);background:#fff;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+#grupos button[aria-pressed=true]::before{content:"\2713\00a0"}#grupos button:disabled{opacity:.45}#gAviso .sec{margin-top:8px}.grupos button[aria-pressed=true]{border-color:var(--red);background:#fff;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 button.main{width:100%;margin-top:18px;border:0;border-radius:14px;background:var(--red);color:#fff;font:600 18px var(--label);padding:16px;min-height:56px;cursor:pointer;border-bottom:3px solid var(--dark)}
 button.main:disabled{opacity:.55;cursor:default}
 button.link{background:none;border:0;color:var(--red);font:500 15px var(--label);text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}
@@ -629,7 +629,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .fscorpo p{margin:0;font:18px/1.5 var(--body);color:var(--ink)}
 .fscorpo .fsconv{margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--gold-soft);background:#fff7e6;font-size:16px;line-height:1.45}
 .fscorpo small{display:block;margin-top:14px;font:13px/1.3 var(--label);color:var(--muted)}
-#dsRot{display:block;padding:0;border:0}.dsl{margin-top:14px;text-align:left}.dsl>b{display:block;font:600 16px/1.3 var(--label);color:var(--ink)}.dsl .dma label{margin-top:4px;font-size:13px}.fscorpo .dsl .dma select,.fscorpo .dsl .dma input{margin:0}
+#dsRot{display:block;padding:0;border:0}.dsl{margin-top:14px;text-align:left}.dsl>b{display:block;font:600 16px/1.3 var(--label);color:var(--ink)}.dsl .dma label{margin-top:4px;font-size:13px}.icf{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}.icf .dma{flex:1 1 100%}.icf .chk{margin:12px 0 8px}.icf .chk input{margin-left:0}.icoff{opacity:.35}#icAntes{margin-top:4px;color:var(--ink)}.fscorpo .dsl .dma select,.fscorpo .dsl .dma input{margin:0}
 .dsok{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);font:16px/1.3 var(--label);color:var(--ink);text-align:left}.dsok b{white-space:nowrap}
 .fscorpo button{margin-top:14px}.dma{display:grid;grid-template-columns:1fr 1.7fr 1.2fr;gap:8px;text-align:left}.dma label{margin-top:4px}.dma select,.dma input{padding-left:10px;padding-right:6px}
 .fscorpo .fsop{display:block;width:100%;margin-top:12px;padding:14px 16px;border-radius:16px;border:2px solid var(--gold-soft);background:#fff;color:var(--ink);text-align:center;font:600 17px/1.25 var(--label);cursor:pointer}
@@ -1746,11 +1746,15 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
       <h2 id="cadTit">Cadastro</h2>
       <p class="priv" style="margin-top:0" id="cadIntro">Só na primeira vez. Depois, para marcar presença, basta a sua senha.</p>
       <div class="priv aviso" id="cadNovo">Este cadastro é de quem já serve. Quer começar a servir? <button class="link" type="button" id="cadIrIns" style="padding:0;min-height:36px;display:block">Novo servo</button></div>
-      <label id="gruposLb">Seu grupo</label>
-      <div class="grupos" id="grupos"></div>
-      <div class="priv hide" id="cadGruposTxt" style="margin-top:0"></div>
-      <div id="boxTres" class="hide"><label id="tresLb">Pastoral dos coroinhas <span class="opt">(só uma das três)</span></label><div id="tres" role="radiogroup" aria-labelledby="tresLb"></div><div class="resp hide" id="tresAviso" role="status"></div></div>
-      <div id="boxOutros"><label>Também sirvo em <span class="opt">(se for o caso, marque)</span></label><div id="outros"></div></div>
+      <label id="gruposLb">Em que pastorais você serve? <span class="opt">Marque todas.</span></label>
+      <div class="grupos" id="grupos" role="group" aria-labelledby="gruposLb"></div>
+      <div id="boxGr"><div class="resp hide" id="gAviso" role="status"></div><div class="resp hide" id="tresAviso" role="status"></div></div>
+      <div id="boxDesde" class="hide" role="group" aria-labelledby="icLb">
+      <label id="icLb">Quando você começou? <span class="opt">Basta o ano.</span></label>
+      <div class="priv hide" id="icAntes">Confira o ano de cada pastoral.</div>
+      <div id="icCampos"></div>
+      <div class="priv" style="margin-top:6px">Dá para mudar até 31/12/2026.</div>
+      </div>
       <label for="cNome">Nome completo</label>
       <input type="text" id="cNome" autocomplete="name" maxlength="80">
       <div class="priv hide" id="nomeFixo" style="margin-top:4px">O nome não muda por aqui. Se estiver errado, fale com a coordenação.</div>
@@ -1796,16 +1800,6 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
       <div class="priv" style="margin-top:2px">É o ministério recebido na investidura.</div>
       <label class="chk" style="margin:6px 0"><input type="radio" name="aco" value="sim"> Sim, já recebi</label>
       <label class="chk" style="margin:6px 0"><input type="radio" name="aco" value="nao"> Ainda não</label>
-      </div>
-      <div id="boxDesde" class="hide">
-      <label for="cDesdeAno">Servo desde <span class="opt">(quando começou a servir; vai na sua carteirinha)</span></label>
-      <div class="priv" style="margin-top:2px">Pode ser informado até 31/12/2026. A partir de 2027, vale a data do cadastro.</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div><label for="cDesdeMes" style="margin-top:4px">Mês <span class="opt">(se lembrar)</span></label>
-        <select id="cDesdeMes"><option value="">Não lembro</option><option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option><option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option><option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select></div>
-        <div><label for="cDesdeAno" style="margin-top:4px">Ano</label>
-        <input type="text" id="cDesdeAno" maxlength="4" inputmode="numeric" placeholder="Ex.: 2019"></div>
-      </div>
       </div>
       <div id="boxCer" class="hide">
       <label id="cerLb">Cerimoniário desde <span class="opt">(opcional)</span></label>
@@ -4789,7 +4783,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var ROTULO_INSCRICAO = {tarcisinhos: "Coroinha Tarcisinhos (Meninos)", teresinhas: "Coroinha Teresinhas (Meninas)"};
   function rotuloInscricao(g){ return ROTULO_INSCRICAO[g.id] || g.nome; }
   GRUPOS.forEach(function(g){ var b = document.createElement("button"); b.type = "button"; b.textContent = rotuloInscricao(g); b.setAttribute("aria-pressed","false"); b.dataset.id = g.id;
-    b.addEventListener("click", function(){ estado.grupo = g.id; [].forEach.call(gbox.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); renderOutros(); ajustaGrupos(); });
+    b.addEventListener("click", function(){ gToca(g.id); });
     gbox.appendChild(b); });
   mascara($("cTel")); mascara($("cTelResp"));
   var CATEQ = ["tarcisinhos","teresinhas"];
@@ -4799,18 +4793,29 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var TRES = ["cerimoniarios","tarcisinhos","teresinhas"];
   var TRES_NOME = {cerimoniarios: ["os Cerimoniários", "dos Cerimoniários", "nos Cerimoniários"], tarcisinhos: ["os Tarcisinhos", "dos Tarcisinhos", "nos Tarcisinhos"], teresinhas: ["as Teresinhas", "das Teresinhas", "nas Teresinhas"]};
   function minhaDasTres(){ return estado.atualizando ? (estado.meusGrupos || []).filter(function(k){ return TRES.indexOf(k) >= 0; }) : []; }
-  function tresEscolhida(){ var x = document.querySelector("#tres input:checked"); return x ? x.value : ""; }
-  function renderTres(){
-    var box = $("tres"), minha = minhaDasTres(), liga = estado.atualizando || (estado.grupo && TRES.indexOf(estado.grupo) < 0); box.innerHTML = "";
-    $("boxTres").classList.toggle("hide", !liga); $("tresAviso").classList.add("hide"); if(!liga) return;
-    var ops = GRUPOS.filter(function(g){ return TRES.indexOf(g.id) >= 0; }).map(function(g){ return [g.id, rotuloInscricao(g) + (minha.indexOf(g.id) >= 0 ? " · seu grupo hoje" : "")]; });
-    if(!minha.length) ops.unshift(["", "Nenhuma das três"]);
-    ops.forEach(function(o){
-      var l = document.createElement("label"); l.className = "chk"; l.style.margin = "6px 0";
-      var c = document.createElement("input"); c.type = "radio"; c.name = "tres"; c.value = o[0]; c.checked = minha.length === 1 ? minha[0] === o[0] : !minha.length && !o[0];
-      if(estado.emPreparo) c.disabled = true;
-      c.addEventListener("change", ajustaGrupos); l.appendChild(c); l.appendChild(document.createTextNode(" " + o[1])); box.appendChild(l);
-    });
+  // ---- um bloco só para todas as pastorais (Pe. Rodrigo, 23/12/2026, 22:38 UTC): "nao precisa ter o espaco outras pastoria. No bloco inicial a pessoa seleciona todos q
+  // participa lembrando de nao aceitar duas de coroinhas junto". Meu cadastro usa o mesmo bloco: ali as que a pessoa já tem não saem (só a coordenação ou os padres).
+  // O que vai ao servidor não mudou: a primeira marcada é o "grupo" e as outras vão em "outrosGrupos".
+  var G = {m: [], tres: "", quer: "", fixa: false};
+  function tresEscolhida(){ return estado.atualizando ? G.tres : TRES.indexOf(estado.grupo) >= 0 ? "" : G.m.filter(function(k){ return TRES.indexOf(k) >= 0; })[0] || ""; }
+  function gToca(k){
+    var eh = TRES.indexOf(k) >= 0, atu = estado.atualizando, minha = minhaDasTres(), sel = selGrupos(), tem = sel.indexOf(k) >= 0; G.quer = ""; G.fixa = false;
+    if(eh && minha.length > 1 && !G.tres) G.tres = k; // estava em duas: fica na que tocar
+    else if(!tem && eh && sel.some(function(x){ return TRES.indexOf(x) >= 0; })) G.quer = k;
+    else if(eh && atu){ if(!tem) G.tres = k; else if(minha.indexOf(k) < 0) G.tres = minha.length === 1 ? minha[0] : ""; else G.fixa = true; }
+    else if(tem && atu && estado.meusGrupos.indexOf(k) >= 0) G.fixa = true;
+    else if(tem) G.m = G.m.filter(function(x){ return x !== k; });
+    else G.m.push(k);
+    gVale();
+  }
+  function gTroca(){ var k = G.quer; G.quer = ""; if(estado.atualizando) G.tres = k; else G.m = G.m.map(function(x){ return TRES.indexOf(x) >= 0 ? k : x; }); gVale(); }
+  function gVale(){ if(!estado.atualizando) estado.grupo = G.m[0] || ""; gPinta(); ajustaGrupos(); }
+  function gPinta(){
+    var sel = selGrupos(), meus = estado.atualizando ? estado.meusGrupos || [] : [], a = $("gAviso"), ja = sel.filter(function(k){ return TRES.indexOf(k) >= 0; })[0];
+    [].forEach.call(gbox.children, function(b){ var k = b.dataset.id; b.setAttribute("aria-pressed", sel.indexOf(k) >= 0 ? "true" : "false"); b.classList.toggle("hide", enSoConv(k) && meus.indexOf(k) < 0); b.disabled = !!(estado.atualizando && estado.emPreparo && TRES.indexOf(k) >= 0 && sel.indexOf(k) < 0); });
+    a.textContent = ""; a.classList.toggle("hide", !G.quer && !G.fixa);
+    if(G.fixa) a.textContent = "Para deixar uma pastoral, converse com o coordenador dela ou com um dos padres.";
+    if(G.quer){ a.appendChild(el("div", "", "Tarcisinhos, Teresinhas e Cerimoniários: só uma das três. Você marcou " + TRES_NOME[ja][0] + ".")); var b = el("button", "sec", "Trocar para " + TRES_NOME[G.quer][0]); b.type = "button"; b.id = "gTroca"; b.addEventListener("click", gTroca); a.appendChild(b); }
   }
   function trocaDasTres(){ var m = minhaDasTres(), k = tresEscolhida(); return k && m.length && (m.length > 1 || m[0] !== k) ? {de: m.filter(function(x){ return x !== k; }), para: k} : null; }
   function tresAvisa(){
@@ -4820,24 +4825,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else if(t) tx = "Ao salvar, você sai " + t.de.map(function(k){ return TRES_NOME[k][1]; }).join(" e ") + " e passa para " + TRES_NOME[t.para][0] + ". O seu histórico vai junto: presenças, distintivos, veste e a data em que você começou a servir.";
     a.textContent = tx; a.classList.toggle("hide", !tx);
   }
-  function renderOutros(){
-    renderTres();
-    var box = $("outros"); box.innerHTML = "";
-    var meus = estado.atualizando ? (estado.meusGrupos || []) : [estado.grupo];
-    GRUPOS.forEach(function(g){
-      if(TRES.indexOf(g.id) >= 0 || (!estado.atualizando && g.id === estado.grupo) || (enSoConv(g.id) && meus.indexOf(g.id) < 0)) return;
-      var l = document.createElement("label"); l.className = "chk"; l.style.margin = "6px 0";
-      var c = document.createElement("input"); c.type = "checkbox"; c.value = g.id;
-      if(meus.indexOf(g.id) >= 0){ c.checked = true; c.disabled = true; }
-      c.addEventListener("change", ajustaGrupos);
-      l.appendChild(c); l.appendChild(document.createTextNode(" " + rotuloInscricao(g))); box.appendChild(l);
-    });
-    $("boxOutros").classList.toggle("hide", !estado.grupo && !estado.atualizando);
-  }
+  function renderOutros(){ var m = minhaDasTres(); G.m = estado.atualizando || !estado.grupo ? [] : [estado.grupo]; G.tres = m.length === 1 ? m[0] : ""; G.quer = ""; G.fixa = false; gPinta(); }
   function selGrupos(){
     var tr = tresEscolhida(), sel = estado.atualizando ? (estado.meusGrupos || []).filter(function(k){ return !tr || TRES.indexOf(k) < 0; }) : (estado.grupo ? [estado.grupo] : []);
     if(tr && sel.indexOf(tr) < 0) sel.unshift(tr);
-    [].forEach.call(document.querySelectorAll("#outros input"), function(c){ if(c.checked && sel.indexOf(c.value) < 0) sel.push(c.value); });
+    G.m.forEach(function(k){ if(sel.indexOf(k) < 0) sel.push(k); });
     return sel;
   }
   function crismando(){ var x = document.querySelector('#sacr input[value="Crismando"]'); return !!(x && x.checked); }
@@ -4846,18 +4838,18 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
     ajustaMatr();
     $("boxAco").classList.toggle("hide", sel.indexOf("acolhida") < 0);
-    $("boxDesde").classList.toggle("hide", !!(NS && NS.k && !NS.velho) || !desdeAberto() || !sel.some(function(k){ return k !== "mesc"; }));
+    icAjusta(sel);
     var cer = sel.indexOf("cerimoniarios") >= 0;
-    $("boxOutraPast").classList.toggle("hide", !cer);
-    $("boxCer").classList.toggle("hide", !cer || !!estado.cerAuto); // quem passou na data da investidura não preenche
-    $("outraOpt").textContent = sel.length > 1 ? "(opcional: você já serve em outro grupo)" : "(obrigatória para os cerimoniários; pode ser fora da Liturgia)";
+    $("boxOutraPast").classList.toggle("hide", !cer || (sel.length > 1 && !$("cOutraPast").value.trim())); // quem já marcou outra não precisa escrever
+    $("boxCer").classList.toggle("hide", !cer || !!estado.cerAuto || icCer()); // quem passou na data da investidura não preenche
+    $("outraOpt").textContent = sel.length > 1 ? "(opcional: você já serve em outro grupo)" : "(obrigatória para os Cerimoniários: marque no começo ou, se for fora da Liturgia, escreva aqui)";
     $("boxCateq").classList.toggle("hide", !sel.some(function(k){ return CATEQ.indexOf(k) >= 0; })); pdAjusta(cor); dsAjusta();
   }
   function modoAtualizar(on){
     estado.atualizando = on;
     $("cadTit").textContent = on ? "Atualizar cadastro" : "Cadastro";
     $("cadIntro").textContent = on ? "Confira e complete os seus dados. A senha continua a mesma." : "Só na primeira vez. Depois, para marcar presença, basta a sua senha.";
-    $("cadNovo").classList.toggle("hide", on); $("gruposLb").classList.toggle("hide", on); $("grupos").classList.toggle("hide", on); $("cadGruposTxt").classList.toggle("hide", !on);
+    $("cadNovo").classList.toggle("hide", on); ["gruposLb","grupos","boxGr"].forEach(function(x){ $(x).classList.remove("hide"); });
     $("cNome").readOnly = on; $("nomeFixo").classList.toggle("hide", !on);
     $("boxSenhaCad").classList.toggle("hide", on); $("aceiteLb").classList.toggle("hide", on);
     $("btCad").textContent = on ? "Salvar alterações" : "Fazer cadastro";
@@ -4870,11 +4862,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o seu cadastro."); return; }
       $("fCad").reset(); modoAtualizar(true);
       estado.meusGrupos = r.grupos; estado.grupo = r.grupos[0]; estado.emPreparo = !!r.emPreparo; enCad(true);
-      $("cadGruposTxt").textContent = "Seus grupos: " + r.grupos.map(function(k){ var g = GRUPOS.filter(function(x){ return x.id === k; })[0]; return g ? g.nome : k; }).join(", ") + ".";
       $("cNome").value = r.nome; $("cNasc").value = r.nascimento; $("cTel").value = r.telefone;
       $("cResp").value = r.responsavel; $("cVinc").value = r.vinculo; $("cTelResp").value = r.telefoneResponsavel;
       [].forEach.call(document.querySelectorAll("#sacr input"), function(x){ x.checked = r.sacramentos.indexOf(x.value) >= 0; });
-      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; estado.desdeSalvo = String(r.servoDesde || "").trim(); estado.cadastroIso = /^\d{4}-\d{2}-\d{2}/.test(String(r.cadastradoEm || "")) ? String(r.cadastradoEm).slice(0, 10) : ""; (function(sd){ var md = /^(?:(\d{1,2})\/)?(\d{4})$/.exec(String(sd || "").trim()); $("cDesdeMes").value = md && md[1] ? ("0" + md[1]).slice(-2) : ""; $("cDesdeAno").value = md ? md[2] : ""; })(r.servoDesde); $("cOutraPast").value = r.outraPastoral; estado.cerAuto = r.cerAuto || ""; CER.campo.poe(r.cerimoniarioDesde || ""); dsPoe(r);
+      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; estado.desdeSalvo = String(r.servoDesde || "").trim(); estado.cadastroIso = /^\d{4}-\d{2}-\d{2}/.test(String(r.cadastradoEm || "")) ? String(r.cadastradoEm).slice(0, 10) : ""; icPoe(r); $("cOutraPast").value = r.outraPastoral; estado.cerAuto = r.cerAuto || ""; CER.campo.poe(r.cerimoniarioDesde || ""); dsPoe(r);
       semCateqLiga(!!r.semCatequista); $("cEnc").value = r.semCatequista ? "Nenhuma" : r.encontro; semCateqCampos(); $("cDia").value = r.dia; $("cHora").value = r.horario; $("cCateq").value = r.catequista;
       acoPoe(r.ministerio); ajustaResp(); renderOutros(); ajustaGrupos();
       $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); mostra("vCadastro"); pdCarrega();
@@ -4903,6 +4894,56 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       erro: function(){ return vazio() ? "" : !/^(19|20)\d{2}$/.test(c.ano.value.trim()) ? "Escreva o ano da investidura, por exemplo 2023." : c.dia.value && !c.mes.value ? "Escolha também o mês da investidura, ou deixe o dia sem marcar." : ""; }};
   }
   CER.campo = cerCampos($("cerCampos"), "cCer");
+  // ---- quando começou em cada pastoral (pedido do Pe. Rodrigo em 23/12/2026; servidor: InicioCada.gs) ----
+  // "um ministro que também é sacristão tem que ter as duas opções [...] pelo menos o ano. Ou marcar que não lembra". Uma linha por pastoral marcada; as três dos coroinhas
+  // dividem a mesma linha, porque ninguém está em duas e a data vai junto na troca. O prazo é o de sempre (desdeAberto). O servidor confere tudo de novo.
+  var IC = {c: {}, varias: false}, IC_NAO = "Não lembro", IC_L = {tres: ["", ""], cer: ["Cerimoniário", "como Cerimoniário"], sacristao: ["Pastoral dos Sacristão", "na Pastoral dos Sacristão"], mesc: ["MESC", "no MESC"], acolhida: ["Ministério do Acolhimento", "no Ministério do Acolhimento"], leitores: ["Leitores", "nos Leitores"], musica: ["Música", "na Música"]};
+  function icChave(k){ return TRES.indexOf(k) >= 0 ? "tres" : k; }
+  Object.keys(IC_L).forEach(function(k){
+    var d = el("div", "dsl icl hide"), t = el("b", "", IC_L[k][0]), s = el("div", "priv hide"), f = el("div", "icf"), c, n = el("label", "chk"), i = el("input"); s.style.marginTop = "2px";
+    d.dataset.k = k; d.setAttribute("role", "group"); d.appendChild(t); d.appendChild(s); d.appendChild(f); c = cerCampos(f, "cIc" + k); c.g = f.querySelector(".dma"); f.querySelector("input").placeholder = "";
+    i.type = "checkbox"; i.id = "cIcNao" + k; n.appendChild(i); n.appendChild(document.createTextNode(" " + IC_NAO)); f.appendChild(n); $("icCampos").appendChild(d);
+    IC.c[k] = {d: d, t: t, s: s, campo: c, nao: i, onde: IC_L[k][1]}; i.addEventListener("change", function(){ if(i.checked) c.poe(""); icPinta(); });
+  });
+  // Cerimoniário: duas datas ("Se antes foi coroinha: queria q colocasse as duas datas", 23/12/2026, 22:58 UTC). A de coroinha é o "Servo desde" e a de Cerimoniário é
+  // a da investidura ("Cerimoniário desde"), que já existiam. Quem não foi coroinha marca, e a data de Cerimoniário vale para as duas.
+  (function(){ var x = IC.c.tres, l = el("label", "chk hide"), i = el("input"); i.type = "checkbox"; i.id = "cIcSemCor"; l.appendChild(i); l.appendChild(document.createTextNode(" Não fui coroinha")); x.nao.parentNode.parentNode.appendChild(l); IC.sem = i; IC.semL = l;
+    i.addEventListener("change", function(){ var c = IC.c.cer; if(i.checked){ if(c.campo.vazio() && !x.nao.checked && !x.campo.vazio()){ c.nao.checked = false; c.campo.poe(x.campo.valor()); } x.campo.poe(""); x.nao.checked = false; } icPinta(); });
+    x.nao.addEventListener("change", function(){ if(x.nao.checked) i.checked = false; icPinta(); }); })();
+  function icCer(){ return icVe().indexOf("cer") >= 0; } // a data de Cerimoniário está na tela
+  function icSem(){ return IC.sem.checked && icCer(); }
+  function icCerData(){ var x = IC.c.cer; return !icCer() ? undefined : x.nao.checked ? "" : x.campo.valor(); }
+  function icIso(t){ return t.split("/").reverse().join("-"); }
+  // "Não lembro" na de Cerimoniário: o site não pergunta de novo ao entrar (é a mesma resposta daquela pergunta)
+  function icCerNao(senha){ if(icCer() && IC.c.cer.nao.checked) post({acao: "cerimoniarioDesde", senha: senha, resposta: icSem() ? "nao" : "depois"}, {quieto: true}).catch(function(){}); }
+  // dia, mês e ano sempre à vista ("Deixar [colocar] dia mes e ano", 23/12/2026, 22:37 UTC); só o ano é necessário
+  function icPinta(){
+    Object.keys(IC.c).forEach(function(k){ var x = IC.c[k], n = x.nao.checked || (k === "tres" && IC.sem.checked); x.campo.g.classList.toggle("icoff", n); [].forEach.call(x.campo.g.querySelectorAll("input,select"), function(e){ e.disabled = n; }); });
+  }
+  $("fCad").addEventListener("reset", function(){ setTimeout(icPinta, 0); });
+  function icAjusta(sel){
+    var on = !(NS && NS.k && !NS.velho) && desdeAberto() && sel.length > 0, ks = sel.map(icChave); $("boxDesde").classList.toggle("hide", !on);
+    Object.keys(IC.c).forEach(function(k){ IC.c[k].d.classList.toggle("hide", k === "cer" ? sel.indexOf("cerimoniarios") < 0 || !!estado.cerAuto : ks.indexOf(k) < 0); });
+    var t = sel.filter(function(k){ return TRES.indexOf(k) >= 0; })[0], x = IC.c.tres;
+    if(t){ var ehC = t === "cerimoniarios"; x.t.textContent = ehC ? "Coroinha" : GRUPOS.filter(function(g){ return g.id === t; })[0].nome; x.onde = ehC ? "como coroinha" : TRES_NOME[t][2]; x.s.textContent = !ehC ? "" : estado.cerAuto ? "Você é Cerimoniário desde " + estado.cerAuto + "." : "Antes de ser Cerimoniário"; IC.semL.classList.toggle("hide", !ehC || !!estado.cerAuto); if(!ehC || estado.cerAuto) IC.sem.checked = false; x.s.classList.toggle("hide", !x.s.textContent); }
+    Object.keys(IC.c).forEach(function(k){ IC.c[k].d.setAttribute("aria-label", "Quando começou " + IC.c[k].onde); });
+    $("icAntes").classList.toggle("hide", !(estado.atualizando && IC.varias && ks.length > 1)); icPinta();
+  }
+  // o que o servidor já tem. Sem r.inicios (servidor antigo), vale a data única nas que já tinham
+  function icPoe(r){
+    Object.keys(IC.c).forEach(function(k){ IC.c[k].nao.checked = false; IC.c[k].campo.poe(""); }); IC.varias = false; IC.sem.checked = false; if(!r) return; var i = r.inicios || {}, v = [];
+    r.grupos.forEach(function(k){ var x = IC.c[icChave(k)], t = String(r.inicios ? i[k] || "" : k === "mesc" ? "" : r.servoDesde || ""); if(!x) return; v.push(t); if(t === IC_NAO) x.nao.checked = true; else if(/^(\d{1,2}\/){0,2}\d{4}$/.test(t)) x.campo.poe(t.replace(/\b\d\//g, "0$&")); });
+    var cd = String(r.cerimoniarioDesde || "").replace(/\b\d\//g, "0$&"); if(cd && r.grupos.indexOf("cerimoniarios") >= 0){ IC.c.cer.campo.poe(cd); if(!r.cerAuto && IC.c.tres.campo.valor() === cd){ IC.sem.checked = true; IC.c.tres.campo.poe(""); } } // a mesma nas duas: não foi coroinha
+    IC.varias = v.length > 1 && v.some(function(t, n){ return !t || v.indexOf(t) !== n; }); // antes era uma data só para todas
+  }
+  function icVe(){ return $("boxDesde").classList.contains("hide") ? [] : Object.keys(IC.c).filter(function(k){ return !IC.c[k].d.classList.contains("hide"); }); }
+  function icErro(){
+    var a1 = icIso(IC.c.tres.campo.valor()), a2 = icIso(IC.c.cer.campo.valor()), n = Math.min(a1.length, a2.length);
+    return icVe().map(function(k){ if(k === "tres" && icSem()) return ""; var x = IC.c[k], c = x.campo, a = c.valor().split("/").pop();
+      return x.nao.checked ? "" : !/^(19|20)\d{2}$/.test(a) ? "Escreva o ano em que você começou " + x.onde + ", ou marque Não lembro." : c.erro() ? "Escolha também o mês em que você começou " + x.onde + ", ou deixe o dia sem marcar." : ""; }).filter(Boolean)[0] || (icCer() && !icSem() && n && a2.slice(0, n) < a1.slice(0, n) ? "A data de Cerimoniário não pode ser antes da data de coroinha." : "");
+  }
+  function icValores(sel){ var o = {}, ve = icVe(); if(!ve.length) return undefined; sel.forEach(function(k){ var x = IC.c[icChave(k)]; if(k === "cerimoniarios" && icSem()) x = IC.c.cer; if(x && ve.indexOf(icChave(k)) >= 0) o[k] = x.nao.checked ? IC_NAO : x.campo.valor(); }); return o; }
+  function icPrimeira(sel){ var o = icValores(sel) || {}; return sel.filter(function(k){ return k !== "mesc" && o[k] && o[k] !== IC_NAO; }).map(function(k){ return o[k].split("/").slice(-2).join("/"); })[0] || ""; }
   // ---- as datas do Batismo, da Primeira Comunhão, da Crisma e da investidura (pedido do Pe. Rodrigo em 23/12/2026; servidor: DatasSacramentos.gs) ----
   // "Nao é item obrigatorio". A página pergunta uma vez, ao entrar, e só do sacramento que a pessoa já marcou; depois fica em Meu cadastro. O servidor guarda que já perguntou.
   var DS = {c: {}, vez: 0}, DS_L = [["batismo", "Batismo", "do Batismo"], ["comunhao", "Primeira Comunhão", "da Primeira Comunhão"], ["crisma", "Crisma", "da Crisma"], ["investidura", "Investidura", "da investidura"]];
@@ -5107,7 +5148,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("fCad").addEventListener("submit", function(ev){
     ev.preventDefault(); var m = $("msgCad"); limpa(m);
     var i = idade();
-    if(!estado.grupo){ erro(m, "Escolha o seu grupo."); return; }
+    if(!estado.grupo){ erro(m, "Marque a pastoral em que você serve."); return; }
     if(minhaDasTres().length > 1 && !tresEscolhida()){ erro(m, "Escolha em qual das três você fica: Cerimoniários, Tarcisinhos ou Teresinhas."); return; }
     var sel = selGrupos(), temCor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; });
     if($("cNome").value.trim().split(/\s+/).length < 2){ erro(m, "Escreva nome e sobrenome."); return; }
@@ -5125,7 +5166,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!semVeste && !$("cVeste").value){ erro(m, "Diga como está a sua veste."); return; }
     if(!semVeste && /outra situação/.test($("cVeste").value) && !$("cObsVeste").value.trim()){ erro(m, "Conte na observação como está a sua veste."); return; }
     if(!estado.atualizando && !$("boxAco").classList.contains("hide") && !acoValor()){ erro(m, "Diga se você já recebeu o Ministério do Acolhimento."); return; }
-    if(!$("boxDesde").classList.contains("hide") && !/^(19|20)\d{2}$/.test($("cDesdeAno").value.trim())){ erro(m, "Escreva o ano em que você começou a servir, por exemplo 2019. O mês só se você lembrar."); return; }
+    var erIc = icErro(); if(erIc){ erro(m, erIc); return; }
     var pedeCer = !$("boxCer").classList.contains("hide"), erCer = pedeCer ? CER.campo.erro() : "";
     if(erCer){ erro(m, erCer); return; } var erDs = dsErro(); if(erDs){ erro(m, erDs); return; }
     if(temCor && crismando() && !$("cCrisma").value){ erro(m, "Diga se você está na Crisma ou no ICJA."); return; }
@@ -5149,13 +5190,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var bt = $("btCad"); bt.disabled = true; bt.textContent = "Enviando…";
     post({acao: atu ? "atualizarCadastro" : NS.k && !NS.velho ? "entrada" : "cadastrar", ver: NS.k && !NS.velho ? "inscrever" : undefined, pastoral: tresEscolhida(), ministerio: acoValor(), grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
       responsavel: nomePadrao($("cResp").value), vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
-      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() || (NS.k && !NS.velho) ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), semCatequista: semCq, encontro: cateq && !semCq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
-      cerimoniarioDesde: pedeCer ? CER.campo.valor() : undefined, datas: dsValores(), senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
+      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() || (NS.k && !NS.velho) ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : icPrimeira(sel), inicios: icValores(sel), semCatequista: semCq, encontro: cateq && !semCq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
+      cerimoniarioDesde: pedeCer ? CER.campo.valor() : icCerData(), datas: dsValores(), senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
       bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : enBt();
       if(!r.ok && r.entrada){ enEnviado(r.entrada, s1); return; }
       if(!r.ok){ erro(m, r.erro || "Não foi possível cadastrar."); $("cadEsqBox").classList.toggle("hide", atu || !/esque(ceu|ci) (a|minha) senha/i.test(r.erro || "")); return; }
       $("cadEsqBox").classList.add("hide");
-      $("okCadNome").textContent = (atu ? "Cadastro atualizado, " : "Cadastro feito, ") + r.nome + "!";
+      icCerNao(atu ? $("senha").value.trim() : s1); $("okCadNome").textContent = (atu ? "Cadastro atualizado, " : "Cadastro feito, ") + r.nome + "!";
       $("okCadGrupo").textContent = r.grupo + (r.coordenadora ? " · Você já tem o acesso de coordenação deste grupo." : r.pedidoCoord ? ". O seu pedido de acesso de coordenação foi enviado e espera a aprovação do pároco." : "");
       if(r.equipe) $("okCadGrupo").textContent += lsFrase(r.equipe, atu);
       if(r.pontoNovo && !r.trocou) $("okCadGrupo").textContent += (/\.$/.test($("okCadGrupo").textContent) ? "" : ".") + kdGanhou(r);
@@ -5172,10 +5213,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function semCateqLiga(on){ var s = $("cEnc"), o = s.querySelector('option[value="Nenhuma"]'); if(on && !o){ o = document.createElement("option"); o.value = "Nenhuma"; o.textContent = "Em nenhuma das duas"; s.appendChild(o); } else if(!on && o) o.remove(); semCateqCampos(); }
   function semCateqCampos(){ var h = $("cEnc").value === "Nenhuma"; ["cDia","cHora","cCateq"].forEach(function(id){ $(id).classList.toggle("hide", h); $(id).previousElementSibling.classList.toggle("hide", h); }); }
   $("cEnc").addEventListener("change", semCateqCampos);
-  function sairAtualizar(){ semCateqLiga(false); modoAtualizar(false); estado.meusGrupos = null; estado.emPreparo = false; estado.cerAuto = ""; dsPoe(null); estado.grupo = ""; $("fCad").reset(); renderOutros(); ajustaGrupos(); }
+  function sairAtualizar(){ semCateqLiga(false); modoAtualizar(false); estado.meusGrupos = null; estado.emPreparo = false; estado.cerAuto = ""; dsPoe(null); icPoe(null); estado.grupo = ""; $("fCad").reset(); renderOutros(); ajustaGrupos(); }
   $("irPres").addEventListener("click", function(){
     if(estado.atualizando){ sairAtualizar(); $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); abrePres(); estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); return; }
-    $("senha").value = estado.novaSenha || ""; $("fCad").reset(); estado.grupo = ""; $("boxVeste").classList.remove("hide"); [].forEach.call(gbox.children, function(x){ x.setAttribute("aria-pressed","false"); });
+    $("senha").value = estado.novaSenha || ""; $("fCad").reset(); estado.grupo = ""; renderOutros(); ajustaGrupos();
     $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); abrePres();
   });
 
@@ -6066,6 +6107,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pinEsp(d){ if(d && d.pin && /^esp_/.test(d.id)) PIN[d.id] = d.pin; }
   // Distintivo ganho de novo ganha estrelas (pedido do Pe. Rodrigo em 22/12/2026): a 1ª vez vai normal, a 2ª fica com 2 estrelas e cada nova vez soma mais uma.
   // "datas" (servidor novo) traz as vezes dos distintivos de data ou celebração; "periodos", as de mês, semestre e ano. Recordes não repetem.
+  function dQd(d){ return d.qt || d.quando || ""; } // quem deu só o ano não vê um dia inventado
   function dDatas(d){ return d.datas && d.datas.length ? d.datas : (d.periodos || []); }
   function dVezes(d){ return d.capela || d.id === "recorde" ? 1 : Math.max(1, dDatas(d).length); }
   function dQuando(l){ var u = l[0] || ""; return l.length < 2 && /inform/.test(u) ? "Conquistado." : l.length < 2 && /^\d{4} a /.test(u) ? "De " + u + "." : l.length < 2 ? "Conquistado em " + (l[0] || "") + "." : "Conquistado " + l.length + " vezes" + (l.length > 12 ? ". As últimas: " : ": ") + l.slice(-12).join(", ") + "."; }
@@ -6211,7 +6253,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(geral && tem) tx.appendChild(el("small", "", (d.rec ? d.recTxt : dfQtd(d, d.recorde)) + (d.quem.length > 1 ? ", empatados" : "")));
       if(d.de) tx.appendChild(geral ? dfLinha("p", "Em " + d.de.per + ": " + dfNoms(d.de.quem)) : el("div", "dfdono", dfNoms(d.de.quem))); if(d.de && !geral) tx.appendChild(el("small", "", "em " + d.de.per)); if(d.de === null && !geral) tx.appendChild(el("small", "", /^(espbatismo|espadoracao|sac_espbc)$/.test(d.id) ? "Ninguém no semestre passado" : /^esp/.test(d.id) ? "Ninguém no ano passado" : "Ninguém no mês passado"));
       if(d.esp || (d.rec && d.ganho)) tx.appendChild(el("small", "dfeu", d.quem && d.quem.length > 1 ? "Você também tem!" : "É seu!"));
-      else if(geral){ if(meu || tem) tx.appendChild(el("small", "", "Você: " + (meu || "ainda não"))); } else tx.appendChild(el("small", d.ganho ? "dfeu" : "", d.ganho ? "Você ganhou: " + (dDatas(d).length > 1 ? dDatas(d).length + " vezes" : dDatas(d)[0] || d.quando) : "Você: ainda não"));
+      else if(geral){ if(meu || tem) tx.appendChild(el("small", "", "Você: " + (meu || "ainda não"))); } else tx.appendChild(el("small", d.ganho ? "dfeu" : "", d.ganho ? "Você ganhou: " + (dDatas(d).length > 1 ? dDatas(d).length + " vezes" : dDatas(d)[0] || dQd(d)) : "Você: ainda não"));
       det.appendChild(el("div", "", d.explic)); [d.quem || [], (d.de || {quem: []}).quem].forEach(function(l, i){ if(l.length > 3) det.appendChild(el("div", "priv", (i ? "Em " + d.de.per + ": " : "Quem tem: ") + pnLista(l) + ".")); }); if(dfTem(d)) dfDetalhe(det, d); else if(d.rec) det.appendChild(el("div", "priv", recLongo(d))); else { if(dDatas(d).length) det.appendChild(el("div", "priv", dQuando(dDatas(d)))); (d.empates || []).forEach(function(e){ det.appendChild(el("div", "pnemp", "Em " + e.periodo + ", empatado com " + pnLista(e.com) + ".")); }); }
       bt.appendChild(tx); bt.addEventListener("click", function(){ bt.setAttribute("aria-expanded", det.classList.toggle("hide") ? "false" : "true"); }); w.appendChild(bt); w.appendChild(det); bx.appendChild(w);
     });
@@ -6265,11 +6307,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       b.innerHTML = pinSvg(d.id, d.ganho ? dVezes(d) : 0, rec && d.recorde >= 2 ? d.recorde : 0, dfMarca(d)); b.appendChild(el("b", "", d.nome));
       var emp = d.empate && d.empate.length ? d.empate : [], empP = d.empates || [], qs = dDatas(d);
       if(dfTem(d) || d.azul) b.appendChild(el("small", "", dfCurto(d))); else if(d.rec) b.appendChild(el("small", "", recCurto(d))); else if(d.capela) b.appendChild(el("small", "", d.ganho ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") + (emp.length ? " · empatado" : "") : (d.meuRecorde ? "você: " + d.meuRecorde + (d.meuRecorde > 1 ? " vezes" : " vez") : "ainda não")));
-      else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" + (emp.length ? " · empatado" : "") : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (qs.length ? (qs.length > 1 ? qs.length + " vezes" : qs[0] + (empP.length ? " · empatado" : "")) : d.quando) : (d.falta || "ainda não")));
+      else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" + (emp.length ? " · empatado" : "") : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (qs.length ? (qs.length > 1 ? qs.length + " vezes" : qs[0] + (empP.length ? " · empatado" : "")) : dQd(d)) : (d.falta || "ainda não")));
       b.addEventListener("click", function(){
         [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
         ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic));
-        var q = d.rec ? recLongo(d) : d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : (d.rf ? "Ninguém serviu nesta função ainda. " : "Ninguém serviu nesta capela ainda. ")) + (d.ganho ? (emp.length ? "O pin é seu, empatado com " + pnLista(emp) + "!" : "O pin é seu!") : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? (emp.length ? "O recorde é seu, empatado com " + pnLista(emp) + "!" : "O recorde é seu!") : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? dQuando(qs.length ? qs : [d.quando]) : "Ainda não conquistado." + (d.falta ? " Para chegar lá, " + d.falta + "." : "");
+        var q = d.rec ? recLongo(d) : d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : (d.rf ? "Ninguém serviu nesta função ainda. " : "Ninguém serviu nesta capela ainda. ")) + (d.ganho ? (emp.length ? "O pin é seu, empatado com " + pnLista(emp) + "!" : "O pin é seu!") : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? (emp.length ? "O recorde é seu, empatado com " + pnLista(emp) + "!" : "O recorde é seu!") : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? dQuando(qs.length ? qs : [dQd(d)]) : "Ainda não conquistado." + (d.falta ? " Para chegar lá, " + d.falta + "." : "");
         if(dfTem(d)) dfDetalhe(ex, d); else { ex.appendChild(el("div", "priv", q)); dfAzul(ex, d); } if(d.ganho && !dfTem(d)) empP.forEach(function(e){ ex.appendChild(el("div", "pnemp", "Em " + e.periodo + ", empatado com " + pnLista(e.com) + ".")); }); ex.classList.remove("hide"); if(ex.scrollIntoView) ex.scrollIntoView({block:"nearest"});
       });
       gr.appendChild(b);
@@ -7516,7 +7558,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function jsMesAno(t){ var M = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"], m = /(?:^|\/)(\d{2})\/(\d{4})$/.exec(t || ""); return m ? M[+m[1] - 1] + " de " + m[2] : t || ""; }
   function jsTempo(p){ var a = jsMesAno(p.desde), b = jsMesAno(p.ate); return !a ? "Até " + b : a === b ? "Em " + b.replace(/^./, function(x){ return x; }) : "De " + a + " a " + b; }
   function jsVezes(n){ return n === 1 ? "1 presença guardada no site" : n + " presenças guardadas no site"; }
-  function jsAntigo(p){ var m = /(\d{4})$/.exec(p.desde || ""); return m && +m[1] < 2026 || /^(0\d|1[01])\/2026$/.test(p.desde || ""); }
+  function jsAntigo(p){ var m = /(\d{4})$/.exec(p.desde || ""); return m && +m[1] < 2026 || /(?:^|\/)(0\d|1[01])\/2026$/.test(p.desde || ""); }
   // entrada: só já serviu. volta: "" ou o cartão de onde veio (quem ainda serve em outra pastoral, ou a coordenação)
   function jsAbre(d, senha, volta){
     JS.d = d; JS.senha = senha; JS.volta = volta || "";
@@ -7562,7 +7604,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var cx = el("div"), ex = el("div", "dexp hide"), gs; c.appendChild(el("div", "priv", "Toque num distintivo para ver o que ele significa.")); c.appendChild(ex); c.appendChild(cx); gs = dfGrades(cx, g.distintivos);
       g.distintivos.forEach(function(d){
         pinEsp(d); var b = el("button", "dpin"), rec = d.id === "recorde", qs = dDatas(d); var gr = gs[dfParte(d.id)]; b.type = "button"; b.innerHTML = pinSvg(d.id, dVezes(d), rec ? d.recorde : 0, dfMarca(d)); b.appendChild(el("b", "", d.nome));
-        b.appendChild(el("small", "", dfTem(d) || d.azul ? dfCurto(d) : d.rec ? recCurto(d) : rec ? d.recorde + " dias seguidos" : d.capela ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") : qs.length > 1 ? qs.length + " vezes" : qs[0] || d.quando || ""));
+        b.appendChild(el("small", "", dfTem(d) || d.azul ? dfCurto(d) : d.rec ? recCurto(d) : rec ? d.recorde + " dias seguidos" : d.capela ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") : qs.length > 1 ? qs.length + " vezes" : qs[0] || dQd(d)));
         b.addEventListener("click", function(){ dfSolta(cx); b.classList.add("sel"); ex.textContent = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic || "")); if(dfTem(d)) dfDetalhe(ex, d); else if(!rec && !d.capela && qs.length) ex.appendChild(el("div", "", dQuando(qs))); dfAzul(ex, d); ex.classList.remove("hide"); });
         gr.appendChild(b);
       });
@@ -7666,7 +7708,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function enNomesConv(meus){ return enLista(GRUPOS.filter(function(g){ return enConv(g.id) && meus.indexOf(g.id) < 0; }).map(function(g){ return g.nome; })); }
   (function(){ // textos e a aba, criados aqui para não mexer nas linhas que outros pedidos também mudam
     var a = el("p", "priv hide"); a.id = "enEntrada"; document.querySelector("#fPres .inent").appendChild(a);
-    var o = el("div", "priv hide"); o.id = "enOutros"; $("boxOutros").parentNode.insertBefore(o, $("boxOutros").nextSibling);
+    var o = el("div", "priv hide"); o.id = "enOutros"; $("boxGr").parentNode.insertBefore(o, $("boxGr").nextSibling);
     var v = el("div", "priv hide"); v.id = "enConvite"; $("grupos").parentNode.insertBefore(v, $("grupos").nextSibling);
     var m = el("div", "aviso hide"); m.id = "menuEnt"; $("menuPend").parentNode.insertBefore(m, $("menuPend"));
     var t = el("button", "hide", "Pedidos para servir"); t.type = "button"; t.id = "tEnt"; t.setAttribute("role", "tab"); t.setAttribute("aria-selected", "false"); $("tIns").parentNode.insertBefore(t, $("tIns").nextSibling);
@@ -7771,7 +7813,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     renderOutros(); ajustaGrupos(); ajustaResp(); nsPinta(); mostra("vCadastro");
   }
   function nsPinta(){
-    if(!NS.k) return; ["cadNovo","gruposLb","grupos","enConvite","boxTres","boxOutros"].forEach(function(x){ $(x).classList.add("hide"); });
+    if(!NS.k) return; ["cadNovo","gruposLb","grupos","enConvite","boxGr"].forEach(function(x){ $(x).classList.add("hide"); });
     $("cadTit").textContent = NS.velho ? "Cadastro de Cerimoniário" : "Novo servo: " + nsNome(NS.k);
     $("cadIntro").textContent = NS.velho ? "Só para quem já é Cerimoniário e não fez o cadastro a tempo. Um dos padres precisa aprovar." : "Preencha uma vez só. O coordenador da pastoral ou um dos padres aprova, e então a inscrição vira o seu cadastro, com a senha que você criar aqui.";
     $("btCad").textContent = enBt(); $("voltar").textContent = "Voltar"; nsComunhao();
@@ -7909,7 +7951,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var qs = dDatas(d), per = n.periodo || (qs.length === 1 ? qs[0] : "");
       if(per) ext = dQuando([per]);
       else if(qs.length) ext = qs.length > 4 ? "Conquistado " + qs.length + " vezes." : dQuando(qs);
-      else if(d.quando) ext = "Conquistado em " + d.quando + ".";
+      else if(d.quando) ext = "Conquistado em " + dQd(d) + ".";
       var ep = (d.empates || []).filter(function(e){ return !per || e.periodo === per; })[0];
       if(ep) ext += " Empatado com " + pnLista(ep.com) + ".";
     }
@@ -8295,7 +8337,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- Distintivos ----
   function pnGanhoTxt(g){
     var l = dDatas(g);
-    return l.length > 12 ? l.length + " vezes. As últimas: " + l.slice(-12).join(", ") : l.length ? l.join(", ") : (g.quando || "");
+    return l.length > 12 ? l.length + " vezes. As últimas: " + l.slice(-12).join(", ") : l.length ? l.join(", ") : dQd(g);
   }
   function pnEmpateTxt(g){
     var out = [];
@@ -8470,11 +8512,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       todos.forEach(function(d){
         var gr = gs[dfParte(d.id)], b = el("button", "dpin"); b.type = "button"; b.innerHTML = pinSvg(d.id, dVezes(d), d.id === "recorde" ? (d.recorde || d.valor) : 0, dfMarca(d)); b.appendChild(el("b", "", d.nome));
         var emp = d.empate && d.empate.length || d.empates && d.empates.length, qs = dDatas(d);
-        b.appendChild(el("small", "", dfTem(d) || d.azul ? dfCurto(d) : d.rec ? recCurto(d) : d.especial ? "especial · " + d.quando : FI.on ? fiQuandoDist(d, qs, emp) : qs.length > 1 ? qs.length + " vezes" : emp ? "empatado" : (qs[0] || d.quando)));
+        b.appendChild(el("small", "", dfTem(d) || d.azul ? dfCurto(d) : d.rec ? recCurto(d) : d.especial ? "especial · " + d.quando : FI.on ? fiQuandoDist(d, qs, emp) : qs.length > 1 ? qs.length + " vezes" : emp ? "empatado" : (qs[0] || dQd(d))));
         b.addEventListener("click", function(){
           [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); dfSolta(gx); b.classList.add("sel");
           ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome + (d.especial ? " · distintivo especial" : todos.some(function(o){ return !o.especial && o.conjunto !== d.conjunto; }) ? " · " + d.conjunto : ""))); ex.appendChild(el("div", "", d.explic));
-          var q = qs.length ? dQuando(qs) : d.quando ? (d.especial ? "Concedido em " : "Conquistado em ") + d.quando + "." : "";
+          var q = qs.length ? dQuando(qs) : d.quando ? (d.especial ? "Concedido em " : "Conquistado em ") + dQd(d) + "." : "";
           if(d.id === "recorde") q = "Recorde de " + pnPlural(d.recorde || d.valor, "dia seguido", "dias seguidos") + ".";
           if(d.rec) q = /^anv_/.test(d.id) ? "Título de agora." : "Recorde de " + d.recTxt + ".";
           if(d.capela) q = "Serviu " + pnPlural(d.recorde, "vez", "vezes") + (/^rf_/.test(d.id) ? " nesta função." : " nesta capela.");
@@ -9112,7 +9154,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       ["Sacramentos", (r.sacramentos || "").replace("Já fiz primeira comunhão", "Primeira Comunhão")], ["Datas", r.datas], ["Acesso", (r.acessos || []).join(", ")]]);
     (r.pastorais || []).forEach(function(x){
       c.appendChild(el("div", "kmissa", x.nome));
-      fiDl(c, [["Situação", x.ate ? "Serviu até " + x.ate : x.saida ? "Serve até " + x.saida + " (saída marcada)" : x.preparo ? "Em preparação para Cerimoniário" : "Serve"], ["Função", x.coord ? "Coordena esta pastoral" : ""], ["Serve desde", x.desde], ["Cerimoniário desde", x.cerimoniarioDesde], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm) : ""], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""],
+      fiDl(c, [["Situação", x.ate ? "Serviu até " + x.ate : x.saida ? "Serve até " + x.saida + " (saída marcada)" : x.preparo ? "Em preparação para Cerimoniário" : "Serve"], ["Função", x.coord ? "Coordena esta pastoral" : ""], ["Serve desde", x.desde || (x.naoLembra ? "Não lembra" : "")], ["Cerimoniário desde", x.cerimoniarioDesde], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm) : ""], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""],
         ["Outra pastoral", x.outraPastoral], ["Catequista", x.catequista], ["Turma", x.turma], ["Aprovação do catequista", x.catequistaDiz], ["Crisma", x.crisma], ["Recebeu o Ministério do Acolhimento", x.ministerio === undefined ? "" : {sim: "Sim", nao: "Ainda não"}[x.ministerio] || "Não respondeu"]]);
       if(x.id === "mesc" && x.ativa && !$("tAssist").classList.contains("hide")) c.appendChild(fiBt("fiaj", "Ver o serviço e os assistidos", function(){ fiVista("serv"); window.scrollTo(0, $("kPainel").offsetTop || 0); }));
     });
@@ -9292,7 +9334,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function svCoord(c, r){ svComCad(c, function(){
     var R = r.svR, R0 = []; if(!R){ var l = svCads(r.nome);
       R = r.svR = {nome: r.nome, repetidos: [], pastorais: r.fichas.map(function(f){ var y = l.filter(function(z){ return z.grupo === f.grupo; }), x = y[0] || {}, at = /^serviu até (\S+)/i.exec(f.situacao || ""); if(y.length > 1) R0.push({grupo: f.grupo});
-        return {id: f.id, nome: f.grupo, ativa: !at, ate: at ? at[1] : "", desde: f.id === "mesc" ? "" : f.servoDesde, preparo: /preparação para Cerimoni/i.test(f.situacao || ""), coord: !!x.coord && !/geral/i.test(x.coord), veste: x.veste, obsVeste: x.obsVeste, ministerio: f.ministerio, nomeCad: x.nome || r.nome}; })};
+        return {id: f.id, nome: f.grupo, ativa: !at, ate: at ? at[1] : "", desde: f.servoDesde, preparo: /preparação para Cerimoni/i.test(f.situacao || ""), coord: !!x.coord && !/geral/i.test(x.coord), veste: x.veste, obsVeste: x.obsVeste, ministerio: f.ministerio, nomeCad: x.nome || r.nome}; })};
       R.repetidos = R0; }
     if(SV.r !== R) SV = {r: R, q: {}, p: [], sen: coord.senha, vez: SV.vez}; SV.co = r; SV.p = []; SV.vez++;
     R.pastorais.forEach(function(x){ var d = el("div", "svp"); c.appendChild(d); svParte(d, x, x.nomeCad); }); svP();
@@ -9302,7 +9344,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     function gente(x){ var i = idadeDe(x.nascimento), m = /^(\d+)/.exec(i), ad = m && Number(m[1]) >= 18; fiDl(c, [["Nascimento", x.nascimento ? x.nascimento + (i ? " (" + i + ")" : "") : ""], ["Celular", x.telefone], [ad ? "Contato de emergência" : "Responsável", x.responsavel ? x.responsavel + (x.vinculo ? " (" + x.vinculo + ")" : "") : ""], [ad ? "Celular do contato" : "Celular do responsável", x.contatoResponsavel], ["Sacramentos", (x.sacramentos || "").replace("Já fiz primeira comunhão", "Primeira Comunhão")], ["Datas", x.datas]]); }
     if(!um) c.appendChild(el("div", "apnota", "Há mais de um cadastro com este nome. Confira pela data de nascimento.")); else gente(l[0]);
     l.forEach(function(x){ var f = um ? r.fichas.filter(function(y){ return y.grupo === x.grupo; })[0] || {} : {}; c.appendChild(el("div", "kmissa", x.grupo)); if(!um) gente(x);
-      fiDl(c, [["Situação", x.situacao && x.situacao !== "Ativo" ? x.situacao.replace(/^Ativo · /, "").replace(/^e/, "E") : "Serve"], ["Função", x.coord && !/geral/i.test(x.coord) ? "Coordena esta pastoral" : ""], ["Serve desde", f.servoDesde], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm.slice(0,10)) : ""], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""], ["Outra pastoral", f.outraPastoral], ["Turma", f.turma]]); });
+      fiDl(c, [["Situação", x.situacao && x.situacao !== "Ativo" ? x.situacao.replace(/^Ativo · /, "").replace(/^e/, "E") : "Serve"], ["Função", x.coord && !/geral/i.test(x.coord) ? "Coordena esta pastoral" : ""], ["Serve desde", f.servoDesde || (f.naoLembra ? "Não lembra" : "")], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm.slice(0,10)) : ""], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""], ["Outra pastoral", f.outraPastoral], ["Turma", f.turma]]); });
     c.appendChild(el("div", "priv", "Para corrigir o cadastro, fale com o Padre Rodrigo."));
   }); }
 
@@ -9589,7 +9631,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     x.forEach(function(d){ var b = fiBt("fit", "", function(){ FI.dsel = d.id; fiVista("dist"); }); b.innerHTML = fiDistPin(d); b.appendChild(el("span", "", d.nome)); l.appendChild(b); });
   }
   function fiQuandoDist(d, qs, emp){ // embaixo de cada um: quantas vezes e quando
-    var u = qs.length ? qs[qs.length - 1] : d.quando || ""; if(qs.length > 1) return qs.length + " vezes, a última em " + u;
+    var u = qs.length ? qs[qs.length - 1] : dQd(d); if(qs.length > 1) return qs.length + " vezes, a última em " + u;
     if(d.capela && d.recorde) return pnPlural(d.recorde, "vez", "vezes") + (emp ? " · empatado" : ""); if(d.id === "recorde") return pnPlural(d.recorde || d.valor, "dia seguido", "dias seguidos") + (emp ? " · empatado" : ""); return u + (emp ? (u ? " · " : "") + "empatado" : "");
   }
   // a explicação abre logo abaixo da fileira do distintivo tocado
