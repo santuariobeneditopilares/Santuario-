@@ -998,6 +998,9 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 #qvCorpo .dpin{width:100%}#qvCorpo .dpin b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}#qvCorpo .dpin small{font-size:12px;line-height:1.3}
 .colg .qvpt{margin-top:10px;font:700 24px/1.2 var(--display);font-variant-numeric:lining-nums}
 .qvk{margin-top:6px;padding:2px 14px 14px;border:1.5px solid var(--gold);border-radius:14px;background:#fffdf7}.qvk .kgrupo{margin-top:16px}
+/* reforço da escolha: quem serve em duas pastorais (Pe. Rodrigo, 23/12/2026) */
+#cardReforco #rfOp button small,#cardEscolhe #escOk small{display:block;margin-top:3px;font:500 15px/1.3 var(--label);overflow-wrap:anywhere}#cardReforco .ptja{margin-bottom:0}
+#agDarMais .priv{margin-top:14px;color:var(--ink);font-size:15px}
 </style>
 </head>
 <body>
@@ -1244,6 +1247,7 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
         <select id="agDarGrupo"></select>
         <label for="agDarNome">Pessoa</label>
         <select id="agDarNome"></select>
+        <div id="agDarMais" class="hide"></div>
         <div class="msg" id="msgDar" role="alert"></div>
         <button class="main" type="button" id="agDarOk">Confirmar a presença</button>
         <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="agDarCancelar">Cancelar</button></div>
@@ -1534,11 +1538,21 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
     <div class="card hide" id="cardEscolhe">
       <h2>Em qual serviço você está?</h2>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="escMissa"></span><small id="escSub"></small></div></div>
-      <div class="aviso alerta" style="margin-top:14px"><b>A sua presença ainda não foi marcada.</b> Escolha o serviço e toque em Marcar presença. Se está em dois, marque os dois.</div>
+      <div class="aviso alerta" style="margin-top:14px"><b>A sua presença ainda não foi marcada.</b> Escolha o serviço e toque em Marcar presença. Se vai servir em duas pastorais, toque nas duas.</div>
       <div id="escOpcoes" style="margin-top:4px"></div>
       <button class="main" type="button" id="escOk">Escolha o serviço acima</button>
       <div class="msg" id="msgEsc" role="alert"></div>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="escVoltar">Voltar</button></div>
+    </div>
+
+    <!-- quem serve em mais de uma pastoral e escolheu uma só: a pergunta antes de gravar (Pe. Rodrigo, 23/12/2026) -->
+    <div class="card hide" id="cardReforco">
+      <h2 id="rfTit"></h2>
+      <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="rfMissa"></span><small id="rfSub"></small></div></div>
+      <div id="rfAviso" style="margin-top:14px"></div>
+      <div id="rfOp"></div>
+      <div class="msg" id="msgRf" role="alert"></div>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="rfVoltar">Voltar</button></div>
     </div>
 
     <div class="card hide" id="cardConf">
@@ -2540,7 +2554,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // op.direto = grava já. Sem ele, só mostra a presença que existe. O servidor ainda pergunta, sem gravar, fora do horário e quando a celebração
   // de agora não é a que a pessoa viu ao entrar. Servidor antigo: não conhece "direto" e mostra a tela de confirmar, como antes.
   var PT = {vez: null, cel: "", dados: null, primeira: false, sel: []};
-  function ptSo(id){ ["fPres","cardMenu","cardEscolhe","cardConf","cardFunc","cardDesm","ok"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
+  function ptSo(id){ ["fPres","cardMenu","cardEscolhe","cardReforco","cardConf","cardFunc","cardDesm","ok"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
   function ptSobe(id){ window.scrollTo(0, Math.max(0, $(id).getBoundingClientRect().top + window.scrollY - 14)); } // o cartão inteiro à vista
   function ptTexto(bt, t){ // muda o texto do botão e devolve como desfazer (o botão pode ter duas linhas)
     var nos = [].slice.call(bt.childNodes); bt.disabled = true; bt.textContent = t;
@@ -2548,8 +2562,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function enviaPresenca(funcao, op){
     op = op || {};
-    var onde = ["cardMenu","cardEscolhe","cardConf","ok"].filter(function(id){ return !$(id).classList.contains("hide"); })[0];
-    var m = funcao ? $("msgFunc") : onde === "cardMenu" ? $("msgVez") : onde === "cardEscolhe" ? $("msgEsc") : onde === "cardConf" ? $("msgConf") : onde === "ok" ? $("msgOk") : $("msgPres"); limpa(m);
+    var onde = ["cardMenu","cardEscolhe","cardReforco","cardConf","ok"].filter(function(id){ return !$(id).classList.contains("hide"); })[0];
+    var m = funcao ? $("msgFunc") : onde === "cardMenu" ? $("msgVez") : onde === "cardEscolhe" ? $("msgEsc") : onde === "cardReforco" ? $("msgRf") : onde === "cardConf" ? $("msgConf") : onde === "ok" ? $("msgOk") : $("msgPres"); limpa(m);
     var senha = $("senha").value.trim(), bt = op.bt || (onde === "cardConf" ? $("confOk") : $("btPres")), grava = !!(op.direto || estado.confirmado);
     var volta = ptTexto(bt, grava ? "Marcando… aguarde" : "Abrindo…");
     [].forEach.call($("funcs").children, function(x){ x.dataset.d = x.disabled ? "1" : ""; x.disabled = true; }); $("funcs").classList.add("esperando");
@@ -2593,7 +2607,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function ptFalhou(r){ if(r.falhou.length) erro($("msgOk"), ptFalhas(r)); }
   function ptAbreOk(comCelebracao){ limpa($("msgOk")); ptSo("ok"); ptSobe("ok"); altarLiga(comCelebracao); epLiga(comCelebracao); diVe(comCelebracao); setTimeout(cqProcura, 1200); }
   function ptPreenche(r, senha){
-    $("okLb").textContent = PT.primeira ? "Presença marcada!" : r.mudou ? "Função corrigida" : "Sua presença está marcada";
+    $("okLb").textContent = PT.primeira ? "Presença marcada" + (!r.fora && ptJa().length > 1 ? " " + rfQuantas(ptJa().length) : "") + "!" : r.mudou ? "Função corrigida" : "Sua presença está marcada";
     $("okNome").textContent = r.nome;
     $("okMissa").textContent = r.fora ? "Fora do horário de Santa Missa" : (r.celebracao + " das " + r.hora);
     $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : ""; instrui(r.funcao, r);
@@ -2628,7 +2642,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function ptToca(bt, ids, ver){
     estado.mudar = false; estado.confirmado = false; PT.primeira = false; PT.sel = ids || [];
     if(PT.sel.length) estado.servir = PT.sel[0]; else if(ver && (estado.opcoes || []).length > 1){ var ja = ptJa(); estado.servir = ja.indexOf("cerimoniarios") >= 0 ? "cerimoniarios" : ja[0]; }
-    enviaPresenca("", {bt: bt, direto: !ver});
+    return enviaPresenca("", {bt: bt, direto: !ver});
   }
   // Quem serve em mais de uma pastoral escolhe aqui o serviço, um ou mais de um (pedido do Pe. Rodrigo em 22/12/2026). Nada vem marcado: a escolha é da pessoa.
   function ptEscolhe(){
@@ -2642,7 +2656,42 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     ptEscBotao(); ptSo("cardEscolhe"); ptSobe("cardEscolhe");
   }
   function ptEscSel(){ return [].filter.call($("escOpcoes").children, function(b){ return b.getAttribute("aria-pressed") === "true"; }).map(function(b){ return b.dataset.id; }); }
-  function ptEscBotao(){ var n = ptEscSel().length; $("escOk").disabled = !n; $("escOk").textContent = !n ? "Escolha o serviço acima" : n === 1 ? "Marcar presença" : "Marcar presença nos " + n + " serviços"; }
+  function ptEscBotao(){ var s = ptEscSel(), n = s.length, b = $("escOk"); b.disabled = !n; b.textContent = !n ? "Escolha o serviço acima" : n === 1 ? "Marcar presença" : "Marcar presença " + rfQuantas(n); if(n > 1) b.appendChild(el("small", "", ptNomes(s))); }
+  // ---- reforço da escolha (Pe. Rodrigo, 23/12/2026): "Na hora que confirmar presença. Reforçar a escolha" ----
+  // Quem serve em mais de uma pastoral e escolheu uma só responde, antes de gravar, se vai servir também na outra. Um toque inclui as duas.
+  // Quem já está com a presença em uma (dada pela coordenação, por exemplo) ouve a mesma pergunta uma vez ao tocar em "Ver a minha presença". Quem serve em um lugar só não vê nada disso.
+  var RF = {de: "", indo: false}, RF_TRES = ["cerimoniarios", "tarcisinhos", "teresinhas"]; // nestas três, cada um serve em uma só: nunca se oferece a segunda
+  function rfEm(k){ var n = GRUPO_NOME[k] || k; return (k === "mesc" || k === "acolhida" ? "no " : k === "cerimoniarios" || k === "tarcisinhos" ? "nos " : k === "teresinhas" ? "nas " : k === "sacristao" ? "na " : "em ") + (k === "sacristao" && !/^Pastoral/.test(n) ? "Pastoral dos Sacristão" : n); }
+  function rfSoUma(a, b){ return RF_TRES.indexOf(a) >= 0 && RF_TRES.indexOf(b) >= 0; }
+  function rfOutras(ids){ return (estado.opcoes || []).map(function(o){ return o.id; }).filter(function(k){ return ids.indexOf(k) < 0 && !ids.some(function(i){ return rfSoUma(i, k); }); }); }
+  function rfQuantas(n){ return n === 2 ? "nas duas" : n === 3 ? "nas três" : "nas " + n; }
+  function rfChave(){ return [(PT.vez && PT.vez.id) || "", estado.local, (estado.entrada || {}).nome || ""].join("|"); }
+  function rfGuarda(){ store.set("presencaUma", rfChave()); } // já respondeu nesta celebração: não se pergunta de novo
+  function rfJaPerguntou(){ return store.get("presencaUma") === rfChave(); }
+  function rfBotao(classe, t, sub, ids, ver){
+    var b = el("button", classe, t); b.type = "button"; if(sub) b.appendChild(el("small", "", sub));
+    b.addEventListener("click", function(){
+      if(RF.indo) return; RF.indo = true; rfGuarda();
+      var outros = [].filter.call($("cardReforco").querySelectorAll("button"), function(x){ return x !== b; }), fim = function(){ RF.indo = false; outros.forEach(function(x){ x.disabled = false; }); }; outros.forEach(function(x){ x.disabled = true; });
+      ptToca(b, ids, ver).then(fim, fim);
+    });
+    $("rfOp").appendChild(b);
+  }
+  // ids = o que a pessoa escolheu; ja = verdadeiro quando essa presença já está gravada. Verdadeiro na volta = parou para perguntar
+  function rfPergunta(ids, ja){
+    var outras = ids.length === 1 ? rfOutras(ids) : []; if(!outras.length) return false;
+    var uma = outras.length === 1, a = $("rfAviso"); RF.de = ja ? "cardMenu" : "cardEscolhe"; RF.indo = false; limpa($("msgRf")); $("rfOp").textContent = "";
+    $("rfTit").textContent = "Vai servir também " + (uma ? rfEm(outras[0]) : "em outra pastoral") + "?";
+    $("rfMissa").textContent = $("menuMissa").textContent.replace(/^Agora: /, ""); $("rfSub").textContent = (estado.entrada || {}).local || "";
+    a.className = ja ? "ptja" : "aviso alerta"; a.textContent = "";
+    if(ja){ var i = el("i", "", "✓"); i.setAttribute("aria-hidden", "true"); a.appendChild(i); a.appendChild(el("span", "", "A sua presença já está marcada " + esmJunta(ids.map(rfEm)) + ".")); }
+    else { a.appendChild(el("b", "", "A sua presença ainda não foi marcada.")); a.appendChild(document.createTextNode(" Você escolheu só: " + ptNomes(ids) + ". Quem serve em duas pastorais" + ((estado.entrada || {}).fora ? "" : " na mesma " + (/missa/i.test($("rfMissa").textContent) ? "Santa Missa" : "celebração")) + " marca as duas.")); }
+    outras.forEach(function(k){ var t = ids.concat([k]); if(ja || !uma) rfBotao("main", "Sim, também " + rfEm(k), "", ja ? [k] : t); else rfBotao("main", "Sim, marcar nas duas", ptNomes(t), t); });
+    if(!uma && !outras.some(function(x){ return outras.some(function(y){ return x !== y && rfSoUma(x, y); }); })) rfBotao("main", "Sim, " + rfQuantas(ids.length + outras.length), "", ja ? outras : ids.concat(outras));
+    rfBotao("sec", "Não, só " + esmJunta(ids.map(rfEm)), "", ja ? null : ids, !!ja);
+    ptSo("cardReforco"); ptSobe("cardReforco"); return true;
+  }
+  $("rfVoltar").addEventListener("click", function(){ if(RF.indo) return; ptSo(RF.de || "cardMenu"); ptSobe(RF.de || "cardMenu"); });
 
   // ---- desmarcar: só a própria pessoa, só esta celebração, sempre com uma pergunta antes ----
   function ptDesmarca(){
@@ -2658,7 +2707,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var solta = function(){ volta(); outros.forEach(function(x){ x.disabled = false; }); };
     post({acao:"desmarcar", senha: $("senha").value.trim(), local: estado.local, celebracao: PT.cel, servir: k}, {bt: b}).then(function(r){
       solta(); if(!r.ok){ erro(m, r.erro || "Não foi possível desmarcar."); return; }
-      if(PT.vez) PT.vez.ja = PT.vez.ja.filter(function(x){ return x !== k; }); var ja = ptJa();
+      if(PT.vez) PT.vez.ja = PT.vez.ja.filter(function(x){ return x !== k; }); var ja = ptJa(); rfGuarda();
       estado.mudar = false; PT.primeira = false;
       $("desmSt").classList.toggle("on", ja.length > 0); $("desmTit").textContent = ja.length ? "Desmarcada: " + r.grupo : "Presença desmarcada";
       $("desmTx").textContent = ja.length ? "A sua presença continua marcada em: " + ptNomes(ja) + "." : "Você está sem presença nesta celebração. Se for servir, volte ao início e marque de novo.";
@@ -2777,8 +2826,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); qmVoltou("Sem conexão."); });
   });
   $("menuAtualizar").addEventListener("click", function(){ estado.semEscolha = true; $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); });
-  $("mPres").addEventListener("click", function(){ if(!ptJa().length && qmPergunta("marcar")) return; if(ptJa().length) ptToca(this, null, true); else if((estado.opcoes || []).length > 1) ptEscolhe(); else ptToca(this); });
-  $("escOk").addEventListener("click", function(){ ptToca(this, ptEscSel()); });
+  $("mPres").addEventListener("click", function(){ if(!ptJa().length && qmPergunta("marcar")) return; if(ptJa().length){ if(rfJaPerguntou() || !rfPergunta(ptJa().slice(), true)) ptToca(this, null, true); } else if((estado.opcoes || []).length > 1) ptEscolhe(); else ptToca(this); });
+  $("escOk").addEventListener("click", function(){ var s = ptEscSel(); if(rfPergunta(s)) return; rfGuarda(); ptToca(this, s); });
   $("escVoltar").addEventListener("click", function(){ ptSo("cardMenu"); window.scrollTo(0,0); });
   var GRUPO_NOME = {};
   $("menuSair").addEventListener("click", function(){ asApaga(); altarLiga(false); estado.servir = ""; $("cardAvisos").classList.add("hide"); $("cardNatal").classList.add("hide"); $("cardMenu").classList.add("hide"); $("senha").value = store.get("presencaSenha") || ""; $("fPres").classList.remove("hide"); });
@@ -3240,7 +3289,20 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var g = (darLista || []).filter(function(x){ return x.id === $("agDarGrupo").value; })[0], s = $("agDarNome"); s.innerHTML = "";
     var o0 = document.createElement("option"); o0.value = ""; o0.textContent = g && g.pessoas.length ? "Escolha a pessoa" : "Todos deste grupo já estão presentes"; s.appendChild(o0);
     (g ? g.pessoas : []).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; s.appendChild(o); });
+    darMais();
   }
+  // a mesma pessoa em outra pastoral que esta senha também lança (Pe. Rodrigo, 23/12/2026): a coordenação dá as duas presenças de uma vez
+  function darMais(){
+    var g = $("agDarGrupo").value, n = $("agDarNome").value, box = $("agDarMais"); box.textContent = "";
+    var l = !n ? [] : (darLista || []).filter(function(x){ return x.id !== g && x.pessoas.indexOf(n) >= 0 && !rfSoUma(g, x.id); });
+    (darLista || []).forEach(function(x){ GRUPO_NOME[x.id] = GRUPO_NOME[x.id] || x.nome; }); box.classList.toggle("hide", !l.length); darBotao(); if(!l.length) return;
+    box.appendChild(el("div", "priv", n + " também está " + esmJunta(l.map(function(x){ return rfEm(x.id); })) + ". Se vai servir nas duas, toque para dar as duas presenças."));
+    l.forEach(function(x){ var b = el("button", "ptsv"), i = el("i", "", "✓"); b.type = "button"; b.dataset.id = x.id; b.setAttribute("aria-pressed", "false"); i.setAttribute("aria-hidden", "true"); b.appendChild(i); b.appendChild(document.createTextNode("Também " + rfEm(x.id)));
+      b.addEventListener("click", function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); darBotao(); }); box.appendChild(b); });
+  }
+  function darTambem(){ return [].filter.call($("agDarMais").querySelectorAll(".ptsv"), function(b){ return b.getAttribute("aria-pressed") === "true"; }).map(function(b){ return b.dataset.id; }); }
+  function darBotao(){ var n = darTambem().length; $("agDarOk").textContent = n ? "Confirmar " + rfQuantas(n + 1) : "Confirmar a presença"; }
+  $("agDarNome").addEventListener("change", darMais);
   $("agDar").addEventListener("click", function(){
     var m = $("msgAgora"), bt = this; limpa(m); bt.disabled = true;
     post({acao:"historico", ver:"paraDarPresenca", senha: $("senha").value.trim(), local: estado.local}).then(function(r){
@@ -3257,11 +3319,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = $("msgDar"); limpa(m); var nome = $("agDarNome").value;
     if(!nome){ erro(m, "Escolha a pessoa."); return; }
     var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
-    post({acao:"historico", ver:"darPresenca", senha: $("senha").value.trim(), local: estado.local, grupo: $("agDarGrupo").value, nome: nome}).then(function(r){
-      bt.disabled = false; bt.textContent = "Confirmar a presença";
-      if(!r.ok){ erro(m, r.erro || "Não foi possível dar a presença."); return; }
-      abreAgora($("agAtualizar"));
-    }).catch(function(){ bt.disabled = false; bt.textContent = "Confirmar a presença"; erro(m, "Sem conexão. Tente de novo."); });
+    var fila = [$("agDarGrupo").value].concat(darTambem()), feitas = [];
+    (function da(){
+      return post({acao:"historico", ver:"darPresenca", senha: $("senha").value.trim(), local: estado.local, grupo: fila[feitas.length], nome: nome}).then(function(r){
+        if(!r.ok){ bt.disabled = false; darBotao(); erro(m, (feitas.length ? "Presença dada " + esmJunta(feitas.map(rfEm)) + ". Falta " + rfEm(fila[feitas.length]) + ": " : "") + (r.erro || "Não foi possível dar a presença.")); return; }
+        feitas.push(fila[feitas.length]); if(feitas.length < fila.length) return da();
+        bt.disabled = false; darBotao(); abreAgora($("agAtualizar"));
+      });
+    })().catch(function(){ bt.disabled = false; darBotao(); erro(m, (feitas.length ? "Presença dada " + esmJunta(feitas.map(rfEm)) + ". Falta " + rfEm(fila[feitas.length]) + ". " : "") + "Sem conexão. Tente de novo."); });
   });
   $("agFunc").addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = "agora"; limpa($("msgAgora")); $("cardAgora").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   // Modo pároco num login só: o painel da Missa e, logo abaixo, a área da coordenação, com a mesma senha.
