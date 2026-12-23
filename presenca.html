@@ -238,6 +238,9 @@ button.app:disabled{opacity:.55;cursor:default}
 .hnum div{border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:#fffdfa}
 .hnum b{display:block;font:700 30px var(--display);color:var(--red)}
 .hnum span{font:13px var(--label);color:var(--muted)}
+/* distribuir automaticamente pelas prioridades (pedido do Pe. Rodrigo em 23/12/2026) */
+.afx{margin-top:12px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:#fffaf0;font:16px/1.45 var(--label);text-align:left}
+.afx .main{margin-top:0}.afx .afn{margin-top:8px;font-size:15px;color:var(--muted)}.afx .afr{margin-top:12px}.afx .afr b{display:block;font-weight:600;font-size:18px}.afx .afr div{margin-top:4px;overflow-wrap:anywhere}.afx .link{display:block;margin:6px auto 0}
 /* distribuir pela função (pedido do Pe. Rodrigo em 23/12/2026) */
 #escFun h3{margin:18px 0 6px;font:600 20px/1.25 var(--display,inherit);color:var(--red)}
 .fpf{border:1.5px solid var(--line);border-radius:14px;margin-top:8px;background:#fff;overflow:hidden}.fpf.ab{border-color:var(--red)}
@@ -1462,6 +1465,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <h2>Distribuir as funções</h2>
       <div class="priv" style="margin-top:0" id="escSub"></div>
       <div class="altar hide" id="escVez" aria-live="polite"></div>
+      <div class="afx hide" id="escAuto"></div>
       <div class="mfunc hide" id="escPrio" style="text-align:left"></div>
       <div class="priv aviso hide" id="escEscalados"></div>
       <div class="esc" id="escLista"></div>
@@ -3665,6 +3669,94 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ if(n !== ALTAR.n) return; solta(); erro($("msgAltar"), "Sem conexão. Tente de novo."); altarMarca(25); });
   }
 
+  // ---- distribuir automaticamente pelas prioridades (Pe. Rodrigo, 23/12/2026: "Dar a opcao do 02 distribuir automaticamente pelas prioridades") ----
+  // Um toque preenche quem está sem função, só na tela: nada é salvo antes de "Salvar funções". O que já foi salvo ou escolhido à mão fica como está.
+  // Primeiro se decide QUAIS funções cabem na quantidade de gente (as mais necessárias antes); depois, QUEM fica em cada uma:
+  // pastoral com prioridade na função; nela, quem pediu a função, o aniversariante do dia, quem ficou menos na função e quem chegou antes.
+  // AF_ORDEM: a ordem das funções quando não há gente para todas (escolha nossa). Turíbulo e Naveta têm regra própria, em afPlano.
+  var AF_ORDEM = ["Lavabo", "Cesta", "Patena", "Carrilhão", "Sino 1", "Sino 2"], AF = {prio: false, da: {}, feito: null};
+  function afZera(){ AF.da = {}; AF.feito = null; }
+  // Só faz a conta, sem mexer na tela. e: {gente: [{ref, nome, grupo, equipe, funcao, fixa}], funcoes, escalados, regras, ordem, pedidos, dono(f), livre (já faltam menos de 10 minutos)}
+  function afPlano(e){
+    var g = e.gente, tem = {}, da = {}, notas = [], O = e.ordem || {}, lim = {}, pos = {}, nG = {}, dado = {}; g.forEach(function(x){ tem[x.ref] = x.funcao || ""; nG[x.grupo] = (nG[x.grupo] || 0) + 1; pos[x.ref] = nG[x.grupo]; });
+    var cont = function(f){ return g.filter(function(x){ return tem[x.ref] === f; }).length; }, poe = function(x, f){ tem[x.ref] = da[x.ref] = f; dado[x.grupo] = (dado[x.grupo] || 0) + 1; };
+    var solto = function(eq){ return g.filter(function(x){ return x.equipe === eq && !x.fixa && !tem[x.ref]; }); }, cor = solto("coroinhas"), todos = g.filter(function(x){ return x.equipe === "coroinhas"; }), ador = !!(e.regras && e.regras.adoracao);
+    (e.funcoes.coroinhas || []).forEach(function(f){ lim[f[0]] = f[1] || 999; });
+    var cabe = function(f){ return Math.max(0, (lim[f] || 0) - cont(f)); }, faltaCV = function(){ return (cont("Cruz") ? 0 : 1) + Math.max(0, 2 - cont("Vela")); };
+    // Cerimoniários: a escala do pároco. Função sem escalado, ou que já ficou livre, vai para quem não tem função, por ordem de chegada.
+    var esc = e.escalados || {}, cers = ["Turíbulo", "Procissão (03)", "Ambão"].filter(function(f){ return (e.funcoes.cerimoniarios || []).some(function(y){ return y[0] === f; }) && !cont(f); });
+    var tur = cont("Turíbulo") > 0, podeTur = tur || ador || (lim["Cruz"] && lim["Vela"] && faltaCV() <= cor.length), vagas = [];
+    cers.forEach(function(f){
+      var n = esc[f], x = n && g.filter(function(y){ return y.equipe === "cerimoniarios" && y.nome === n; })[0];
+      if(f === "Turíbulo" && n && !podeTur){ notas.push("Turíbulo: ainda não há coroinhas para a Cruz e as duas Velas."); return; }
+      if(x && !x.fixa && !tem[x.ref]){ poe(x, f); return; }
+      if(n && !x && !e.livre){ notas.push(f + ": espera por " + n + ", que está na escala."); return; }
+      if(f !== "Turíbulo" || n) vagas.push(f);
+    });
+    vagas.forEach(function(f){ var x = solto("cerimoniarios")[0]; if(x) poe(x, f); else if(esc[f]) notas.push(f + ": não há Cerimoniário sem função."); });
+    if(!cont("Turíbulo") && !esc["Turíbulo"] && lim["Naveta"] && cor.length) notas.push("O Turíbulo não está na escala. Se houver, dê primeiro o Turíbulo e toque de novo: a Naveta entra junto.");
+    tur = cont("Turíbulo") > 0;
+    // Coroinhas: quais funções
+    var n = cor.length, quais = [], quer = function(f, q){ q = Math.min(q, cabe(f) - quais.filter(function(y){ return y === f; }).length, n - quais.length); for(; q > 0; q--) quais.push(f); };
+    var velas = function(){ var q = Math.max(0, 2 - cont("Vela")); if(q && q <= n - quais.length) quer("Vela", q); }, itens = (e.pedidos || []).filter(function(p){ return cor.some(function(x){ return x.ref === p.ref; }); });
+    if(todos.length && todos.length <= 2) quer("Acólito", n);
+    else if(n){
+      if(cont("Vela") === 1) velas(); // completa a dupla que já começou
+      if(tur && !ador){ quer("Cruz", 1); velas(); quer("Acólito", 2); } else { quer("Acólito", 2); quer("Cruz", 1); velas(); }
+      if(tur || (e.regras && !e.regras.naveta)) quer("Naveta", 1);
+      // o que foi pedido vem antes das outras funções
+      itens.slice().sort(function(a, b){ return a.fora - b.fora || (a.as < b.as ? -1 : a.as > b.as ? 1 : 0); }).forEach(function(p){ if(AF_ORDEM.indexOf(p.funcao) >= 0 && quais.filter(function(y){ return y === p.funcao; }).length < itens.filter(function(q){ return q.funcao === p.funcao; }).length) quer(p.funcao, 1); });
+      // depois, uma pessoa em cada função antes de repetir; primeiro as funções da pastoral em que ainda há gente
+      var sobra = function(){
+        var s = {}, d = {}, livres = 0, fura = 0; cor.forEach(function(x){ s[x.grupo] = (s[x.grupo] || 0) + 1; }); quais.forEach(function(f){ var k = e.dono(f); if(k) d[k] = (d[k] || 0) + 1; else livres++; });
+        Object.keys(d).forEach(function(k){ fura += Math.max(0, d[k] - (s[k] || 0)); }); return function(f){ var k = e.dono(f); return !k || (s[k] || 0) - (d[k] || 0) - (fura + livres) > 0; };
+      };
+      for(var v = 1; v < 40 && quais.length < n; v++) for(var l; quais.length < n && (l = AF_ORDEM.filter(function(f){ return cabe(f) && cont(f) + quais.filter(function(y){ return y === f; }).length < v && cabe(f) > quais.filter(function(y){ return y === f; }).length; })).length;) quer(l.filter(sobra())[0] || l[0], 1);
+    }
+    // Coroinhas: quem
+    var pediu = {}; itens.forEach(function(p, i){ pediu[p.ref] = {f: p.funcao, i: i}; });
+    var falta = FP_ORDEM.filter(function(f){ return quais.indexOf(f) >= 0; }).reduce(function(l, f){ return l.concat(quais.filter(function(y){ return y === f; })); }, []);
+    var melhor = function(f, l){
+      var r = function(x){ var o = O[x.ref], p = pediu[x.ref]; return [p && p.f === f ? 0 : p && falta.indexOf(p.f) >= 0 ? 2 : 1, p && p.f === f ? p.i : 0, o && o.niver ? 0 : 1, o && o.v && o.v[f] >= 0 ? o.v[f] : 0, o ? o.em : "", o ? 0 : pos[x.ref], dado[x.grupo] || 0]; };
+      return l.slice().sort(function(a, b){ var p = r(a), q = r(b); for(var i = 0; i < p.length; i++) if(p[i] !== q[i]) return p[i] < q[i] ? -1 : 1; return a.nome < b.nome ? -1 : 1; })[0];
+    };
+    var passa = function(serve){ for(var i = 0; i < falta.length;){ var f = falta[i], x = melhor(f, solto("coroinhas").filter(function(y){ return serve(y, f); })); if(x){ poe(x, f); falta.splice(i, 1); } else i++; } };
+    passa(function(x, f){ var d = e.dono(f), p = pediu[x.ref]; return !!p && p.f === f && (!d || d === x.grupo); }); // 1. quem pediu, dentro da prioridade
+    passa(function(x, f){ return e.dono(f) === x.grupo; });                                                      // 2. a pastoral com prioridade
+    passa(function(){ return true; });                                                                           // 3. o que sobrou
+    var sem = itens.filter(function(p){ return tem[p.ref] !== p.funcao; }).map(function(p){ var x = g.filter(function(y){ return y.ref === p.ref; })[0]; return x.nome + " (" + p.funcao + ")"; });
+    if(sem.length) notas.push((sem.length === 1 ? "Pedido que não coube: " : "Pedidos que não couberam: ") + sem.join(", ") + ".");
+    if(todos.length > 2 && lim["Vela"] && !cont("Vela") && n) notas.push("Velas: falta gente para a dupla.");
+    return {da: da, notas: notas};
+  }
+  function afLivre(){ var m = /^(\d+)h(\d*)$/.exec(esc.hora || ""), d = new Date(Date.now() - 3 * 3600000); return !!m && d.getUTCHours() * 60 + d.getUTCMinutes() >= Number(m[1]) * 60 + Number(m[2] || 0) - 10; } // hora de Brasília
+  function afSolta(){ Object.keys(AF.da).forEach(function(ref){ var s = fpSel(ref); if(s && s.value === AF.da[ref] && eraFunc(ref) !== s.value) s.value = ""; }); AF.da = {}; } // tira só o que o automático pôs e ninguém mudou
+  function afMostra(){
+    var bx = $("escAuto"), l = [].slice.call(document.querySelectorAll("#escLista select")), on = !!(esc && l.length); bx.classList.toggle("hide", !on); if(!on){ bx.textContent = ""; return; }
+    var meus = Object.keys(AF.da).filter(function(ref){ var s = fpSel(ref); return s && s.value === AF.da[ref] && eraFunc(ref) !== s.value; }), vazio = l.some(function(s){ return !s.value; }), falta = l.some(function(s){ return s.value !== eraFunc(s.dataset.ref); });
+    if(AF.feito && !falta && AF.feito.n) AF.feito = null; // já salvou
+    bx.textContent = ""; var b = el("button", "main", AF.feito && meus.length ? "Distribuir de novo" : "Distribuir automaticamente"); b.type = "button"; b.id = "escAutoBt"; b.disabled = !vazio && !meus.length; b.addEventListener("click", function(){ afVai(b); }); bx.appendChild(b);
+    if(!AF.feito){ bx.appendChild(el("div", "afn", b.disabled ? "Todos os presentes já têm função." : "Preenche quem está sem função, pelas prioridades. Você confere, troca quem quiser e só então salva.")); }
+    else {
+      var q = el("div", "afr"); q.setAttribute("role", "status"); q.appendChild(el("b", "", AF.feito.n ? AF.feito.n === 1 ? "1 função preenchida" : AF.feito.n + " funções preenchidas" : "Nada para preencher agora"));
+      if(AF.feito.n) q.appendChild(el("div", "", "Ainda não está salvo. Confira abaixo, troque quem quiser e toque em Salvar funções.")); AF.feito.notas.forEach(function(t){ q.appendChild(el("div", "afn", t)); }); bx.appendChild(q);
+      if(meus.length){ var d = el("button", "link", "Desfazer"); d.type = "button"; d.id = "escAutoNao"; d.addEventListener("click", function(){ afSolta(); AF.feito = null; FP.aberta = ""; limpa($("msgFuncoes")); ajustaOpcoes(); }); bx.appendChild(d); }
+    }
+  }
+  function afVai(b){
+    var era = esc, m = $("msgFuncoes"); limpa(m); if(AF.prio){ afFaz(); return; }
+    // sem as prioridades na mão (a conexão falhou), busca antes; não distribui sem elas
+    b.disabled = true; post({acao:"historico", ver:"prioridade", local: estado.local}, {bt: b}).catch(function(){ return {}; }).then(function(q){
+      if(esc !== era) return; if(q.ok){ mostraPrio(q); afFaz(); return; } AF.feito = {n: 0, notas: ["As prioridades não carregaram. Tente de novo."]}; afMostra();
+    });
+  }
+  function afFaz(){
+    afSolta(); var p = afPlano({gente: esc.presentes.map(function(x){ return {ref: x.ref, nome: x.nome, grupo: x.grupo, equipe: x.equipe, funcao: fpTem(x), fixa: x.fixa || !fpSel(x.ref)}; }), funcoes: esc.funcoes, escalados: esc.escalados, regras: esc.regras, ordem: esc.ordem, pedidos: (esc.pedidos && esc.pedidos.itens) || [], dono: fpDono, livre: afLivre()});
+    Object.keys(p.da).forEach(function(ref){ var s = fpSel(ref); [].forEach.call(s.options, function(o){ o.disabled = false; }); s.value = p.da[ref]; });
+    AF.da = p.da; AF.feito = {n: Object.keys(p.da).length, notas: p.notas}; FP.aberta = ""; ajustaOpcoes();
+  }
+  $("escSalvar").addEventListener("click", function(){ var b = this, w = setInterval(function(){ if(b.disabled) return; clearInterval(w); if(esc) semPular(afMostra); }, 300); }); // depois de salvar, o quadro volta ao começo
+
   // ---- distribuir pela função (Pe. Rodrigo, 23/12/2026: "Aparece a funcao para atribuir um servo [...] E nesse caso aparece as prioridades") ----
   // A lista por servo continua por baixo (#escLista), escondida, e guarda as escolhas: regras, vagas e "Salvar funções" são os mesmos de antes.
   // Ordem em cada função: pastoral com prioridade; nela, aniversariante do dia, quem ficou menos na função e quem chegou antes. Sem PelaFuncao.gs: pastoral e chegada.
@@ -3676,6 +3768,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fpTem(x){ if(x.fixa) return x.funcao || ""; var s = fpSel(x.ref); return s ? s.value : x.funcao || ""; }
   function fpDono(f){ var e = escEsp.filter(function(x){ return x.funcao === f; })[0]; return e ? e.grupo : escEsp.length ? "" : escGeral; }
   function fpMostra(){
+    afMostra();
     if(!fpVale()) return;
     var box = $("escFun"), li = $("escLista"), bt = $("fpTroca"); if(!box){ box = el("div"); box.id = "escFun"; li.parentNode.insertBefore(box, li); bt = el("button", "link"); bt.type = "button"; bt.id = "fpTroca"; bt.addEventListener("click", function(){ FP.porServo = !FP.porServo; fpMostra(); }); var d = el("div"); d.style.cssText = "text-align:center;margin-top:12px"; d.appendChild(bt); $("escRegra").parentNode.insertBefore(d, $("escRegra")); }
     var on = !!(esc && esc.presentes.length && li.querySelector(".li")) && !FP.porServo; box.textContent = ""; li.classList.toggle("hide", on); box.classList.toggle("hide", !on); bt.classList.toggle("hide", !(esc && esc.presentes.length)); bt.textContent = FP.porServo ? "Distribuir pela função" : "Distribuir por servo";
@@ -3721,7 +3814,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- distribuição das funções (cerimoniário 02, ou o único cerimoniário) ----
   var esc = null;
   function carregaEscala(){
-    var m = $("msgFuncoes"); limpa(m); carregando($("escLista"), "Carregando quem está presente…"); FP.aberta = ""; esc = null; fpMostra(); $("escLista").classList.remove("hide");
+    var m = $("msgFuncoes"); limpa(m); carregando($("escLista"), "Carregando quem está presente…"); FP.aberta = ""; esc = null; AF.prio = false; afZera(); fpMostra(); $("escLista").classList.remove("hide");
     // a escala prioritária vem junto com a lista; antes chegava depois e empurrava os nomes para baixo do dedo
     var pr = post({acao:"historico", ver:"prioridade", local: estado.local}, {quieto: true}).catch(function(){ return {}; }), prCedo = Promise.race([pr, new Promise(function(ok){ setTimeout(ok, 6000); })]);
     return post({acao:"escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}).then(function(r){ return r.ok ? espera(prCedo, {solto: true}).then(function(q){ if(q) mostraPrio(q); else pr.then(function(q2){ semPular(function(){ mostraPrio(q2); }); }); return r; }) : r; }).then(function(r){
@@ -3744,7 +3837,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
   }
   function mostraPrio(q){
-    var bx = $("escPrio"), espQ = (q.ok && q.especial) || []; escEsp = espQ; escGeral = (q.ok && q.prioridade) || ""; prefSepara(); setTimeout(fpMostra, 0); bx.classList.toggle("hide", !(q.ok && (q.prioridade || espQ.length)));
+    var bx = $("escPrio"), espQ = (q.ok && q.especial) || []; escEsp = espQ; escGeral = (q.ok && q.prioridade) || ""; AF.prio = !!q.ok; prefSepara(); setTimeout(fpMostra, 0); bx.classList.toggle("hide", !(q.ok && (q.prioridade || espQ.length)));
     if(espQ.length){ bx.textContent = "Preferência nas funções. " + textoEspecial(espQ) + ". Dê cada função primeiro ao grupo indicado; se sobrar, o outro grupo completa."; return; }
     if(q.ok && q.prioridade) bx.textContent = "Escala prioritária: " + q.prioridade + ". Distribua as funções primeiro para eles; se sobrar função, o outro grupo completa.";
   }
