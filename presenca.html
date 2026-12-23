@@ -715,6 +715,17 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .cartao .cf.bras{background-size:76% auto;background-color:#fbf6ea}
 .cartao:not(.deit) .sel.grato+.num{display:block;margin:6px 0 0}
 #cardJsV .link,.jsk .link{display:block;margin:6px auto 0}
+/* Mensagens de gratidão a quem sai (pedidos do Pe. Rodrigo em 23/12/2026) */
+#mGrat,#jsGrat{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3.500 6.500 5 4M20.500 6.500l-5 4'/%3E%3Cpath d='M12 17c-3-2.200-4.300-3.700-4.300-5.400a2.200 2.200 0 0 1 4.300-.7 2.200 2.200 0 0 1 4.300.7c0 1.700-1.300 3.200-4.300 5.400Z'/%3E%3C/svg%3E")}
+.gtl{padding:14px 0;border-bottom:1px solid var(--line);font:16px/1.35 var(--label)}.gtl:last-child{border-bottom:0}.gtl>b{display:block;font-weight:600;overflow-wrap:anywhere}.gtl>small{display:block;margin-top:2px;color:var(--muted);font-size:14px}
+.gtl button.sec{margin-top:10px;min-height:46px;padding:10px}.gtfeito{margin-top:8px;color:var(--green);font:600 15px/1.3 var(--label)}
+.fscorpo .gtls{max-height:34vh;overflow:auto;margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.fscorpo .gtl{padding:10px 0;text-align:left}
+.gtm{margin:12px 0 0;padding:14px;border:1.5px solid var(--gold-soft);border-left:4px solid var(--gold);border-radius:14px;background:#fff7e6;color:var(--ink)}
+.gtm p{margin:0;font:17px/1.5 var(--body);white-space:pre-wrap;overflow-wrap:anywhere}.gtm small{display:block;margin-top:6px;font:14px/1.3 var(--label);color:var(--muted)}
+.gtbt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px}.gtbt button.sec{width:auto;margin:0;min-height:44px;padding:8px 18px}.gtbt button.link{width:auto;margin:0;padding:8px 4px}.gtbt .gtfeito{margin:0}
+.gtden{border-color:#d9a19a;border-left-color:#b3261e;background:#fff5f3}.gtden .gtbt .sec{font-size:15px}
+#gtTexto,.gtk textarea{min-height:150px}.gtn{margin-top:4px;text-align:right;font:14px var(--label);color:var(--muted)}
+#tGrat .gtnum{display:inline-block;min-width:22px;height:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font:700 13px/22px var(--label);box-sizing:border-box}
 /* pedidos para servir, depois da data de implementação (Pe. Rodrigo, 22/12/2026) */
 #enKPad{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h10M7 21h10'/%3E%3Cpath d='M8 3v3.500l4 5.500 4-5.500V3'/%3E%3Cpath d='M8 21v-3.500l4-5.500 4 5.500V21'/%3E%3C/svg%3E")}
 #enKNao{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E")}
@@ -995,6 +1006,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <button class="app hide" type="button" id="mCart">Carteirinha</button>
       <button class="app hide" type="button" id="mDist">Distintivos</button>
       <button class="app hide" type="button" id="mColoc">Colocação</button>
+      <button class="app hide" type="button" id="mGrat">Mensagens de gratidão</button>
       <button class="app hide" type="button" id="mPrep">Preparação</button>
       <button class="app hide" type="button" id="mJs">Onde já servi</button>
       <button class="app" type="button" id="irHist">Histórico</button>
@@ -1030,6 +1042,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <button class="app" type="button" id="jsIns">Minha pré-inscrição</button>
         <button class="app" type="button" id="jsTreino">Treinador</button>
         <button class="app" type="button" id="jsPad">Padrinho de investidura</button>
+        <button class="app hide" type="button" id="jsGrat">Mensagens de gratidão</button>
       </div>
       <div class="msg" id="msgJs" role="alert"></div>
       <button class="sec hide" type="button" id="jsVoltaMenu">Voltar</button>
@@ -1041,6 +1054,22 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div id="jsvCorpo"></div>
       <div class="msg" id="msgJsV" role="alert"></div>
       <button class="sec" type="button" id="jsvVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardGrat">
+      <h2>Mensagens de gratidão</h2>
+      <div class="msg" id="msgGrat" role="alert"></div>
+      <div id="gtCorpo"></div>
+      <button class="sec" type="button" id="gtVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardGratE">
+      <h2 id="gteTit">Gratidão</h2>
+      <div class="priv" style="margin-top:0" id="gteSub"></div>
+      <div id="gteCorpo"></div>
+      <div class="msg" id="msgGratE" role="alert"></div>
+      <button class="main" type="button" id="gteOk">Enviar mensagem</button>
+      <button class="sec" type="button" id="gteVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardAgora">
@@ -2349,7 +2378,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!r.ok && r.entrada){ bt.disabled = false; bt.textContent = "Entrar"; if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); enTela(r.entrada, senha, false, false); return; }
       if(!r.ok && r.jaServiu) enMenu(r.jaServiu.entrada, senha, $("jsPas"));
       bt.disabled = false; bt.textContent = "Entrar";
-      if(!r.ok && r.jaServiu){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); estado.entrada = {fora: true}; gdEntra(r.jaServiu.nome, senha); jsAbre(r.jaServiu, senha); pdEntra(r.jaServiu, senha); return; }
+      if(!r.ok && r.jaServiu){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); estado.entrada = {fora: true}; gdEntra(r.jaServiu.nome, senha); jsAbre(r.jaServiu, senha); pdEntra(r.jaServiu, senha); gtEntra(r.jaServiu, senha, true); return; }
       if(!r.ok && r.inscricao){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); inMostra(r.inscricao, senha, false); return; }
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); return; }
       if(!/^passe-/.test(senha)){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); }
@@ -2387,6 +2416,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!semEscolha) acoEntra(r, senha);
       if(!semEscolha) pdEntra(r, senha);
       pdOlha(r, senha);
+      if(!semEscolha) gtEntra(r, senha);
       setTimeout(cqProcura, 900);
       var cq = r.cateq, mc = $("menuCateq");
       if(cq && cq.catequista){
@@ -4130,7 +4160,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var temVs = (r.gruposIds || []).some(function(k){ return VS_GRUPOS.indexOf(k) >= 0; }); $("tVeste").classList.toggle("hide", !temVs); if(!temVs && $("tVeste").getAttribute("aria-selected") === "true") aba("pres"); pdPainel(r);
     $("kGrupos").textContent = (r.grupos.length === GRUPOS.length ? "Todos os grupos" : r.grupos.join(", ")) + " · " + diaBr(r.data);
     $("kData").value = r.data; $("kProx").disabled = r.data >= r.hoje;
-    dpPainel(r); cpPainel(r); jsPainel(); pcPainel(); svPainel(); ppPainel(r);
+    gtPainel(r); dpPainel(r); cpPainel(r); jsPainel(); pcPainel(); svPainel(); ppPainel(r);
     var box = $("kLista"); box.innerHTML = "";
     if(!r.presencas.length){ var v = document.createElement("div"); v.className = "kvazio"; v.textContent = "Nenhuma presença marcada neste dia."; box.appendChild(v); }
     var atual = "", cont = null;
@@ -4223,7 +4253,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("tSenhas").setAttribute("aria-selected", qual === "senhas" ? "true" : "false"); $("kBoxSenhas").classList.toggle("hide", qual !== "senhas"); if(qual === "senhas") carregaSenhas();
     $("kBoxPres").classList.toggle("hide", qual !== "pres"); $("kBoxCad").classList.toggle("hide", qual !== "cad"); $("kBoxEsc").classList.toggle("hide", qual !== "esc");
     if(qual === "esc") prepEscala();
-    ppAba(qual); rgAba(qual); dpAba(qual); cpAba(qual); jsAba(qual); pdAba(qual);
+    gtAba(qual); ppAba(qual); rgAba(qual); dpAba(qual); cpAba(qual); jsAba(qual); pdAba(qual);
     if(qual === "painel") prepPainel();
     if(qual === "cad" && !coord.cadastros) carregaCadastros();
   }
@@ -4882,7 +4912,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     espbatismo:["#1f5f8b","gota"],espadoracao:["#8a6214","sol"],espcomunhao:["#9a6e1f","calice"],recorde:["#a3285e","num","+"],
     sac_primeiro:["#2e7d4f","vela"],sac_credencia:["#5a6b2e","credencia"],sac_galhetas:["#3b6d8f","galhetas"],sac_calice:["#8a5a1c","calice"],sac_paramentos:["#7a1f2b","paramento"],sac_chaves:["#8a6214","chave"],
     sac_bat1:["#2a7fb8","gota"],sac_bat5:["#1f5f8b","gota"],sac_bat15:["#17496b","gota"],sac_cas1:["#b5476b","aliancas"],sac_cas5:["#93365a","aliancas"],sac_cas15:["#702646","aliancas"],sac_espbc:["#3d5a8a","aliancas"],sac_fiel:["#2a6f6a","star"],
-    padrinho:["#7a1f2b","padrinho"],treinador:["#2c5d4a","livro"],coordenador:["#24406e","baculo"],rec_padrinho:["#a3285e","padrinho"],rec_tempo:["#1f4a3a","ampulheta"]};
+    padrinho:["#7a1f2b","padrinho"],treinador:["#2c5d4a","livro"],gratidao:["#8c2f45","coracao","","#f1cf6b"],coordenador:["#24406e","baculo"],rec_padrinho:["#a3285e","padrinho"],rec_tempo:["#1f4a3a","ampulheta"]};
   Object.keys(LS_PIN).forEach(function(k){ if(!PIN[k]) PIN[k] = LS_PIN[k]; });
   // distintivo especial (concedido pela coordenação): o servidor manda a cor e o desenho em d.pin
   function pinEsp(d){ if(d && d.pin && /^esp_/.test(d.id)) PIN[d.id] = d.pin; }
@@ -7930,6 +7960,134 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // a explicação abre logo abaixo da fileira do distintivo tocado
   function fiAbaixo(gr, b, ex){ if(ex.parentNode) ex.remove(); var l = [].slice.call(gr.children), n = getComputedStyle(gr).gridTemplateColumns.split(" ").length; ex.style.gridColumn = "1/-1"; gr.insertBefore(ex, l[(Math.floor(l.indexOf(b) / n) + 1) * n] || null); if(gr.isConnected) ex.scrollIntoView({block: "nearest"}); }
 
+  // ---- mensagens de gratidão a quem está saindo (pedidos do Pe. Rodrigo em 23/12/2026; servidor: Gratidao.gs) ----
+  // Só para quem tem a saída marcada pelo pároco, no último mês. A pastoral recebe o convite uma vez, com "Eu li" ou "Escrever mensagem"; quem sai lê assim que chega.
+  // Os TEXTOS para trocar estão em GT_TXT. Tudo o que se escreve entra como texto puro.
+  var GT_TXT = {nome: "Mensagens de gratidão", convite: "Hora de agradecer", pede: "Escreva uma mensagem de gratidão, com as suas palavras.", chegou: "Mensagens para você", abre: "Quem serve com você escreveu para agradecer.",
+    denuncia: "A mensagem some daqui agora. Só o Padre Rodrigo e o Padre Leandro veem a denúncia. Quem escreveu não fica sabendo.",
+    denunciaAdm: "A mensagem some daqui agora. Só o Padre Rodrigo vê a denúncia. Quem escreveu não fica sabendo.", denunciaParoco: "A mensagem some daqui agora. O Padre Rodrigo e o Padre Leandro veem a denúncia."};
+  var GT = {d: null, t: 0, vez: 0, volta: "", quem: "", k: null, kSenha: "", kVez: 0};
+  function gtPede(o, senha, op){ o.acao = "gratidao"; o.senha = senha; return post(o, op || {quieto: true}); }
+  function gtErro(r){ return /desconhecid/i.test(r.erro || "") ? "As mensagens de gratidão ainda estão sendo ligadas. Tente de novo mais tarde." : r.erro || "Não foi possível abrir."; }
+  function gtDia(iso, comDia){ var D = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"], M = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]; return (comDia ? D[new Date(iso + "T12:00:00Z").getUTCDay()] + ", " : "") + Number(iso.slice(8,10)) + " de " + M[Number(iso.slice(5,7)) - 1]; }
+  function gtQuando(a, hoje){ return a.feita ? "Serviu até " + gtDia(a.iso) : a.iso === hoje ? "Serve até hoje" : "Serve até " + gtDia(a.iso, true); }
+  function gtPrim(n){ return String(n || "").split(" ")[0]; }
+  function gtMsgs(n){ return n === 1 ? "1 mensagem" : n + " mensagens"; }
+
+  // ---- depois de entrar: primeiro as mensagens que chegaram, depois o convite. Uma janela por vez, e a presença sempre antes ----
+  function gtEntra(r, senha, historia){
+    gtLimpa(); var vez = ++GT.vez, fim = Date.now() + 900000, calmo = 0; GT.quem = (r.nome || "") + "|" + (historia ? "" : r.grupo || "");
+    setTimeout(function(){
+      if(vez !== GT.vez) return;
+      gtPede({ver: "entrar"}, senha).then(function(d){
+        if(vez !== GT.vez || !d.ok) return; gtGuarda(d, historia); var c = d.meus.filter(function(m){ return !m.lida; }).length, conv = !historia && d.lista.some(function(a){ return a.novo; });
+        if(store.get("gratViu") === GT.quem + "|" + d.meus.length) c = 0; if(!c && !conv) return; // as mesmas mensagens não abrem a janela de novo neste aparelho
+        GT.t = setInterval(function(){
+          if(vez !== GT.vez || Date.now() > fim || !$("fPres").classList.contains("hide")){ clearInterval(GT.t); return; }
+          var livre = historia ? cgVisivel($("cardJs")) && !FS.aberto && !CG.n && !(performance.now() - TF.toque < 1200) : (r.fora || r.ja || !$("ok").classList.contains("hide")) && cqCalmo();
+          calmo = livre && !CQ.aberto && !CQ.fila.length && !document.querySelector(".gdv") ? calmo + 1 : 0; if(calmo < 3) return; calmo = 0; // as outras janelas, e a despedida do site, passam na frente
+          if(c){ gtJanChegou(d, senha, c, historia); c = 0; return; } if(conv){ conv = false; gtJanConvite(d, senha); } clearInterval(GT.t);
+        }, 1200);
+      }).catch(function(){});
+    }, 2100);
+  }
+  function gtLimpa(){ clearInterval(GT.t); GT.vez++; GT.d = null; $("gtCorpo").textContent = ""; $("mGrat").classList.add("hide"); $("jsGrat").classList.add("hide"); }
+  ["menuSair", "modoSair", "agSair", "jsSair"].forEach(function(id){ $(id).addEventListener("click", gtLimpa); }); // nada disso fica para outra pessoa no mesmo aparelho
+  // o ícone só existe para quem tem o que ver, com o número das que ainda não leu
+  function gtGuarda(d, historia){
+    GT.d = d; var b = $(historia ? "jsGrat" : "mGrat"), n = d.meus.filter(function(m){ return !m.lida; }).length, tem = d.meus.length || (!historia && d.lista.length), s = b.querySelector(".apn");
+    if(n){ s = s || b.appendChild(el("span", "apn")); s.textContent = String(n); } else if(s) s.remove(); if(b.classList.contains("hide") !== !tem) semPular(function(){ b.classList.toggle("hide", !tem); });
+  }
+  function gtJanChegou(d, senha, n, historia){
+    var j = fsJanela(GT_TXT.chegou), b = j.corpo, viu = function(){ store.set("gratViu", GT.quem + "|" + d.meus.length); };
+    b.appendChild(el("p", "", n === 1 ? "Chegou 1 mensagem de gratidão pelo seu serviço." : "Chegaram " + n + " mensagens de gratidão pelo seu serviço."));
+    ppBotao(b, "main", n === 1 ? "Ler a mensagem" : "Ler as mensagens", function(){ if(j.cedo()) return; viu(); j.fecha(); if(historia) gtJs(); else gtAbre(); }).id = "gtVer";
+    ppBotao(b, "link", "Ler depois", function(){ if(j.cedo()) return; viu(); j.fecha(); }).id = "gtDepois";
+  }
+  function gtJanConvite(d, senha){
+    var l = d.lista.filter(function(a){ return a.novo; }), um = l.length === 1 ? l[0] : null, j = fsJanela(GT_TXT.convite), b = j.corpo;
+    if(um){ b.appendChild(el("p", "", um.nome + (um.feita ? " concluiu o serviço em " + gtDia(um.iso) + ". " : um.iso === d.hoje ? " serve com a gente só até hoje. " : " serve com a gente só até " + gtDia(um.iso, true) + ". ") + GT_TXT.pede)); b.appendChild(el("small", "", um.grupo)); }
+    else { b.appendChild(el("p", "", "Estas pessoas estão concluindo o serviço. " + GT_TXT.pede)); var c = el("div", "gtls"); l.forEach(function(a){ var q = el("div", "gtl"); q.appendChild(el("b", "", a.nome)); q.appendChild(el("small", "", gtQuando(a, d.hoje) + " · " + a.grupo)); c.appendChild(q); }); b.appendChild(c); }
+    function li(){ var ids = l.map(function(a){ a.novo = false; return a.id; }); gtPede({ver: "aviso", ids: ids}, senha).catch(function(){}); }
+    ppBotao(b, "main", "Escrever mensagem", function(){ if(j.cedo()) return; li(); j.fecha(); gtAbre(); if(um) gtEscreve(um); }).id = "gtSim";
+    ppBotao(b, "sec", "Eu li", function(){ if(j.cedo()) return; li(); j.fecha(); }).id = "gtLi";
+  }
+
+  // ---- a tela ----
+  function gtMostra(id){ ["cardMenu", "ok", "cardDist", "cardGrat", "cardGratE"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
+  function gtAbre(){ GT.volta = $("ok").classList.contains("hide") ? "cardMenu" : "ok"; limpa($("msgGrat")); gtDesenha(); gtMostra("cardGrat"); }
+  function gtDesenha(){
+    var d = GT.d, c = $("gtCorpo"); c.textContent = ""; gtMeus(c, $("msgGrat"), function(){ return $("senha").value.trim(); }, false, gtDesenha); if(!d.lista.length) return;
+    c.appendChild(el("div", "kmissa", "Quem está se despedindo"));
+    d.lista.forEach(function(a){ var q = el("div", "gtl"); q.appendChild(el("b", "", a.nome)); q.appendChild(el("small", "", gtQuando(a, d.hoje) + " · " + a.grupo)); if(a.enviou) q.appendChild(el("div", "gtfeito", "✓ Mensagem enviada")); else ppBotao(q, "sec", "Escrever mensagem", function(){ gtEscreve(a); }); c.appendChild(q); });
+  }
+  // as que a pessoa recebeu, com "Eu li" e "Denunciar" em cada uma. Serve ao menu e à história de quem já saiu
+  function gtMeus(c, m, senha, historia, de_novo){
+    var l = GT.d.meus; if(!l.length) return; c.appendChild(el("div", "kmissa", "As suas mensagens")); c.appendChild(el("div", "priv", GT_TXT.abre)).style.marginTop = "2px";
+    var varios = l.some(function(x){ return x.grupo !== l[0].grupo; });
+    function pede(o, b, bom){ limpa(m); return gtPede(o, senha(), {bt: b}).then(function(r){ if(!r.ok){ erro(m, gtErro(r)); return; } gtGuarda(r, historia); semPular(de_novo); if(bom){ vsOk(m, bom); m.scrollIntoView({block: "nearest"}); } }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); }
+    l.forEach(function(x){
+      var q = el("div", "gtm"), b = el("div", "gtbt"); q.appendChild(el("p", "", x.texto)); q.appendChild(el("small", "", "De " + x.quem + (varios ? " · " + x.grupo : "") + " · " + x.data.slice(0,5)));
+      if(x.lida) b.appendChild(el("div", "gtfeito", "✓ Lida")); else ppBotao(b, "sec gtok", "Eu li", function(k){ pede({ver: "li", id: x.id}, k); });
+      if(!x.vista) ppBotao(b, "link gtdenuncia", "Denunciar", function(k){
+        var j = fsJanela("Denunciar esta mensagem?"), p = j.corpo; p.appendChild(el("p", "", x.autor === "adm" ? GT_TXT.denunciaAdm : x.autor === "paroco" ? GT_TXT.denunciaParoco : GT_TXT.denuncia));
+        ppBotao(p, "main", "Sim, denunciar", function(){ if(j.cedo()) return; j.fecha(); pede({ver: "denunciar", id: x.id}, k, "Mensagem retirada daqui. A denúncia foi enviada."); }).id = "gtDenSim"; ppBotao(p, "sec", "Voltar", function(){ if(!j.cedo()) j.fecha(); }).id = "gtDenNao";
+      });
+      q.appendChild(b); c.appendChild(q);
+    });
+  }
+  function gtJs(){ var s = JS.senha; jsTela(GT_TXT.nome, function(c){ var pinta = function(){ c.textContent = ""; gtMeus(c, $("msgJsV"), function(){ return s; }, true, pinta); if(!GT.d.meus.length) c.appendChild(el("div", "kvazio", "Nenhuma mensagem por aqui.")); }; pinta(); }); }
+  // o formulário serve à pessoa e à aba da coordenação
+  function gtForm(a, c, m, bt, senha, limite, mais, pronto){
+    var pr = gtPrim(a.nome), lb = el("label", "", "A sua mensagem para " + pr), tx = el("textarea"), n = el("div", "gtn"); c.textContent = ""; limpa(m); tx.id = mais.volta ? "gtkTexto" : "gtTexto"; lb.htmlFor = tx.id; tx.maxLength = limite; tx.placeholder = "Agradeça com as suas palavras";
+    function conta(){ n.textContent = tx.value.length + " de " + limite; } tx.addEventListener("input", function(){ conta(); limpa(m); }); conta(); c.appendChild(lb); c.appendChild(tx); c.appendChild(n);
+    c.appendChild(el("div", "priv", pr + " lê assim que você enviar, com o seu nome. A coordenação também vê. Depois de enviada, não dá para mudar.")); if(a.mesc) c.appendChild(el("div", "priv", "Por favor, não cite o nome nem a situação dos doentes assistidos."));
+    bt.onclick = function(){
+      limpa(m); bt.disabled = true; gtPede(Object.assign({ver: "enviar", id: a.id, texto: tx.value}, mais), senha, {bt: bt}).then(function(r){ bt.disabled = false; if(!r.ok){ erro(m, gtErro(r)); return; } pronto(r); }).catch(function(){ bt.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+    };
+  }
+  function gtEscreve(a){
+    $("gteTit").textContent = "Gratidão a " + a.nome; $("gteSub").textContent = gtQuando(a, GT.d.hoje) + " · " + a.grupo;
+    gtForm(a, $("gteCorpo"), $("msgGratE"), $("gteOk"), $("senha").value.trim(), GT.d.limite, {}, function(r){ gtGuarda(r); gtDesenha(); gtMostra("cardGrat"); vsOk($("msgGrat"), "Mensagem enviada para " + a.nome + ". Deus lhe pague!"); });
+    limpa($("msgGrat")); gtMostra("cardGratE");
+  }
+  $("mGrat").addEventListener("click", function(){ var m = $("msgMenu"), s = $("senha").value.trim(); limpa(m); gtPede({ver: "entrar"}, s, {bt: this}).then(function(r){ if($("cardMenu").classList.contains("hide") || $("senha").value.trim() !== s) return; if(!r.ok){ erro(m, gtErro(r)); return; } gtGuarda(r); gtAbre(); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); });
+  $("jsGrat").addEventListener("click", function(){ var m = $("msgJs"), s = JS.senha; limpa(m); gtPede({ver: "entrar"}, s, {bt: this}).then(function(r){ if(JS.senha !== s || $("cardJs").classList.contains("hide")) return; if(!r.ok){ erro(m, gtErro(r)); return; } gtGuarda(r, true); gtJs(); }).catch(function(){ if(JS.senha === s) erro(m, "Sem conexão. Tente de novo."); }); });
+  $("gtVoltar").addEventListener("click", function(){ gtMostra(GT.volta || "cardMenu"); }); $("gteVoltar").addEventListener("click", function(){ gtMostra("cardGrat"); });
+
+  // ---- coordenação: a aba. Cada coordenador vê a sua pastoral; os padres, todas, com as denúncias e o número delas no botão ----
+  var tGrat = el("button", "", GT_TXT.nome), kGrat = el("div", "hide gtk"); tGrat.type = "button"; tGrat.id = "tGrat"; tGrat.setAttribute("role", "tab"); tGrat.setAttribute("aria-selected", "false"); $("tJs").insertAdjacentElement("afterend", tGrat); tGrat.addEventListener("click", function(){ aba("grat"); });
+  kGrat.id = "kBoxGrat"; kGrat.innerHTML = '<div class="priv" style="margin-top:0">As mensagens da pastoral para quem está se despedindo. Só entra quem tem a saída marcada pelo pároco.</div><div class="msg" id="msgGratK" role="alert"></div><div id="gtkLista"></div>'; $("kBoxPad").insertAdjacentElement("afterend", kGrat); ppBotao(kGrat, "sec", "Atualizar", function(b){ gtkPede({ver: "coord"}, b); }).id = "gtkAtu";
+  function gtNum(n){ var s = tGrat.querySelector(".gtnum"); if(!n){ if(s) s.remove(); return; } s = s || tGrat.appendChild(el("span", "gtnum")); s.textContent = String(n); s.setAttribute("aria-label", n === 1 ? "1 denúncia" : n + " denúncias"); }
+  function gtPainel(r){
+    var pode = r.modo !== "Modo responsável do horário", s = coord.senha; tGrat.classList.toggle("hide", !pode); if(GT.kSenha !== s){ GT.kSenha = s; GT.k = null; $("gtkLista").textContent = ""; gtNum(0); } if(!pode && tGrat.getAttribute("aria-selected") === "true") aba("pres");
+    if(r.modo === "Modo pároco" || r.modo === "Modo administrativo") gtPede({ver: "conta"}, s).then(function(q){ if(coord.senha === s && q.ok) gtNum(q.n); }).catch(function(){});
+  }
+  function gtAba(q){ tGrat.setAttribute("aria-selected", q === "grat" ? "true" : "false"); kGrat.classList.toggle("hide", q !== "grat"); if(q !== "grat") return; if(!GT.k) carregando($("gtkLista"), "Abrindo as mensagens…"); gtkPede({ver: "coord"}); }
+  function gtkPede(o, bt, bom){
+    var s = coord.senha, m = $("msgGratK"), v = ++GT.kVez; limpa(m);
+    gtPede(o, s, bt ? {bt: bt} : {quieto: !!GT.k}).then(function(r){ if(coord.senha !== s || v !== GT.kVez) return; if(!r.ok){ if(!GT.k) $("gtkLista").textContent = ""; erro(m, gtErro(r)); return; } GT.k = r; semPular(gtkDesenha); if(bom) vsOk(m, bom); }).catch(function(){ if(coord.senha === s){ if(!GT.k) $("gtkLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); } });
+  }
+  function gtkDesenha(){
+    var r = GT.k, box = $("gtkLista"); box.textContent = ""; gtNum(r.denuncias.length);
+    function msg(pai, x){ var q = el("div", "gtm"); q.appendChild(el("p", "", x.texto)); q.appendChild(el("small", "", "De " + x.quem)); if(x.id && !x.para) ppBotao(q, "link gttira", "Retirar", function(b){ if(window.confirm("Retirar de vez a mensagem de " + x.quem + "?")) gtkPede({ver: "retirar", id: x.id}, b, "Mensagem retirada."); }); pai.appendChild(q); return q; }
+    if(r.denuncias.length){
+      box.appendChild(el("div", "kmissa", r.denuncias.length === 1 ? "1 mensagem denunciada" : r.denuncias.length + " mensagens denunciadas")); box.appendChild(el("div", "priv", "Quem recebeu já não vê. Retire de vez, ou devolva se não houver nada de errado.")).style.marginTop = "2px";
+      r.denuncias.forEach(function(x){ var q = msg(box, x), b = el("div", "gtbt"); q.classList.add("gtden"); q.querySelector("small").textContent = "De " + x.quem + " para " + x.para + " · " + x.grupo + " · denunciada em " + x.em.slice(0,5); ppBotao(b, "sec gttira", "Retirar de vez", function(k){ gtkPede({ver: "retirar", id: x.id}, k, "Mensagem retirada de vez."); }); ppBotao(b, "sec gtdevolve", "Devolver", function(k){ gtkPede({ver: "devolver", id: x.id}, k, "Mensagem devolvida para " + x.para + "."); }); q.appendChild(b); });
+    }
+    box.appendChild(el("div", "kmissa", "Quem está se despedindo")); if(!r.agora.length) box.appendChild(el("div", "kvazio", "Ninguém com a saída marcada para os próximos 30 dias."));
+    r.agora.forEach(function(x){
+      var q = el("div", "resp"); q.appendChild(el("b", "", x.nome)); q.appendChild(el("div", "priv", gtQuando(x, r.hoje) + " · " + x.grupo + " · " + (x.msgs.length ? gtMsgs(x.msgs.length) : "ainda sem mensagens"))).style.marginTop = "2px"; box.appendChild(q);
+      if(x.enviou) q.appendChild(el("div", "gtfeito", "✓ Você já enviou a sua")); else { var f = q.appendChild(el("div")), abre = ppBotao(f, "sec gtkabre", "Escrever mensagem", function(){
+        abre.classList.add("hide"); var g = f.appendChild(el("div")), c = g.appendChild(el("div")), m = g.appendChild(el("div", "msg")), b = ppBotao(g, "main gtkok", "Enviar mensagem", function(){}), s = coord.senha; m.setAttribute("role", "alert");
+        ppBotao(g, "link", "Agora não", function(){ g.remove(); abre.classList.remove("hide"); });
+        gtForm(x, c, m, b, s, r.limite, {volta: "coord"}, function(z){ if(coord.senha !== s) return; GT.k = z; semPular(gtkDesenha); vsOk($("msgGratK"), "Mensagem enviada para " + x.nome + "."); $("msgGratK").scrollIntoView({block: "nearest"}); });
+      }); }
+      x.msgs.forEach(function(y){ msg(q, y); });
+    });
+    if(r.antes.length){ box.appendChild(el("div", "kmissa", "Despedidas anteriores")); r.antes.forEach(function(x){ var q = el("div", "resp"); q.appendChild(el("b", "", x.nome)); q.appendChild(el("div", "priv", x.grupo + " · " + gtMsgs(x.msgs.length))).style.marginTop = "2px"; x.msgs.forEach(function(y){ msg(q, y); }); box.appendChild(q); }); }
+  }
+
   // ---- modo guiado: os textos desta página ----
   var GD_TX = {
     // menu de quem serve
@@ -7946,6 +8104,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mCart: {m: "A sua carteirinha de Servo do Altar. Ela abre deitada, na tela toda: é só virar o celular.", u: [["#cartCheia", "Toque aqui para abrir a carteirinha na tela toda. Depois vire o celular e mostre."], ["#cartFoto", "Para colocar a sua foto, escolha uma de rosto, de frente e com fundo claro."], ["#cartEnviar", "Depois toque aqui. A foto aparece quando a coordenação aprovar."]]},
     mDist: {m: "As medalhas que você ganha por servir.", u: [["#distGrade", "Os coloridos você já ganhou. Os apagados ainda faltam. Toque em um deles para ver como se ganha."]]},
     mColoc: {m: "O seu lugar no mês e como ganhar pontos.", u: [["#colLista", "Este é o seu lugar no mês, dentro do seu grupo."], ["#colFunc", "As funções que você já fez neste mês e as que faltam. Cada função diferente vale 2 pontos."], ["#colMeus", "Os seus pontos do mês e de onde veio cada um. Só você, os padres e a coordenação veem."], ["#colPts", "Aqui você vê como ganhar pontos."]]},
+    mGrat: {m: "Para agradecer a quem está se despedindo e ler as mensagens que chegarem para você.", u: [["#gtCorpo .gtl", "Toque em Escrever mensagem e agradeça com as suas palavras. É uma mensagem para cada pessoa."], ["#gtCorpo .gtm", "Toque em Eu li depois de ler. Se alguma mensagem ofender, toque em Denunciar: ela some, e só os padres veem."]]},
+    jsGrat: {m: "As mensagens de quem serviu com você.", u: [["#jsvCorpo .gtm", "Toque em Eu li depois de ler. Se alguma mensagem ofender, toque em Denunciar: ela some, e só os padres veem."]]},
+    tGrat: {m: "As mensagens para quem está se despedindo.", u: [["#gtkLista", "Quem tem a saída marcada, com as mensagens que já recebeu. Você também pode escrever a sua."]]},
     mPrep: {m: "O seu caminho para ser Cerimoniário: Treinador, provas e investidura.", u: [["#ppCorpo", "Siga esta tela: primeiro o seu Treinador, depois as datas e as provas."]]},
     irHist: {m: "Todas as vezes em que você serviu.", u: [["#cardHist .hnum", "Quantas vezes você serviu, no total e neste mês."], ["#histEscBox", "Os próximos dias em que você está na escala."], ["#histLista", "Cada presença sua, com o dia e a função."]]},
     mDispo: {m: "Diga de quais Santas Missas você vai participar.", u: [["#dpLista .dpsec:first-child", "Toque nas Santas Missas de que você vai participar."], ["#dpLista .dpsec:first-child .dpok", "Depois toque aqui para salvar. Você pode mudar até a hora em que cada uma começa. Isso não garante função."]]},
