@@ -560,7 +560,7 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .dpn{margin:6px 0 0;padding-left:20px;font:16px/1.5 var(--label);color:var(--ink);overflow-wrap:anywhere}
 .dpv{font:15px/1.45 var(--label);color:var(--muted);margin-top:6px}
 /* Opção Seminarista (pedido do Pe. Rodrigo em 22/12/2026) */
-.inent .apps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.inent .apps{grid-template-columns:repeat(3,minmax(0,1fr))}.inent .apps.dois{grid-template-columns:1fr 1fr}#nsQuais{grid-template-columns:1fr 1fr}#nsQuais small{display:block;margin-top:2px;font:400 13px/1.3 var(--label);color:var(--muted)}
 #irSem{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.5v6M9.8 4.7h4.4'/%3E%3Cpath d='M12 12.5c-2-1.500-5-2-8.500-1.700V20c3.500-.3 6.500.1 8.500 1.500 2-1.400 5-1.800 8.500-1.500v-9.200c-3.500-.3-6.500.2-8.500 1.700zM12 12.500v9'/%3E%3C/svg%3E")}
 #smMarcar{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='m9 15 2 2 4-4'/%3E%3C/svg%3E")}
 .smpres{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ok);font:500 15px/1.4 var(--label)}
@@ -777,7 +777,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div class="msg" id="msgPres" role="alert"></div>
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irEsq">Esqueci minha senha</button></div>
       <div class="inent"><b>Primeira vez aqui?</b>
-        <div class="apps"><button class="app" type="button" id="irCad"><span>Já sirvo<small>Fazer o meu cadastro</small></span></button><button class="app" type="button" id="irIns"><span>Novo coroinha<small>Quero começar a servir</small></span></button><button class="app" type="button" id="irSem"><span>Seminarista<small>Fazer o meu cadastro</small></span></button></div>
+        <div class="apps"><button class="app" type="button" id="irCad"><span>Já sirvo<small>Fazer o meu cadastro</small></span></button><button class="app" type="button" id="irIns"><span>Novo servo<small>Quero começar a servir</small></span></button><button class="app" type="button" id="irSem"><span>Seminarista<small>Fazer o meu cadastro</small></span></button></div>
       </div>
     </form>
     <!-- Seminarista (pedido do Pe. Rodrigo em 22/12/2026): cadastro curto; só quem ele indicou, e só vale depois da aprovação dele (Seminarista.gs) -->
@@ -1293,7 +1293,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
   <!-- NOVO COROINHA: pré-inscrição de quem quer entrar (pedido do Pe. Rodrigo em 22/12/2026; servidor: Inscricao.gs) -->
   <section id="vInscricao" class="hide">
     <form class="card" id="fIns" autocomplete="off" novalidate>
-      <h2>Novo coroinha</h2>
+      <h2>Novo servo: Pastoral dos Coroinhas</h2>
       <p class="priv" style="margin-top:0">Preencha esta ficha para começar a servir no altar. É uma pré-inscrição: depois de aprovada, ela vira o seu cadastro, sem preencher de novo. Coroinha: aprova o coordenador do grupo ou um dos padres. Cerimoniário: só os padres.</p>
       <div class="incap" style="border-top:0;margin-top:6px;padding-top:8px">Quem vai servir</div>
       <label for="iNome" style="margin-top:8px">Nome completo</label>
@@ -1385,7 +1385,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
     <form class="card" id="fCad" autocomplete="off" novalidate>
       <h2 id="cadTit">Cadastro</h2>
       <p class="priv" style="margin-top:0" id="cadIntro">Só na primeira vez. Depois, para marcar presença, basta a sua senha.</p>
-      <div class="priv aviso" id="cadNovo">Este cadastro é de quem já serve. Quer começar a servir? <button class="link" type="button" id="cadIrIns" style="padding:0;min-height:36px;display:block">Novo coroinha</button></div>
+      <div class="priv aviso" id="cadNovo">Este cadastro é de quem já serve. Quer começar a servir? <button class="link" type="button" id="cadIrIns" style="padding:0;min-height:36px;display:block">Novo servo</button></div>
       <label id="gruposLb">Seu grupo</label>
       <div class="grupos" id="grupos"></div>
       <div class="priv hide" id="cadGruposTxt" style="margin-top:0"></div>
@@ -3566,7 +3566,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
     ajustaMatr();
     $("boxAco").classList.toggle("hide", sel.indexOf("acolhida") < 0);
-    $("boxDesde").classList.toggle("hide", !desdeAberto() || !sel.some(function(k){ return k !== "mesc"; }));
+    $("boxDesde").classList.toggle("hide", !!(NS && NS.k && !NS.velho) || !desdeAberto() || !sel.some(function(k){ return k !== "mesc"; }));
     var cer = sel.indexOf("cerimoniarios") >= 0;
     $("boxOutraPast").classList.toggle("hide", !cer);
     $("boxCer").classList.toggle("hide", !cer || !!estado.cerAuto); // quem passou na data da investidura não preenche
@@ -3767,7 +3767,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = "Criar senha nova"; erro(m, "Sem conexão. Tente de novo."); });
   });
   ["cNome", "cResp", "cCateq", "pNome"].forEach(function(id){ var c = $(id); if(c) c.addEventListener("blur", function(){ if(!c.readOnly && c.value.trim()) c.value = nomePadrao(c.value); }); });
-  $("voltar").addEventListener("click", function(){ if(estado.atualizando){ sairAtualizar(); abrePres(); return; } abrePres(); });
+  $("voltar").addEventListener("click", function(){ if(NS.k){ nsAbre(); return; } if(estado.atualizando){ sairAtualizar(); abrePres(); return; } abrePres(); });
   $("fCad").addEventListener("submit", function(ev){
     ev.preventDefault(); var m = $("msgCad"); limpa(m);
     var i = idade();
@@ -3784,6 +3784,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
     var sacr = [].filter.call(document.querySelectorAll("#sacr input"), function(x){return x.checked}).map(function(x){return x.value});
     if(!sacr.length){ erro(m, "Marque os sacramentos."); return; }
+    if(NS.k === "mesc" && nsFaltaComunhao()){ erro(m, $("nsCom").textContent); return; }
     var semVeste = !temCor;
     if(!semVeste && !$("cVeste").value){ erro(m, "Diga como está a sua veste."); return; }
     if(!semVeste && /outra situação/.test($("cVeste").value) && !$("cObsVeste").value.trim()){ erro(m, "Conte na observação como está a sua veste."); return; }
@@ -3810,9 +3811,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var atu = estado.atualizando, tro = trocaDasTres();
     if(tro && !enFechou() && !window.confirm("Você passa " + tro.de.map(function(k){ return TRES_NOME[k][1]; }).join(" e ") + " para " + TRES_NOME[tro.para][0] + ", com todo o seu histórico. Confirmar?")) return;
     var bt = $("btCad"); bt.disabled = true; bt.textContent = "Enviando…";
-    post({acao: atu ? "atualizarCadastro" : "cadastrar", pastoral: tresEscolhida(), ministerio: acoValor(), grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
+    post({acao: atu ? "atualizarCadastro" : NS.k && !NS.velho ? "entrada" : "cadastrar", ver: NS.k && !NS.velho ? "inscrever" : undefined, pastoral: tresEscolhida(), ministerio: acoValor(), grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
       responsavel: nomePadrao($("cResp").value), vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
-      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), semCatequista: semCq, encontro: cateq && !semCq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
+      crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() || (NS.k && !NS.velho) ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : $("boxDesde").classList.contains("hide") ? "" : ($("cDesdeMes").value ? $("cDesdeMes").value + "/" : "") + $("cDesdeAno").value.trim(), semCatequista: semCq, encontro: cateq && !semCq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
       cerimoniarioDesde: pedeCer ? CER.campo.valor() : undefined, senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
       bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : enBt();
       if(!r.ok && r.entrada){ enEnviado(r.entrada, s1); return; }
@@ -4202,7 +4203,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   ["iNome","iResp","iCateq"].forEach(function(id){ $(id).addEventListener("blur", function(){ if(this.value.trim()) this.value = nomePadrao(this.value); }); });
   function inLimpa(){ $("fIns").reset(); IN.sexo = ""; limpa($("msgIns")); $("iJaTem").classList.add("hide"); inAjusta(); }
   function inAbreFicha(){ limpa($("msgIns")); $("iJaTem").classList.add("hide"); $("cardIns").classList.add("hide"); $("fIns").classList.remove("hide"); inAjusta(); mostra("vInscricao"); }
-  $("irIns").addEventListener("click", inAbreFicha); $("cadIrIns").addEventListener("click", inAbreFicha); $("iVoltar").addEventListener("click", abrePres);
+  // irIns, cadIrIns e iVoltar: a escolha da pastoral (NS, "Novo servo")
   $("iEntrar").addEventListener("click", function(){ abrePres(); fechaEsq(); $("senha").value = ""; $("senha").focus(); });
   $("iEsq").addEventListener("click", function(){ abreEsq({nome: $("iNome").value, nasc: $("iNasc").value, tel: $("iTel").value}); });
   $("fIns").addEventListener("submit", function(ev){
@@ -5527,7 +5528,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // A data e a regra estão no servidor: aqui só se mostra. EN.info chega na primeira resposta da página: {ate: "15/01/2027", fechou: true ou false}.
   var EN = {info: null, senha: "", conta: false, k: null, kSenha: "", vista: "pad", aberta: "", vez: 0};
   function enFechou(){ return !!(EN && EN.info && EN.info.fechou); }
-  function enBt(){ return enFechou() ? "Enviar para aprovação" : "Fazer cadastro"; }
+  function enBt(){ return NS && NS.k && !NS.velho ? "Enviar a inscrição" : enFechou() ? "Enviar para aprovação" : "Fazer cadastro"; }
   function enLista(l){ return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1]; }
   // MESC: "Mescs sao feitos mediante convite. Nao tem inscricao para mesc." (19:37 UTC). Depois da data, some das escolhas e fica a frase.
   function enConv(k){ return !!(EN && EN.info && (EN.info.convite || []).indexOf(k) >= 0); }
@@ -5545,8 +5546,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   })();
   function enInfo(d){
     EN.info = d || null; var a = $("enEntrada"); a.classList.toggle("hide", !d); if(!d) return;
-    a.textContent = d.fechou ? "Para começar em qualquer pastoral, é preciso a aprovação do coordenador dela ou de um dos padres. Quem já tem cadastro continua como está." + (enNomesConv([]) ? " O cadastro do " + enNomesConv([]) + " só abre quando o pároco chama novos ministros." : enJanela()) : "Quem já serve faz o cadastro até " + d.ate + " e pode usar na hora. Depois dessa data, só começa em uma pastoral quem for aprovado pelo coordenador dela ou por um dos padres." + (enNomesConv([]) ? " No " + enNomesConv([]) + ", só se entra por convite." : "");
-    var c = $("irCad").querySelector("span"); c.firstChild.nodeValue = d.fechou ? "Fazer cadastro" : "Já sirvo"; c.querySelector("small").textContent = d.fechou ? "Já sirvo ou outra pastoral" : "Fazer o meu cadastro";
+    a.textContent = d.fechou ? "Para começar em qualquer pastoral, toque em Novo servo, escolha a pastoral e faça a inscrição. Você começa depois da aprovação do coordenador dela ou de um dos padres. Quem já tem cadastro continua como está." + (enNomesConv([]) ? " O cadastro do " + enNomesConv([]) + " só abre quando o pároco chama novos ministros." : enJanela()) : "Já serve? Faça o seu cadastro até " + d.ate + " e use na hora. Quer começar? Toque em Novo servo, escolha a pastoral e faça a inscrição. Você começa depois da aprovação.";
+    $("irCad").classList.toggle("hide", !!d.fechou); $("irCad").parentNode.classList.toggle("dois", !!d.fechou); // "Ate 15/1 mantém o cadastro pq estamos em tempo de implantação"
     if(!estado.atualizando){ enCad(false); if(enSoConv(estado.grupo)) estado.grupo = ""; if(!estado.grupo) renderOutros(); }
   }
   // o formulário do cadastro, depois da data
@@ -5558,7 +5559,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     [].forEach.call($("grupos").children, function(b){ b.classList.toggle("hide", enSoConv(b.dataset.id)); });
     $("btCad").textContent = enBt();
     $("cadIntro").textContent = f ? "Preencha uma vez só. O coordenador da pastoral ou um dos padres aprova, e então você começa, com a senha que criar aqui. Cerimoniário, só os padres aprovam." : "Só na primeira vez. Depois, para marcar presença, basta a sua senha.";
-    $("cadNovo").firstChild.nodeValue = f ? "Quer começar como coroinha ou Cerimoniário? Não é aqui: " : "Este cadastro é de quem já serve, até " + EN.info.ate + ". Quer começar a servir? ";
+    $("cadNovo").firstChild.nodeValue = f ? "Quer começar como coroinha ou Cerimoniário? Não é aqui: " : "Este cadastro é de quem já serve, até " + EN.info.ate + ". Quer começar a servir? "; nsPinta();
   }
   function enTroca(t){ return "Para passar " + t.de.map(function(k){ return TRES_NOME[k][1]; }).join(" e ") + " para " + TRES_NOME[t.para][0] + (t.para === "cerimoniarios" ? ", o caminho é a preparação, com a Prova de Santa Missa e a Prova de Missal. Converse com um dos padres." : ", é preciso a aprovação do coordenador ou de um dos padres. Até lá, você continua onde está. Depois, o seu histórico vai junto."); }
   // em que ponto está: depois de enviar, quando entra com a senha ou pelo menu
@@ -5588,7 +5589,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function enPedeEu(o){ var s = EN.senha, m = $("msgEnS"); limpa(m); o.acao = "entrada"; o.senha = s; return post(o).then(function(r){ if(!r.ok){ erro(m, r.erro || "Não foi possível."); return; } enVe(r, s); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); }
   $("enAtualizar").addEventListener("click", function(){ enPedeEu({ver: "minha"}); });
   function enDesiste(x){ if(window.confirm((x.nao ? "Apagar o pedido para " : "Desistir do pedido para ") + x.nome + "? Depois, se quiser, você pode pedir de novo.")) enPedeEu({ver: "desistir", id: x.id}); }
-  function enEnviado(e, senha){ // a página do cadastro volta ao começo, pronta para outra pessoa
+  function enEnviado(e, senha){ nsFecha(); // a página do cadastro volta ao começo, pronta para outra pessoa
     $("fCad").reset(); estado.grupo = ""; [].forEach.call($("grupos").children, function(x){ x.setAttribute("aria-pressed", "false"); }); renderOutros(); ajustaGrupos(); $("cadEsqBox").classList.add("hide"); enTela(e, senha, true, false);
   }
   // no menu de quem já serve, e na história de quem já serviu
@@ -5610,6 +5611,52 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!novos.length) return;
     $("inBvNome").textContent = "Que alegria, " + r.nome + "!"; $("inBvTx").textContent = "O seu pedido foi aprovado: " + enLista(novos) + "."; $("inBvSub").textContent = "Em cada Santa Missa, entre com a sua senha e marque presença."; $("cardInBv").classList.remove("hide");
   }
+  // ---- "Novo servo": escolhe a pastoral e segue para a inscrição (pedido do Pe. Rodrigo em 23/12/2026; servidor: Entrada.gs, entInscreve_) ----
+  // "Novo coroinha, trocar por novo servo. Ai a pessoa escolhe a pastoral e segue a inscricao dos novos. Ate 15/1 mantém o cadastro".
+  // Pastoral dos Coroinhas: a ficha de sempre (fIns), que escolhe a pastoral pela idade. As outras: o formulário do cadastro, que vira pedido e espera a aprovação.
+  // Quais aparecem, quem diz é o servidor (EN.info.novos): o MESC só com a janela aberta. Sem resposta dele, só os coroinhas.
+  var NS = {k: "", velho: false};
+  (function(){
+    var c = el("div", "card hide"), v = el("div"); c.id = "cardNs"; c.appendChild(el("h2", "", "Novo servo"));
+    c.appendChild(el("p", "priv", "Para quem quer começar a servir. Escolha a pastoral e faça a inscrição. Você começa depois da aprovação."));
+    var l = el("div", "apps rgapps"); l.id = "nsQuais"; l.setAttribute("role", "group"); l.setAttribute("aria-label", "Em qual pastoral você quer servir?"); c.appendChild(el("label", "", "Em qual pastoral você quer servir?")).id = "nsLb"; c.appendChild(l);
+    var n = el("div", "priv"); n.id = "nsNota"; n.style.marginTop = "16px"; c.appendChild(n);
+    var j = el("div", "priv aviso"); j.id = "nsJa"; c.appendChild(j);
+    v.style.textAlign = "center"; ppBotao(v, "link", "Voltar", function(){ c.classList.add("hide"); abrePres(); }).id = "nsVoltar"; c.appendChild(v); $("vInscricao").insertBefore(c, $("vInscricao").firstChild);
+    var a = el("div", "ingr hide"); a.id = "nsCom"; a.setAttribute("role", "status"); $("sacr").insertAdjacentElement("afterend", a); $("sacr").addEventListener("change", nsComunhao);
+  })();
+  function nsNome(k){ var g = GRUPOS.filter(function(x){ return x.id === k; })[0]; return g ? g.nome : k; }
+  function nsAbre(){
+    if(NS.k) nsFecha(); var L = $("nsQuais"), i = EN.info || {}, j = i.janela || {}, novos = (i.novos || []).filter(function(k){ return GRUPOS.some(function(g){ return g.id === k; }); }); L.textContent = "";
+    var bt = function(id, t, sub, fn){ var b = el("button", "app"), s = el("span", "", t); b.type = "button"; b.dataset.id = id; if(sub) s.appendChild(el("small", "", sub)); b.appendChild(s); b.addEventListener("click", function(){ $("cardNs").classList.add("hide"); fn(); }); L.appendChild(b); };
+    bt("tarcisinhos", "Pastoral dos Coroinhas", "Tarcisinhos, Teresinhas e Cerimoniários", inAbreFicha);
+    novos.forEach(function(k){ bt(k, nsNome(k), j[k] ? "Aberto até " + j[k].slice(0, 5) : "", function(){ nsForm(k, false); }); });
+    $("nsNota").textContent = j.mesc ? "MESC: só para quem já foi escolhido e fez a formação." : enConv("mesc") ? "MESC: a inscrição só abre quando o pároco chama novos ministros, já escolhidos e com a formação feita." : ""; $("nsNota").classList.toggle("hide", !$("nsNota").textContent);
+    var ja = $("nsJa"); ja.textContent = ""; ja.classList.toggle("hide", !i.ate); // quem já serve não é daqui
+    ja.appendChild(document.createTextNode(i.fechou ? "Já é Cerimoniário e ficou sem cadastro? " : "Você já serve e ainda não tem cadastro? Não é aqui. Até " + i.ate + ", faça o seu cadastro: "));
+    ppBotao(ja, "link", i.fechou ? "Pedir o meu cadastro" : "Já sirvo", function(){ $("cardNs").classList.add("hide"); if(i.fechou) nsForm("cerimoniarios", true); else abreCad(); }).id = "nsJaBt"; $("nsJaBt").style.cssText = "padding:0;min-height:36px;display:block";
+    ["fIns","cardIns","cardEnt"].forEach(function(x){ $(x).classList.add("hide"); }); $("cardNs").classList.remove("hide"); mostra("vInscricao");
+  }
+  // o mesmo formulário do cadastro, só com o que serve a quem começa. "velho": já é Cerimoniário e perdeu o prazo; só os padres aprovam.
+  function nsForm(k, velho){
+    NS.k = k; NS.velho = velho; estado.grupo = k; limpa($("msgCad")); $("cadEsqBox").classList.add("hide"); $("okCad").classList.add("hide"); $("fCad").classList.remove("hide");
+    renderOutros(); ajustaGrupos(); ajustaResp(); nsPinta(); mostra("vCadastro");
+  }
+  function nsPinta(){
+    if(!NS.k) return; ["cadNovo","gruposLb","grupos","enConvite","boxTres","boxOutros"].forEach(function(x){ $(x).classList.add("hide"); });
+    $("cadTit").textContent = NS.velho ? "Cadastro de Cerimoniário" : "Novo servo: " + nsNome(NS.k);
+    $("cadIntro").textContent = NS.velho ? "Só para quem já é Cerimoniário e não fez o cadastro a tempo. Um dos padres precisa aprovar." : "Preencha uma vez só. O coordenador da pastoral ou um dos padres aprova, e então a inscrição vira o seu cadastro, com a senha que você criar aqui.";
+    $("btCad").textContent = enBt(); $("voltar").textContent = "Voltar"; nsComunhao();
+  }
+  // "Comunhão obrigatória para mescs e coroinhas e cerimoniarios. Para os demais alertar para a importância mas nao a obrigatoriedade" (22/12/2026)
+  function nsFaltaComunhao(){ return !document.querySelector('#sacr input[value="Já fiz primeira comunhão"]').checked; }
+  function nsComunhao(){
+    var a = $("nsCom"), on = !!NS.k && !NS.velho && nsFaltaComunhao(); a.classList.toggle("hide", !on); a.className = "ingr" + (on ? NS.k === "mesc" ? " nao" : "" : " hide");
+    a.textContent = NS.k === "mesc" ? "Para servir no MESC, é preciso ter feito a Primeira Comunhão." : "Para servir, a prioridade é estar em comunhão com o Senhor. Se você ainda não fez a Primeira Comunhão, pode se inscrever, mas converse com um dos padres.";
+  }
+  function nsFecha(){ if(!NS.k) return; NS.k = ""; NS.velho = false; estado.grupo = ""; [].forEach.call($("grupos").children, function(x){ x.setAttribute("aria-pressed", "false"); }); modoAtualizar(false); renderOutros(); ajustaGrupos(); nsComunhao(); }
+  $("irIns").addEventListener("click", nsAbre); $("cadIrIns").addEventListener("click", nsAbre); $("iVoltar").addEventListener("click", nsAbre); $("irCad").addEventListener("click", nsFecha);
+
   // ---- área da coordenação: aba "Pedidos para servir" ----
   function enNum(n){ $("tEnt").textContent = "Pedidos para servir" + (n ? " (" + n + ")" : ""); }
   function enPainel(r){
@@ -5631,16 +5678,16 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var k = EN.k, box = $("enKLista"), l; if(!k) return; enNum(enQuais("pad").filter(function(x){ return x.pode; }).length);
     Object.keys(EN_ABAS).forEach(function(a){ var b = $(EN_ABAS[a][0]); b.textContent = a === "pad" && !k.decide ? "Esperando" : EN_ABAS[a][1]; b.setAttribute("aria-pressed", a === EN.vista ? "true" : "false"); if(a !== "sim") b.appendChild(el("span", "apn", enQuais(a).length)); });
     $("enKTx").textContent = k.fechou ? (k.padre ? "Desde o fim do cadastramento, em " + k.ate + ", ninguém começa sem aprovação. O coordenador aprova os do seu grupo; os padres aprovam todos. Cerimoniário, só os padres."
-      : k.decide ? "Quem quer começar no seu grupo espera aqui a sua aprovação ou a de um dos padres. Aprovado, já vira o cadastro. Cerimoniário, só os padres aprovam." : "Só para acompanhar: quem aprova são os padres e o coordenador de cada grupo. Cerimoniário, só os padres.") : "O cadastramento está aberto até " + k.ate + ".";
+      : k.decide ? "Quem quer começar no seu grupo espera aqui a sua aprovação ou a de um dos padres. Aprovado, já vira o cadastro. Cerimoniário, só os padres aprovam." : "Só para acompanhar: quem aprova são os padres e o coordenador de cada grupo. Cerimoniário, só os padres.") : "Quem já serve faz o cadastro até " + k.ate + ". Quem quer começar entra por “Novo servo” e espera aqui a aprovação do coordenador da pastoral ou de um dos padres.";
     box.textContent = ""; l = enQuais(EN.vista);
     if(!l.length) box.appendChild(el("div", "kvazio", {pad: "Nenhum pedido esperando.", nao: "Nenhum pedido não aprovado.", sim: "Nenhum pedido aprovado ainda."}[EN.vista]));
     l.forEach(function(x){
       var d = el("div", "inli", x.nome); box.appendChild(d);
       if(EN.vista === "sim"){ d.appendChild(el("small", "", x.para + " · aprovado em " + pnIsoBr(x.em.slice(0,10)) + (x.por ? " por " + x.por : ""))); return; }
       d.appendChild(el("small", "", (x.idade === null ? "" : x.idade + " anos · ") + "quer servir: " + x.para + " · enviado em " + pnIsoBr(x.em.slice(0,10))));
-      d.appendChild(el("small", "", {novo: "Primeiro cadastro no site.", outra: "Já serve em " + enLista(x.serve) + ".", troca: "Hoje serve em " + enLista(x.serve) + " e pede para trocar de grupo. O histórico vai junto.", volta: "Já serviu na paróquia e quer voltar, em outra pastoral."}[x.jeito]));
+      d.appendChild(el("small", "", {novo: x.servo ? "Novo servo: quer começar a servir." : "Primeiro cadastro no site.", outra: "Já serve em " + enLista(x.serve) + ".", troca: "Hoje serve em " + enLista(x.serve) + " e pede para trocar de grupo. O histórico vai junto.", volta: "Já serviu na paróquia e quer voltar, em outra pastoral."}[x.jeito]));
       if(x.nao) d.appendChild(el("small", "", "Não aprovado em " + pnIsoBr(x.quando.slice(0,10)) + (x.por ? " por " + x.por : "") + (x.recado ? ". Recado: " + x.recado : "")));
-      if(x.grupo === "cerimoniarios") d.appendChild(el("div", "apnota novo", x.pode ? "Aprove só se já é Cerimoniário e faltou o cadastro. Quem vai começar entra por “Novo coroinha” e passa pelas duas provas." : "Só os padres aprovam Cerimoniário."));
+      if(x.grupo === "cerimoniarios") d.appendChild(el("div", "apnota novo", x.pode ? "Aprove só se já é Cerimoniário e faltou o cadastro. Quem vai começar entra por “Novo servo” e passa pelas duas provas." : "Só os padres aprovam Cerimoniário."));
       var b = el("button", "sec", EN.aberta === x.id ? "Fechar" : "Ver o pedido"); b.type = "button"; b.setAttribute("aria-expanded", EN.aberta === x.id ? "true" : "false"); b.setAttribute("aria-label", b.textContent + " de " + x.nome);
       b.addEventListener("click", function(){ EN.aberta = EN.aberta === x.id ? "" : x.id; semPular(enDesenha); }); d.appendChild(b); if(EN.aberta === x.id) enFicha(d, x);
     });
@@ -6906,7 +6953,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   (function(){
     var d = el("div"), b = el("button", "link", "Como usar esta página?"); d.style.textAlign = "center"; b.type = "button"; b.id = "gdEntrada"; d.appendChild(b); $("fPres").appendChild(d);
     b.addEventListener("click", function(){
-      gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#senha", "A sua senha", "Escreva aqui a senha que você criou no cadastro."], ["#lembrar", "Lembrar a senha", "Marque só se o celular for seu. Assim, não precisa escrever a senha toda vez."], ["#btPres", "Entrar", "Toque aqui. Na tela seguinte você marca a sua presença."], ["#irEsq", "Esqueci minha senha", "Com o celular, o nome e a data de nascimento, você cria outra."], enFechou() ? ["#irCad", "Fazer cadastro", "Para quem já serve e nunca entrou aqui, ou quer servir em outra pastoral. O cadastro espera a aprovação."] : ["#irCad", gdVe($("irIns")) ? "Já sirvo" : "Primeira vez", "Se você já serve e nunca entrou aqui, faça o seu cadastro."], ["#irIns", "Novo coroinha", "Para quem quer começar a servir no altar."], ["#irSem", "Seminarista", "Só para os seminaristas indicados pelo Padre Rodrigo."]]
+      gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#senha", "A sua senha", "Escreva aqui a senha que você criou no cadastro."], ["#lembrar", "Lembrar a senha", "Marque só se o celular for seu. Assim, não precisa escrever a senha toda vez."], ["#btPres", "Entrar", "Toque aqui. Na tela seguinte você marca a sua presença."], ["#irEsq", "Esqueci minha senha", "Com o celular, o nome e a data de nascimento, você cria outra."], ["#irCad", "Já sirvo", "Se você já serve e nunca entrou aqui, faça o seu cadastro."], ["#irIns", "Novo servo", "Para quem quer começar a servir. Escolha a pastoral, faça a inscrição e espere a aprovação."], ["#irSem", "Seminarista", "Só para os seminaristas indicados pelo Padre Rodrigo."]]
         .filter(function(p){ return !p[0] || gdVe(document.querySelector(p[0])); }).map(function(p){ return {q: p[0] === "#lembrar" ? "#fPres .chk" : p[0], t: p[1], x: p[2], ic: p[0] === "#irCad" || p[0] === "#irIns" ? getComputedStyle(document.querySelector(p[0])).getPropertyValue("--ic") : ""}; }), {comeca: "Começar", fim: "Pronto"});
     });
   })();
