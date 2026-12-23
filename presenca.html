@@ -5345,6 +5345,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // MESC: "Mescs sao feitos mediante convite. Nao tem inscricao para mesc." (19:37 UTC). Depois da data, some das escolhas e fica a frase.
   function enConv(k){ return !!(EN && EN.info && (EN.info.convite || []).indexOf(k) >= 0); }
   function enSoConv(k){ return enFechou() && enConv(k); }
+  // "Nao ha possibilidade de cadastro fora das janelas" (23/12/2026): quem abre e fecha é o servidor (Janelas.gs)
+  function enJanela(){ var j = (EN && EN.info && EN.info.janela) || {}, l = GRUPOS.filter(function(g){ return j[g.id]; }); return l.map(function(g){ return " O cadastro do " + g.nome + " está aberto até " + j[g.id] + ", só para quem já foi escolhido e fez a formação."; }).join(""); }
   function enNomesConv(meus){ return enLista(GRUPOS.filter(function(g){ return enConv(g.id) && meus.indexOf(g.id) < 0; }).map(function(g){ return g.nome; })); }
   (function(){ // textos e a aba, criados aqui para não mexer nas linhas que outros pedidos também mudam
     var a = el("p", "priv hide"); a.id = "enEntrada"; document.querySelector("#fPres .inent").appendChild(a);
@@ -5356,15 +5358,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   })();
   function enInfo(d){
     EN.info = d || null; var a = $("enEntrada"); a.classList.toggle("hide", !d); if(!d) return;
-    a.textContent = d.fechou ? "Para começar em qualquer pastoral, é preciso a aprovação do coordenador dela ou de um dos padres. Quem já tem cadastro continua como está." + (enNomesConv([]) ? " No " + enNomesConv([]) + ", só se entra por convite." : "") : "Quem já serve faz o cadastro até " + d.ate + " e pode usar na hora. Depois dessa data, só começa em uma pastoral quem for aprovado pelo coordenador dela ou por um dos padres." + (enNomesConv([]) ? " No " + enNomesConv([]) + ", só se entra por convite." : "");
+    a.textContent = d.fechou ? "Para começar em qualquer pastoral, é preciso a aprovação do coordenador dela ou de um dos padres. Quem já tem cadastro continua como está." + (enNomesConv([]) ? " O cadastro do " + enNomesConv([]) + " só abre quando o pároco chama novos ministros." : enJanela()) : "Quem já serve faz o cadastro até " + d.ate + " e pode usar na hora. Depois dessa data, só começa em uma pastoral quem for aprovado pelo coordenador dela ou por um dos padres." + (enNomesConv([]) ? " No " + enNomesConv([]) + ", só se entra por convite." : "");
     var c = $("irCad").querySelector("span"); c.firstChild.nodeValue = d.fechou ? "Fazer cadastro" : "Já sirvo"; c.querySelector("small").textContent = d.fechou ? "Já sirvo ou outra pastoral" : "Fazer o meu cadastro";
     if(!estado.atualizando){ enCad(false); if(enSoConv(estado.grupo)) estado.grupo = ""; if(!estado.grupo) renderOutros(); }
   }
   // o formulário do cadastro, depois da data
   function enCad(on){
     if(!EN.info) return; var f = enFechou(), o = $("enOutros"), n = enNomesConv(on ? estado.meusGrupos || [] : []);
-    o.classList.toggle("hide", !(on && f)); o.textContent = "Pastoral nova só começa depois da aprovação do coordenador dela ou de um dos padres. As suas de hoje continuam iguais." + (n ? " No " + n + ", só se entra por convite." : "");
-    $("enConvite").classList.toggle("hide", on || !n); $("enConvite").textContent = f ? n + ": só se entra por convite, sem inscrição. Se você já serve ou foi convidado, fale com um dos padres ou com a coordenação." : n + ": o cadastro é só de quem já serve. Para começar, é por convite, sem inscrição.";
+    o.classList.toggle("hide", !(on && f)); o.textContent = "Pastoral nova só começa depois da aprovação do coordenador dela ou de um dos padres. As suas de hoje continuam iguais." + (n ? " O cadastro do " + n + " só abre quando o pároco chama novos ministros." : (estado.meusGrupos || []).indexOf("mesc") >= 0 ? "" : enJanela());
+    $("enConvite").classList.toggle("hide", on || !(n || enJanela())); $("enConvite").textContent = f ? (n ? n + ": o cadastro está fechado. Só abre quando o pároco chama novos ministros, já escolhidos e com a formação feita." : enJanela().trim()) : n + ": o cadastro é só de quem já serve. Para começar, é por convite, sem inscrição.";
     if(on) return;
     [].forEach.call($("grupos").children, function(b){ b.classList.toggle("hide", enSoConv(b.dataset.id)); });
     $("btCad").textContent = enBt();
