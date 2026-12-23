@@ -5375,7 +5375,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mes: {titulo: "Seu último mês no altar", linha: "Seu último mês no altar, até {d}",
       texto: "{n}, este é o seu último mês servindo ao altar. A sua dedicação deixou marcas bonitas na nossa comunidade. Conte sempre com o nosso carinho!"},
     semana: {titulo: "Sua última semana no altar", linha: "Sua última semana no altar, até {d}",
-      texto: "{n}, chegou a sua última semana no altar. Obrigado por tudo! O serviço termina, mas o seu lugar na casa de São Benedito continua. Deus abençoe o seu caminho!"},
+      texto: "{n}, chegou a sua última semana no altar. Obrigado por tudo! O serviço termina, mas o seu lugar na casa de São Benedito continua.{v} Deus abençoe o seu caminho!",
+      veste: " Lembre-se de devolver a sua veste, de preferência lavada."}, // {v}: só para quem tem a saída marcada pelo pároco (r.fim.marcada)
     preparo: {titulo: "Rumo a Cerimoniário", linha: "Em preparação para Cerimoniário",
       texto: "{n}, estamos preparando você para ser cerimoniário! São duas provas: a de Missa, com o Padre Rodrigo, e a de Missal. Continue firme, que o altar conta com você!"}
   };
@@ -5435,7 +5436,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var chave = [r.nome, r.fim.grupo, r.fim.etapa, r.fim.data].join("|"), avisa = function(){ post({acao:"fimAvisoLido", senha: senha, etapa: r.fim.etapa}, {quieto: true}).catch(function(){}); };
     if(store.get("fimLido") === chave){ avisa(); return; } // já leu neste aparelho, mas o servidor não ficou sabendo (sem internet)
     var j = fsJanela(t.titulo, r.fim.data ? "até " + r.fim.data : ""), b = j.corpo, bt = el("button", "main", "Eu li"); bt.type = "button"; bt.id = "fsOk";
-    b.appendChild(el("p", "", t.texto.replace("{n}", r.nome)));
+    b.appendChild(el("p", "", t.texto.replace("{n}", r.nome).replace("{v}", r.fim.marcada && t.veste ? t.veste : "")));
     b.appendChild(el("small", "", "Santuário Arquidiocesano de São Benedito")); b.appendChild(bt);
     setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 500);
     bt.addEventListener("click", function(){ if(j.cedo()) return; store.set("fimLido", chave); avisa(); j.fecha(); });
