@@ -446,6 +446,10 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .epbox{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdfa;text-align:left;font:15px/1.4 var(--label)}
 .epbox .epl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}.epbox .epl>span:first-child{color:var(--muted)}.epbox .epl b{color:var(--ink);font-weight:600}
 .epbox .ept{font-weight:600;color:var(--red);margin-top:6px;padding-top:9px;border-top:1px solid var(--line)}.epbox .ept.pri{margin:0;padding:0;border:0}.epbox .epn{color:var(--muted);font-size:14px;margin-top:4px}
+/* observação de uma celebração (23/12/2026): depois do check-in e na escala dos padres */
+.obcel{margin:12px 0;border:2.5px solid var(--red);border-radius:14px;overflow:hidden;background:#fff;text-align:left;font:600 19px/1.4 var(--label);color:var(--ink)}
+.obcel>b{display:block;background:var(--red);color:#fff;font:600 13.5px/1.4 var(--label);letter-spacing:.04em;padding:7px 14px}.obcel>div{padding:11px 14px 12px}
+.epr small.epob{color:var(--red);font-weight:600;font-size:14px;margin-top:3px}
 /* setor de aprovações do catequista (Modo pároco, 22/12/2026) */
 .apapps{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px}
 .apapps button.app{min-height:96px;font-size:12.5px}
@@ -1034,6 +1038,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <h2 id="menuTit">Olá</h2>
       <div class="priv" style="margin-top:0" id="menuGrupo"></div>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="menuMissa"></span><small id="menuSub"></small></div></div>
+      <div class="obcel hide" data-obcel role="note"></div>
       <div class="priv hide" id="menuPrio" style="margin-top:10px"></div>
       <div class="mfunc hide" id="menuFuncBox"><span>Sua função nesta Missa</span><b id="menuFunc"></b><div class="instr hide" id="menuInstr"></div><button class="link" type="button" id="menuAtualizar">Atualizar</button></div>
       <div class="priv hide" id="menuServir" style="margin-top:10px"></div>
@@ -1453,6 +1458,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div class="ptja hide" id="funcJa"><i>✓</i><span>A sua presença já está marcada. Falta só dizer a função.</span></div>
       <h2 id="funcTit">Qual foi a sua função?</h2>
       <div class="priv" style="margin-top:0" id="funcSub"></div>
+      <div class="obcel hide" data-obcel role="note"></div>
       <div class="funcs" id="funcs" style="grid-template-columns:1fr"></div>
       <div class="priv aviso" id="funcAviso">As funções de Cerimoniário (01, 02 e Turíbulo) são de quem está na escala do mês. Se o 01 ou o 02 da escala não marcar presença até 10 minutos antes do início da celebração, o lugar passa a outro presente, nesta ordem: o 02, o 03, os outros da escala e, depois, quem marcou presença primeiro. O Turíbulo fica livre para quem distribui dar a outro.</div>
       <div class="msg" id="msgFunc" role="alert"></div>
@@ -1469,6 +1475,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div class="instr hide" id="okInstr"></div>
       <div class="ptserv hide" id="okServ"></div>
       <div class="sm" id="okGrupo"></div>
+      <div class="obcel hide" data-obcel role="note"></div>
       <div class="cpok hide" id="okComp"></div>
       <div class="ptsq hide" id="okFim">Tocou sem querer? <button class="link" type="button" data-desmarca>Desmarcar</button></div>
       <div id="okDica" aria-live="polite"></div>
@@ -2436,7 +2443,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     faltam.forEach(function(o){ var x = document.createElement("button"); x.type = "button"; x.className = "sec"; x.textContent = "Marcar também: " + o.nome; x.addEventListener("click", function(){ PT.primeira = false; ptToca(x, [o.id]); }); b.appendChild(x); });
   }
   function ptMuda(bt){ estado.mudar = true; if((estado.opcoes || []).some(function(o){ return o.id === "cerimoniarios"; })) estado.servir = "cerimoniarios"; enviaPresenca("", {bt: bt}); }
-  function ptBotoes(){ $("mPres").textContent = ptJa().length ? "Ver a minha presença" : "Marcar presença"; }
+  function ptBotoes(){ $("mPres").textContent = ptJa().length ? "Ver a minha presença" : "Marcar presença"; obMostra(); }
   // ids = serviços a marcar (quem serve em mais de uma pastoral); sem ids, o serviço único. ver = só mostra a presença que já existe
   function ptToca(bt, ids, ver){
     estado.mudar = false; estado.confirmado = false; PT.primeira = false; PT.sel = ids || [];
@@ -3506,6 +3513,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     l.appendChild(el("i", "epi-" + (x.capela && x.tipo !== "confissao" ? "palavra" : x.tipo))).setAttribute("aria-hidden", "true"); l.appendChild(el("b", "", x.hora));
     if(x.ate) sub.push("até " + x.ate); if(vesp && x.tipo === "missa" && x.min >= 720) sub.push("vespertina · " + vesp); if(x.lugar) sub.push(x.lugar); if(x.obs) sub.push(x.obs);
     sub.forEach(function(s){ t.appendChild(el("small", "", s)); });
+    obLinha(x).forEach(function(s){ t.appendChild(el("small", "epob", s)); });
     l.appendChild(t); l.appendChild(epTags(x, el("div", "epps"))); return l;
   }
   function epDesenha(box, r){
@@ -3543,6 +3551,25 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   })();
   function epAba(qual){ var sim = qual === "padres"; $("tPadres").setAttribute("aria-selected", sim ? "true" : "false"); $("kBoxPadres").classList.toggle("hide", !sim); if(sim) epBusca($("epCorpoK"), $("msgPadresK"), coord.senha); else { EP.vez++; $("epCorpoK").textContent = ""; limpa($("msgPadresK")); } }
   function epAbaPode(r){ var sim = EP_MODOS.indexOf(r.modo) >= 0 || (r.modo === "Modo coordenador" && (r.gruposIds || []).some(function(k){ return EP_GRUPOS.indexOf(k) >= 0; })); $("tPadres").classList.toggle("hide", !sim); if(!sim && $("tPadres").getAttribute("aria-selected") === "true") aba("pres"); }
+
+  // ---- observação de uma celebração (pedido do Pe. Rodrigo em 23/12/2026) ----
+  // Aparece só para quem marcou presença NESSA celebração, num dos serviços de "grupos", e na linha dela na escala dos padres.
+  // Para outra: uma linha nova aqui. quando = dia e hora do começo, como na agenda (horário de Brasília); local = o nome curto do lugar (santuario, aparecida...).
+  // Depois do dia a linha não aparece mais em lugar nenhum; pode ficar ou sair.
+  var OBS_CEL = [
+    {quando: "2026-12-26T16:00", local: "santuario", grupos: ["sacristao","cerimoniarios"], texto: "Usaremos o Evangelho mais curto. Atenção!"}
+  ];
+  function obIni(o){ return Date.parse(o.quando + ":00-03:00"); }
+  // o que está marcado agora: PT.vez traz a celebração (o começo dela, em milissegundos) e os serviços em que a pessoa tem presença
+  function obMostra(){
+    var v = PT.vez, l = v && v.id && v.ja.length ? OBS_CEL.filter(function(o){ return String(obIni(o)) === String(v.id) && o.local === estado.local && o.grupos.some(function(g){ return v.ja.indexOf(g) >= 0; }); }) : [];
+    [].forEach.call(document.querySelectorAll("[data-obcel]"), function(c){
+      c.textContent = ""; c.classList.toggle("hide", !l.length);
+      l.forEach(function(o){ c.appendChild(el("b", "", "Observação desta Santa Missa")); c.appendChild(el("div", "", o.texto)); });
+    });
+  }
+  // na escala dos padres: a mesma observação, na linha da celebração. x.capela = fora do Santuário
+  function obLinha(x){ return x.capela || x.tipo === "confissao" ? [] : OBS_CEL.filter(function(o){ return o.local === "santuario" && obIni(o) === Date.parse(x.data + "T00:00:00-03:00") + x.min * 60000; }).map(function(o){ return o.texto; }); }
 
   // ---- celebrante e confissões, só para quem já marcou presença ----
   function epMenu(r){
