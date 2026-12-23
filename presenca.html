@@ -2317,8 +2317,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(++CG.n > 1) return;
     CG.tempos = [
       setTimeout(function(){ CG.barra = document.createElement("div"); CG.barra.className = "cgbarra"; CG.barra.setAttribute("aria-hidden", "true"); CG.barra.appendChild(document.createElement("i")); document.body.appendChild(CG.barra); }, CG_ESPERA),
-      setTimeout(function(){ cgNota("Ainda carregando. Às vezes demora um pouco, não precisa tocar de novo."); }, CG_DEMORA),
-      setTimeout(function(){ cgNota("Está demorando mais que o normal. Confira a internet do celular. Se não terminar, feche a página e abra de novo."); }, CG_DEMAIS)];
+      setTimeout(function(){ cgNota(mvNota("Ainda carregando. Às vezes demora um pouco, não precisa tocar de novo.")); }, CG_DEMORA),
+      setTimeout(function(){ cgNota(mvNota("Está demorando mais que o normal. Confira a internet do celular. Se não terminar, feche a página e abra de novo.")); }, CG_DEMAIS)];
   }
   function cgMenos(){
     if(--CG.n > 0) return; CG.n = 0; CG.tempos.forEach(clearTimeout); CG.tempos = [];
@@ -2342,7 +2342,70 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cgLinhas(c, n){ for(var i = 0; i < n; i++) c.appendChild(document.createElement("div")).className = "cgl"; }
   function carregandoGrande(box, titulo, txt){ carregando(box, titulo, 3, txt); }
-  function post(o, op){ qmPede(o); if(estado.servir && o.servir === undefined) o.servir = estado.servir; o.df = 1; return espera(fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}), op); }
+  function post(o, op){ qmPede(o); if(estado.servir && o.servir === undefined) o.servir = estado.servir; o.df = 1; return espera(mvManda(o, op), op); }
+  // ---- muita gente ao mesmo tempo (pedido do Pe. Rodrigo em 23/12/2026, para o Natal) ----
+  // O Google atende no máximo 30 pedidos juntos. Com uma celebração aberta, a presença passa na frente:
+  // 1) distintivos, selos, aniversários, mensagens e dicas esperam a presença e vão um de cada vez, em instantes diferentes em cada celular;
+  // 2) se o servidor estiver cheio, entrar, marcar e desmarcar tentam de novo sozinhos. Repetir não marca duas vezes: o servidor confere antes de gravar.
+  // 3) enquanto tenta, um aviso simples no pé da tela; se não der, o mesmo aviso no lugar do erro ("muitas pessoas usando ao mesmo tempo, aguarde um pouquinho e tente daqui a pouco").
+  // Sem celebração aberta, tudo fica como antes. Para desligar: MV_LIGADO = false.
+  var MV_LIGADO = true, MV = {fila: [], indo: false, abre: 0, diretos: 0, t: null, ate: 0, avisa: 0, marcando: 0};
+  var MV_ESPERE = "Muitas pessoas estão usando agora. Aguarde um pouquinho, não precisa tocar de novo.", MV_DEPOIS_TOQUE = "Muitas pessoas estão usando agora. Aguarde um pouquinho e toque de novo daqui a pouco.";
+  var MV_DEPOIS = ["escalaPadres/missa", "dica", "historico/distintivos", "aniversario/entrar", "gratidao/entrar", "padrinho/tem", "quemVe/sinal", "selos"];
+  function mvAcaso(a, b){ return (a + Math.random() * (b - a)) * 1000; }
+  function mvNome(o){ return o.acao + (o.ver ? "/" + o.ver : ""); }
+  function mvCheio(){ return MV_LIGADO && (Date.now() < MV.ate || qmAbertas().length > 0); }
+  function mvPede(o){ return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}); }
+  function mvLotado(r){ return MV_LIGADO && !!r && r.ok === false && /^Muita gente usando agora/.test(r.erro || ""); }
+  // o texto do aviso de espera: o de muita gente quando já houve recusa, ou quando a presença demora durante uma celebração
+  function mvNota(t){ return MV_LIGADO && (MV.avisa > 0 || MV.marcando > 0 && qmAbertas().length > 0) ? MV_ESPERE : t; }
+  // repete quando o servidor diz que está cheio ou não responde; cada vez espera um pouco mais. Celular sem internet: não repete, e vale o aviso de conexão
+  function mvTenta(faz){
+    var n = 0, avisou = false;
+    function fim(){ if(avisou){ avisou = false; if(--MV.avisa < 1 && CG.nota){ CG.nota.remove(); CG.nota = null; } } }
+    function outra(){
+      MV.ate = Date.now() + 600000; if(!avisou){ avisou = true; MV.avisa++; } if(CG.n > 0) cgNota(MV_ESPERE);
+      return new Promise(function(ok){ setTimeout(ok, mvAcaso(2 + 2 * n, 5 + 4 * n)); }).then(function(){ n++; return vai(); });
+    }
+    function vai(){
+      return faz().then(function(r){ if(mvLotado(r) && n < 4) return outra(); fim(); return r; }, function(e){
+        if(MV_LIGADO && navigator.onLine !== false){ if(n < 4) return outra(); fim(); return {ok: false, erro: MV_DEPOIS_TOQUE}; }
+        fim(); throw e;
+      });
+    }
+    return vai();
+  }
+  function mvManda(o, op){
+    var nome = mvNome(o), p;
+    if(op && op.quieto && MV_DEPOIS.indexOf(nome) >= 0 && mvCheio()) return mvGuarda(o, nome);
+    if(nome === "historico/entrar") mvLimpa(o.senha);
+    var pres = nome === "presenca" ? 1 : 0; MV.diretos++; MV.marcando += pres; p = /^(historico\/entrar|presenca|desmarcar)$/.test(nome) ? mvTenta(function(){ return mvPede(o); }) : mvPede(o);
+    return p.then(function(r){ MV.diretos--; MV.marcando -= pres; if(mvLotado(r)) r.erro = MV_DEPOIS_TOQUE; mvLibera(nome, r); return r; }, function(e){ MV.diretos--; MV.marcando -= pres; throw e; });
+  }
+  // quando os pedidos guardados podem começar: logo depois da presença; se a pessoa só entrou, bem depois
+  function mvLibera(nome, r){
+    if(!r || !r.ok) return;
+    if(nome === "historico/entrar") MV.abre = Date.now() + (r.vez && r.vez.ja && r.vez.ja.length ? mvAcaso(1, 8) : mvAcaso(20, 45));
+    else if(nome === "presenca" && !r.precisaConfirmar) MV.abre = Date.now() + (r.precisaFuncao ? mvAcaso(15, 25) : mvAcaso(1, 8));
+    else return;
+    mvAnda();
+  }
+  function mvGuarda(o, nome){
+    var ch = JSON.stringify(o), ja = MV.fila.filter(function(x){ return x.ch === ch; })[0]; if(ja) return ja.p;
+    var x = {ch: ch, o: o, nome: nome, vez: MV_DEPOIS.indexOf(nome)}; x.p = new Promise(function(ok, no){ x.ok = ok; x.no = no; });
+    MV.fila.push(x); MV.fila.sort(function(a, b){ return a.vez - b.vez; }); mvAnda(); return x.p;
+  }
+  function mvAnda(){
+    clearTimeout(MV.t); if(MV.indo || !MV.fila.length) return;
+    MV.t = setTimeout(function(){
+      if(MV.diretos > 0 || Date.now() < MV.abre){ mvAnda(); return; } // quem está entrando ou marcando passa na frente
+      var x = MV.fila.shift(); if(!x) return; MV.indo = true;
+      function fim(){ MV.indo = false; MV.abre = Math.max(MV.abre, Date.now() + mvAcaso(0.5, 2)); mvAnda(); }
+      mvPede(x.o).then(function(r){ fim(); x.ok(r); }, function(e){ fim(); x.no(e); });
+    }, Math.max(MV.abre - Date.now(), MV.diretos > 0 ? 700 : 30));
+  }
+  // entrou outra pessoa neste celular: os pedidos guardados da anterior não são mais enviados
+  function mvLimpa(senha){ var vai = MV.fila.filter(function(x){ return x.o.senha !== senha; }); MV.fila = MV.fila.filter(function(x){ return x.o.senha === senha; }); vai.forEach(function(x){ x.no(new Error("saiu")); }); }
   function mascara(el){ el.addEventListener("input", function(){ var d = el.value.replace(/\D/g,"").slice(0,11); var s = d; if(d.length>2) s = "("+d.slice(0,2)+") "+d.slice(2); if(d.length>7) s = "("+d.slice(0,2)+") "+d.slice(2,d.length-4)+"-"+d.slice(-4); el.value = s; }); }
 
   // ---- cor litúrgica do dia (calculada pela data) ----
@@ -2441,7 +2504,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function carregar(){ var x = QM.indo = carregaDia().then(function(){ if(QM.indo === x) QM.indo = null; }); return x; }
   function carregaDia(){
     $("estTit").textContent = "Carregando as Missas de hoje…"; $("estSub").textContent = "\u00a0"; $("estado").className = "st espera";
-    return espera(fetch(API + "?local=" + encodeURIComponent(estado.local)).then(function(r){return r.json()}), {solto: true}).then(function(d){
+    return espera(mvTenta(function(){ return fetch(API + "?local=" + encodeURIComponent(estado.local)).then(function(r){return r.json()}); }), {solto: true}).then(function(d){
       if(!d.ok) throw new Error(d.erro || "erro");
       estado.dados = d; qmLeu(d); if(d.agora) aplicaCor(d.agora.slice(0,10)); semPular(function(){ enInfo(d.entrada); });
       var sel = $("cel"); sel.innerHTML = "";
@@ -2451,8 +2514,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var loc = $("loc"); if(!loc.options.length){ d.locais.forEach(function(l){ var o = document.createElement("option"); o.value = l.id; o.textContent = l.nome; loc.appendChild(o); }); }
       loc.value = d.local;
       semPular(function(){ if(d.local !== "santuario") $("boxLocal").classList.remove("hide"); mostraEstado(); qmDesenha(); });
-    }).catch(function(){
-      prxLiga(false); $("estado").className = "st"; $("estTit").textContent = "Não foi possível carregar as Missas."; $("estSub").textContent = "Confira a internet e abra a página de novo.";
+    }).catch(function(e){
+      prxLiga(false); $("estado").className = "st"; $("estTit").textContent = "Não foi possível carregar as Missas."; $("estSub").textContent = e && e.message === MV_DEPOIS_TOQUE ? "Muitas pessoas estão usando agora. Aguarde um pouquinho e abra a página de novo." : "Confira a internet e abra a página de novo.";
     });
   }
   function mostraEstado(){
