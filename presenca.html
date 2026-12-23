@@ -250,6 +250,14 @@ button.app:disabled{opacity:.55;cursor:default}
 .fpc[aria-pressed=true]{border-color:var(--red);background:#fffaf0}.fpc[aria-pressed=true] i{border-color:var(--red);background:var(--red);color:#fff}.fpc:disabled{opacity:.55;cursor:default}.fpc em{background:var(--gold);color:#fff}
 .fpn{margin-top:12px;font:15px/1.4 var(--label);color:var(--muted)}
 .emissa{padding:10px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}
+/* a escala feita pelo pároco (pedido do Pe. Rodrigo em 23/12/2026) */
+.trv{display:flex;gap:9px;align-items:flex-start;margin-top:8px;padding:9px 12px;border-left:4px solid var(--gold);border-radius:8px;background:#fff8e6;font:14px/1.4 var(--label);color:var(--ink)}
+.trv svg{flex:none;width:18px;height:18px;margin-top:1px}
+.trvl{margin:8px 0 2px}.trvl div{display:flex;gap:10px;padding:5px 0;font:15px/1.35 var(--label)}.trvl div span{flex:none;width:112px;color:var(--muted)}.trvl div b{font-weight:500}
+.aviso.prio{border:2.5px solid var(--red);background:#fff;padding:0 0 14px;overflow:hidden}
+.aviso.prio .pr{background:var(--red);color:#fff;font:600 13.5px var(--label);letter-spacing:.04em;padding:8px 14px}
+.aviso.prio .tp{font:600 19px/1.35 var(--label);color:var(--ink);margin:12px 14px 0}
+.aviso.prio .tx{margin:8px 14px 4px}.aviso.prio .de{margin:10px 14px 0;font-size:14px}.aviso.prio button{margin:10px 14px 0;width:calc(100% - 28px)}
 .emissa .t{font-weight:600}
 .emissa .t small{font-weight:400;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -3204,6 +3212,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     r.horarios.forEach(function(h){
       var d = el("div", "emissa esmh"), cap = h.dia === "capela", t = el("div", "t", cap ? h.hora : esmMai(h.dia) + ", " + h.hora), chips = el("div", "chips"), sel = el("select"), linha = el("div", "esmoutro hide"), inp = el("input"), bt = el("button", "sec", "Colocar"); bt.type = "button"; inp.type = "text"; inp.maxLength = 80; inp.placeholder = "Nome da pessoa"; inp.setAttribute("aria-label", "Nome de quem ainda não tem cadastro"); sel.setAttribute("aria-label", "Escalar alguém: " + (cap ? "" : h.dia + ", ") + h.hora);
       t.appendChild(el("small", "", cap ? "Quem serve nesta capela. O dia e a hora seguem a agenda da capela." : h.proximas.length ? "Próximas: " + esmJunta(h.proximas) : "Não há Santa Missa neste horário na agenda das próximas " + r.semanas + " semanas.")); if((h.coord || []).length) t.appendChild(el("small", "", "Líder: " + esmJunta(h.coord)));
+      if(h.travado) d.appendChild(t), d.appendChild(trvNota(trvSo(r)));
+      if(h.travado && !r.souParoco){ d.appendChild(trvLista(h.nomes.map(function(n){ return ["", n.nome]; }))); box.appendChild(d); return; }
       function poe(x){ if(!h.nomes.some(function(y){ return y.nome.toLowerCase() === x.nome.toLowerCase(); })) h.nomes.push(x); ESM.mexeu = true; limpa($("msgEsm")); redesenha(); }
       function redesenha(){
         chips.textContent = "";
@@ -3213,7 +3223,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       }
       sel.addEventListener("change", function(){ if(sel.value === "*"){ linha.classList.remove("hide"); inp.focus(); return; } linha.classList.add("hide"); if(sel.value) poe({nome: sel.value, cad: r.pessoas.indexOf(sel.value) >= 0}); });
       bt.addEventListener("click", function(){ var n = inp.value.replace(/\s+/g, " ").trim(); if(n.length < 2){ inp.focus(); return; } inp.value = ""; linha.classList.add("hide"); poe({nome: n, cad: false}); });
-      linha.appendChild(inp); linha.appendChild(bt); d.appendChild(t); d.appendChild(chips); d.appendChild(sel); d.appendChild(linha); redesenha(); box.appendChild(d);
+      linha.appendChild(inp); linha.appendChild(bt); if(!h.travado) d.appendChild(t); d.appendChild(chips); d.appendChild(sel); d.appendChild(linha); redesenha(); box.appendChild(d);
     });
     $("esmSalvar").classList.toggle("hide", !r.horarios.length);
   }
@@ -3226,7 +3236,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"escalaSemanal", ver:"salvar", grupo: ESM.grupo, senha: coord.senha, marca: ESM.d.marca, horarios: ESM.d.horarios.map(function(h){ return {dia: h.dia, hora: h.hora, nomes: h.nomes.map(function(n){ return n.nome; })}; })}).then(function(r){
       volta(); if(vez !== ESM.vez) return;
       if(!r.ok){ if(/Outra pessoa mudou/.test(r.erro || "")) ESM.mexeu = false; erro(m, r.erro || "Não foi possível salvar."); return; }
-      ESM.d = r; ESM.mexeu = false; esmLista(); m.textContent = "Escala salva. Já vale a partir de hoje."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
+      ESM.d = r; ESM.mexeu = false; esmLista(); m.textContent = "Escala salva. Já vale a partir de hoje." + trvDepois(r); m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
     }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
   });
 
@@ -3297,7 +3307,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       volta(); if(!r.ok){ erro(m, r.erro || "Não foi possível abrir os avisos."); return; } if($("cardMenu").classList.contains("hide")) return;
       var b = $("avsLista"); b.textContent = ""; if(!r.avisos.length) b.appendChild(el("div", "kvazio", "Nenhum aviso por enquanto."));
       r.avisos.forEach(function(a){
-        if(!a.lido){ b.appendChild(caixaAviso(a, function(){ return $("senha").value.trim(); }, function(){ [].forEach.call($("avLista").children, function(x){ if(x.lastChild && x.children[1] && x.children[1].textContent === a.texto) x.remove(); }); if(!$("avLista").children.length) $("cardAvisos").classList.add("hide"); if(!b.children.length) b.appendChild(el("div", "kvazio", "Todos os avisos foram lidos.")); })); return; }
+        if(!a.lido){ b.appendChild(caixaAviso(a, function(){ return $("senha").value.trim(); }, function(){ [].forEach.call($("avLista").children, function(x){ if(x.lastChild && x.children[1] && (x.dataset.tx || x.children[1].textContent) === a.texto) x.remove(); }); if(!$("avLista").children.length) $("cardAvisos").classList.add("hide"); if(!b.children.length) b.appendChild(el("div", "kvazio", "Todos os avisos foram lidos.")); })); return; }
         var d = el("div", "aviso lido"), de = el("div", "de", "De " + a.de); de.appendChild(el("small", "", a.papel + " · " + quandoBr(a.quando) + " · lido")); d.appendChild(de); d.appendChild(el("div", "tx", a.texto)); b.appendChild(d);
       });
       $("cardAvisos").classList.add("hide"); $("cardMenu").classList.add("hide"); $("cardAvs").classList.remove("hide"); window.scrollTo(0,0);
@@ -4171,7 +4181,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = document.createElement("div"); d.className = "aviso";
     var de = document.createElement("div"); de.className = "de"; de.textContent = "De " + a.de;
     var sm = document.createElement("small"); sm.textContent = a.papel + " · " + quandoBr(a.quando) + (a.para ? " · para " + a.para : ""); de.appendChild(sm); d.appendChild(de);
-    var tx = document.createElement("div"); tx.className = "tx"; tx.textContent = a.texto; d.appendChild(tx);
+    var tx = document.createElement("div"); tx.className = "tx"; tx.textContent = a.texto; d.appendChild(tx); if(a.prio) trvAvisoCaixa(d, a);
     var b = document.createElement("button"); b.type = "button"; b.className = "main"; b.textContent = "Eu li";
     b.addEventListener("click", function(){
       // o aviso sai na hora do toque; antes saía só com a resposta, e os ícones subiam debaixo do dedo. Se não salvar, ele volta.
@@ -7231,6 +7241,32 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       });
     }
   }
+  // ---- a escala feita pelo pároco (Pe. Rodrigo, 23/12/2026: "Escala feita por mim nao pode ser mudada nem pelo coordenador"; "Ninguem pode mudar") ----
+  // Quem trava é o servidor (TravaEscala.gs). Aqui a Santa Missa travada aparece só para ler; para o pároco, tudo segue aberto, com a nota.
+  function trvNota(t){ var d = el("div", "trv"); d.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10.500" width="16" height="10.500" rx="2" fill="#6d5450"/><path d="M7.500 10.500 V7.500 a4.500 4.500 0 0 1 9 0 V10.500" fill="none" stroke="#6d5450" stroke-width="2.400"/></svg>'); d.appendChild(el("span", "", t)); return d; }
+  function trvSo(r){ return r.souParoco ? "Feita pelo senhor. Ninguém mais pode mudar." : "Feita pelo Padre Rodrigo. Só ele pode mudar."; }
+  function trvLista(l){ var d = el("div", "trvl"); l.forEach(function(x){ var i = el("div"); if(x[0]) i.appendChild(el("span", "", x[0])); i.appendChild(el("b", "", x[1])); d.appendChild(i); }); if(!l.length) d.appendChild(el("div", "esmnota", "Ninguém escalado.")); return d; }
+  function trvOrd(f){ var i = (escM.todasFuncoes || []).indexOf(f); return i < 0 ? 99 : i; }
+  // devolve a Santa Missa pronta para ler, ou null quando a pessoa pode mudar
+  function trvMissa(ms){
+    if(!escM.travadas[ms.id] || escM.souParoco) return null;
+    var d = el("div", "emissa trvm"), t = el("div", "t", ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " "), l = []; t.appendChild(el("small", "", ms.titulo)); d.appendChild(t); d.appendChild(trvNota(trvSo(escM)));
+    if(escM.preferencia){ var p = escM.pref[ms.id] || {geral: "", funcoes: {}}; l = p.especial ? escM.funcoesCor.filter(function(f){ return p.funcoes[f]; }).map(function(f){ return [f, curto(p.funcoes[f])]; }) : p.geral ? [["Preferência", curto(p.geral)]] : []; }
+    else if(escM.porFuncao){ var e = escM.escala[ms.id] || {}; l = Object.keys(e).filter(function(f){ return e[f] && trvOrd(f) < 99; }).sort(function(a, b){ return trvOrd(a) - trvOrd(b); }).map(function(f){ return [f, e[f]]; }); }
+    else { var ld = escM.responsaveis[ms.id] || ""; if(ld) l.push(["Líder", ld]); (escM.escala[ms.id] || []).forEach(function(n){ if(n !== ld) l.push([ld ? "Equipe" : "", n]); }); }
+    d.appendChild(trvLista(l)); return d;
+  }
+  // as funções da tela dos Cerimoniários: as de sempre, as que o pároco pode dar em qualquer Santa Missa e as que já estão escaladas
+  function trvFuncs(fs, ms){
+    var e = escM.escala[ms.id] || {}, t = (escM.souParoco ? escM.todasFuncoes || [] : []).concat(Object.keys(e).filter(function(f){ return e[f] && trvOrd(f) < 99; }));
+    t.forEach(function(f){ if(fs.indexOf(f) < 0) fs.push(f); }); return (escM.todasFuncoes || []).length ? fs.sort(function(a, b){ return trvOrd(a) - trvOrd(b); }) : fs;
+  }
+  function trvDepois(r){ return r.avisou ? " Os coordenadores (" + r.avisou + ") recebem um aviso prioritário ao entrar." : ""; }
+  function trvAvisoCaixa(d, a){
+    var l = String(a.texto || "").split("\n"); d.classList.add("prio"); d.dataset.tx = a.texto; d.textContent = ""; d.appendChild(el("div", "pr", "Aviso prioritário"));
+    d.appendChild(el("div", "tp", l.shift())); if(l.length) d.appendChild(el("div", "tx", l.join("\n"))); var de = el("div", "de"); de.appendChild(el("small", "", "De " + a.de + " · " + quandoBr(a.quando) + (a.para ? " · para " + a.para : ""))); d.appendChild(de);
+  }
+
   // ---- escala do mês (coordenação) ----
   var escM = null;
   function prepEscala(){
@@ -7246,7 +7282,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = $("msgEscM"); limpa(m); carregando($("eInfo"), "Carregando as Missas do mês…"); $("eLista").innerHTML = ""; $("eSalvar").classList.add("hide");
     post({acao:"escalaMes", senha: coord.senha, grupo: $("eGrupo").value, mes: $("eMes").value, local: $("eLocal").value}).then(function(r){
       if(!r.ok){ $("eInfo").textContent = ""; erro(m, r.erro || "Não foi possível abrir a escala."); return; }
-      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}, porFuncao: !!r.porFuncao, sempre: r.sempre || [], solene: r.solene || [], prio: r.prio || "", gruposPrio: r.gruposPrio || [], semanal: r.semanal || null, semCadastro: r.semCadastro || [], comResponsavel: !!r.comResponsavel, responsaveis: r.responsaveis || {}, preferencia: !!r.preferencia, funcoesCor: r.funcoesCor || [], pref: {}};
+      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}, porFuncao: !!r.porFuncao, sempre: r.sempre || [], solene: r.solene || [], prio: r.prio || "", gruposPrio: r.gruposPrio || [], semanal: r.semanal || null, semCadastro: r.semCadastro || [], comResponsavel: !!r.comResponsavel, responsaveis: r.responsaveis || {}, preferencia: !!r.preferencia, funcoesCor: r.funcoesCor || [], pref: {}, travadas: r.travadas || {}, souParoco: !!r.souParoco, todasFuncoes: r.todasFuncoes || []};
       Object.keys(r.pref || {}).forEach(function(id){ var x = r.pref[id] || {}; var fs = x.funcoes || {}; escM.pref[id] = {geral: x.geral || "", especial: Object.keys(fs).length > 0, funcoes: Object.assign({}, fs)}; });
       desenhaEscalaMes(r);
     }).catch(function(){ $("eInfo").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
@@ -7257,6 +7293,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       : (r.grupo + " · " + r.local + " · " + r.missas.length + " Santas Missas na agenda. Escolha quem serve em cada uma e salve no fim." + (r.porFuncao ? " O Turíbulo escalado só sai na hora se houver Cruz e duas Velas, ou se for adoração." : ""));
     if(!r.preferencia && !r.pessoas.length && r.missas.length) $("eInfo").textContent += " Ainda não há ninguém cadastrado neste grupo.";
     if(r.semanal) $("eInfo").textContent += " Os nomes da escala de toda semana já vêm preenchidos. O que mudar aqui vale só naquele dia.";
+    if(r.travadas && Object.keys(r.travadas).length && !r.souParoco) $("eInfo").textContent += " As Santas Missas com cadeado foram escaladas pelo Padre Rodrigo e só ele pode mudar.";
     if((r.ausencias || []).length) $("eInfo").textContent += " Avisaram ausência neste mês: " + r.ausencias.map(function(a){ return a.nome + " (" + (a.de === a.ate ? a.de.slice(0,5) : a.de.slice(0,5) + " a " + a.ate.slice(0,5)) + ")"; }).join(", ") + ".";
     var box = $("eLista"); box.innerHTML = "";
     // Começa pela próxima Missa: as que já passaram ficam guardadas atrás de um botão
@@ -7272,11 +7309,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
     var poe = function(ms, el){ (isoDe(ms.data) < hojeIso ? caixaPassadas : box).appendChild(el); };
     escM.missas.forEach(function(ms){
+      var tv = trvMissa(ms); if(tv){ poe(ms, tv); return; }
       if(escM.porFuncao){ poe(ms, missaPorFuncao(ms)); return; }
       if(escM.preferencia){ poe(ms, missaPreferencia(ms)); return; }
       var d = document.createElement("div"); d.className = "emissa";
       var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
       var sm = document.createElement("small"); sm.textContent = ms.titulo; t.appendChild(sm); d.appendChild(t);
+      if(escM.travadas[ms.id]) d.appendChild(trvNota(trvSo(escM)));
       if(escM.semanal && (escM.semanal.iguais[ms.id] || escM.semanal.fora[ms.id])) d.appendChild(el("div", "esmnota", escM.semanal.fora[ms.id] ? "Dia especial: a escala de toda semana não entra. Escale aqui." : "Vem da escala de toda semana."));
       if(escM.comResponsavel){
         var lr = document.createElement("label"); lr.textContent = "Líder desta Santa Missa"; lr.style.marginTop = "8px"; d.appendChild(lr);
@@ -7306,7 +7345,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = document.createElement("div"); d.className = "emissa";
     var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
     var sm = document.createElement("small"); sm.textContent = ms.titulo + (ms.solene ? " · domingo/solenidade" : ""); t.appendChild(sm); d.appendChild(t);
-    var funcs = escM.sempre.concat(ms.solene ? escM.solene : [], ms.prioritaria && escM.prio ? [escM.prio] : []);
+    if(escM.travadas[ms.id]) d.appendChild(trvNota(trvSo(escM)));
+    var funcs = trvFuncs(escM.sempre.concat(ms.solene ? escM.solene : [], ms.prioritaria && escM.prio ? [escM.prio] : []), ms);
     var item = escM.escala[ms.id] = (escM.escala[ms.id] && !Array.isArray(escM.escala[ms.id])) ? escM.escala[ms.id] : {};
     funcs.forEach(function(f){
       var ehPrio = f === escM.prio;
@@ -7324,7 +7364,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function missaPreferencia(ms){
     var d = document.createElement("div"); d.className = "emissa";
     var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
-    var sm = document.createElement("small"); sm.textContent = ms.titulo; t.appendChild(sm); d.appendChild(t);
+    var sm = document.createElement("small"); sm.textContent = ms.titulo; t.appendChild(sm); d.appendChild(t); if(escM.travadas[ms.id]) d.appendChild(trvNota(trvSo(escM)));
     var st = escM.pref[ms.id] = escM.pref[ms.id] || {geral: "", especial: false, funcoes: {}};
     var opcoes = function(sel, vazio){ var o0 = document.createElement("option"); o0.value = ""; o0.textContent = vazio; sel.appendChild(o0); (escM.gruposPrio || []).forEach(function(g){ var o = document.createElement("option"); o.value = g; o.textContent = curto(g); sel.appendChild(o); }); };
     var caixaGeral = document.createElement("div");
@@ -7354,7 +7394,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"salvarEscala", senha: coord.senha, grupo: escM.grupo, mes: escM.mes, local: escM.local, escala: escM.escala, responsaveis: escM.comResponsavel ? escM.responsaveis : undefined, preferencias: escM.preferencia ? escM.pref : undefined}).then(function(r){
       b.disabled = false; b.textContent = "Salvar escala do mês";
       if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; }
-      m.textContent = r.mudados === 0 ? "Escala salva." : r.mudados === 1 ? "Escala salva. Neste mês, 1 Santa Missa fica diferente da escala de toda semana." : r.mudados ? "Escala salva. Neste mês, " + r.mudados + " Santas Missas ficam diferentes da escala de toda semana." : "Escala salva: " + r.salvas + (r.salvas === 1 ? " lugar preenchido." : " lugares preenchidos."); m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
+      m.textContent = r.mudados === 0 ? "Escala salva." : r.mudados === 1 ? "Escala salva. Neste mês, 1 Santa Missa fica diferente da escala de toda semana." : r.mudados ? "Escala salva. Neste mês, " + r.mudados + " Santas Missas ficam diferentes da escala de toda semana." : "Escala salva: " + r.salvas + (r.salvas === 1 ? " lugar preenchido." : " lugares preenchidos."); m.textContent += trvDepois(r); m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
     }).catch(function(){ b.disabled = false; b.textContent = "Salvar escala do mês"; erro(m, "Sem conexão. Tente de novo."); });
   });
   function carregaCadastros(){
