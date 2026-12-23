@@ -4124,7 +4124,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // FP_DESDE: a tela pela função vale desde esse dia.
   var FP_DESDE = "2026-12-23";
   function fpVale(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) >= FP_DESDE; }
-  var FP = {aberta: "", porServo: false}, escGeral = "", FP_ORDEM = ["Cruz", "Vela", "Acólito", "Naveta", "Lavabo", "Cesta", "Patena", "Carrilhão", "Sino 1", "Sino 2"];
+  var FP = {aberta: "", porServo: false}, escGeral = "", FP_ORDEM = ["Cruz", "Vela", "Acólito", "Naveta", "Báculo", "Mitra", "Lavabo", "Cesta", "Patena", "Carrilhão", "Sino 1", "Sino 2"];
   function fpSel(ref){ return document.querySelector('#escLista select[data-ref="' + ref + '"]'); }
   function fpTem(x){ if(x.fixa) return x.funcao || ""; var s = fpSel(x.ref); return s ? s.value : x.funcao || ""; }
   function fpDono(f){ var e = escEsp.filter(function(x){ return x.funcao === f; })[0]; return e ? e.grupo : escEsp.length ? "" : escGeral; }
@@ -4137,8 +4137,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!on) return;
     var cor = (esc.funcoes.coroinhas || []).slice().sort(function(a, b){ var i = FP_ORDEM.indexOf(a[0]), j = FP_ORDEM.indexOf(b[0]); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     var cer = esc.presentes.filter(function(x){ return x.equipe === "cerimoniarios"; }), temCor = esc.presentes.some(function(x){ return x.equipe === "coroinhas"; });
-    if(cer.length){ box.appendChild(el("h3", "", "Cerimoniários")); cer.filter(function(x){ return x.fixa; }).forEach(function(x){ var d = el("div", "fpn", x.funcao + ": "); d.style.marginTop = "4px"; d.appendChild(el("b", "", x.nome)); box.appendChild(d); }); if(cer.some(function(x){ return !x.fixa; })) (esc.funcoes.cerimoniarios || []).forEach(function(f){ fpFuncao(box, "cerimoniarios", f); }); }
-    if(temCor){ box.appendChild(el("h3", "", "Coroinhas")); cor.forEach(function(f){ fpFuncao(box, "coroinhas", f); }); }
+    if(cer.length){ box.appendChild(el("h3", "", "Cerimoniários")); cer.filter(function(x){ return x.fixa; }).forEach(function(x){ var d = el("div", "fpn", x.funcao + ": "); d.style.marginTop = "4px"; d.appendChild(el("b", "", x.nome)); box.appendChild(d); }); if(cer.some(function(x){ return !x.fixa; })) fnLinhasCer(box); }
+    if(temCor){ box.appendChild(el("h3", "", "Coroinhas")); fnNotaBispo(box); cor.forEach(function(f){ fpFuncao(box, "coroinhas", f); }); }
     var sem = esc.presentes.filter(function(x){ return !fpTem(x); }); box.appendChild(el("div", "fpn", sem.length ? "Ainda sem função: " + sem.map(function(x){ return x.nome; }).join(", ") + "." : "Todos os presentes têm função."));
   }
   function fpFuncao(box, eq, fn){
@@ -4325,6 +4325,36 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ b.disabled = false; });
   }
 
+  // ---- vaga de 06 e Santa Missa com Bispo (Pe. Rodrigo, 23/12/2026: "Quanto tiver cerimoniarios sobrando, abrir a vaga de 06: instrutor de coroinhas"; "Missa com Bispo, função de coroinha Báculo Mitra") ----
+  // Quem decide é o servidor (FuncoesNovas.gs): esc.f06 = {nome, antes: [as funções que precisam ter dono]}; Báculo e Mitra já vêm em esc.funcoes quando há Bispo. Sem ele, nada muda aqui.
+  var FN_BISPO = ["Báculo", "Mitra"];
+  function fnPrepara(r){ var c = r.funcoes && r.funcoes.cerimoniarios; if(r.f06 && c && !c.some(function(f){ return f[0] === r.f06.nome; })) r.funcoes.cerimoniarios = c.concat([[r.f06.nome, 1]]); }
+  function fnCer(){ return ((esc && esc.presentes) || []).filter(function(x){ return x.equipe === "cerimoniarios"; }); }
+  function fnFaltam(){ var c = fnCer().map(fpTem); return esc.f06.antes.filter(function(f){ return c.indexOf(f) < 0; }); }
+  // a vaga está aberta? As outras funções passam direto
+  function fnAbre(f){ return !(esc && esc.f06 && f === esc.f06.nome) || fnCer().some(function(x){ return fpTem(x) === f; }) || (!fnFaltam().length && fnCer().some(function(x){ return !fpTem(x); })); }
+  function fnFalta06(){
+    if(!esc || !esc.f06 || !fnCer().some(function(x){ return fpTem(x) === esc.f06.nome && x.funcao !== esc.f06.nome; })) return ""; var l = fnFaltam();
+    return l.length ? "O 06 é para quando sobra Cerimoniário. Falta escolher antes: " + junta(l) + "." : "";
+  }
+  function fnLinhasCer(box){
+    var n = esc.f06 && esc.f06.nome; (esc.funcoes.cerimoniarios || []).forEach(function(f){ if(f[0] !== n){ fpFuncao(box, "cerimoniarios", f); return; } if(!fnAbre(n)) return;
+      if(!fnCer().some(function(x){ return fpTem(x) === n; })) box.appendChild(el("div", "fpn fn06", "Sobrou Cerimoniário: abriu a vaga de 06.")); fpFuncao(box, "cerimoniarios", f); });
+  }
+  function fnNotaBispo(box){ if(esc.bispo && (esc.funcoes.coroinhas || []).some(function(f){ return FN_BISPO.indexOf(f[0]) >= 0; })) box.appendChild(el("div", "fpn fnb", "Santa Missa com Bispo: há também Báculo e Mitra.")); }
+  // escala especial do mês: as duas entram depois da Vela, só na Santa Missa com Bispo (ou se já estão gravadas)
+  function fnFuncoesCor(ms, tem){ var l = escM.funcoesCor.slice(), q = FN_BISPO.filter(function(f){ return l.indexOf(f) < 0 && (ms.bispo || (tem || {})[f]); }); l.splice.apply(l, [l.indexOf("Vela") + 1, 0].concat(q)); return l; }
+  // com o "Distribuir automaticamente" (outro pacote) na página: Báculo e Mitra antes do Lavabo, e o 06 para quem sobrou
+  if(typeof afPlano === "function"){
+    var fnPlano0 = afPlano;
+    afPlano = function(e){
+      if(AF_ORDEM.indexOf(FN_BISPO[0]) < 0) AF_ORDEM.unshift(FN_BISPO[0], FN_BISPO[1]); var r = fnPlano0(e); if(!esc || !esc.f06) return r;
+      var c = e.gente.filter(function(x){ return x.equipe === "cerimoniarios"; }), tem = function(x){ return r.da[x.ref] || x.funcao || ""; }, l = c.map(tem), livre = c.filter(function(x){ return !x.fixa && !tem(x); })[0];
+      if(livre && l.indexOf(esc.f06.nome) < 0 && esc.f06.antes.every(function(f){ return l.indexOf(f) >= 0; })) r.da[livre.ref] = esc.f06.nome;
+      return r;
+    };
+  }
+
   // ---- distribuição das funções (cerimoniário 02, ou o único cerimoniário) ----
   var esc = null;
   function carregaEscala(){
@@ -4333,7 +4363,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var pr = post({acao:"historico", ver:"prioridade", local: estado.local}, {quieto: true}).catch(function(){ return {}; }), prCedo = Promise.race([pr, new Promise(function(ok){ setTimeout(ok, 6000); })]);
     return post({acao:"escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}).then(function(r){ return r.ok ? espera(prCedo, {solto: true}).then(function(q){ if(q) mostraPrio(q); else pr.then(function(q2){ semPular(function(){ mostraPrio(q2); }); }); return r; }) : r; }).then(function(r){
       if(!r.ok){ $("escLista").textContent = ""; erro(m, r.erro || "Não foi possível abrir a lista."); return; }
-      esc = r; $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
+      esc = r; fnPrepara(r); $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
       var esk = Object.keys(r.escalados || {}); $("escEscalados").classList.toggle("hide", !esk.length || !!r.paroco);
       $("escEscalados").textContent = esk.length ? ("Escala desta Santa Missa: " + esk.map(function(f){ return f + " – " + r.escalados[f]; }).join("; ") + ". " + (r.aviso || "")) : "";
       desenhaEscala(); thAvisoLista([]); vezLista();
@@ -4368,7 +4398,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var v = c["Vela"] || 0, t = c["Turíbulo"] || 0, f = [];
     // a Vela que um coroinha escolheu e ainda espera a dupla não impede salvar o resto
     var espera = esc.presentes.some(function(x){ if(!x.espera) return false; var s = document.querySelector('#escLista select[data-ref="' + x.ref + '"]'); return s && s.value === "Vela"; });
-    if(t > 1) return "Turíbulo: só uma pessoa.";
+    if(t > 1) return "Turíbulo: só uma pessoa."; var f6 = fnFalta06(); if(f6) return f6;
     if(v === 1 && !espera) return "Vela é sempre em dupla. Dê a outra Vela a mais uma pessoa ou tire esta.";
     if(t && !esc.regras.adoracao){ if(!c["Cruz"]) f.push("a Cruz"); if(v < 2) f.push("as duas Velas"); if(f.length) return "Para ter Turíbulo, é preciso Cruz e duas Velas. Falta escolher " + f.join(" e ") + "."; }
     if(esc.regras.naveta && c["Naveta"] && !t) return "A Naveta acompanha o Turíbulo. Dê o Turíbulo a alguém ou tire a Naveta.";
@@ -4384,7 +4414,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var c = contagem();
     [].forEach.call(document.querySelectorAll("#escLista select"), function(s){
       [].forEach.call(s.options, function(o){ if(!o.value) return; var lim = Number(o.dataset.lim); var usadas = c[s.dataset.eq + "|" + o.value] || 0;
-        o.disabled = lim > 0 && usadas >= lim && s.value !== o.value; o.textContent = o.value + (lim > 0 ? " (" + Math.max(0, lim - usadas + (s.value === o.value ? 1 : 0)) + " vaga" + (lim - usadas + (s.value === o.value ? 1 : 0) === 1 ? "" : "s") + ")" : ""); });
+        o.disabled = (lim > 0 && usadas >= lim || !fnAbre(o.value)) && s.value !== o.value; o.textContent = o.value + (lim > 0 ? " (" + Math.max(0, lim - usadas + (s.value === o.value ? 1 : 0)) + " vaga" + (lim - usadas + (s.value === o.value ? 1 : 0) === 1 ? "" : "s") + ")" : ""); });
     });
     fpMostra();
   }
@@ -5687,7 +5717,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // ---- distintivos ----
   var PIN = {horarios:["#1f4e5f","relogio"],espsolenidade:["#9a6e1f","coroa","","#e3bf4a"],espfesta:["#7a2f52","sol"],variado:["#2c5d4a","quatro"],todasfuncoes:["#24406e","roda","","#e3bf4a"],
-    rf_01:["#4a1f2b","num","01","#f1cf6b"],rf_02:["#4a1f2b","num","02","#f1cf6b"],rf_03:["#4a1f2b","num","03","#f1cf6b"],rf_turibulo:["#4a1f2b","turibulo","","#f1cf6b"],rf_ambao:["#4a1f2b","ambao","","#f1cf6b"],rf_batismo:["#1f5f8b","gota"],rf_casamento:["#93365a","aliancas"],rf_adoracao:["#8a6214","sol"],rf_acolito:["#1f3d4a","galhetas","","#f1cf6b"],rf_cruz:["#1f3d4a","cruz","","#f1cf6b"],rf_vela:["#5b2a4a","vela","","#f1cf6b"],
+    rf_01:["#4a1f2b","num","01","#f1cf6b"],rf_02:["#4a1f2b","num","02","#f1cf6b"],rf_03:["#4a1f2b","num","03","#f1cf6b"],rf_turibulo:["#4a1f2b","turibulo","","#f1cf6b"],rf_ambao:["#4a1f2b","ambao","","#f1cf6b"],rf_06:["#4a1f2b","num","06","#f1cf6b"],rf_baculo:["#1f3d4a","cajado","","#f1cf6b"],rf_mitra:["#1f3d4a","mitra","","#f1cf6b"],rf_batismo:["#1f5f8b","gota"],rf_casamento:["#93365a","aliancas"],rf_adoracao:["#8a6214","sol"],rf_acolito:["#1f3d4a","galhetas","","#f1cf6b"],rf_cruz:["#1f3d4a","cruz","","#f1cf6b"],rf_vela:["#5b2a4a","vela","","#f1cf6b"],
     rf_naveta:["#1f3d4a","naveta","","#f1cf6b"],rf_lavabo:["#1f3d4a","gota","","#f1cf6b"],rf_cesta:["#1f3d4a","cesta","","#f1cf6b"],rf_patena:["#1f3d4a","patena","","#f1cf6b"],rf_carrilhao:["#1f3d4a","carrilhao","","#f1cf6b"],rf_sino:["#1f3d4a","sino","","#f1cf6b"],
     aco_primeiro:["#2e7d4f","star"],aco_porta:["#5a6b2e","porta"],aco_maos:["#3b6d8f","maos"],aco_tenda:["#8a5a1c","tenda"],aco_betania:["#7a1f2b","casa"],aco_coracao:["#8a6214","coracao","","#e3bf4a"],aco_bat1:["#2a7fb8","gota"],aco_bat5:["#1f5f8b","gota"],aco_bat15:["#17496b","gota"],aco_cas1:["#b5476b","aliancas"],aco_cas5:["#93365a","aliancas"],aco_cas15:["#702646","aliancas"],aco_fiel:["#2a6f6a","star"],
     natal:["#1b2a55","star"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],casamento:["#b5476b","coroa"],destaque:["#c08a12","medalha","1","#e3bf4a"],destaque_prata:["#7d8790","medalha","2","#c9d0d6"],destaque_bronze:["#96562a","medalha","3","#cd8a55"],adoracao:["#a8781c","sol"],
@@ -5737,6 +5767,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else if(ic==="cesta") g = '<path d="M34 46 A16 16 0 0 1 66 46" fill="none" stroke="'+w+'" stroke-width="4"/><path d="M28 47 H72 L66 68 H34 Z" fill="'+w+'"/><path d="M40 51 L42 64 M50 51 V64 M60 51 L58 64" stroke="'+c+'" stroke-width="2.500"/>';
     else if(ic==="patena") g = '<ellipse cx="50" cy="53" rx="23" ry="9" fill="'+w+'"/><ellipse cx="50" cy="52" rx="15" ry="5" fill="none" stroke="'+c+'" stroke-width="1.500"/><circle cx="50" cy="38" r="9" fill="'+w+'"/><path d="M50 33 V43 M45 38 H55" stroke="'+c+'" stroke-width="2"/>';
     else if(ic==="ambao") g = '<path d="M32 34 L68 34 L63 46 L37 46 Z" fill="'+w+'"/><rect x="46" y="46" width="8" height="20" fill="'+w+'"/><rect x="38" y="66" width="24" height="5" rx="1" fill="'+w+'"/><path d="M50 36 V44" stroke="'+c+'" stroke-width="1.800"/>';
+    else if(ic==="cajado") g = '<path d="M46 74 V40 C46 30 53 26 59 29 C66 33 64 43 57 43 C53 43 52 38 55 37" fill="none" stroke="'+w+'" stroke-width="5" stroke-linecap="round"/><rect x="41" y="46" width="10" height="5" rx="2" fill="#f2b632"/>';
+    else if(ic==="mitra") g = '<path d="M50 25 C40 33 34 43 34 54 H66 C66 43 60 33 50 25 Z" fill="'+w+'"/><rect x="33" y="55" width="34" height="7" rx="1.500" fill="#f2b632"/><path d="M40 63 V74 M60 63 V74" stroke="'+w+'" stroke-width="6"/><path d="M50 33 V51 M44 41 H56" stroke="'+c+'" stroke-width="3"/>';
     else if(ic==="naveta") g = '<path d="M29 44 H71 C69 57 60 61 50 61 C40 61 31 57 29 44 Z" fill="'+w+'"/><path d="M29 44 C27 38 31 34 36 34 L40 40 H71" fill="none" stroke="'+w+'" stroke-width="3.500"/><rect x="47" y="60" width="6" height="8" fill="'+w+'"/><ellipse cx="50" cy="70" rx="11" ry="3.500" fill="'+w+'"/>';
     else if(ic==="porta") g = '<path d="M35 70 V44 A15 15 0 0 1 65 44 V70 Z" fill="'+w+'"/><path d="M41 70 V45 A9 9 0 0 1 59 45 V70 Z" fill="#f2b632"/><path d="M41 45 L50 49 V73 L41 70 Z" fill="'+c+'"/>';
     else if(ic==="maos") g = '<path d="M26 54 C32 52 38 55 43 60 L49 66 V72 H40 C33 70 28 63 26 54 Z M74 54 C68 52 62 55 57 60 L51 66 V72 H60 C67 70 72 63 74 54 Z" fill="'+w+'"/><path d="M50 55 C39 47 42 37 50 42 C58 37 61 47 50 55 Z" fill="#f2b632"/>';
@@ -8079,7 +8111,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function trvMissa(ms){
     if(!escM.travadas[ms.id] || escM.souParoco) return null;
     var d = el("div", "emissa trvm"), t = el("div", "t", ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " "), l = []; t.appendChild(el("small", "", ms.titulo)); d.appendChild(t); d.appendChild(trvNota(trvSo(escM)));
-    if(escM.preferencia){ var p = escM.pref[ms.id] || {geral: "", funcoes: {}}; l = p.especial ? escM.funcoesCor.filter(function(f){ return p.funcoes[f]; }).map(function(f){ return [f, curto(p.funcoes[f])]; }) : p.geral ? [["Preferência", curto(p.geral)]] : []; }
+    if(escM.preferencia){ var p = escM.pref[ms.id] || {geral: "", funcoes: {}}; l = p.especial ? fnFuncoesCor(ms, p.funcoes).filter(function(f){ return p.funcoes[f]; }).map(function(f){ return [f, curto(p.funcoes[f])]; }) : p.geral ? [["Preferência", curto(p.geral)]] : []; }
     else if(escM.porFuncao){ var e = escM.escala[ms.id] || {}; l = Object.keys(e).filter(function(f){ return e[f] && trvOrd(f) < 99; }).sort(function(a, b){ return trvOrd(a) - trvOrd(b); }).map(function(f){ return [f, e[f]]; }); }
     else { var ld = escM.responsaveis[ms.id] || ""; if(ld) l.push(["Líder", ld]); (escM.escala[ms.id] || []).forEach(function(n){ if(n !== ld) l.push([ld ? "Equipe" : "", n]); }); }
     d.appendChild(trvLista(l)); return d;
@@ -8192,7 +8224,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function missaPreferencia(ms){
     var d = document.createElement("div"); d.className = "emissa";
     var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
-    var sm = document.createElement("small"); sm.textContent = ms.titulo; t.appendChild(sm); d.appendChild(t); if(escM.travadas[ms.id]) d.appendChild(trvNota(trvSo(escM)));
+    var sm = document.createElement("small"); sm.textContent = ms.titulo + (ms.bispo ? " · com Bispo" : ""); t.appendChild(sm); d.appendChild(t); if(escM.travadas[ms.id]) d.appendChild(trvNota(trvSo(escM)));
     var st = escM.pref[ms.id] = escM.pref[ms.id] || {geral: "", especial: false, funcoes: {}};
     var opcoes = function(sel, vazio){ var o0 = document.createElement("option"); o0.value = ""; o0.textContent = vazio; sel.appendChild(o0); (escM.gruposPrio || []).forEach(function(g){ var o = document.createElement("option"); o.value = g; o.textContent = curto(g); sel.appendChild(o); }); };
     var caixaGeral = document.createElement("div");
@@ -8205,7 +8237,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "eEspecial"; cb.checked = !!st.especial;
     lc.appendChild(cb); lc.appendChild(document.createTextNode(" Escala especial (preferência por função)")); d.appendChild(lc);
     var grade = document.createElement("div"); grade.className = "eFuncs";
-    escM.funcoesCor.forEach(function(f){
+    fnFuncoesCor(ms, st.funcoes).forEach(function(f){
       var lb = document.createElement("label"); lb.textContent = f; lb.style.marginTop = "6px";
       var sf = document.createElement("select"); sf.dataset.funcao = f; opcoes(sf, "Qualquer grupo"); sf.value = st.funcoes[f] || "";
       sf.addEventListener("change", function(){ if(sf.value) st.funcoes[f] = sf.value; else delete st.funcoes[f]; });
