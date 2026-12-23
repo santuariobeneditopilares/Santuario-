@@ -285,6 +285,26 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
 .fnc button{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fffdfa;border-radius:14px;padding:13px 16px;min-height:56px;font:600 17px/1.25 var(--label);color:var(--ink);cursor:pointer}
 .fnc button small{display:block;font:400 14px/1.35 var(--label);color:var(--muted);margin-top:2px}
 .fnc button[aria-pressed=true]{border-color:var(--red);color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff}
+/* Aniversário dos catequistas (pedido do Pe. Rodrigo em 23/12/2026) */
+#aAnv{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='8' width='18' height='4.500' rx='1'/%3E%3Cpath d='M5 12.500V21h14v-8.500M12 8v13'/%3E%3Cpath d='M12 8C9 8 7 6.800 7 5s2.800-2.400 5 3c2.200-5.400 5-4.800 5-3s-2 3-5 3'/%3E%3C/svg%3E")}
+.anl{padding:14px 0;border-bottom:1px solid var(--line);font:16px/1.35 var(--label)}.anl>b{display:block;font-weight:600;overflow-wrap:anywhere}.anl>small{display:block;color:var(--muted);font-size:14px}.anl button.sec{margin-top:10px;min-height:46px;padding:10px}.anfeito{margin-top:8px;color:var(--green);font:600 15px/1.3 var(--label)}
+.anjan{text-align:center}.anjan p{font:18px/1.45 var(--body);margin:10px 0}.anjan .anl{padding:10px 0;text-align:left}.anjan .anls{max-height:44vh;overflow:auto;border-top:1px solid var(--line);margin-top:12px}.anjan label{text-align:left}.andois{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
+.ancarta{margin:14px 0 0;padding:14px;border:1.5px solid var(--gold);border-radius:14px;background:#fff7d6;font:17px/1.45 var(--body);color:var(--ink);min-height:104px;overflow-wrap:anywhere}.ancarta span{display:block;font:500 12px var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.antx{margin:10px 0 0;padding:12px 14px;border-left:3px solid var(--gold);border-radius:6px;background:var(--paper);font:16px/1.45 var(--body);color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}.antx small{display:block;margin-top:4px;font:14px/1.3 var(--label);color:var(--muted);white-space:normal}
+.antx .anb,.anden .anb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px}.anb button.sec{width:auto;margin:0;min-height:44px;padding:8px 18px}.anb button.link{width:auto;margin:0;padding:8px 4px}.anb .anfeito{margin:0}.anden .anb button.sec{flex:1 1 auto;padding:8px 10px}.anden{border-color:var(--red)}
+#anTexto{min-height:112px}
+.anf{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:96px 22px 26px;text-align:center;color:var(--ht);background:radial-gradient(circle at 50% 38%,rgba(255,240,200,.28),transparent 60%),linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));overflow:hidden;animation:gdSurge .4s ease-out both}
+.anf>*{position:relative}.anf .anband{position:absolute;top:0;left:0;right:0;width:100%;height:92px}.anf .anbal{position:absolute;bottom:0;left:0;right:0;width:100%;height:100%;pointer-events:none}
+.anf img{width:86px;height:86px;object-fit:contain;margin-bottom:12px}
+.anf h2{margin:0;font:600 34px/1.1 var(--display);color:var(--ht)}.anf .annome{margin:6px 0 0;font:700 66px/1 var(--display);color:var(--ht);overflow-wrap:anywhere;animation:anPula .8s cubic-bezier(.2,1.5,.4,1) both .15s}.anf .annome.lg{font-size:46px}
+.anf p{margin:16px 0 0;max-width:330px;font:19px/1.45 var(--body);color:var(--ht)}.anf p.anpts{margin-top:14px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.94);color:#3a2410;font:600 16px/1.35 var(--label)}
+.anf button.main{max-width:330px;margin-top:22px}
+@keyframes anPula{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+body.anfesta header{position:relative}.anfaixa{position:absolute;top:0;left:0;width:100%;height:34px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.anf,.anf .annome{animation:none}}
+.anc{position:absolute!important;top:-20px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:anCai 4.5s linear infinite}
+@keyframes anCai{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.anc{display:none}}
 table.lst th{text-align:left;font:600 15px Jost,Arial,sans-serif;color:var(--red);padding:14px 4px 4px}
 table.lst{width:100%;border-collapse:collapse;font:400 14px Jost,Arial,sans-serif;margin-top:8px}
 table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
@@ -947,6 +967,158 @@ function corLiturgica(iso) {
     ["btPres", "#btPres", "Presença", "Na hora do encontro ou da formação, toque aqui para marcar a sua presença. O botão abre 1 hora antes do início."],
     "#cardIni .apps button.app"]}];
   document.querySelector("#cardIni .apps").appendChild(gdBotao(GD_ROT[0], "app", "aGuia"));
+  // ---- aniversário dos catequistas (pedido do Pe. Rodrigo em 23/12/2026; servidor: AniversarioCateq.gs) ----
+  // O catequista informa só o dia e o mês. Na semana, os outros recebem um aviso, uma vez, e podem mandar um elogio escrito. No dia, a página abre em festa para ele.
+  // O bloco se junta à página sem mudar as funções dela: vista e gdEntra são chamadas por dentro das que ficam aqui. Tudo o que se escreve entra como texto puro.
+  var AN = {d: null, senha: "", vez: 0, t: 0};
+  var AN_DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"], AN_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  function anData(iso){ return Number(iso.slice(8,10)) + " de " + AN_MESES[Number(iso.slice(5,7)) - 1]; }
+  function anQuando(iso, hoje){ // "fez aniversário na quarta-feira, 2 de dezembro"
+    if(iso === hoje) return "faz aniversário hoje!"; var w = new Date(iso + "T12:00:00Z").getUTCDay(); return (iso < hoje ? "fez" : "faz") + " aniversário " + (w === 0 || w === 6 ? "no " : "na ") + AN_DIAS[w] + ", " + anData(iso);
+  }
+  function anTit(d){ return d.mes ? "Aniversariantes de dezembro" : "Aniversariantes da semana"; }
+  function anBandeiras(cls){ // bandeirinhas nas cores do dia
+    var c = ["var(--red2)", "#f1cf6b", "#fffaf0", "var(--gold)", "var(--red)"], g = "", y = function(x){ return 6 + 26 * (1 - Math.pow((x - 200) / 200, 2)); };
+    for(var i = 0; i < 13; i++){ var x = 4 + i * 30.5, a = y(x), b = y(x + 26); g += '<path d="M' + x + ' ' + a.toFixed(1) + ' L' + (x + 26) + ' ' + b.toFixed(1) + ' L' + (x + 13) + ' ' + ((a + b) / 2 + 30).toFixed(1) + ' Z" style="fill:' + c[i % 5] + '" stroke="rgba(60,30,10,.25)" stroke-width=".8"/>'; }
+    return '<svg class="' + cls + '" viewBox="0 0 400 66" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 6 Q200 58 400 6" fill="none" stroke="#c9a227" stroke-width="2"/>' + g + '</svg>';
+  }
+  function anBaloes(){
+    var g = "", b = function(x, y, r, c){ g += '<path d="M' + x + ' ' + (y + r * 1.2) + ' q -7 34 3 70" fill="none" stroke="rgba(201,162,39,.8)" stroke-width="1.6"/><ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * 1.2) + '" style="fill:' + c + '" stroke="rgba(60,30,10,.18)"/><path d="M' + (x - 5) + ' ' + (y + r * 1.2 + 6) + ' L' + x + ' ' + (y + r * 1.2 - 1) + ' L' + (x + 5) + ' ' + (y + r * 1.2 + 6) + ' Z" style="fill:' + c + '"/><ellipse cx="' + (x - r * .35) + '" cy="' + (y - r * .4) + '" rx="' + (r * .18) + '" ry="' + (r * .32) + '" fill="#fff" opacity=".6"/>'; };
+    b(34, 178, 25, "var(--red2)"); b(62, 128, 20, "#f1cf6b"); b(368, 172, 26, "#f1cf6b"); b(338, 126, 20, "var(--red2)"); b(22, 560, 19, "var(--gold)"); b(380, 566, 20, "var(--red)");
+    var cs = ["#f1cf6b", "#fffaf0", "var(--red2)", "var(--gold)"], p = [[100,150],[290,140],[150,112],[244,118],[18,300],[384,300],[40,390],[360,410],[14,470],[390,480],[84,640],[316,650],[140,690],[262,684],[60,260],[342,250],[200,98],[28,640],[372,660]];
+    p.forEach(function(q, i){ g += i % 3 ? '<rect x="' + q[0] + '" y="' + q[1] + '" width="8" height="12" rx="2" style="fill:' + cs[i % 4] + '" transform="rotate(' + (i * 47 % 180) + ' ' + q[0] + ' ' + q[1] + ')"/>' : '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="4.5" style="fill:' + cs[i % 4] + '"/>'; });
+    return '<svg class="anbal" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + g + '</svg>';
+  }
+  function anEnfeita(sim){ var h = document.querySelector("header"), f = h.querySelector(".anfaixa"); document.body.classList.toggle("anfesta", !!sim); if(!sim && f) f.remove(); if(sim && !f) h.insertAdjacentHTML("beforeend", anBandeiras("anfaixa")); }
+  function anPessoas(n){ return n === 1 ? "1 pessoa mandou" : n + " pessoas mandaram"; }
+  function anLista(l){ return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1]; }
+  function anPede(o, op){ o.ver = "aniversario"; o.senha = AN.senha; return post(o, op || {quieto: true}); }
+  function anErro(r){ return /desconhecid/i.test(r.erro || "") ? "Os aniversários ainda estão sendo ligados. Tente de novo mais tarde." : r.erro || "Não foi possível abrir."; }
+  function anBotao(pai, cls, txt, fn){ var b = el("button", cls, txt); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); pai.appendChild(b); return b; }
+  function anHoje(){ return new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date()); }
+  function anDepois(grava){ var k = "anvDepoisCateq", v = anHoje() + "|" + GD.quem; try { if(grava) localStorage.setItem(k, v); else return localStorage.getItem(k) === v; } catch(e){} return false; }
+  (function(){
+    var b = el("button", "app hide", "Aniversários"), c = el("div", "card hide"), p = el("div", "card hide"); b.type = "button"; b.id = "aAnv"; $("aCoord").parentNode.insertBefore(b, $("aCoord"));
+    c.id = "cardAnv"; c.innerHTML = '<h2>Aniversários</h2><div class="msg" id="msgAnv" role="alert"></div><div id="anCorpo"></div>'; p.id = "cardPres"; p.innerHTML = '<h2 id="anpTit"></h2><div id="anpCorpo"></div><div class="msg" id="msgPresA" role="alert"></div>';
+    $("cardPed").insertAdjacentElement("beforebegin", c); c.insertAdjacentElement("afterend", p);
+    anBotao(c, "sec", "Voltar", function(){ vista("cardIni"); }).id = "anVoltar"; anBotao(p, "main", "Enviar presente", function(){}).id = "anpOk"; anBotao(p, "sec", "Voltar", function(){ vista("cardAnv"); }).id = "anpVoltar";
+    b.addEventListener("click", function(){
+      var m = $("msgAnv"); msg(m, ""); AN.d = null; vista("cardAnv"); carregando($("anCorpo"), "Abrindo os aniversários…"); var s = AN.senha;
+      anPede({}, {quieto: true}).then(function(r){ if(s !== AN.senha) return; $("anCorpo").textContent = ""; if(!r.ok){ msg(m, anErro(r)); return; } AN.d = r; if(r.novos){ r.novos = 0; anPede({oque: "viPresentes"}).catch(function(){}); } semPular(anDesenha); }, function(){ $("anCorpo").textContent = ""; falha(m)(); });
+    });
+    GD_TX.aAnv = {m: "Os aniversários dos catequistas. Aqui você manda um elogio e lê os que recebeu.", u: [["#anCorpo", "Na semana do aniversário de alguém, toque em Enviar presente e escreva um elogio. Os que você receber ficam guardados aqui, com Eu li e, se algum for ofensivo, Denunciar."]]};
+    var vista0 = vista, entra0 = gdEntra;
+    vista = function(id){ $("cardAnv").classList.toggle("hide", id !== "cardAnv"); $("cardPres").classList.toggle("hide", id !== "cardPres"); vista0(id); };
+    gdEntra = function(nome, senha){ entra0(nome, senha); anEntra(senha); };
+    $("sair").addEventListener("click", function(){ clearInterval(AN.t); AN.vez++; AN.d = null; AN.senha = ""; anEnfeita(false); $("anCorpo").textContent = ""; $("anpCorpo").textContent = ""; }); // nada fica para outra pessoa no mesmo aparelho
+  })();
+
+  // ---- a festa, no dia: qualquer toque fecha ----
+  function anFesta(){
+    var v = el("div", "anf"), im = el("img"), n = ultimo.nome, h = el("h2", "", "Feliz aniversário,"), q = el("div", "annome" + (n.length > 9 ? " lg" : ""), n + "!"), b = el("button", "main", ultimo.encontro ? "Ir para Marcar presença" : "Continuar"), abriu = Date.now(), fundo = [].slice.call(document.querySelectorAll("header,main"));
+    v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "anfT anfN"); h.id = "anfT"; q.id = "anfN"; b.type = "button"; b.id = "anfOk"; im.src = document.querySelector(".brand img").src; im.alt = "";
+    v.insertAdjacentHTML("beforeend", anBandeiras("anband") + anBaloes()); for(var i = 0; i < 26; i++){ var c = el("i", "anc"); c.setAttribute("aria-hidden", "true"); c.style.cssText = "left:" + (i * 37 % 100) + "%;background:" + ["#ffd43b", "#fffaf0", "#f2b705", "#ff8a5c"][i % 4] + ";animation-delay:-" + (i * 0.71 % 4.5).toFixed(2) + "s;animation-duration:" + (4 + i % 5 * .5) + "s"; v.appendChild(c); }
+    v.appendChild(im); v.appendChild(h); v.appendChild(q); v.appendChild(el("p", "", "O Santuário de São Benedito dá graças a Deus pela sua vida e pelo seu serviço na Catequese.")); v.appendChild(b); document.body.appendChild(v);
+    fundo.forEach(function(e){ e.inert = true; }); GD.aberto = {fecha: fecha}; setTimeout(function(){ try { b.focus({preventScroll: true}); } catch(e){} }, 300);
+    function fecha(){ v.remove(); fundo.forEach(function(e){ e.inert = false; }); GD.aberto = null; }
+    v.addEventListener("click", function(){ if(Date.now() - abriu >= 500) fecha(); }); v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fecha(); });
+  }
+
+  // ---- ao entrar: a festa na hora; depois, uma janela por vez, sempre com a presença na frente: os presentes, o dia que falta e o aviso ----
+  function anEntra(senha){
+    clearInterval(AN.t); AN.senha = senha; AN.d = null; var v = ++AN.vez, a = ultimo && ultimo.aniv; anEnfeita(false); $("aAnv").classList.toggle("hide", !a); anAvisa(a && a.den || 0); if(!a || a.padre) return;
+    if(a.festa){ anEnfeita(true); if(!GD.aberto) anFesta(); }
+    setTimeout(function(){
+      if(v !== AN.vez) return;
+      anPede({}).then(function(d){
+        if(v !== AN.vez || !d.ok) return; AN.d = d; var fim = Date.now() + 900000, dia = !d.dia && !anDepois();
+        AN.t = setInterval(function(){
+          var aviso = d.lista.some(function(x){ return x.novo; });
+          if(v !== AN.vez || Date.now() > fim || (!d.novos && !dia && !aviso)){ clearInterval(AN.t); return; }
+          if(!gdVe($("cardIni")) || document.querySelector("[role=dialog]") || !gdCalmo(900) || !GD_ROT[0].pode()) return;
+          if(d.novos) anJanPresentes(d); else if(dia){ dia = false; anJanDia(d); } else anJanAviso(d);
+        }, 600);
+      }, function(){});
+    }, 400);
+  }
+  function anJanela(tit){
+    var v = el("div", "gdv cheio"), k = el("div", "gdcard anjan"), h = el("h2", "", tit), nasceu = performance.now(), fundo = [].slice.call(document.querySelectorAll("header,main")), j = {corpo: k, sai: null};
+    v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "anTitJ"); h.id = "anTitJ"; k.appendChild(h); v.appendChild(k); document.body.appendChild(v); fundo.forEach(function(e){ e.inert = true; });
+    j.fecha = function(){ v.remove(); fundo.forEach(function(e){ e.inert = false; }); GD.aberto = null; }; GD.aberto = {fecha: j.fecha};
+    j.bt = function(cls, txt, fn){ return anBotao(k, cls, txt, function(b){ if(performance.now() - nasceu >= 500) fn(b); }); }; v.addEventListener("keydown", function(ev){ if(ev.key === "Escape" && j.sai) j.sai(); }); return j;
+  }
+  function anJanPresentes(d){
+    var m = d.meus[0], j = anJanela("Você recebeu presentes!"); d.novos = 0; j.corpo.appendChild(el("p", "", anPessoas(m.total) + " os parabéns pelo seu aniversário, " + anData(m.iso) + "."));
+    function viu(){ anPede({oque: "viPresentes"}).catch(function(){}); j.fecha(); } j.sai = viu; j.bt("main", "Ver meus presentes", function(){ viu(); anAbre(); }).id = "anVer"; j.bt("link", "Fechar", viu).id = "anFecha";
+  }
+  function anCampos(pai, atual){
+    var g = el("div", "andois"), a = el("div"), b = el("div"), d = el("select"), m = el("select"), x = (atual || "").split("/"); d.id = "anDia"; m.id = "anMes"; d.appendChild(new Option("Dia", "")); m.appendChild(new Option("Mês", ""));
+    for(var i = 1; i < 32; i++) d.appendChild(new Option(String(i), String(i))); AN_MESES.forEach(function(n, i){ m.appendChild(new Option(n, String(i + 1))); }); if(x[1]){ d.value = String(Number(x[0])); m.value = String(Number(x[1])); }
+    [[a, "Dia", d], [b, "Mês", m]].forEach(function(y){ var l = el("label", "", y[1]); l.htmlFor = y[2].id; y[0].appendChild(l); y[0].appendChild(y[2]); g.appendChild(y[0]); }); pai.appendChild(g); return function(){ return {oque: "dia", dia: d.value, mes: m.value}; };
+  }
+  function anSalvaDia(le, m, b, fim){ var o = le(); msg(m, ""); if(!o.dia || !o.mes){ msg(m, "Escolha o dia e o mês."); return; } anPede(o, {bt: b}).then(function(r){ if(!r.ok){ msg(m, anErro(r)); return; } r.novos = 0; AN.d = r; fim(r); }, falha(m)); }
+  function anJanDia(d){
+    var j = anJanela("Quando é o seu aniversário?"), k = j.corpo, m = el("div", "msg"); k.appendChild(el("p", "", "Só o dia e o mês. Os outros catequistas são avisados na semana, para mandar os parabéns.")); var le = anCampos(k, ""); m.setAttribute("role", "alert"); k.appendChild(m);
+    j.bt("main", "Guardar", function(b){ anSalvaDia(le, m, b, function(r){ d.dia = r.dia; j.fecha(); if(r.eu === r.hoje){ ultimo.aniv.festa = true; anEnfeita(true); anFesta(); } }); }).id = "anGuarda"; j.sai = function(){ anDepois(true); j.fecha(); }; j.bt("link", "Deixar para depois", j.sai).id = "anDepois";
+  }
+  function anJanAviso(d){
+    var l = d.lista.filter(function(a){ return a.novo; }), um = l.length === 1 ? l[0] : null, j = anJanela(um ? "Aniversário na Catequese" : anTit(d)), k = j.corpo;
+    if(um){ k.appendChild(el("p", "", um.nome + " " + anQuando(um.iso, d.hoje) + (um.iso === d.hoje ? "" : "."))); k.appendChild(el("div", "priv", um.grupo)).style.marginTop = "0"; }
+    else { k.appendChild(el("p", "", "Mande um elogio a quem serve com você.")); var c = el("div", "anls"); l.forEach(function(a){ var q = el("div", "anl"); q.appendChild(el("b", "", a.nome)); q.appendChild(el("small", "", anQuando(a.iso, d.hoje))); c.appendChild(q); }); k.appendChild(c); }
+    function li(){ l.forEach(function(a){ a.novo = false; }); anPede({oque: "li", ids: l.map(function(a){ return a.id; })}).catch(function(){}); j.fecha(); }
+    j.bt("main", "Enviar presente", function(){ li(); anAbre(); if(um && !um.enviou) anPresente(um); }).id = "anSim"; j.bt("sec", "Eu li", li).id = "anLi";
+  }
+
+  // ---- o quadro Aniversários ----
+  function anAbre(){ msg($("msgAnv"), ""); anDesenha(); vista("cardAnv"); }
+  // embaixo de cada elogio recebido: "Eu li" e "Denunciar"
+  function anLeu(q, t){
+    var l = el("div", "anb"), pede = function(o, b, diz){ var m = $("msgAnv"), s = AN.senha; msg(m, ""); o.id = t.id; anPede(o, {bt: b}).then(function(r){ if(s !== AN.senha) return; if(!r.ok){ msg(m, anErro(r)); return; } r.novos = 0; AN.d = r; semPular(anDesenha); if(diz){ msg(m, diz, true); m.scrollIntoView({block: "nearest"}); } }, falha(m)); };
+    if(t.lido) l.appendChild(el("span", "anfeito", "✓ Você leu")); else anBotao(l, "sec", "Eu li", function(b){ pede({oque: "leu"}, b); });
+    if(!t.mantido) anBotao(l, "link", "Denunciar", function(b){ if(window.confirm("Denunciar este texto?\n\nEle sai daqui na hora. Os padres recebem o texto, com o nome de quem escreveu, e decidem se ele sai de vez ou volta. Quem escreveu não fica sabendo.")) pede({oque: "denunciar"}, b, "Denunciado. O texto saiu daqui, e os padres vão ver."); });
+    q.appendChild(l); if(t.mantido) q.appendChild(el("small", "", "Os padres leram este texto e o mantiveram."));
+  }
+  function anResumo(box, m, tira){
+    if(!m.total){ box.appendChild(el("div", "priv", "Ainda sem presentes.")); return; }
+    m.textos.forEach(function(t){ var q = el("div", "antx", t.texto); q.appendChild(el("small", "", "De " + t.quem)); if(tira) tira(q, t); box.appendChild(q); }); if(m.so.length) box.appendChild(el("div", "priv", (m.so.length > 1 ? "Mandaram" : "Mandou") + " só os parabéns: " + anLista(m.so) + "."));
+  }
+  function anDesenha(){
+    var d = AN.d, c = $("anCorpo"); c.textContent = ""; if(d.padre){ anPadre(d, c); return; }
+    if(d.eu && d.eu >= d.hoje) c.appendChild(el("div", "aviso", d.eu === d.hoje ? "Hoje é o seu dia. Feliz aniversário!" : "O seu aniversário está chegando: " + anData(d.eu) + "."));
+    d.meus.forEach(function(m){ c.appendChild(el("div", "kmissa", "Os seus presentes · " + m.data)); c.appendChild(el("div", "priv", anPessoas(m.total) + " os parabéns.")).style.marginTop = "2px"; anResumo(c, m, anLeu); });
+    c.appendChild(el("div", "kmissa", anTit(d))); if(!d.lista.length) c.appendChild(el("div", "kvazio", "Ninguém " + (d.eu ? "mais " : "") + "faz aniversário " + (d.mes ? "em dezembro" : "nesta semana") + ", entre os catequistas que informaram o dia."));
+    d.lista.forEach(function(a){ var q = el("div", "anl"); q.appendChild(el("b", "", a.nome)); q.appendChild(el("small", "", a.grupo + " · " + anQuando(a.iso, d.hoje))); if(a.enviou) q.appendChild(el("div", "anfeito", a.lido ? "✓ Presente enviado e lido" : "✓ Presente enviado")); else anBotao(q, "sec", "Enviar presente", function(){ anPresente(a); }); c.appendChild(q); });
+    var x = d.dia.split("/"), z = el("div"); z.id = "anMeuDia"; c.appendChild(z); z.appendChild(el("div", "kmissa", "O seu aniversário")); if(d.dia) z.appendChild(el("div", "priv", Number(x[0]) + " de " + AN_MESES[Number(x[1]) - 1])).style.marginTop = "2px";
+    function muda(){ z.textContent = ""; z.appendChild(el("div", "kmissa", "O seu aniversário")); var le = anCampos(z, d.dia), m = z.appendChild(el("div", "msg")); m.setAttribute("role", "alert"); anBotao(z, "sec", "Guardar", function(b){ anSalvaDia(le, m, b, function(){ semPular(anDesenha); msg($("msgAnv"), "Dia guardado.", true); $("msgAnv").scrollIntoView({block: "nearest"}); }); }); }
+    if(d.dia) anBotao(z, "link", "Mudar o dia", muda); else muda();
+  }
+  function anPresente(a){
+    var c = $("anpCorpo"), m = $("msgPresA"), pr = a.nome.split(" ")[0], carta = el("div", "ancarta"), lb = el("label", "", "O seu elogio "), tx = el("textarea"), bt = $("anpOk"); msg(m, ""); c.textContent = ""; $("anpTit").textContent = "Presente para " + a.nome;
+    c.appendChild(el("div", "priv", "Mande um elogio a quem serve com você na Catequese.")).style.marginTop = "0"; lb.appendChild(el("span", "opt", "(opcional)")); tx.id = "anTexto"; lb.htmlFor = tx.id; tx.maxLength = AN.d.limite; tx.placeholder = "Escreva com as suas palavras"; c.appendChild(lb); c.appendChild(tx); c.appendChild(carta);
+    function escreve(){ carta.textContent = ""; carta.appendChild(el("span", "", "O que " + pr + " vai ler")); carta.appendChild(document.createTextNode("Parabéns, " + pr + "!" + (tx.value.trim() ? " " + tx.value.trim() : ""))); } tx.addEventListener("input", escreve); escreve();
+    bt.onclick = function(){ msg(m, ""); bt.disabled = true; anPede({oque: "enviar", id: a.id, texto: tx.value}, {bt: bt}).then(function(r){ bt.disabled = false; if(!r.ok){ msg(m, anErro(r)); return; } r.novos = 0; AN.d = r; anAbre(); msg($("msgAnv"), "Presente enviado para " + a.nome + "!", true); }, function(){ bt.disabled = false; falha(m)(); }); };
+    vista("cardPres");
+  }
+  // a denúncia espera o Padre ou o Padre Leandro: o aviso vem junto com a entrada
+  function anAvisa(n){
+    var q = $("anAviso"); if(!q){ q = el("div", "aviso hide"); q.id = "anAviso"; q.appendChild(el("span")); anBotao(q, "sec", "Ver em Aniversários", function(){ $("aAnv").click(); }).style.marginTop = "10px"; $("mSub").insertAdjacentElement("afterend", q); }
+    q.firstChild.textContent = n === 1 ? "1 elogio denunciado espera a sua decisão." : n + " elogios denunciados esperam a sua decisão."; q.classList.toggle("hide", !n);
+  }
+  // o Padre e o Padre Leandro: os elogios de todos
+  function anPadre(r, box){
+    box.appendChild(el("div", "priv", "Os elogios que cada catequista recebeu, com o nome de quem mandou." + (r.sem ? " " + (r.sem === 1 ? "1 pessoa ainda não informou o dia." : r.sem + " de " + r.total + " ainda não informaram o dia.") : ""))).style.marginTop = "0";
+    function um(x){
+      var q = el("div", "resp"); q.appendChild(el("b", "", x.nome)); q.appendChild(el("div", "priv", (x.grupo ? x.grupo + " · " : "") + anQuando(x.iso, r.hoje) + (x.iso.slice(0,4) < r.hoje.slice(0,4) ? " de " + x.iso.slice(0,4) : ""))).style.marginTop = "2px";
+      anResumo(q, x, function(e, t){ anBotao(e, "link", "Retirar", function(b){ if(!window.confirm("Retirar este elogio de " + t.quem + "?")) return; var m = $("msgAnv"); msg(m, ""); anPede({oque: "retirar", id: t.id, linha: t.linha}, {bt: b}).then(function(z){ if(!z.ok){ msg(m, anErro(z)); return; } AN.d = z; semPular(anDesenha); msg(m, "Retirado.", true); }, falha(m)); }); }); box.appendChild(q);
+    }
+    function muda(o, x, b, diz){ var m = $("msgAnv"); msg(m, ""); o.id = x.id; o.linha = x.linha; anPede(o, {bt: b}).then(function(z){ if(!z.ok){ msg(m, anErro(z)); return; } AN.d = z; semPular(anDesenha); msg(m, diz, true); }, falha(m)); }
+    var dn = r.denuncias || []; anAvisa(dn.length); if(dn.length){ box.appendChild(el("div", "kmissa", "Elogios denunciados")); box.appendChild(el("div", "priv", "Cada texto já saiu para quem recebeu. Quem escreveu não sabe da denúncia.")).style.marginTop = "2px"; }
+    dn.forEach(function(x){
+      var q = el("div", "resp anden"), b = el("div", "anb"); q.appendChild(el("b", "", "De " + x.quem + " para " + x.para)); q.appendChild(el("div", "priv", x.quando)).style.marginTop = "2px"; q.appendChild(el("div", "antx", x.texto)); q.appendChild(b); box.appendChild(q);
+      anBotao(b, "sec", "Retirar de vez", function(z){ if(window.confirm("Retirar de vez este texto de " + x.quem + "?")) muda({oque: "retirarDen"}, x, z, "Retirado de vez."); }); anBotao(b, "sec", "Devolver", function(z){ if(window.confirm("Devolver este texto para " + x.para + "?")) muda({oque: "devolver"}, x, z, "Devolvido. " + x.para + " vê o texto de novo."); });
+    });
+    box.appendChild(el("div", "kmissa", anTit(r))); if(!r.agora.length) box.appendChild(el("div", "kvazio", "Nenhum aniversário " + (r.mes ? "em dezembro." : "nesta semana."))); r.agora.forEach(um); if(r.antes.length){ box.appendChild(el("div", "kmissa", "Aniversários anteriores")); r.antes.forEach(um); }
+  }
   (function(){
     var d = el("div"), b = el("button", "link", "Como usar esta página?"); d.style.textAlign = "center"; b.type = "button"; b.id = "gdEntrada"; d.appendChild(b); $("fEnt").appendChild(d);
     b.addEventListener("click", function(){
