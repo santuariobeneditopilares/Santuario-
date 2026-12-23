@@ -288,6 +288,17 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
 table.lst th{text-align:left;font:600 15px Jost,Arial,sans-serif;color:var(--red);padding:14px 4px 4px}
 table.lst{width:100%;border-collapse:collapse;font:400 14px Jost,Arial,sans-serif;margin-top:8px}
 table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
+/* Padrinho de investidura (pedido do Pe. Rodrigo em 23/12/2026) */
+#aPad{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='6.5' r='3'/%3E%3Cpath d='M2.5 20v-3.5c0-3 2.2-5 5.5-5 1.6 0 3 .5 4 1.4'/%3E%3Ccircle cx='16.5' cy='11' r='2.3'/%3E%3Cpath d='M12 20c0-3 1.8-4.8 4.5-4.8S21 17 21 20'/%3E%3C/svg%3E")}
+#aPad .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#fff;color:var(--red);border:2px solid var(--red);font:700 13px/20px var(--label);text-align:center;box-sizing:border-box}
+.pclugar .rk{display:block;padding:0;border:0;margin-top:20px;font:500 12px var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.pcl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font:16px/1.3 var(--label)}
+.pcl>div{min-width:0;overflow-wrap:anywhere}.pcl b{display:block;font-weight:600}.pcl small{display:block;color:var(--muted);font-size:14px}.pcl .link{padding:4px 0;min-height:36px;font-size:14px}
+.pcsel{flex:none;max-width:44%;padding:4px 10px;border-radius:999px;font:500 13px/1.25 var(--label);text-align:center;background:#f3ead8;color:#6b4a00}.pcsel.ok{background:var(--ok);color:var(--green)}
+.pcb{display:block;width:100%;margin-top:6px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-align:left;font:16px/1.3 var(--label);cursor:pointer}.pcb b{display:block;color:var(--red)}.pcb small{color:var(--muted);font-size:14px}.pcb:disabled{opacity:.55}
+.pcres{font:15px/1.4 var(--label);color:var(--muted)}
+.pcpede{margin:14px 0 0;padding:14px;border:1.5px solid var(--gold);border-radius:14px;background:#fff7d6;font:16px/1.45 var(--label)}.pcbts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcbts .sec{margin-top:10px}
+.pcjan p{font:18px/1.45 var(--body);margin:10px 0}
 </style>
 </head>
 <body data-cor="catequese">
@@ -943,6 +954,85 @@ function corLiturgica(iso) {
         .map(function(p){ return {q: p[0], t: p[1], x: p[2]}; }), {comeca: "Começar", fim: "Pronto"});
     });
   })();
+  // ---- Padrinho de investidura (pedido do Pe. Rodrigo em 23/12/2026: "qdo o padrinho de investidura é catequista, a regra de mútua aprovacao vale"; servidor: PadrinhoCateq.gs) ----
+  // Um informa e o outro confirma: o afilhado, na página Servos do Altar; o catequista, aqui. Só depois da senha, e só os pedidos feitos a este catequista.
+  // O bloco se junta à página sem mudar as funções dela: vista e gdEntra são chamadas por dentro das que ficam aqui.
+  var PCQ = {d: null, senha: "", vez: 0, t: 0, abre: false};
+  (function(){
+    var b = el("button", "app", "Padrinho de investidura"), c = el("div", "card hide pclugar"); b.type = "button"; b.id = "aPad"; $("aCoord").parentNode.insertBefore(b, $("aCoord")); b.classList.add("hide");
+    c.id = "cardPad"; c.appendChild(el("h2", "", "Padrinho de investidura")); c.appendChild(el("div", "priv", "Os coroinhas e Cerimoniários de quem você foi padrinho na investidura. Um informa e o outro confirma.")).style.marginTop = "0";
+    c.appendChild(el("div")).id = "padLista"; var m = c.appendChild(el("div", "msg")), v = c.appendChild(el("div")).appendChild(el("button", "link", "Voltar")); m.id = "msgPad"; m.setAttribute("role", "alert"); v.type = "button"; v.id = "padVolta"; v.parentNode.style.cssText = "text-align:center;margin-top:6px";
+    $("cardPed").insertAdjacentElement("afterend", c); v.addEventListener("click", function(){ vista("cardIni"); });
+    b.addEventListener("click", function(){ msg(m, ""); vista("cardPad"); if(PCQ.d){ PCQ.abre = false; pcDesenha(); } else carregando($("padLista"), "Abrindo…"); pcPede({ver: "minha"}, {quieto: !!PCQ.d}).then(function(r){ if(!r.ok){ if(!PCQ.d) $("padLista").textContent = ""; msg(m, pcErro(r)); return; } if(!PCQ.abre && !$("cardPad").contains(document.activeElement)) semPular(pcDesenha); }, function(){ if(!PCQ.d) $("padLista").textContent = ""; falha(m)(); }); });
+    GD_TX.aPad = {m: "Se você foi padrinho de um coroinha ou de um Cerimoniário na investidura, diga ou confirme aqui.", u: [["#pcFui", "Toque aqui e procure o nome do afilhado. Ele recebe o pedido e confirma."], [".pcpede", "Quando é o afilhado que informa, o pedido aparece aqui para você confirmar."]]};
+    var vista0 = vista, entra0 = gdEntra;
+    vista = function(id){ $("cardPad").classList.toggle("hide", id !== "cardPad"); vista0(id); };
+    gdEntra = function(nome, senha){ entra0(nome, senha); pcEntra(senha); };
+  })();
+  function pcErro(r){ return /desconhecid|não encontrada\.$/i.test(r.erro || "") ? "Esta parte ainda está sendo ligada. Tente de novo mais tarde." : r.erro || "Não foi possível salvar."; }
+  function pcPede(o, op){ var s = PCQ.senha; o.acao = "padrinho"; o.pagina = "catequese"; o.senha = s; return post(o, op).then(function(r){ if(r.ok && s === PCQ.senha && r.convites){ PCQ.d = r; pcConta(); } return r; }); }
+  function pcConta(){ var b = $("aPad"), n = PCQ.d ? PCQ.d.convites.length : 0, x = b.querySelector(".apn"); if(x) x.remove(); if(n) b.appendChild(el("span", "apn", n)).setAttribute("aria-label", n + (n > 1 ? " pedidos" : " pedido")); }
+  function pcBotao(pai, cls, txt, fn){ var b = el("button", cls, txt); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); pai.appendChild(b); return b; }
+  function pcFrase(c){ return c.nome + (c.grupo ? " (" + c.grupo + ")" : "") + " informou você como Padrinho de investidura" + (c.como === "Cerimoniário" ? ", na investidura de Cerimoniário" : c.como ? ", na investidura de coroinha" : "") + "."; }
+  function pcManda(o, b, txt){
+    var m = $("msgPad"); msg(m, "");
+    pcPede(o, {bt: b}).then(function(r){ if(!r.ok){ msg(m, pcErro(r)); m.scrollIntoView({block: "nearest"}); return; } PCQ.abre = false; semPular(pcDesenha); msg(m, txt, true); m.scrollIntoView({block: "nearest"}); }, falha(m));
+  }
+  function pcDesenha(){
+    var d = PCQ.d, box = $("padLista"); box.textContent = "";
+    d.convites.forEach(function(c){
+      var q = el("div", "pcpede"), bs = el("div", "pcbts"); q.appendChild(el("div", "", pcFrase(c)));
+      pcBotao(bs, "sec", "Sim, confirmo", function(b){ pcManda({ver: "responder", id: c.id, sim: true}, b, "Confirmado!"); }); pcBotao(bs, "sec", "Não fui eu", function(b){ pcManda({ver: "responder", id: c.id, sim: false}, b, "Resposta guardada."); }); q.appendChild(bs); box.appendChild(q);
+    });
+    box.appendChild(el("div", "rk", "De quem fui padrinho"));
+    d.afilhados.forEach(function(x){ var l = el("div", "pcl"), e = el("div"); e.appendChild(el("b", "", x.nome)); if(x.grupo) e.appendChild(el("small", "", x.grupo)); if(x.sit === "espera") pcBotao(e, "link", "Desfazer", function(b){ pcManda({ver: "desistir", id: x.id}, b, "Pedido desfeito."); }); l.appendChild(e); l.appendChild(el("span", "pcsel " + x.sit, x.sit === "ok" ? "Confirmado" : "Aguardando a confirmação")); box.appendChild(l); });
+    if(d.servo) box.appendChild(el("div", "priv", "Você também é servo do altar: o seu distintivo aparece na página Servos do Altar."));
+    if(!PCQ.abre){ if(!d.afilhados.length) box.appendChild(el("div", "priv", "Ninguém ainda. Se você foi padrinho, diga quem é. Vale quando ele confirmar.")); pcBotao(box, "sec", d.afilhados.length ? "Incluir outro afilhado" : "Dizer de quem fui padrinho", function(){ msg($("msgPad"), ""); PCQ.abre = true; pcDesenha(); $("pcAfi").focus(); }).id = "pcFui"; return; }
+    var lugar = el("div"), lb = el("label", "", "Nome do afilhado de investidura"), i = el("input"), l = el("div", "pcres"), vez = 0, t = 0; i.type = "text"; i.id = "pcAfi"; i.maxLength = 80; i.autocomplete = "off"; i.placeholder = "Escreva o nome"; lb.htmlFor = i.id; l.setAttribute("aria-live", "polite"); [lb, i, l].forEach(function(e){ lugar.appendChild(e); }); box.appendChild(lugar);
+    pcBotao(box, "link", "Agora não", function(){ PCQ.abre = false; pcDesenha(); });
+    function escolhe(x, b){
+      if(x.invs.length < 2){ pcManda({ver: "fui", afilhado: x.id}, b, "Enviado. Falta a confirmação."); return; }
+      lugar.textContent = ""; lugar.appendChild(el("div", "priv", "Em qual investidura de " + x.nome + "?")); [["cerimoniario", "Como Cerimoniário"], ["coroinha", "Como coroinha"]].forEach(function(y){ pcBotao(lugar, "sec", y[1], function(c){ pcManda({ver: "fui", afilhado: x.id, inv: y[0]}, c, "Enviado. Falta a confirmação."); }); });
+    }
+    i.addEventListener("input", function(){
+      clearTimeout(t); var q = i.value.trim(), v = ++vez; if(q.replace(/\s/g, "").length < 3){ l.textContent = ""; return; }
+      t = setTimeout(function(){ pcPede({ver: "busca", q: q}, {quieto: true}).then(function(r){
+        if(v !== vez || !l.isConnected) return; l.textContent = ""; if(!r.ok){ l.textContent = pcErro(r); return; }
+        r.pessoas.forEach(function(x){ var b = el("button", "pcb"); b.type = "button"; b.appendChild(el("b", "", x.nome)); b.appendChild(el("small", "", x.grupo)); b.addEventListener("click", function(){ escolhe(x, b); }); l.appendChild(b); });
+        if(r.mais) l.appendChild(el("div", "priv", "Há mais pessoas com esse nome. Escreva também o sobrenome.")); if(!r.pessoas.length) l.appendChild(el("div", "priv", "Nenhum coroinha ou Cerimoniário com esse nome no site."));
+      }, function(){ if(v === vez) l.textContent = "Sem conexão. Tente de novo."; }); }, 450);
+    });
+  }
+  // Ao entrar: pergunta em silêncio, sem atrasar a entrada nem mexer nos botões (o número fica no canto do quadro). Havendo pedido, uma janela, quando nada mais
+  // estiver aberto e, na hora do encontro, só depois da presença. "Responder depois": volta no outro dia, e o quadro continua lá.
+  function pcEntra(senha){
+    clearInterval(PCQ.t); PCQ.senha = senha; PCQ.d = null; PCQ.abre = false; pcConta(); var v = ++PCQ.vez;
+    $("aPad").classList.toggle("hide", !ultimo || ultimo.modo === "paroco"); // o pároco não tem cadastro de catequista
+    setTimeout(function(){
+      if(v !== PCQ.vez || !ultimo || ultimo.modo === "paroco") return;
+      pcPede({ver: "minha"}, {quieto: true}).then(function(r){
+        if(v !== PCQ.vez || !r.ok || !r.convites.length || pcHoje() === pcLe()) return; var fim = Date.now() + 900000;
+        PCQ.t = setInterval(function(){
+          if(v !== PCQ.vez || Date.now() > fim || !PCQ.d || !PCQ.d.convites.length || !$("cardPad").classList.contains("hide")){ clearInterval(PCQ.t); return; }
+          if(gdVe($("cardIni")) && !document.querySelector("[role=dialog]") && gdCalmo(900) && GD_ROT[0].pode()){ clearInterval(PCQ.t); pcJanela(PCQ.d.convites.slice()); }
+        }, 500);
+      }, function(){});
+    }, 300);
+  }
+  function pcHoje(){ return new Intl.DateTimeFormat("en-CA", {timeZone: "America/Sao_Paulo"}).format(new Date()); }
+  function pcLe(){ try { return localStorage.getItem("padDepoisCateq") || ""; } catch(e){ return ""; } }
+  function pcJanela(l){
+    var c = l.shift(), v = el("div", "gdv cheio"), k = el("div", "gdcard pcjan"), h = el("h2", "", "Padrinho de investidura"), m = el("div", "msg"), nasceu = performance.now(), bts = [], fundo = [].slice.call(document.querySelectorAll("header,main"));
+    v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "pcTit"); h.id = "pcTit"; m.setAttribute("role", "alert"); k.appendChild(h); k.appendChild(el("p", "", pcFrase(c) + " Você confirma?")); k.appendChild(m);
+    function fecha(){ v.remove(); fundo.forEach(function(e){ e.inert = false; }); GD.aberto = null; }
+    function faz(fn){ return function(b){ if(performance.now() - nasceu >= 500) fn(b); }; }
+    function manda(sim){ return faz(function(b){ msg(m, ""); bts.forEach(function(x){ x.disabled = true; }); pcPede({ver: "responder", id: c.id, sim: sim}, {bt: b}).then(function(r){ bts.forEach(function(x){ x.disabled = false; }); if(!r.ok){ msg(m, pcErro(r)); return; } fecha(); if(l.length) pcJanela(l); }, function(){ bts.forEach(function(x){ x.disabled = false; }); falha(m)(); }); }); }
+    function depois(){ try { localStorage.setItem("padDepoisCateq", pcHoje()); } catch(e){} fecha(); }
+    bts = [pcBotao(k, "main", "Sim, confirmo", manda(true)), pcBotao(k, "sec", "Não fui eu", manda(false)), pcBotao(k, "link", "Responder depois", faz(depois))]; bts[0].id = "pcSim"; bts[1].id = "pcNao"; bts[2].id = "pcDepois"; bts[2].style.cssText = "display:block;margin:4px auto 0";
+    v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") depois(); });
+    v.appendChild(k); document.body.appendChild(v); fundo.forEach(function(e){ e.inert = true; }); GD.aberto = {fecha: fecha}; try { bts[0].focus({preventScroll: true}); } catch(e){}
+  }
+
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
   (function(){

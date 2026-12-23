@@ -1574,7 +1574,7 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
         <label for="cPadr">Quem foi o seu Padrinho de investidura <span class="opt">(opcional)</span></label>
         <input type="text" id="cPadr" maxlength="80" autocomplete="off" placeholder="Nome e sobrenome">
         <div class="priv">Se ele for servo do altar aqui, de qualquer pastoral, recebe o pedido para confirmar e ganha o distintivo.</div>
-        <label class="chk"><input type="checkbox" id="cPadrNao"> <span>O meu padrinho não é servo do altar (fica só o nome, e ninguém precisa confirmar)</span></label></div>
+        <label class="chk"><input type="checkbox" id="cPadrNao"> <span>O meu padrinho não é servo nem catequista (fica só o nome, e ninguém precisa confirmar)</span></label></div>
         <div id="pdMeu" class="hide"></div>
       </div>
       <div class="resp hide" id="boxCateq">
@@ -5754,17 +5754,17 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pai.appendChild(lb); pai.appendChild(i); pai.appendChild(l);
     // "Alguns padrinhos de investidura nao sao servos" (Pe. Rodrigo, 23/12/2026): a escolha fica sempre à vista; sem procura e sem confirmação
     var so = false; if(op.livre){
-      var g = el("div", "hide"), tr = el("button", "pdb livre", ""); tr.type = "button"; tr.id = op.id + "Nao"; tr.appendChild(el("b", "", "O meu padrinho não é servo do altar")); tr.appendChild(el("small", "", "Escrevo o nome dele, e ninguém precisa confirmar"));
+      var g = el("div", "hide"), tr = el("button", "pdb livre", ""); tr.type = "button"; tr.id = op.id + "Nao"; tr.appendChild(el("b", "", "O meu padrinho não é servo nem catequista")); tr.appendChild(el("small", "", "Escrevo o nome dele, e ninguém precisa confirmar"));
       ppBotao(g, "sec", "Guardar o nome", function(b){ var n = nomePadrao(i.value.trim()); if(n.split(/\s+/).length < 2){ l.textContent = "Escreva nome e sobrenome."; i.focus(); return; } l.textContent = ""; escolhe({nome: n, livre: true}, b); }).id = op.id + "Ok";
-      ppBotao(g, "link", "Ele é servo: procurar na lista", function(){ vira(false); });
+      ppBotao(g, "link", "Ele é servo ou catequista: procurar na lista", function(){ vira(false); });
       var vira = function(x){ so = x; vez++; clearTimeout(t); l.textContent = ""; g.classList.toggle("hide", !x); tr.classList.toggle("hide", x); i.placeholder = x ? "Nome e sobrenome" : "Escreva o nome"; i.focus(); if(!x && i.value) i.dispatchEvent(new Event("input")); };
       tr.addEventListener("click", function(){ vira(true); }); pai.appendChild(g); pai.appendChild(tr);
     }
     function mostra(r, q){
       l.textContent = ""; (r.pessoas || []).forEach(function(x){ var b = el("button", "pdb"); b.type = "button"; b.appendChild(el("b", "", x.nome)); b.appendChild(el("small", "", x.grupo)); b.addEventListener("click", function(){ escolhe(x, b); }); l.appendChild(b); });
       if(r.mais) l.appendChild(el("div", "priv", "Há mais pessoas com esse nome. Escreva também o sobrenome."));
-      if(!(r.pessoas || []).length) l.appendChild(el("div", "priv", "Ninguém com esse nome no site." + (op.livre ? " Se o seu padrinho não é servo, toque no botão abaixo." : "")));
-      if(op.livre && q.split(/\s+/).length > 1){ var n = nomePadrao(q), o = el("button", "pdb livre"); o.type = "button"; o.appendChild(el("b", "", "Usar só o nome: " + n)); o.appendChild(el("small", "", "Ele não é servo do altar")); o.addEventListener("click", function(){ escolhe({nome: n, livre: true}, o); }); l.appendChild(o); }
+      if(!(r.pessoas || []).length) l.appendChild(el("div", "priv", "Ninguém com esse nome no site." + (op.livre ? " Se o seu padrinho não é servo nem catequista, toque no botão abaixo." : "")));
+      if(op.livre && q.split(/\s+/).length > 1){ var n = nomePadrao(q), o = el("button", "pdb livre"); o.type = "button"; o.appendChild(el("b", "", "Usar só o nome: " + n)); o.appendChild(el("small", "", "Ele não é servo nem catequista")); o.addEventListener("click", function(){ escolhe({nome: n, livre: true}, o); }); l.appendChild(o); }
     }
     i.addEventListener("keydown", function(ev){ if(ev.key === "Enter") ev.preventDefault(); }); // dentro do cadastro, Enter não salva o formulário
     i.addEventListener("input", function(){
@@ -5788,12 +5788,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     d.investiduras.forEach(function(v){
       box.appendChild(el("div", "rk", v.titulo)); var a = v.atual;
-      if(a){ pdLinha(box, a.nome, a.grupo, a.sit); if(a.sit === "espera") box.appendChild(el("div", "priv", a.nome.split(" ")[0] + " recebe o pedido ao entrar nesta página. Depois de confirmar, ganha o distintivo.")); else if(a.sit === "nome") box.appendChild(el("div", "priv", "Está completo. Como ele não é servo do altar, ninguém precisa confirmar.")); }
+      if(a){ pdLinha(box, a.nome, a.grupo, a.sit); if(a.sit === "espera") box.appendChild(el("div", "priv", a.nome.split(" ")[0] + (a.cat ? " recebe o pedido na página da Catequese." : " recebe o pedido ao entrar nesta página. Depois de confirmar, ganha o distintivo."))); else if(a.sit === "nome" && (a.pessoas || []).length) pdEhCateq(box, a.pessoas, function(x, b){ manda({ver: "informar", inv: v.inv, padrinho: x.id}, b, "Enviado. Falta a confirmação."); }, function(b){ manda({ver: "naoCateq", id: a.id}, b, "Resposta guardada."); }); else if(a.sit === "nome") box.appendChild(el("div", "priv", "Está completo. Como ele não é servo nem catequista, ninguém precisa confirmar.")); }
       if(a && a.sit !== "ok" && abre.troca !== v.inv) ppBotao(box, "link", "Trocar", function(){ de({troca: v.inv}); });
       if(!a || abre.troca === v.inv){
-        if(!a) box.appendChild(el("div", "priv", "Quem foi o seu padrinho na investidura. Se for servo do altar, de qualquer pastoral, escolha na lista: ele confirma e ganha o distintivo. Se não for servo, guarde só o nome."));
+        if(!a) box.appendChild(el("div", "priv", "Quem foi o seu padrinho na investidura. Se for servo do altar, de qualquer pastoral, ou catequista, escolha na lista, e ele confirma. O servo ganha o distintivo. Se não for, guarde só o nome."));
         var pr = pdProcura(box, senha, {id: "pdInv" + v.inv, rot: a ? "Novo nome" : "Nome do Padrinho de investidura", livre: true}, function(x, b){ envia(x.livre ? {nome: x.nome} : {padrinho: x.id}, b); });
-        var envia = function(o, b){ o.ver = "informar"; o.inv = v.inv; manda(o, b, o.padrinho ? "Enviado. Falta a confirmação." : "Nome guardado.").then(function(r){ if(r && r.parecidos) pr.parecidos(r.parecidos, o.nome, function(n){ envia({nome: o.nome, certo: true}, n); }); }); };
+        var envia = function(o, b){ o.ver = "informar"; o.inv = v.inv; manda(o, b, o.padrinho ? "Enviado. Falta a confirmação." : "Nome guardado.").then(function(r){ if(r && r.parecidos) pr.parecidos(r.parecidos, o.nome, function(n){ envia({nome: o.nome, certo: true, outro: true}, n); }); }); };
         if(a) ppBotao(box, "link", "Deixar como está", function(){ de({troca: ""}); });
       }
     });
@@ -5845,9 +5845,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pdDoNovo(senha){ var n = $("cPadr").value.trim(), nao = $("cPadrNao").checked; $("cPadr").value = ""; $("cPadrNao").checked = false; if(n.split(/\s+/).length > 1) pdPede({ver: "informar", nome: nomePadrao(n), junta: !nao, certo: nao}, senha).catch(function(){}); }
   // Ao entrar: uma janela por vez, e a presença sempre primeiro. O que ficou para depois volta no outro dia; em Meu cadastro está sempre lá.
   function pdEntra(r, senha){
-    clearInterval(PD.t); var hoje = hojeSP(), c = (r.padrinho || []).slice(), per = r.perguntaPadrinho; if(store.get("padDepois") === hoje) c = [];
-    if((!c.length && !per) || r.perguntaInvestidura || r.perguntaMinisterio || FS.aberto) return;
-    var vai = function(){ if(c.length) pdConvite(c, senha); else pdPergunta(r, senha); };
+    clearInterval(PD.t); var hoje = hojeSP(), c = (r.padrinho || []).slice(), per = r.perguntaPadrinho, cq = r.padrinhoCateq; if(store.get("padDepois") === hoje){ c = []; cq = null; }
+    if((!c.length && !per && !cq) || r.perguntaInvestidura || r.perguntaMinisterio || FS.aberto) return;
+    var vai = function(){ if(c.length) pdConvite(c, senha); else if(per) pdPergunta(r, senha); else pdCateq(cq, senha); };
     if(r.fora || r.ja || r.passagens){ vai(); return; } var fim = Date.now() + 900000;
     PD.t = setInterval(function(){
       if(Date.now() > fim || FS.aberto || CQ.aberto || CQ.fila.length || $("senha").value.trim() !== senha){ clearInterval(PD.t); return; }
@@ -5865,15 +5865,33 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     bot("main", "pdSim", "Sim, confirmo", function(x){ manda(true, x); }); bot("sec", "pdNao", c.sou === "padrinho" ? "Não fui eu" : "Não foi essa pessoa", function(x){ manda(false, x); });
     bot("link", "pdDepois", "Responder depois", function(){ store.set("padDepois", hojeSP()); j.fecha(); });
   }
+  // O nome escrito à mão combina com o de um catequista cadastrado: só pergunta, nunca liga sozinho (Pe. Rodrigo, 23/12/2026; servidor: PadrinhoCateq.gs)
+  function pdEhCateq(pai, l, sim, nao){
+    var q = el("div", "pdpede"); q.style.marginTop = "12px"; q.appendChild(el("div", "", l.length > 1 ? "Há catequistas com nome parecido. É uma destas pessoas?" : "Há um catequista com nome parecido. É esta pessoa?"));
+    l.forEach(function(x){ var b = el("button", "pdb"); b.type = "button"; b.appendChild(el("b", "", "Sim: " + x.nome)); b.appendChild(el("small", "", x.grupo)); b.addEventListener("click", function(){ sim(x, b); }); q.appendChild(b); });
+    var n = el("button", "pdb livre"); n.type = "button"; n.appendChild(el("b", "", "Não, é outra pessoa")); n.appendChild(el("small", "", "Fica só o nome")); n.addEventListener("click", function(){ nao(n); }); q.appendChild(n); pai.appendChild(q);
+  }
+  function pdCateq(c, senha){
+    var j = fsJanela("O seu padrinho é catequista?"), b = j.corpo, m = el("div", "msg"); m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", "Você escreveu " + c.nome + " como Padrinho de investidura.")); pdEhCateq(b, c.pessoas, function(x, bt){ manda({ver: "informar", inv: c.inv, padrinho: x.id}, bt, x); }, function(bt){ manda({ver: "naoCateq", id: c.id}, bt); }); b.appendChild(m);
+    function manda(o, bt, x){
+      if(j.cedo()) return; limpa(m);
+      pdPede(o, senha, {bt: bt}).then(function(q){
+        if(!q.ok){ erro(m, pdErro(q)); return; } if(!x){ j.fecha(); return; }
+        b.textContent = ""; b.appendChild(el("p", "", "Pronto! Agora falta " + x.nome + " confirmar. O pedido aparece na entrada da página da Catequese.")); ppBotao(b, "main", "Fechar", function(){ j.fecha(); }).id = "pdFim";
+      }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
+    }
+    ppBotao(b, "link", "Responder depois", function(){ if(j.cedo()) return; store.set("padDepois", hojeSP()); j.fecha(); }).id = "pdDepois";
+  }
   function pdPergunta(r, senha){
     var j = fsJanela("Quem foi o seu Padrinho de investidura?", r.perguntaPadrinho === "cerimoniario" ? "na investidura de Cerimoniário" : ""), b = j.corpo, m = el("div", "msg"), inv = r.perguntaPadrinho, lugar = el("div"); r.perguntaPadrinho = ""; m.setAttribute("role", "alert");
-    b.appendChild(el("p", "", r.nome + ", procure pelo nome. Se for servo do altar, de qualquer pastoral, ele confirma e ganha o distintivo. Se não for, guarde só o nome.")); b.appendChild(lugar); b.appendChild(m);
-    var pr = pdProcura(lugar, senha, {id: "pdJan", rot: "Nome do Padrinho de investidura", livre: true}, function(x, bt){ envia(x.livre ? {nome: x.nome} : {padrinho: x.id}, bt, x.nome); });
-    function envia(o, bt, nome){
+    b.appendChild(el("p", "", r.nome + ", procure pelo nome. Se for servo do altar, de qualquer pastoral, ou catequista, ele confirma. O servo ganha o distintivo. Se não for, guarde só o nome.")); b.appendChild(lugar); b.appendChild(m);
+    var pr = pdProcura(lugar, senha, {id: "pdJan", rot: "Nome do Padrinho de investidura", livre: true}, function(x, bt){ envia(x.livre ? {nome: x.nome} : {padrinho: x.id}, bt, x.nome, x.cat); });
+    function envia(o, bt, nome, cat){
       limpa(m); o.ver = "informar"; o.inv = inv;
       pdPede(o, senha, {bt: bt}).then(function(q){
-        if(!q.ok){ erro(m, pdErro(q)); return; } if(q.parecidos){ pr.parecidos(q.parecidos, o.nome, function(n){ envia({nome: o.nome, certo: true}, n, o.nome); }); return; }
-        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! " + (o.padrinho ? "Agora falta " + nome + " confirmar. O pedido aparece quando ele entrar nesta página." : "O nome de " + nome + " está guardado, e ninguém precisa confirmar."))); ppBotao(b, "main", "Fechar", function(){ j.fecha(); }).id = "pdFim";
+        if(!q.ok){ erro(m, pdErro(q)); return; } if(q.parecidos){ pr.parecidos(q.parecidos, o.nome, function(n){ envia({nome: o.nome, certo: true, outro: true}, n, o.nome); }); return; }
+        b.textContent = ""; b.appendChild(el("p", "", "Pronto, " + r.nome + "! " + (o.padrinho ? "Agora falta " + nome + " confirmar. O pedido aparece " + (cat ? "na entrada da página da Catequese." : "quando ele entrar nesta página.") : "O nome de " + nome + " está guardado, e ninguém precisa confirmar."))); ppBotao(b, "main", "Fechar", function(){ j.fecha(); }).id = "pdFim";
       }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
     }
     ppBotao(b, "link", "Não lembro, preencho depois", function(){ if(j.cedo()) return; pdPede({ver: "depois"}, senha).catch(function(){}); j.fecha(); }).id = "pdJDepois";
@@ -5896,7 +5914,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     box.appendChild(el("div", "kmissa", "Quem é o padrinho de cada um")); var ch = el("div", "pnchips"); [["todos", "Todos (" + r.pessoas.length + ")"], ["falta", "Falta informar (" + falta.length + ")"]].forEach(function(x){ var b = ppBotao(ch, "servir", x[1], function(){ PD.vista = x[0]; semPular(pdDesenhaK); }); b.setAttribute("aria-pressed", PD.vista === x[0] ? "true" : "false"); }); box.appendChild(ch);
     var l = PD.vista === "falta" ? falta : r.pessoas; l.forEach(function(x){
       var q = el("div", "pdk"); q.appendChild(el("b", "", x.nome)); q.appendChild(el("small", "", x.grupo));
-      x.invs.forEach(function(i){ if(!i.sit && i !== x.invs[0]) return; var t = x.invs.length > 1 ? (/Cerimoni/.test(i.titulo) ? "Como Cerimoniário: " : "Como coroinha: ") : "", e = i.sit ? pdLinha(q, t + i.nome, i.sit === "nome" ? "Não é servo do altar" : i.grupo, i.sit) : q.appendChild(el("div", "priv", t + "ainda não informado")); if(i.id) ppBotao(e, "link", "Retirar", function(b){ if(window.confirm("Retirar " + i.nome + " como Padrinho de investidura de " + x.nome + "?")) pdkPede({ver: "retirar", id: i.id}, b, "Retirado."); }); }); box.appendChild(q);
+      x.invs.forEach(function(i){ if(!i.sit && i !== x.invs[0]) return; var t = x.invs.length > 1 ? (/Cerimoni/.test(i.titulo) ? "Como Cerimoniário: " : "Como coroinha: ") : "", e = i.sit ? pdLinha(q, t + i.nome, i.sit === "nome" ? "Só o nome, sem cadastro" : i.grupo, i.sit) : q.appendChild(el("div", "priv", t + "ainda não informado")); if(i.id) ppBotao(e, "link", "Retirar", function(b){ if(window.confirm("Retirar " + i.nome + " como Padrinho de investidura de " + x.nome + "?")) pdkPede({ver: "retirar", id: i.id}, b, "Retirado."); }); }); box.appendChild(q);
     }); if(!l.length) box.appendChild(el("div", "kvazio", PD.vista === "falta" ? "Todos já informaram." : "Ninguém nesta lista."));
     if(!r.decide) return;
     box.appendChild(el("div", "kmissa", "Coordenadores e Treinadores")); box.appendChild(el("div", "priv", "As coordenações de hoje entram sozinhas e ficam guardadas depois que o acesso termina.")); r.servicos.forEach(function(x){ var e = pdLinha(box, x.nome, x.tipo + (x.tipo === "Treinador" ? " de " : ": ") + x.de + (x.quando ? " · " + (/^\d{4} a/.test(x.quando) ? "de " : "desde ") + x.quando : ""), ""); ppBotao(e, "link", "Retirar", function(b){ if(window.confirm("Retirar este serviço de " + x.nome + "?")) pdkPede({ver: "retirar", id: x.id}, b, "Retirado."); }); });
@@ -7773,7 +7791,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     jsOutra: {m: "Para servir de novo, com o mesmo cadastro.", u: [["#jsvCorpo", "Escolha a pastoral. A sua história vai junto."]]},
     jsIns: {m: "Em que ponto está a sua pré-inscrição.", u: 0},
     jsPad: {m: "O seu Padrinho de investidura e de quem você foi padrinho.", u: [["#jsvCorpo", "Um informa e o outro confirma. Quem foi padrinho ganha um distintivo."]]},
-    tPad: {m: "Quem foi o Padrinho de investidura de cada coroinha e Cerimoniário.", u: [["#pdkLista", "O nome do padrinho e se já foi confirmado. Quem não é servo do altar fica como Registrado. Toque em Falta informar para ver quem ainda não disse."]]},
+    tPad: {m: "Quem foi o Padrinho de investidura de cada coroinha e Cerimoniário.", u: [["#pdkLista", "O nome do padrinho e se já foi confirmado. Quem não tem cadastro fica como Registrado. O catequista confirma na página da Catequese. Toque em Falta informar para ver quem ainda não disse."]]},
     jsTreino: {m: "O Tarcisinho que você acompanha na preparação.", u: [["#jsvCorpo", "As datas e as provas de quem você acompanha."]]},
     mEsc: {m: "A escala das próximas Santas Missas.", u: [["#cpBox .cpc", "A Santa Missa da semana que você assumiu. No seu dia, você ganha mais pontos. Aqui também se troca o dia."], ["#verEscLista", "Veja aqui o dia, a hora e, se houver, a função."]]},
     mPadres: {m: "Qual padre celebra e quem atende confissões nos próximos 7 dias.", u: [["#epCorpo", "Cada padre tem uma cor. A lista começa hoje e mostra 7 dias."]]},
