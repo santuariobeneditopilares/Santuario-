@@ -5260,6 +5260,18 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else if(ic==="coracao") g = '<path d="M50 71 C22 53 28 30 42 32 C47 32.500 50 38 50 38 C50 38 53 32.500 58 32 C72 30 78 53 50 71 Z" fill="'+w+'"/><rect x="47.500" y="42" width="5" height="18" fill="'+c+'"/><rect x="42" y="47" width="16" height="5" fill="'+c+'"/>';
     else if(ic==="quatro") g = '<circle cx="39" cy="39" r="9" fill="'+w+'"/><rect x="53" y="30" width="17" height="17" rx="3" fill="#f2b632"/><path d="M39 54 L48 70 H30 Z" fill="#f2b632"/>' + star(61.5,62,10.500,w);
     else if(ic==="roda"){ g = '<circle cx="50" cy="50" r="7" fill="#f2b632"/>'; for(var z=0;z<9;z++){ var q=z*40*Math.PI/180; g += '<circle cx="'+(50+19*Math.sin(q)).toFixed(1)+'" cy="'+(50-19*Math.cos(q)).toFixed(1)+'" r="4.600" fill="'+w+'"/>'; } }
+    if(ic==="turma1"){ // dourado especial: primeira turma de Cerimoniários
+      var bd = []; for(var t1=0;t1<56;t1++){ var ra = t1%2?44:49, an1 = t1*Math.PI/28; bd.push((50+ra*Math.sin(an1)).toFixed(1)+","+(50-ra*Math.cos(an1)).toFixed(1)); }
+      g = '<polygon points="'+bd.join(" ")+'" fill="#c8921a"/><circle cx="50" cy="50" r="42" fill="#f3cf62"/><circle cx="50" cy="50" r="38" fill="#dba62a"/><path d="M14 44 A37 37 0 0 1 62 15 A46 46 0 0 0 14 44 Z" fill="#fbe7a1" opacity=".75"/><circle cx="50" cy="50" r="29" fill="#fff7dc" stroke="#8a5a0c" stroke-width="1.8"/>'
+        + '<path d="M48.300 11 h3.400 v4 h4 v3.400 h-4 v7 h-3.400 v-7 h-4 v-3.400 h4 z" fill="#7a1f24"/>'
+        + '<text x="50" y="44" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="29" fill="#7a1f24">1ª</text><text x="50" y="63.500" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="9.500" letter-spacing=".6" fill="#7a1f24">TURMA</text>'
+        + '<path d="M17 76 L25 83.500 L17 91 H83 L75 83.500 L83 76 Z" fill="#7a1f24" stroke="#f3cf62" stroke-width="1.5"/><text x="50" y="84" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="12.500" letter-spacing="1" fill="#fff7dc">2023</text>';
+    } else if(ic==="zelo"){ // dourado especial: Zelo por tua Casa (a igreja com a chama dentro)
+      var bz = []; for(var z1=0;z1<32;z1++){ var rz = z1%2?41:49, az = z1*Math.PI/16; bz.push((50+rz*Math.sin(az)).toFixed(1)+","+(50-rz*Math.cos(az)).toFixed(1)); }
+      g = '<polygon points="'+bz.join(" ")+'" fill="#c8921a"/><circle cx="50" cy="50" r="41" fill="#f3cf62"/><circle cx="50" cy="50" r="37.500" fill="#dba62a"/><path d="M14.500 44 A36.500 36.500 0 0 1 62 15.500 A46 46 0 0 0 14.500 44 Z" fill="#fbe7a1" opacity=".75"/><circle cx="50" cy="50" r="33" fill="#fff7dc" stroke="#8a5a0c" stroke-width="1.8"/>'
+        + '<path d="M48.500 21 h3 v3.500 h3.500 v3 h-3.500 v5 h-3 v-5 h-3.500 v-3 h3.500 z" fill="#7a1f24"/><path d="M50 31 L73 49 H68 V72 H32 V49 H27 Z" fill="#7a1f24"/>'
+        + '<path d="M50 41 C53 48 61.500 52.500 60 61.500 C59 67.500 54.500 70 50 70 C45.500 70 41 67.500 40 61.500 C39 55.500 44 54 44.500 47.500 C47 49 48.500 45.500 50 41 Z" fill="#f2b632"/><path d="M50 54 C51.500 58 56 59.500 55 64 C54.300 67.500 45.700 67.500 45 64 C44.300 60.500 49 59 50 54 Z" fill="#fff7dc"/>';
+    }
     var extra = "", n = Number(vezes) || 0;
     if(n > 7) extra = '<rect x="18" y="73" width="64" height="26" rx="13" fill="#2a1714" stroke="#f1cf6b" stroke-width="1.5"/>' + star(34,87,10.5,"#ffe08a") + '<text x="60" y="87" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="'+(n>99?18:23)+'" fill="#fff">'+n+'</text>';
     else if(n > 1){ // faixa escura na borda de baixo, para as estrelas aparecerem sobre o dourado
@@ -7366,7 +7378,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
   }
   // ---- distintivo especial ----
-  var PN_ICONES = {star: "Estrela", coroa: "Coroa", cruz: "Cruz", calice: "Cálice", lirio: "Lírio", vela: "Vela", sol: "Ostensório", gota: "Água"};
+  var PN_ICONES = {star: "Estrela", coroa: "Coroa", cruz: "Cruz", calice: "Cálice", lirio: "Lírio", vela: "Vela", sol: "Ostensório", gota: "Água", zelo: "Zelo por tua Casa"};
   function pnPEsp(box, r){
     var pn1 = r.nome.split(" ")[0];
     if(!r.icones){ box.appendChild(el("div", "priv", "O distintivo especial aparece assim que o servidor novo for ligado.")); return; }
@@ -7380,7 +7392,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     r.icones.forEach(function(k){
       var b = el("button", "dpin" + (k === ic ? " sel" : "")); b.type = "button"; b.setAttribute("aria-pressed", k === ic ? "true" : "false");
       PIN["esp_previa_" + k] = ["#6e2a8a", k]; b.innerHTML = pinSvg("esp_previa_" + k, false, 0); b.appendChild(el("small", "", PN_ICONES[k] || k));
-      b.addEventListener("click", function(){ pn.espIcone = k; [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); }); b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); });
+      b.addEventListener("click", function(){ pn.espIcone = k; if(k === "zelo" && !ti.value.trim()) ti.value = PN_ICONES.zelo; [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); }); b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); });
       gr.appendChild(b);
     });
     box.appendChild(gr);
