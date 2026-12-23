@@ -223,6 +223,8 @@ button.app:disabled{opacity:.55;cursor:default}
 .instr{white-space:pre-line;margin:10px 0 2px;border-left:3px solid var(--gold);border-radius:6px;padding:8px 12px;background:var(--paper);color:var(--ink);text-align:left;font:15px/1.45 var(--label)}
 .instr:before{content:"Instruções";display:block;font-weight:600;color:var(--red)}
 .instr[data-f]:before{content:"Instruções da função " attr(data-f)}
+.instr.dsc:before{content:none}
+.instr .ih{font-weight:600;color:var(--red)} .instr .ih:not(:first-child){margin-top:8px}
 .mfunc b.esp{font:600 16px var(--label);color:var(--muted)}
 .altar{margin-top:12px;border:2px solid var(--gold);border-radius:14px;padding:14px;background:#fffaf0;text-align:left;font:16px/1.45 var(--label)}
 .altar.calmo{border:1px solid var(--line);background:#fffdfa;font-size:14px;color:var(--muted);text-align:center;padding:10px 14px}
@@ -3602,11 +3604,37 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     "Acólito": {
       solene: "Ajudar o padre a receber as ofertas e levar para o altar.\nAjudar o padre durante as orações do ofertório e durante a purificação.",
       semana: "Ajudar o padre no ofertório e na purificação."
+    },
+    "Principal (01)": {missa: "Separar os paramentos e escolher a casula."},
+    "Secundário (02)": {missa: "Conferir a pasta e as intenções."},
+    "Procissão (03)": {missa: "Combinar com o 02 a ordem de cada procissão."},
+    "Instrutor de coroinhas (06)": {missa: "Conferir as vestes e o lugar de cada um."},
+    "Ambão": {
+      solene: "Conferir as leituras e colocar o evangeliário.",
+      semana: "Conferir as leituras."
     }
   };
+  // O que é cada função dos Cerimoniários (textos aprovados pelo Pe. Rodrigo em 23/12/2026; ele numera Turíbulo = 04 e Ambão = 05). Quem tem a função lê isto primeiro e, embaixo, o texto de INSTRUCOES. Só na Santa Missa.
+  // O 06 só aparece quando essa função existir no servidor.
+  var DESCRICOES = {
+    "Principal (01)": ["01", "Acompanha o padre em toda a celebração e cuida do microfone."],
+    "Secundário (02)": ["02", "Coordena o altar, distribui as funções e resolve o que for preciso."],
+    "Procissão (03)": ["03", "Conduz as procissões da Santa Missa."],
+    "Turíbulo": ["04", "Cuida do turíbulo durante toda a celebração.", "Acender o carvão e conferir o incenso."],
+    "Ambão": ["05", "Cuida da Liturgia da Palavra e ajuda nas leituras e no Evangelho."],
+    "Instrutor de coroinhas (06)": ["06", "Acompanha e orienta os coroinhas durante a Santa Missa."]
+  };
+  // dc: descrição ou nada (a terceira parte é o que preparar, para quem já tem um aviso em toda celebração, como o Turíbulo); tx: orientação ou nada
+  function instrPoe(d, funcao, dc, tx){
+    d.textContent = dc ? "" : tx; d.classList.toggle("dsc", !!dc); if(!dc) return;
+    var parte = function(t, x){ if(x){ d.appendChild(el("div", "ih", t)); d.appendChild(document.createTextNode(x)); } }, aviso = typeof INSTRUCOES[funcao] === "string";
+    parte("O que faz o " + dc[0], dc[1]); parte("Antes da Santa Missa", dc[2] || (aviso ? "" : tx)); parte("Instruções", aviso ? tx : "");
+  }
+  function instrMissa(r){ return !!r && !r.fora && instrMin(r.hora) >= 0 && /missa|ceia do senhor|vig[ií]lia pascal/i.test(r.celebracao || ""); }
   // Orientação que depende do tipo de Santa Missa (Pe. Rodrigo, 23/12/2026): {solene: "...", semana: "..."}. A página descobre o tipo na hora:
   // domingo, sábado a partir das 15h, solenidade (e a véspera dela, a partir das 15h), a que tem preferência por função na escala (as especiais do Padre) ou a que diz no título que é especial. As outras são de semana.
-  // O que não é Santa Missa (Batismo, Casamento, Adoração) não mostra texto que depende do tipo.
+  // {missa: "..."}: o mesmo texto em toda Santa Missa.
+  // O que não é Santa Missa (Batismo, Casamento, Adoração) só mostra o texto simples, como o do Turíbulo.
   var INSTR_TITULO = /solenidade|v[eé]spera d[eo] natal|natal do senhor|ano novo|padroeir|crisma|bispo|cardeal|\bdom [a-zà-ú]|ordena[cç][aã]o|anivers[aá]rio d[eo]s? (padre|pe\b)|ceia do senhor|vig[ií]lia pascal|ramos/i;
   var INSTR_ESP = {}; // "dia|hora|igreja" -> true, false ou "" (perguntando ao servidor)
   function instrMin(h){ var m = /^(\d+)h(\d*)$/.exec(h || ""); return m ? +m[1] * 60 + +(m[2] || 0) : -1; }
@@ -3617,7 +3645,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function instrTexto(funcao, r){
     var tx = INSTRUCOES[funcao] || ""; if(!tx || typeof tx === "string") return tx;
-    if(!r || r.fora || instrMin(r.hora) < 0 || !/missa|ceia do senhor|vig[ií]lia pascal/i.test(r.celebracao || "")) return "";
+    if(!instrMissa(r)) return "";
+    if(tx.missa) return tx.missa;
     if(instrSolene(hojeSP(), r.hora, r.celebracao)) return tx.solene;
     var k = instrChave(r); if(INSTR_ESP[k] === undefined) instrPergunta(k, funcao, r); return INSTR_ESP[k] ? tx.solene : tx.semana;
   }
@@ -3632,7 +3661,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function instrui(funcao, r){
     if(r && r.especial && !r.fora) INSTR_ESP[instrChave(r)] = r.especial.length > 0;
     INSTR_VE = {funcao: funcao || "", k: r ? instrChave(r) : ""}; var tx = instrTexto(funcao, r);
-    ["menuInstr", "okInstr"].forEach(function(id){ $(id).textContent = tx; $(id).classList.toggle("hide", !tx); });
+    var dc = instrMissa(r) && DESCRICOES[funcao]; ["menuInstr", "okInstr"].forEach(function(id){ instrPoe($(id), funcao, dc, tx); $(id).classList.toggle("hide", !tx && !dc); });
   }
   // Na escala (antes do dia): uma vez por função, na primeira data em que a pessoa aparece com ela. Lê a mesma lista.
   function instruiEscala(depoisDe, funcao, vistas){
