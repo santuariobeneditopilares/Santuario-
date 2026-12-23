@@ -214,7 +214,7 @@ button.app:disabled{opacity:.55;cursor:default}
 .mfunc{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdfa;text-align:center}
 .mfunc span{display:block;font:13px var(--label);color:var(--muted)}
 .mfunc b{display:block;font:700 22px var(--display);color:var(--red);margin:2px 0}
-.instr{margin:10px 0 2px;border-left:3px solid var(--gold);border-radius:6px;padding:8px 12px;background:var(--paper);color:var(--ink);text-align:left;font:15px/1.45 var(--label)}
+.instr{white-space:pre-line;margin:10px 0 2px;border-left:3px solid var(--gold);border-radius:6px;padding:8px 12px;background:var(--paper);color:var(--ink);text-align:left;font:15px/1.45 var(--label)}
 .instr:before{content:"Instruções";display:block;font-weight:600;color:var(--red)}
 .instr[data-f]:before{content:"Instruções da função " attr(data-f)}
 .mfunc b.esp{font:600 16px var(--label);color:var(--muted)}
@@ -2298,7 +2298,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("okLb").textContent = PT.primeira ? "Presença marcada!" : r.mudou ? "Função corrigida" : "Sua presença está marcada";
     $("okNome").textContent = r.nome;
     $("okMissa").textContent = r.fora ? "Fora do horário de Santa Missa" : (r.celebracao + " das " + r.hora);
-    $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : ""; instrui(r.funcao);
+    $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : ""; instrui(r.funcao, r);
     $("irEscala").classList.toggle("hide", !r.ehSecundario);
     $("mudarFunc").classList.toggle("hide", !((r.podeMudar || r.gravou) && !r.fora)); $("mudarFunc").textContent = r.gravou ? "Dizer a minha função" : "Corrigir a minha função";
     estado.senhaEscala = senha; // o quadro do altar pode mostrar "Distribuir" depois; quem confere é o servidor
@@ -2464,7 +2464,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         : r.prioridade ? ("Escala prioritária desta Missa: " + r.prioridade + (ehCoroinha ? (r.grupo === r.prioridade ? ". O seu grupo tem prioridade nas funções." : ". O seu grupo completa as funções que sobrarem.") : ".")) : "";
       var temFunc = r.ja && !r.fora && SEM_FUNCAO.indexOf(r.grupo) < 0;
       $("menuFuncBox").classList.toggle("hide", !temFunc);
-      $("menuFunc").textContent = r.funcao || "Aguardando o cerimoniário 02 distribuir"; instrui(temFunc ? r.funcao : "");
+      $("menuFunc").textContent = r.funcao || "Aguardando o cerimoniário 02 distribuir"; instrui(temFunc ? r.funcao : "", r);
       $("menuFunc").classList.toggle("esp", !r.funcao);
       altarLiga(r.ja && !r.fora);
       epMenu(r);
@@ -3495,15 +3495,45 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Instruções de cada função (pedido do Pe. Rodrigo em 22/12/2026): aparecem para quem recebe a função. Os textos são só dele e ficam só aqui.
   // Para outra função: "Nome da função": "texto". Função fora da lista não mostra nada.
   var INSTRUCOES = {
-    "Turíbulo": "Não ficar balançando o turíbulo durante o Evangelho e durante a Consagração. Se tiver dúvidas, procure o padre antes da Santa Missa."
+    "Turíbulo": "Não ficar balançando o turíbulo durante o Evangelho e durante a Consagração. Se tiver dúvidas, procure o padre antes da Santa Missa.",
+    "Acólito": {
+      solene: "Ajudar o padre a receber as ofertas e levar para o altar.\nAjudar o padre durante as orações do ofertório e durante a purificação.",
+      semana: "Ajudar o padre no ofertório e na purificação."
+    }
   };
-  function instrui(funcao){
-    var tx = INSTRUCOES[funcao] || "";
+  // Orientação que depende do tipo de Santa Missa (Pe. Rodrigo, 23/12/2026): {solene: "...", semana: "..."}. A página descobre o tipo na hora:
+  // domingo, sábado a partir das 15h, solenidade (e a véspera dela, a partir das 15h), a que tem preferência por função na escala (as especiais do Padre) ou a que diz no título que é especial. As outras são de semana.
+  // O que não é Santa Missa (Batismo, Casamento, Adoração) não mostra texto que depende do tipo.
+  var INSTR_TITULO = /solenidade|v[eé]spera d[eo] natal|natal do senhor|ano novo|padroeir|crisma|bispo|cardeal|\bdom [a-zà-ú]|ordena[cç][aã]o|anivers[aá]rio d[eo]s? (padre|pe\b)|ceia do senhor|vig[ií]lia pascal|ramos/i;
+  var INSTR_ESP = {}; // "dia|hora|igreja" -> true, false ou "" (perguntando ao servidor)
+  function instrMin(h){ var m = /^(\d+)h(\d*)$/.exec(h || ""); return m ? +m[1] * 60 + +(m[2] || 0) : -1; }
+  function instrChave(r){ return hojeSP() + "|" + r.hora + "|" + estado.local; }
+  function instrSolene(iso, hora, titulo){
+    var dow = new Date(iso + "T12:00:00Z").getUTCDay(), tarde = instrMin(hora) >= 900, l = epLit(iso);
+    return dow === 0 || (dow === 6 && tarde) || l.grau === "S" || l.grau === "D" || /^(Quinta-feira Santa|Vigília Pascal)/.test(l.nome) || (tarde && !!epVespera(iso)) || INSTR_TITULO.test(titulo);
+  }
+  function instrTexto(funcao, r){
+    var tx = INSTRUCOES[funcao] || ""; if(!tx || typeof tx === "string") return tx;
+    if(!r || r.fora || instrMin(r.hora) < 0 || !/missa|ceia do senhor|vig[ií]lia pascal/i.test(r.celebracao || "")) return "";
+    if(instrSolene(hojeSP(), r.hora, r.celebracao)) return tx.solene;
+    var k = instrChave(r); if(INSTR_ESP[k] === undefined) instrPergunta(k, funcao, r); return INSTR_ESP[k] ? tx.solene : tx.semana;
+  }
+  // o menu já diz se há preferência por função; só pergunta quando a pessoa entrou antes do horário e a celebração chegou depois
+  function instrPergunta(k, funcao, r){
+    INSTR_ESP[k] = ""; post({acao:"historico", ver:"prioridade", local: estado.local}, {quieto: true}).then(function(q){
+      if(!q.ok){ delete INSTR_ESP[k]; return; } INSTR_ESP[k] = (q.especial || []).length > 0;
+      if(INSTR_ESP[k] && INSTR_VE.funcao === funcao && INSTR_VE.k === k) semPular(function(){ instrui(funcao, r); });
+    }).catch(function(){ delete INSTR_ESP[k]; });
+  }
+  var INSTR_VE = {funcao: "", k: ""}; // o que está na tela agora
+  function instrui(funcao, r){
+    if(r && r.especial && !r.fora) INSTR_ESP[instrChave(r)] = r.especial.length > 0;
+    INSTR_VE = {funcao: funcao || "", k: r ? instrChave(r) : ""}; var tx = instrTexto(funcao, r);
     ["menuInstr", "okInstr"].forEach(function(id){ $(id).textContent = tx; $(id).classList.toggle("hide", !tx); });
   }
   // Na escala (antes do dia): uma vez por função, na primeira data em que a pessoa aparece com ela. Lê a mesma lista.
   function instruiEscala(depoisDe, funcao, vistas){
-    if(!INSTRUCOES[funcao] || vistas[funcao]) return; vistas[funcao] = 1;
+    if(typeof INSTRUCOES[funcao] !== "string" || vistas[funcao]) return; vistas[funcao] = 1;
     var d = document.createElement("div"); d.className = "instr"; d.dataset.f = funcao; d.textContent = INSTRUCOES[funcao]; depoisDe.parentNode.insertBefore(d, depoisDe.nextSibling);
   }
   function altarDesenha(){
@@ -3511,7 +3541,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(r.presente && r.papel){
       $("menuFuncBox").classList.remove("hide"); if(PT.vez && !ptJa().length && (estado.opcoes || []).length < 2 && !$("mPres").disabled){ PT.vez.ja.push(estado.servindo); ptBotoes(); } // a coordenação deu a presença
       $("menuFunc").textContent = r.funcao || (r.faltaDizer ? "Falta você dizer" : r.modo === "cada" ? "Escolha a sua função" : r.modo === "unico" ? "Você distribui as funções" : r.papel === "coroinha" && !r.semCerimoniario && r.faltam <= 0 ? "Aguardando o cerimoniário distribuir" : "Aguardando o cerimoniário 02 distribuir");
-      $("menuFunc").classList.toggle("esp", !r.funcao); $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : ""; instrui(r.funcao);
+      $("menuFunc").classList.toggle("esp", !r.funcao); $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : ""; instrui(r.funcao, r);
       if(r.regra01){ $("irEscala").classList.toggle("hide", !(r.sou02 || (r.faltam > 0 && /\(02\)/.test(r.funcao)))); $("mudarFunc").classList.toggle("hide", r.sozinho && r.faltam <= 0); }
     }
     var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || "", r.poucos, r.dizerFuncao, r.faltaDizer, r.coroinhas === undefined ? 9 : Math.min(r.coroinhas, 3), r.adoracao, r.esperaVela, r.faltaVela, r.velaSaiu, r.vez, r.interino]);
