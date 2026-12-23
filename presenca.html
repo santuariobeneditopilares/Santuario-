@@ -182,7 +182,12 @@ button.app:disabled{opacity:.55;cursor:default}
 .colg .ant{margin-top:14px;padding-top:12px;border-top:1px solid rgba(236,210,138,.5);font:15px/1.4 var(--label)}
 .colg .ant svg{width:64px;height:64px;display:block;margin:0 auto 6px}
 .colpin{display:flex;justify-content:center;gap:18px;margin:10px 0 4px;text-align:center;font:600 13px/1.25 var(--label)}.colpin svg{width:62px;height:62px;display:block;margin:0 auto 4px}
-.colpts{margin:8px 0 0;padding-left:20px;font:15px/1.5 var(--label)}
+.lpbt{margin:18px 0 0;padding:16px 0 0;grid-template-columns:1fr}.lpbt button.app{justify-self:center;width:150px;min-height:0}
+#colLivro,#distLivro,.lpcoord{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 18.5V5a2 2 0 0 1 2-2h12v18H7.5A2.5 2.5 0 0 1 5 18.5Zm0 0A2.5 2.5 0 0 1 7.5 16H19'/%3E%3Cpath d='M12 6v6M9 9h6'/%3E%3C/svg%3E")}
+.lpl{margin-top:4px}.lpp{margin-top:22px}.lpp h3{font:700 21px/1.2 var(--display);color:var(--red);margin:0;padding-bottom:6px;border-bottom:2px solid var(--gold)}
+.lpi{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font:16px/1.4 var(--label)}.lpi small{display:block;margin-top:2px;font-size:14px;color:var(--muted)}
+.lpi b{flex:none;font:700 22px/1.15 var(--display);font-variant-numeric:lining-nums;color:var(--red)}.lpi b.niv{font:600 15px/1.4 var(--label)}
+.lpk{margin-top:12px;padding:2px 14px 14px;border:1px solid var(--line);border-radius:12px}
 #mDist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='5.5'/%3E%3Cpath d='m12 6.3.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.4l2-.3z'/%3E%3Cpath d='M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5'/%3E%3C/svg%3E")}
 #mAtu{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2.5 20c.8-3.5 3.3-5.5 6.5-5.5 1.3 0 2.5.3 3.5 1'/%3E%3Cpath d='M18.5 12.5l2 2-5.5 5.5-2.7.7.7-2.7z'/%3E%3C/svg%3E")}
 #mPainel{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='9' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='5' rx='1.5'/%3E%3Crect x='13.5' y='11' width='7.5' height='10' rx='1.5'/%3E%3Crect x='3' y='15' width='7.5' height='6' rx='1.5'/%3E%3C/svg%3E")}
@@ -1353,20 +1358,27 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
       <div class="priv" style="margin-top:0" id="colSub">Só você vê a sua colocação.</div>
       <div id="colLista"></div>
       <div id="colFunc"></div>
+      <div class="apps lpbt"><button class="app" type="button" id="colLivro">Livro de regras dos pontos</button></div>
+      <div class="msg" id="msgLivro" role="alert"></div>
       <div id="colMeus"></div>
       <div class="kmissa">No fim do mês</div>
       <div class="colpin" id="colPins"></div>
-      <div class="priv" style="margin-top:6px">Os três primeiros lugares de cada grupo ganham o distintivo. Para concorrer, é preciso servir em pelo menos 3 dias de Missa e em todos os fins de semana do mês. O Aviso de ausência livra a falta.</div>
+      <div class="priv" style="margin-top:6px">Os três primeiros lugares de cada grupo ganham o distintivo. Para concorrer, é preciso servir em pelo menos 3 dias de Santa Missa e em todos os fins de semana do mês. O Aviso de ausência livra a falta.</div>
       <div class="priv hide" id="colNota" style="margin-top:6px"></div>
-      <div class="kmissa">Como ganhar pontos</div>
-      <ul class="colpts" id="colPts"></ul>
       <button class="sec" type="button" id="colVoltar">Voltar</button>
+    </div>
+
+    <div class="card hide" id="cardLivro">
+      <h2>Livro de regras dos pontos</h2>
+      <div id="lpLista"></div>
+      <button class="sec" type="button" id="lpVoltar">Voltar</button>
     </div>
 
     <div class="card hide" id="cardDist">
       <h2 id="distTit">Meus distintivos</h2>
       <div class="dres"><div><b id="distGanhos">0</b><span>distintivos</span></div><div><b id="distTotal">0</b><span id="distTotRot">celebrações servidas</span></div><div class="hide" id="distPontosBox"><b id="distPontos">0</b><span id="distPontosRot">pontos de preparo</span></div></div>
       <div class="priv hide" id="distNota" style="margin-top:0"></div>
+      <div class="apps lpbt hide" id="distLivroBox" style="margin-bottom:14px"><button class="app" type="button" id="distLivro">Livro de regras dos pontos</button></div>
       <div class="priv" style="margin-top:0">Toque num distintivo para ver o que ele significa. Os apagados ainda estão por conquistar. Quem ganha de novo o mesmo distintivo recebe estrelas: 2 na segunda vez e mais uma a cada nova vez.</div>
       <div id="distExp" class="dexp hide"></div>
       <div class="dgrid" id="distGrade"></div>
@@ -5607,7 +5619,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     (r.distintivos || []).forEach(pinEsp);
     $("distTit").textContent = "Distintivos de " + r.nome; $("distGanhos").textContent = r.ganhos; $("distTotal").textContent = r.total;
     $("distTotRot").textContent = r.rotuloTotal || "celebrações servidas";
-    var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); if(temPts){ $("distPontos").textContent = r.pontos; $("distPontosRot").textContent = r.rotuloPontos || "pontos de preparo"; }
+    var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); $("distLivroBox").classList.toggle("hide", !temPts); LP.dist = r.grupo || ""; if(temPts){ $("distPontos").textContent = r.pontos; $("distPontosRot").textContent = r.rotuloPontos || "pontos de preparo"; }
     if(temPts) $("distPontos").nextElementSibling.textContent = r.rotuloPontos || "pontos de preparo"; $("distNota").textContent = r.nota || ""; $("distNota").classList.toggle("hide", !r.nota);
     var gr = $("distGrade"), ex = $("distExp"); gr.innerHTML = ""; ex.classList.add("hide");
     var lista = r.distintivos.slice().sort(function(a,b){ return (b.ganho?1:0) - (a.ganho?1:0); });
@@ -5874,12 +5886,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- colocação do mês dos coroinhas (pedido do Pe. Rodrigo em 22/12/2026) ----
   // A disputa é dentro de cada grupo e cada um vê só a sua colocação: o servidor não manda nada sobre os outros.
   function mostraColoc(r){
-    var box = $("colLista"), cer = false, cor = false; box.innerHTML = "";
+    var box = $("colLista"); box.innerHTML = "";
     var maiusc = function(t){ return t.charAt(0).toUpperCase() + t.slice(1); };
     $("colTit").textContent = "Colocação de " + r.nome; $("colSub").textContent = "Só você, os padres e a coordenação veem a sua colocação e os seus pontos.";
     $("colNota").textContent = r.nota || ""; $("colNota").classList.toggle("hide", !r.nota);
     r.grupos.forEach(function(g){
-      if(g.id === "cerimoniarios") cer = true; else cor = true;
       var c = el("div", "colg"); c.appendChild(el("div", "gr", g.nome));
       var lg = el("div", "lg", g.lugar ? g.lugar + "º" : "–"); lg.appendChild(el("small", "", (g.lugar ? "lugar em " : "") + r.mes)); c.appendChild(lg);
       var tx = !g.lugar ? "Você ainda não tem colocação neste mês. Ela aparece depois da sua primeira presença."
@@ -5898,10 +5909,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     var pins = $("colPins"); pins.innerHTML = "";
     [["destaque", "Ouro", "1º lugar"], ["destaque_prata", "Prata", "2º lugar"], ["destaque_bronze", "Bronze", "3º lugar"]].forEach(function(x){ var d = el("div"); d.innerHTML = pinSvg(x[0]); d.appendChild(el("div", "", x[1])); d.appendChild(el("div", "", x[2])); pins.appendChild(d); });
-    var ul = $("colPts"); ul.innerHTML = "";
-    ["Cada dia servido: 1 ponto (até 8 no mês)", "Cada função diferente: 2 pontos", "Cada tipo diferente de celebração: 2 pontos", "Batismo ou Casamento: mais 3 pontos", "Santa Missa de semana pela manhã: mais 3 pontos", "Santa Missa de semana à tarde ou à noite: mais 2 pontos", "Os extras de Batismo, Casamento e Santa Missa de semana somam até 12 no mês", "Servir completamente sozinho, sem outro coroinha ou cerimoniário na celebração: mais 2 pontos"]
-      .concat(cer ? ["Ser o único cerimoniário, com Tarcisinho ou Teresinha na celebração: mais 1 ponto", "Vir no dia do seu compromisso da semana: mais 2 pontos", "Cerimoniário escalado que veio: mais 2 pontos. Se faltar sem Aviso de ausência: menos 2 pontos"] : [], cor ? ["Ser o único entre Tarcisinhos e Teresinhas, com cerimoniário na celebração: mais 1 ponto", "Tarcisinhos e Teresinhas: mais 1 ponto quando servem na Santa Missa em que o grupo tem a preferência"] : [], ["Cada distintivo ganho no mês: 1 ponto. Os de mês, semestre e ano contam quando o período termina", "Passar o recorde de outra pessoa: mais 1 ponto", "No empate, fica na frente quem serviu em mais dias"])
-      .forEach(function(t){ ul.appendChild(el("li", "", t)); });
+    LP.col = r.grupos.length ? r.grupos[0].id : "";
   }
   $("mColoc").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
@@ -5944,6 +5952,44 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(det){ var ab = det.classList.toggle("hide"); b.setAttribute("aria-expanded", ab ? "false" : "true"); return; }
       det = el("div", "podet"); linha.insertAdjacentElement("afterend", det); b.setAttribute("aria-expanded", "true"); carregando(det, "Somando…", 1);
       post({acao: "pontos", senha: s, nome: x.nome, grupo: grupo, mes: mes}, {quieto: true}).then(function(r){ if(!det || !det.isConnected) return; det.textContent = ""; if(!r.ok){ erro(det.appendChild(el("div", "msg")), /desconhecid/i.test(r.erro || "") ? "Esta parte ainda está sendo ligada." : r.erro || "Não foi possível abrir."); return; } r.grupos.forEach(function(g){ poLista(det, g, r.hoje); }); }).catch(function(){ if(det){ det.remove(); det = null; b.setAttribute("aria-expanded", "false"); } });
+    });
+  }
+  // ---- livro de regras dos pontos (pedido do Pe. Rodrigo em 23/12/2026; servidor: LivroPontos.gs) ----
+  // "No painel de pontuação deles. Eles podem ver o livro de regras dos pontos da sua pastoral". O texto e os números vêm do servidor, que conhece a conta e manda só as pastorais de quem pede.
+  var LP = {volta: ""};
+  function lpErro(r){ return /desconhecid/i.test(r.erro || "") ? "O livro de regras ainda está sendo ligado. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir o livro."); }
+  function lpDesenha(box, livros, qual){
+    var g = livros.filter(function(x){ return x.id === qual; })[0] || livros[0]; box.textContent = "";
+    if(livros.length > 1){
+      var q = el("div", "apps rgapps"); livros.forEach(function(x){ var b = el("button", "app", x.nome); b.type = "button"; b.dataset.id = x.id; b.setAttribute("aria-pressed", x === g ? "true" : "false"); b.addEventListener("click", function(){ semPular(function(){ lpDesenha(box, livros, x.id); }); }); q.appendChild(b); }); box.appendChild(q);
+    }
+    box.appendChild(el("div", "kmissa", g.nome)); var l = el("div", "lpl");
+    g.partes.forEach(function(p){
+      var d = el("div", "lpp"); d.appendChild(el("h3", "", p.t));
+      p.itens.forEach(function(i){ var n = el("div", "lpi"), t = el("div", "", i.x); if(i.s) t.appendChild(el("small", "", i.s)); n.appendChild(t); if(i.p !== "") n.appendChild(el("b", typeof i.p === "number" ? "" : "niv", typeof i.p === "number" ? poPts(i.p).replace(".", ",") : i.p)); d.appendChild(n); });
+      if(p.nota) d.appendChild(el("div", "rgsub", p.nota)); l.appendChild(d);
+    });
+    box.appendChild(l);
+  }
+  // o servo: da Colocação e, no Sacristão e no Acolhimento, dos Distintivos
+  function lpAbre(b, card, m, qual){
+    var t = b.textContent, s = $("senha").value.trim(); limpa(m); b.disabled = true; b.textContent = "Abrindo…";
+    post({acao: "livro", senha: s}).then(function(r){
+      b.disabled = false; b.textContent = t; if($(card).classList.contains("hide") || $("senha").value.trim() !== s) return; if(!r.ok){ erro(m, lpErro(r)); return; }
+      lpDesenha($("lpLista"), r.livros, qual()); LP.volta = card; LP.y = window.scrollY; $(card).classList.add("hide"); $("cardLivro").classList.remove("hide"); window.scrollTo(0,0);
+    }).catch(function(){ b.disabled = false; b.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  $("colLivro").addEventListener("click", function(){ lpAbre(this, "cardColoc", $("msgLivro"), function(){ return LP.col; }); });
+  $("distLivro").addEventListener("click", function(){ lpAbre(this, "cardDist", $("msgDist"), function(){ return LP.dist; }); });
+  $("lpVoltar").addEventListener("click", function(){ $("cardLivro").classList.add("hide"); $("lpLista").textContent = ""; $(LP.volta || "cardMenu").classList.remove("hide"); window.scrollTo(0, LP.y || 0); });
+  // a coordenação e os padres: abre ali mesmo, no Ranking e nos Distintivos do painel
+  function lpCoord(pai, qual){
+    var a = el("div", "apps lpbt"), b = el("button", "app lpcoord", "Livro de regras dos pontos"), box = null, s = coord.senha; b.type = "button"; b.setAttribute("aria-expanded", "false"); a.appendChild(b); pai.appendChild(a);
+    b.addEventListener("click", function(){
+      if(box){ box.remove(); box = null; b.setAttribute("aria-expanded", "false"); return; }
+      var x = box = el("div", "lpk"); a.insertAdjacentElement("afterend", x); b.setAttribute("aria-expanded", "true"); carregando(x, "Abrindo o livro…", 1);
+      post({acao: "livro", ver: "coord", senha: s}, {quieto: true}).then(function(r){ if(x !== box || !x.isConnected) return; semPular(function(){ x.textContent = ""; if(!r.ok) erro(x.appendChild(el("div", "msg")), lpErro(r)); else lpDesenha(x, r.livros, qual); }); })
+        .catch(function(){ if(x === box){ x.textContent = ""; erro(x.appendChild(el("div", "msg")), "Sem conexão. Tente de novo."); } });
     });
   }
   // ---- dica depois da presença, para variar as funções (pedido do Pe. Rodrigo em 22/12/2026; servidor: Dicas.gs) ----
@@ -7242,6 +7288,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       box.appendChild(ch);
     }
     pnTitulo(box, g.nome, MES_PT[Number(r.mes.slice(5,7)) - 1] + "/" + r.mes.slice(0,4) + (r.encerrado ? " · mês encerrado" : ""));
+    lpCoord(box, g.id);
     if(!g.lista.length){ box.appendChild(el("div", "kvazio", "Ninguém deste grupo marcou presença neste mês.")); return; }
     box.appendChild(el("div", "priv", (r.encerrado ? "Primeiro vem quem cumpriu a regra; depois, os outros." : "Primeiro vem quem ainda concorre ao destaque; depois, os outros.") + " A regra é servir em 3 dias de Santa Missa e em todos os fins de semana do mês." + (r.nota ? " " + r.nota : "")));
     g.lista.forEach(function(x){
@@ -7439,6 +7486,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pnDesenhaDist(){
     var r = pn.dist, box = $("pnVDist"); box.innerHTML = "";
     box.appendChild(el("div", "priv", "Toque num distintivo para ver quem ganhou. Toque no nome para ver os detalhes do servo."));
+    var lpG = pn.r.grupos.filter(function(x){ return x.id === "sacristao" || x.id === "acolhida"; })[0]; if(lpG) lpCoord(box, lpG.id);
     r.conjuntos.forEach(function(c){
       pnTitulo(box, c.titulo);
       var com = c.distintivos.filter(function(d){ return d.ganhadores.length; }), sem = c.distintivos.filter(function(d){ return !d.ganhadores.length && !(d.donos && d.donos.length); });
@@ -8859,7 +8907,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mPedA: {m: "Conhece alguém que precisa de visita? Faça o pedido por aqui."},
     mCart: {m: "A sua carteirinha de Servo do Altar. Ela abre deitada, na tela toda: é só virar o celular.", u: [["#cartCheia", "Toque aqui para abrir a carteirinha na tela toda. Depois vire o celular e mostre."], ["#cartFoto", "Para colocar a sua foto, escolha uma de rosto, de frente e com fundo claro."], ["#cartEnviar", "Depois toque aqui. A foto aparece quando a coordenação aprovar."]]},
     mDist: {m: "As medalhas que você ganha por servir.", u: [["#distGrade", "Os coloridos você já ganhou. Os apagados ainda faltam. Toque em um deles para ver como se ganha."]]},
-    mColoc: {m: "O seu lugar no mês e como ganhar pontos.", u: [["#colLista", "Este é o seu lugar no mês, dentro do seu grupo."], ["#colFunc", "As funções que você já fez neste mês e as que faltam. Cada função diferente vale 2 pontos."], ["#colMeus", "Os seus pontos do mês e de onde veio cada um. Só você, os padres e a coordenação veem."], ["#colPts", "Aqui você vê como ganhar pontos."]]},
+    mColoc: {m: "O seu lugar no mês e como ganhar pontos.", u: [["#colLista", "Este é o seu lugar no mês, dentro do seu grupo."], ["#colFunc", "As funções que você já fez neste mês e as que faltam. Cada função diferente vale 2 pontos."], ["#colMeus", "Os seus pontos do mês e de onde veio cada um. Só você, os padres e a coordenação veem."], ["#colLivro", "O livro de regras mostra quanto vale cada coisa na sua pastoral."]]},
     mGrat: {m: "Para agradecer a quem está se despedindo e ler as mensagens que chegarem para você.", u: [["#gtCorpo .gtl", "Toque em Escrever mensagem e agradeça com as suas palavras. É uma mensagem para cada pessoa."], ["#gtCorpo .gtm", "Toque em Eu li depois de ler. Se alguma mensagem ofender, toque em Denunciar: ela some, e só os padres veem."]]},
     jsGrat: {m: "As mensagens de quem serviu com você.", u: [["#jsvCorpo .gtm", "Toque em Eu li depois de ler. Se alguma mensagem ofender, toque em Denunciar: ela some, e só os padres veem."]]},
     tGrat: {m: "As mensagens para quem está se despedindo.", u: [["#gtkLista", "Quem tem a saída marcada, com as mensagens que já recebeu. Você também pode escrever a sua."]]},
@@ -8937,6 +8985,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   GD_TX.fiIDad = {m: "Os dados do cadastro da pessoa.", u: 0};
   GD_TX.pcServos = {m: "As pastorais, a lista de cada uma e a ficha de cada pessoa. Aqui dentro fica também o Memorial.", u: [["#pcG", "Toque na pastoral para ver as fotos e os nomes. Depois, toque na pessoa para abrir a ficha."], ["#pcMem", "O Memorial guarda a história de quem já serviu. Quando há um número, alguém está perto de sair e espera a sua conversa."]]};
   GD_TX.pcMem = {m: "A história de quem já serviu.", u: [["#jskForam", "Quem já serviu, com o tempo de serviço de cada um. Toque no nome para abrir a ficha."], ["#jskPerto", "Quem está perto de completar o tempo. Aqui se marca Já conversei e se confirma a saída."], ["#jskMarc,#jskOutra", "As saídas já marcadas, e a busca para quem sai por decisão própria."]]};
+  GD_TX.colLivro = GD_TX.distLivro = {m: "Quanto vale cada coisa na sua pastoral.", u: [["#lpLista .lpp:nth-child(2)", "Ao lado de cada linha está quantos pontos ela vale."]]};
   GD_TX.pcRank = {m: "A colocação do mês em cada pastoral que tem ranking.", u: [["#pcR", "Escolha a pastoral."], ["#kBoxPc .kdata", "As setas mudam o mês."], ["#kBoxPc .pnrk", "O nome abre a ficha, os pontos mostram de onde vieram, e os distintivos abrem todos os que a pessoa ganhou."]]};
   GD_TX.mPedir = {m: "Para pedir uma função nesta Santa Missa. É um pedido: quem distribui as funções confirma.", u: [["#pfLista", "Toque na função que você quer. Você pode mudar ou desistir enquanto ninguém confirmou."], ["", "A resposta aparece aqui mesmo. Se a função já foi dada a outra pessoa, você pode pedir outra."]]};
   GD_TX.agGuia = GD_TX.tGuia = GD_TX.jsGuia = GD_TX.mGuia;
