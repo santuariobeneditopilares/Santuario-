@@ -64,11 +64,10 @@ select,input[type=text]{font:15px var(--label);padding:9px 10px;border-radius:10
 <div class="chv" id="boxChave">
   <label for="chave">Código do sorteador</label>
   <input type="password" id="chave" autocomplete="off" aria-describedby="chvTxt">
-  <button class="btn" id="conferir" type="button">Conferir código</button>
   <span class="ver" id="ver" role="status"></span>
   <label class="lc"><input type="checkbox" id="lembrar"> Lembrar neste aparelho</label>
   <button class="btn" id="voltarTeste" type="button">Voltar ao teste</button>
-  <span id="chvTxt">Sem o código, o sorteio é só de teste e nada é gravado. Com o código da aba Controle conferido, o sorteio vale e encerra as inscrições.</span>
+  <span id="chvTxt">Campo vazio: sorteio de teste, nada é gravado. Com o código desta Santa Missa, o sorteio vale e encerra as inscrições dela.</span>
 </div>
 <div class="stage">
   <div class="modo" id="modo">SORTEIO DE TESTE</div>
@@ -98,8 +97,8 @@ let rodAtual="";
 const ckR=()=>CK+":"+(rodAtual||"");
 function carregaSalvo(){const c=loja.get(ckR());$("chave").value=c||"";$("lembrar").checked=!!c;chaveOk=null;marca();return !!c;}
 function chave(){const c=$("chave").value.trim();if(rodAtual){if($("lembrar").checked&&c)loja.set(ckR(),c);else loja.del(ckR());}return c;}
-const valendo=()=>chaveOk===true&&!!$("chave").value.trim();
-function marca(){const v=$("ver");if(chaveOk===true){v.textContent="✓ Código certo";v.className="ver ok";}else if(chaveOk===false){v.textContent="✗ Código errado";v.className="ver no";}else{v.textContent=$("chave").value.trim()?"Código ainda não conferido":"";v.className="ver";}}
+const valendo=()=>!!$("chave").value.trim();
+function marca(){const v=$("ver");if(chaveOk===false){v.textContent=/outra Santa Missa/.test(erroChave)?"✗ Este código é de outra Santa Missa. Troque a Santa Missa na lista de cima.":"✗ Código errado";v.className="ver no";}else{v.textContent="";v.className="ver";}}
 const hora=h=>h.replace(/^0/,"").replace(":00","h").replace(":","h");
 function limpaPalco(){$("sNum").textContent="?";$("sNome").textContent="";$("sMissa").textContent="";$("sPremio").textContent="";}
 function mostra(){
@@ -116,7 +115,7 @@ function mostra(){
   const semCod=r&&r.temCodigo===false?" Esta Santa Missa ainda não tem código na aba Controle: só sorteio de teste.":"";
   $("info").textContent=(erroChave?erroChave+" ":"")+(p.length?p.length+" "+(p.length===1?"pessoa concorre":"pessoas concorrem"):"Ainda ninguém concorre")+(r?" na "+r.missa+".":".")+situ+semCod;
   const bt=$("sortear");
-  if(v){bt.textContent=confirma?"Toque de novo para sortear de verdade":"Sortear de verdade (encerra as inscrições)";bt.classList.toggle("hide",g.length>0);bt.disabled=girando||!p.length;}
+  if(v){bt.textContent=confirma?"Toque de novo: sorteio valendo, encerra as inscrições desta Santa Missa":"Sortear de verdade (encerra as inscrições)";bt.classList.toggle("hide",g.length>0);bt.disabled=girando||!p.length;}
   else{bt.textContent="Sortear (teste)";bt.classList.remove("hide");bt.disabled=girando;}
   if(v&&g.length){if(!ultimo||!g.some(x=>x.n===ultimo.n))ultimo={n:g[0].n,premio:g[0].premio};$("ausente").classList.toggle("hide",girando||!p.length);$("ausente").textContent="Nº "+ultimo.n+" não está na Santa Missa: sortear outro número";}
   else $("ausente").classList.add("hide");
@@ -176,11 +175,19 @@ $("sortear").addEventListener("click",()=>{
   if(!valendo())return sortear(null);
   // Um toque de confirmação antes do sorteio de verdade.
   if(!confirma){confirma=setTimeout(()=>{confirma=null;mostra();},5000);mostra();return;}
-  clearTimeout(confirma);confirma=null;sortear(null);
+  clearTimeout(confirma);confirma=null;confere().then(ok=>{if(ok)sortear(null);});
 });
-$("conferir").addEventListener("click",()=>{if(!$("chave").value.trim()){$("chave").focus();return;}$("ver").textContent="Conferindo…";$("ver").className="ver";carregar(true);});
+// Confere o código com o servidor só na hora de sortear de verdade. Errado: só a mensagem, nada é sorteado.
+function confere(){
+  const bt=$("sortear");bt.disabled=true;bt.textContent="Conferindo o código…";
+  return post({acao:"lista",chave:chave(),rodada:$("rodada").value}).then(d=>{
+    chaveOk=!!d.ok;
+    if(!d.ok){erroChave=d.erro||"Código errado.";limpaPalco();marca();mostra();return false;}
+    erroChave="";dados=d;marca();return true;
+  }).catch(()=>{$("info").textContent="Sem conexão. Toque de novo.";mostra();return false;});
+}
 $("ausente").addEventListener("click",()=>{if(ultimo)sortear(ultimo);});
-$("chave").addEventListener("input",()=>{chaveOk=null;marca();mostra();});
+$("chave").addEventListener("input",()=>{chaveOk=null;erroChave="";if(confirma){clearTimeout(confirma);confirma=null;}marca();mostra();});
 $("lembrar").addEventListener("change",chave);
 $("voltarTeste").addEventListener("click",()=>{chaveOk=null;$("chave").value="";$("lembrar").checked=false;loja.del(ckR());erroChave="";ultimo=null;marca();limpaPalco();carregar();});
 $("rodada").addEventListener("change",()=>{premioAuto=true;ultimo=null;erroChave="";limpaPalco();carregar();});
