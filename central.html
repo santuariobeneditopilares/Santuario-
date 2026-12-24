@@ -51,6 +51,7 @@ a.it:active,a.sis:active{background:var(--soft)}
 .n{display:grid;place-items:center;height:52px;border-radius:50%;background:var(--red);color:#fff;font:600 21px/1 var(--label);font-variant-numeric:tabular-nums}
 .it b,.sis b{display:block;font-weight:600;line-height:1.3}
 .it small,.sis small{display:block;color:var(--muted);font-size:15px;line-height:1.35;margin-top:2px}
+.sis .qual{display:block;color:var(--red);font-weight:600;font-size:16px;line-height:1.35;margin-top:3px}
 .seta{width:10px;height:10px;border-right:2.5px solid var(--gold);border-top:2.5px solid var(--gold);transform:rotate(45deg)}
 .leve a.it{min-height:64px;padding:10px 14px}
 .leve .n{height:40px;width:40px;justify-self:center;background:var(--soft);color:#6b4f12;border:1.5px solid #dcc68f;font-size:17px}
@@ -180,6 +181,12 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
     inscricoes: {t: ["novo coroinha para aprovar", "novos coroinhas para aprovar"], s: "Servos do Altar", ir: SERV + "=tIns"},
     fotos: {t: ["foto de carteirinha para aprovar", "fotos de carteirinha para aprovar"], s: "Servos do Altar", ir: SERV + "=tCart"},
     veste: {t: ["veste para o senhor confirmar", "vestes para o senhor confirmar"], s: "Servos do Altar", ir: SERV + "=tVeste"},
+    entradas: {t: ["pedido para servir", "pedidos para servir"], s: "Servos do Altar", ir: SERV + "=tEnt"},
+    servicos: {t: ["Coordenador ou Treinador de antes para confirmar", "Coordenadores ou Treinadores de antes para confirmar"], s: "Servos do Altar", ir: SERV + "=tPad"},
+    listagem: {t: ["nome da listagem do Acolhimento para conferir", "nomes da listagem do Acolhimento para conferir"], s: "Servos do Altar", ir: SERV + "=tEsc"},
+    mensagens: {t: ["mensagem denunciada para decidir", "mensagens denunciadas para decidir"], s: "Servos do Altar", ir: SERV + "=tGrat"},
+    elogios: {t: ["elogio denunciado para decidir", "elogios denunciados para decidir"], s: "Servos do Altar", ir: SERV + "=tAnv"},
+    cateqElogios: {t: ["elogio denunciado para decidir", "elogios denunciados para decidir"], s: "Catequese", ir: CAT + "=aAnv"},
     inscricoesCateq: {t: ["novo coroinha espera o catequista", "novos coroinhas esperam o catequista"], s: "Servos do Altar", ir: SERV + "=tIns"},
     provaMissa: {t: ["Tarcisinho sem a Prova de Santa Missa", "Tarcisinhos sem a Prova de Santa Missa"], s: "Servos do Altar · só o senhor aprova", ir: SERV + "=tPrep"},
     vesteOutros: {t: ["veste espera um coordenador", "vestes esperam um coordenador"], s: "Servos do Altar", ir: SERV + "=tVeste"},
@@ -230,8 +237,8 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
       (s.decidir || []).forEach(function(x){ var li = item(x); if(li) dec.appendChild(li); });
       (s.acompanhar || []).forEach(function(x){ var li = item(x); if(li) aco.appendChild(li); });
       var n = soma(s.decidir); total += n;
-      var a = el(s.emBreve ? "div" : "a", "sis"), d = el("div"); if(!s.emBreve) a.href = url(c.ir);
-      d.appendChild(el("b", "", c.n)); d.appendChild(el("small", "", c.d + (s.visto ? " Fila vista em " + s.visto + "." : ""))); a.appendChild(d);
+      var pd = (s.decidir || []).filter(function(x){ return ITENS[x.id] && x.n > 0; }), a = el(s.emBreve ? "div" : "a", "sis"), d = el("div"); if(!s.emBreve) a.href = url(pd.length === 1 && s.id !== "secretaria" ? ITENS[pd[0].id].ir : c.ir);
+      d.appendChild(el("b", "", c.n)); pd.forEach(function(x){ d.appendChild(el("span", "qual", x.n + " " + ITENS[x.id].t[x.n === 1 ? 0 : 1])); }); if(!pd.length || s.visto) d.appendChild(el("small", "", (pd.length ? "" : c.d) + (s.visto ? " Fila vista em " + s.visto + "." : ""))); a.appendChild(d);
       a.appendChild(el("span", "st" + (s.emBreve || !s.ok || (s.semNumero && !n) ? " neutro" : n ? " tem" : ""), s.emBreve ? "Em breve" : !s.ok ? "Não respondeu" : n ? n + (n === 1 ? " pendente" : " pendentes") : s.semNumero ? "Ver a fila" : "Em dia"));
       g.appendChild(a);
     });
