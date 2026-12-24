@@ -701,7 +701,7 @@ function corLiturgica(iso) {
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ msg(m, r.erro); return; }
       try { if(!/^passe-/.test(s)){ if($("lembrar").checked) localStorage.setItem("senhaCateq", s); else localStorage.removeItem("senhaCateq"); } } catch(e){}
-      ultimo = r; gdEntra(r.nome, s); mostra(r); if(r.modo !== "paroco" && r.funcoes && !r.funcao) perguntaFun(false); else vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
+      ultimo = r; gdEntra(r.nome, s); bqMostra(r); mostra(r); if(r.modo !== "paroco" && r.funcoes && !r.funcao) perguntaFun(false); else vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
     }, function(){ bt.disabled = false; bt.textContent = "Entrar"; falha(m)(); });
   }
   $("fEnt").addEventListener("submit", function(ev){ ev.preventDefault(); entrar(); });
@@ -1316,6 +1316,37 @@ function corLiturgica(iso) {
     bts = [pcBotao(k, "main", "Sim, confirmo", manda(true)), pcBotao(k, "sec", "Não fui eu", manda(false)), pcBotao(k, "link", "Responder depois", faz(depois))]; bts[0].id = "pcSim"; bts[1].id = "pcNao"; bts[2].id = "pcDepois"; bts[2].style.cssText = "display:block;margin:4px auto 0";
     v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") depois(); });
     v.appendChild(k); document.body.appendChild(v); fundo.forEach(function(e){ e.inert = true; }); GD.aberto = {fecha: fecha}; try { bts[0].focus({preventScroll: true}); } catch(e){}
+  }
+
+  // ---- botão e convite do Quiz (pedido do Pe. Rodrigo em 24/12/2026; servidor: BotaoQuizCateq.gs) ----
+  // O endereço não fica aqui: vem do servidor, na entrada com a senha, só para quem está liberado. Sem ele, nada muda na tela.
+  // O botão entra antes de o menu aparecer; nada anda depois. Só abre endereço seguro (https) e do site do Quiz. Igual ao de presenca.html.
+  // O convite aparece uma vez por pessoa em cada aparelho, depois das outras janelas; com encontro acontecendo, espera a presença marcada.
+  var BC_LIGADO = true, BC = {t: 0, viu: []}, BQ_ESTILO = "border-radius:12px;background:#1f3a5f;color:#fff;text-align:center;font-weight:700;text-decoration:none";
+  function bqMostra(r){
+    clearInterval(BC.t); var b = $("bqLk"), u = null; if(b) b.remove();
+    try { u = r && r.ok && r.modo !== "paroco" && r.quiz ? new URL(String(r.quiz)) : null; } catch(x){}
+    if(!u || u.protocol !== "https:" || u.host !== "perodrigodias-alt.github.io" || u.pathname.indexOf("/Quiz/") !== 0 || u.username) return;
+    b = el("a", "", "Jogar o Quiz do Padre Rodrigo"); b.id = "bqLk"; b.href = u.href; b.target = "_blank"; b.rel = "noopener"; b.setAttribute("style", "display:block;margin:14px 0;padding:14px;" + BQ_ESTILO);
+    $("msgPres").insertAdjacentElement("afterend", b); bcEntra("cateq|" + r.nome, u.href);
+  }
+  $("sair").addEventListener("click", function(){ bqMostra(null); });
+  function bcViu(){ try { return BC.viu.concat(JSON.parse(localStorage.getItem("quizConvite") || "[]")); } catch(x){ return BC.viu; } }
+  function bcEntra(quem, url){
+    if(!BC_LIGADO || bcViu().indexOf(quem) >= 0) return; var calmo = 0, im = new Image(); im.width = 720; im.height = 900; im.src = "icones/quiz-convite.jpg";
+    im.alt = "Você recebeu um convite! Teste em primeira mão a nova ideia do Padre Rodrigo, o Quiz. Jogue, divirta-se e conte o que achou!";
+    BC.t = setInterval(function(){ // as outras janelas passam na frente
+      calmo = im.complete && im.naturalWidth && gdVe($("cardIni")) && !document.querySelector("[role=dialog]") && gdCalmo(900) && GD_ROT[0].pode() ? calmo + 1 : 0;
+      if(calmo >= 5){ clearInterval(BC.t); bcAbre(quem, url, im); }
+    }, 400);
+  }
+  function bcAbre(quem, url, im){
+    var j = anJanela(""), k = j.corpo, v = k.parentNode, c = el("div"), a = el("a", "", "Jogar o Quiz"), l = bcViu().filter(function(x, i, t){ return t.indexOf(x) === i; }), nasceu = performance.now();
+    BC.viu.push(quem); l.push(quem); try { localStorage.setItem("quizConvite", JSON.stringify(l)); } catch(e){}
+    v.id = "bcJan"; v.removeAttribute("aria-labelledby"); v.setAttribute("aria-label", "Convite para o Quiz do Padre Rodrigo"); k.textContent = ""; k.style.cssText = "padding:0;border-top:0;overflow:hidden;min-width:250px;max-width:min(380px, calc((100vh - 190px) * .8))";
+    im.setAttribute("style", "display:block;width:100%;height:auto"); k.appendChild(im); c.style.padding = "18px 20px 14px"; a.id = "bcSim"; a.href = url; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("style", "display:block;padding:14px;" + BQ_ESTILO);
+    a.addEventListener("click", function(ev){ if(performance.now() - nasceu < 500){ ev.preventDefault(); return; } setTimeout(j.fecha, 0); }); c.appendChild(a); k.appendChild(c);
+    j.sai = j.fecha; var n = j.bt("link", "Agora não", j.fecha); n.id = "bcNao"; n.style.marginTop = "10px"; c.appendChild(n); setTimeout(function(){ try { a.focus({preventScroll: true}); } catch(e){} }, 500);
   }
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
