@@ -1238,6 +1238,7 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="agMissa"></span><small id="agLocal"></small></div></div>
       <!-- só para o seminarista: a presença é um ícone como os outros, sem obrigação -->
       <div id="smBox" class="hide">
+        <div class="priv hide" id="pgNota" style="margin-top:14px">Vai servir ou acompanhar? Marque a sua presença, se quiser. Não é obrigatório.</div>
         <div class="smpres hide" id="smPres"><span id="smPresTx"></span><br><button class="link" type="button" id="smDesm">Desmarcar</button></div>
         <div class="msg" id="msgSmMenu" role="alert"></div>
         <div class="apps">
@@ -2930,7 +2931,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       enEntrou(r, senha, semEscolha); if(!semEscolha) inBoasVindas(r);
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
       var ehParoco = !!(r.coordenacao && r.modo === "Modo pároco"); if(ehParoco) store.set("presencaParoco", "1"); else store.del("presencaParoco");
-      if(ehParoco){ entraParoco(r, senha, adiantado); return; } if(r.seminarista){ smEntra(r, senha); qmChegou(); return; }
+      if(ehParoco){ entraParoco(r, senha, adiantado); return; } if(r.seminarista){ smEntra(r, senha); qmChegou(); return; } if(r.presLivre){ pgEntra(r, senha); qmChegou(); return; }
       if(r.coordenacao || (r.temCoord && !semEscolha && !lsSimples(r))){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
@@ -3008,7 +3009,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function bqMostra(r){
     if(!estado.semEscolha) clearInterval(BC.t); // nas trocas dentro do menu, o convite que espera continua esperando
     var b = $("bqLk"), u = null; if(b) b.remove();
-    try { u = r && r.ok && !r.coordenacao && r.quiz ? new URL(String(r.quiz)) : null; } catch(x){}
+    try { u = r && r.ok && (!r.coordenacao || r.presLivre) && r.quiz ? new URL(String(r.quiz)) : null; } catch(x){}
     if(!u || u.protocol !== "https:" || u.host !== "perodrigodias-alt.github.io" || u.pathname.indexOf("/Quiz/") !== 0 || u.username) return;
     b = document.createElement("a"); b.id = "bqLk"; b.href = u.href; b.target = "_blank"; b.rel = "noopener"; b.textContent = "Jogar o Quiz do Padre Rodrigo";
     b.setAttribute("style", "display:block;margin:14px 0;padding:14px;border-radius:12px;background:#1f3a5f;color:#fff;text-align:center;font-weight:700;text-decoration:none");
@@ -3026,7 +3027,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     im.width = 720; im.height = 900; im.src = "icones/quiz-convite.jpg";
     BC.t = setInterval(function(){
       saiu = gdVe($("fPres")) ? saiu + 1 : 0; if(saiu > 3 || $("senha").value.trim() !== senha){ clearInterval(BC.t); return; }
-      calmo = im.complete && im.naturalWidth && !document.hidden && dpPode() ? calmo + 1 : 0; if(calmo < 4) return; // as outras janelas passam na frente
+      calmo = im.complete && im.naturalWidth && !document.hidden && (SM.geral ? pgPode() : dpPode()) ? calmo + 1 : 0; if(calmo < 4) return; // as outras janelas passam na frente
       clearInterval(BC.t); bcAbre(nome, url, im);
     }, 400);
   }
@@ -3458,6 +3459,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("agDar").classList.toggle("hide", !(r.podeDar && !r.fora)); $("agDarBox").classList.add("hide");
     thAgora(r);
     cpAgora(r);
+    pgAtualiza(r);
     esmAgora(r);
     ofAgora(r);
     var box = $("agLista"); box.innerHTML = ""; if(lsEquipe(r)) return;
@@ -9514,7 +9516,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     [].forEach.call($("kPainel").querySelectorAll(FI_LISTAS), function(e){
       if(e.parentNode.className === "kac" && !/^Modo coordenador ·/.test((e.nextSibling || {}).textContent || "")) return; // padres e coordenação geral não têm cadastro de servo
       if(e.querySelector(".finome,.pnnome") || (e.closest("button,label,select,.kcad") && !e.classList.contains("fisim"))) return; var n = e.firstChild; if(!n || n.nodeType !== 3) return; var t = n.nodeValue.replace(/\s+/g, " ").trim();
-      if(t.length < 3 || t.length > 80 || !/^[A-Za-zÀ-ú'’. -]+$/.test(t) || /^Seminaristas/.test((e.querySelector("small") || {textContent: ""}).textContent)) return; e.replaceChild(fiNomeBt(t, {nome: t}), n);
+      if(t.length < 3 || t.length > 80 || !/^[A-Za-zÀ-ú'’. -]+$/.test(t) || /^(Seminaristas|Coordenação geral)/.test((e.querySelector("small") || {textContent: ""}).textContent)) return; e.replaceChild(fiNomeBt(t, {nome: t}), n);
     });
   }
   new MutationObserver(fiLiga).observe($("kPainel"), {childList: true, subtree: true});
@@ -9963,7 +9965,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function smDesenha(){
     var v = SM.vez || {}; $("smPres").classList.toggle("hide", !v.ja); $("smPresTx").textContent = v.ja ? "✓ Presença marcada nesta celebração" + (v.as ? ", às " + v.as : "") + "." : "";
-    $("smMarcar").textContent = v.ja ? "Presença marcada" : "Marcar presença";
+    $("smMarcar").textContent = v.ja ? "Presença marcada" : "Marcar presença"; pgDesenha(v);
   }
   function smTela(id){ ["cardAgora","cardSmHist","cardSmCad","cardPadres"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
   [].forEach.call(document.querySelectorAll("#smBox .app[data-ic]"), function(b){ b.style.setProperty("--ic", getComputedStyle($(b.dataset.ic)).getPropertyValue("--ic")); });
@@ -9974,7 +9976,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(qmPergunta("seminarista")) return;
     var volta = ptTexto(bt, "Marcando…");
     function manda(g, tentou){
-      return post({acao: "seminarista", ver: "marcar", senha: sen, local: estado.local, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}, {bt: bt}).then(function(r){
+      return post({acao: "seminarista", ver: pgVer("marcar"), senha: sen, local: estado.local, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}, {bt: bt}).then(function(r){
         if(r.precisaLocal && !tentou) return comLocal();
         volta(); if(SM.senha !== sen) return; if(r.longe) geoAtual = null;
         if(!r.ok){ erro(m, r.erro || "Não foi possível marcar."); return; }
@@ -9987,7 +9989,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   $("smDesm").addEventListener("click", function(){
     if(!window.confirm("Desmarcar a sua presença nesta celebração?")) return; var bt = this, m = $("msgSmMenu"), sen = SM.senha, volta = ptTexto(bt, "Desmarcando…"); limpa(m);
-    post({acao: "seminarista", ver: "desmarcar", senha: sen, local: estado.local, celebracao: SM.vez && SM.vez.id}, {bt: bt}).then(function(r){
+    post({acao: "seminarista", ver: pgVer("desmarcar"), senha: sen, local: estado.local, celebracao: SM.vez && SM.vez.id}, {bt: bt}).then(function(r){
       volta(); if(SM.senha !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível desmarcar."); return; } SM.vez = r.vez; semPular(smDesenha);
     }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
   });
@@ -10044,6 +10046,29 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   GD_ROT[1].itens.splice(2, 0, "#smBox button.app");
   GD_ROT[1].itens.splice(GD_ROT[1].itens.length - 1, 0, ["seminaristas", "#kSemBox", "Seminaristas", "Quem tem acesso e quem pode se cadastrar. O senhor acrescenta e tira nomes por aqui."]);
   $("smCad").parentNode.appendChild(gdBotao(GD_ROT[1], "app", "smGuia")); GD_TX.smGuia = GD_TX.mGuia; $("smGuia").style.setProperty("--ic", getComputedStyle($("mGuia")).getPropertyValue("--ic"));
+
+  // ==== A COORDENAÇÃO GERAL MARCA PRESENÇA (pedido do Pe. Rodrigo em 24/12/2026; servidor: PresencaGeral.gs) ====
+  // "marcar presenca (sem obrigação)": é a presença livre do seminarista, com o mesmo botão, que aqui fica grande, no alto do painel.
+  // Entra direto no painel: a tela do meio dizia que a senha não marca presença. Servidor antigo: não manda presLivre, e tudo fica como era.
+  function pgVer(v){ return SM.geral ? v + "Geral" : v; }
+  function pgArruma(on){
+    var b = $("smMarcar"), apps = document.querySelector("#smBox .apps"); SM.geral = on;
+    b.className = on ? "main" : "app"; apps.classList.toggle("hide", on); $("pgNota").classList.toggle("hide", !on);
+    if(on) $("smBox").insertBefore(b, $("msgSmMenu")); else apps.insertBefore(b, apps.firstChild);
+  }
+  function pgDesenha(v){ if(!SM.geral) return; $("smMarcar").classList.toggle("hide", !!v.ja); $("pgNota").classList.toggle("hide", !!v.ja); }
+  function pgAtualiza(r){ if(SM.geral && r.presLivre){ SM.vez = r.presLivre; smDesenha(); } } // o "Atualizar" do painel também acerta a presença
+  function pgEntra(r, senha){
+    pgArruma(true); SM.on = true; SM.senha = senha; SM.vez = r.presLivre;
+    desenhaAgora(r); $("fPres").classList.add("hide"); $("cardModo").classList.add("hide"); $("cardAgora").classList.remove("hide"); limpa($("msgSmMenu"));
+    $("agComum").classList.add("hide"); $("smBox").classList.remove("hide"); $("kSair").textContent = "Voltar ao início";
+    var q = $("bqLk"); if(q) $("msgSmMenu").insertAdjacentElement("afterend", q); // o botão do Quiz, logo abaixo
+    smDesenha(); window.scrollTo(0,0);
+  }
+  // o convite do Quiz: aqui o menu dos servos não existe; vale a mesma calma, com o painel à vista
+  function pgPode(){ return gdVe($("cardAgora")) && !!((estado.entrada || {}).fora || (SM.vez || {}).ja) && !FS.aberto && !CG.n && !(performance.now() - TF.toque < 1200) && !CQ.aberto && !CQ.fila.length && !GD.aberto && !gdVe($("cardAvisos")); }
+  $("agSair").addEventListener("click", function(){ if(SM.geral) pgArruma(false); });
+  GD_ROT[1].itens.unshift(["pgMarcar", "#smBox>#smMarcar.main", "Marcar presença", "Quando você servir ou acompanhar, pode marcar a sua presença aqui. Não é obrigatório."]);
 
   // ==== SELOS AO LADO DO NOME (pedido do Pe. Rodrigo em 23/12/2026; servidor: SelosNome.gs) ====
   // "Ao lado do nome (sempre aparece o número do ranking dos 3 primeiro colocados). Quem tem selo dourado, tem ele sempre ao lado do seu nome."
