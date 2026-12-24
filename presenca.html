@@ -248,6 +248,7 @@ button.app:disabled{opacity:.55;cursor:default}
 #diPede button.main{margin-top:12px;font-size:17px}
 .funcs button.pfdep:disabled{text-decoration:none;opacity:.7;border-style:dashed}
 .pfp em{display:table;margin:3px 0 2px;padding:2px 10px;border-radius:99px;background:var(--gold);color:#fff;font:600 13px/1.4 var(--label)}.pfa{margin-top:8px;font-weight:600;color:var(--red)}
+.d2l{margin-top:8px}.d2l div{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.d2l div:first-child{border-top:0}.d2l span{color:var(--red);font-weight:600}#declara .altar button.sec{margin-top:10px}
 .altar>b{display:block;font-variant-numeric:lining-nums;font:700 20px/1.25 var(--display);color:var(--red);margin-bottom:4px}
 .altar .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
 .altar button.main{margin-top:12px}
@@ -1034,6 +1035,11 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
 .pvalvo{animation:pvalvo 2.4s ease-out;border-radius:12px}@keyframes pvalvo{0%,60%{box-shadow:0 0 0 6px rgba(179,38,30,.28)}100%{box-shadow:0 0 0 6px rgba(179,38,30,0)}}
 @media (prefers-reduced-motion:reduce){.pvalvo{animation:none;outline:3px solid #b3261e;outline-offset:4px}}
 @media print{#pvBox{display:none!important}}
+/* postar no Instagram (Pe. Rodrigo, 23/12/2026) */
+#igDist,#igColoc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6.500H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.500a2 2 0 0 0-2-2h-2'/%3E%3Cpath d='M12 14V2.500M8.500 6 12 2.500 15.500 6'/%3E%3Cpath d='M9 17.500h6'/%3E%3C/svg%3E")}
+.lpbt.igdois{grid-template-columns:1fr 1fr}.lpbt.igdois button.app{width:100%;max-width:150px}
+.igquad{width:100%;max-width:250px;aspect-ratio:9/16;margin:14px auto 0;border-radius:16px;overflow:hidden;background:var(--line);box-shadow:0 6px 18px rgba(42,23,20,.22);display:flex;align-items:center;justify-content:center;text-align:center;font:16px/1.4 var(--label);color:var(--muted)}
+.igquad img{display:block;width:100%;height:100%}#cardIg{scroll-margin-top:10px}#cardIg .priv{text-align:center}#igSalva{display:block;margin:6px auto 0}
 </style>
 </head>
 <body>
@@ -3010,7 +3016,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("menuFuncBox").classList.toggle("hide", !temFunc);
       $("menuFunc").textContent = r.funcao || "Aguardando o cerimoniário 02 distribuir"; instrui(temFunc ? r.funcao : "", r);
       $("menuFunc").classList.toggle("esp", !r.funcao);
-      altarLiga(r.ja && !r.fora);
+      altarLiga(r.ja && !r.fora); dcLiga(r.declara);
       epMenu(r);
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
       $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r);
@@ -4111,7 +4117,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // quem passa por outra tela antes (escolha do modo, histórico...) encontra o quadro ao chegar no menu
   document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(ALTAR.r && !ALTAR.ocupado && c && ALTAR.visto.indexOf(c) !== 0) altarDesenha(); }, 0); });
   function altarMostra(r){
-    ALTAR.r = r; semPular(altarDesenha); diFuncao(r.funcao); vezLista(); thMostra(r);
+    ALTAR.r = r; dcChegou(r.declara); semPular(altarDesenha); diFuncao(r.funcao); vezLista(); thMostra(r);
     pfMostra(r); if(r.fora || !r.presente || (r.sou02 && !r.temVez) || r.inicio < -1800) return;
     // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
     altarMarca(r.vez && r.faltam <= 0 ? 20 : r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25);
@@ -4515,7 +4521,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var f = fn[0], lim = fn[1], k = eq + "|" + f, gente = esc.presentes.filter(function(x){ return x.equipe === eq; }), com = gente.filter(function(x){ return fpTem(x) === f; }), dono = eq === "coroinhas" ? fpDono(f) : "", ab = FP.aberta === k, escalado = eq === "cerimoniarios" ? (esc.escalados || {})[f] || "" : "";
     var c = el("div", "fpf" + (ab ? " ab" : "")), h = el("button", "fph"), t = el("span"); h.type = "button"; h.dataset.f = f; h.setAttribute("aria-expanded", ab ? "true" : "false"); t.appendChild(el("b", "", f === "Vela" ? "Velas" : f === "Acólito" ? "Acólitos" : f));
     var falta = lim ? lim - com.length : 0, podem = gente.some(function(x){ return !x.fixa; }), quem = eq === "cerimoniarios" ? "o Cerimoniário" : "o servo";
-    t.appendChild(el("small", com.length ? "tem" : "", com.length ? junta(com.map(function(x){ return x.nome; })) + (lim > 1 && falta > 0 && podem ? f === "Vela" ? " · falta 1" : falta === 1 ? " · cabe mais 1" : " · cabem mais " + falta : "") : !lim ? "Escolher os servos (sem limite)" : lim === 1 ? "Escolher " + quem : lim === 2 ? "Escolher dois servos" : "Escolher até " + lim + " servos")); h.appendChild(t);
+    t.appendChild(el("small", com.length ? "tem" : "", com.length ? junta(com.map(function(x){ return x.nome; })) + (lim > 1 && falta > 0 && podem ? f === "Vela" ? " · falta 1" : falta === 1 ? " · cabe mais 1" : " · cabem mais " + falta : "") + d2Nota(com) : !lim ? "Escolher os servos (sem limite)" : lim === 1 ? "Escolher " + quem : lim === 2 ? "Escolher dois servos" : "Escolher até " + lim + " servos")); h.appendChild(t);
     if(dono) h.appendChild(el("em", "", curto(dono))); else if(escalado) h.appendChild(el("em", "", "Escala: " + escalado.split(" ")[0]));
     h.addEventListener("click", function(){ FP.aberta = ab ? "" : k; fpMostra(); }); c.appendChild(h); box.appendChild(c); if(!ab) return;
     var l = el("div", "fpl"), O = esc.ordem || {}, ped = {}; ((esc.pedidos && esc.pedidos.itens) || []).forEach(function(p){ if(p.funcao === f) ped[p.ref] = true; });
@@ -4541,6 +4547,93 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     s.value = f; if(s.value !== f){ [].forEach.call(s.options, function(o){ o.disabled = false; }); s.value = f; }
     if(f && lim > 0 && com.filter(function(y){ return y.ref !== x.ref; }).length + 1 >= lim || (f && lim === 1)) FP.aberta = ""; limpa($("msgFuncoes")); ajustaOpcoes();
   }
+
+  // ---- cinco minutos antes, vale o pedido; o 02 confirma ou muda até o fim (Pe. Rodrigo, 23/12/2026; servidor: PontosDo02.gs) ----
+  // "Se o 02 não distribuir a função, cada um pode ficar com a função que escolheu"; "O 02 tem até no final da missa para ajustar a distribuição".
+  // Quem distribui vê o que falta confirmar, com um toque para todas. Nenhuma tela daqui fala de pontos.
+  var D2_LEMBRA = true; // true = lembra também quantos coroinhas ainda estão sem função
+  function d2Tem(k){ return (k.confirmar || []).length > 0 || (D2_LEMBRA && k.sem > 0 && !!k.ate); }
+  function d2Ate(h){ return h ? " Você pode mudar até o fim, às " + h + "." : ""; }
+  function d2Tit(n){ return n === 1 ? "1 função a confirmar" : n + " funções a confirmar"; }
+  function d2Nomes(l){ var d = el("div", "d2l"); l.forEach(function(x){ var i = el("div"); i.appendChild(el("span", "", x.funcao)); i.appendChild(document.createTextNode(": " + x.nome)); d.appendChild(i); }); return d; }
+  // no menu de quem distribui
+  function d2Quadro(k, quadro, onde){
+    var l = k.confirmar || []; if(l.length){
+      var d = quadro(d2Tit(l.length), (l.length === 1 ? "O coroinha ficou com a função que pediu." : "Os coroinhas ficaram com a função que pediram.") + d2Ate(k.ate)); d.id = "d2Menu"; d.appendChild(d2Nomes(l));
+      pfBt(d, "main", l.length === 1 ? "Confirmar" : "Confirmar todas", function(b){ d2Manda(l, b); }); altarDistribui(d, onde); d.lastChild.className = "sec"; d.lastChild.textContent = "Mudar na lista";
+    }
+    if(D2_LEMBRA && k.sem && k.ate){ var q = quadro(k.sem === 1 ? "1 coroinha ainda sem função" : k.sem + " coroinhas ainda sem função", "Você pode distribuir até o fim, às " + k.ate + "."); q.id = "d2Falta"; altarDistribui(q, onde); }
+  }
+  function d2Manda(l, b){
+    b.disabled = true; PF.erro = "";
+    var fim = function(e){ PF.erro = e || ""; PF.visto = ""; semPular(pfDesenha); altarVe(); };
+    post({acao: "distribuir", senha: $("senha").value.trim(), local: estado.local, celebracao: "", atribuicoes: l.map(function(x){ return {ref: x.ref, funcao: x.funcao}; })}, {bt: b}).then(function(r){ if(r.ok && PF.k) PF.k.confirmar = []; fim(r.ok ? "" : r.erro || "Não foi possível confirmar."); }).catch(function(){ fim("Sem conexão. Tente de novo."); });
+  }
+  // na lista de distribuir. Salvar funções também confirma as que ele viu e não mudou
+  function d2Fica(x){ var s = x.soPedido && pfSel(x.ref); return !!s && !!x.funcao && s.value === x.funcao; }
+  function d2Refs(){ return ((esc && esc.presentes) || []).filter(d2Fica).map(function(x){ return {ref: x.ref, funcao: x.funcao}; }); }
+  function d2Nota(l){ return l.some(d2Fica) ? " · a confirmar" : ""; }
+  function d2NaLista(){
+    var box = $("escD2"), l = ((esc && esc.presentes) || []).filter(d2Fica); if(!l.length){ if(box) box.remove(); return; }
+    var k = JSON.stringify(l.map(function(x){ return [x.ref, x.funcao]; })); if(box && box.dataset.k === k) return;
+    semPular(function(){
+      if(!box){ box = el("div", "altar"); box.id = "escD2"; box.setAttribute("aria-live", "polite"); $("escPrio").parentNode.insertBefore(box, $("escPed") || $("escPrio")); } box.dataset.k = k; box.textContent = "";
+      box.appendChild(el("b", "", d2Tit(l.length))); box.appendChild(el("div", "", (l.length === 1 ? "Ficou com a função que pediu." : "Ficaram com a função que pediram.") + d2Ate(esc.ajustaAte))); box.appendChild(d2Nomes(l));
+      pfBt(box, "main", l.length === 1 ? "Confirmar" : "Confirmar todas", function(b){
+        var era = esc, at = d2Refs(), m = $("msgFuncoes"); b.disabled = true; limpa(m);
+        post({acao: "distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: "", trocas: esc.trocas ? esc.trocas.length : undefined, atribuicoes: at}, {bt: b}).then(function(r){
+          if(esc !== era) return; if(!r.ok){ b.disabled = false; erro(m, r.erro || "Não foi possível confirmar."); if(/trocaram de função agora/.test(r.erro || "")) thLista(); return; } d2Depois(r, at); ajustaOpcoes();
+        }).catch(function(){ if(esc !== era) return; b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+      });
+    });
+  }
+  // depois de salvar: o que foi salvo está confirmado, e quem cedeu a vaga volta a ficar sem função
+  function d2Depois(r, at){
+    if(!esc) return; var foi = {}; at.forEach(function(a){ foi[a.ref] = true; });
+    esc.presentes.forEach(function(x){ if(foi[x.ref]) x.soPedido = false; if((r.cedeu || []).indexOf(x.ref) >= 0){ var s = pfSel(x.ref); if(s && s.value === x.funcao) s.value = ""; x.funcao = ""; x.soPedido = false; } });
+  }
+  // a lista estava aberta na hora: entram as funções dos pedidos; o que ele já escolheu e não salvou fica, e vale mais
+  function d2Chegou(r){
+    var novos = r.presentes.filter(function(y){ return y.soPedido; }), mudou = false; if(r.ajustaAte) esc.ajustaAte = r.ajustaAte;
+    novos.forEach(function(y){
+      var x = esc.presentes.filter(function(z){ return z.ref === y.ref; })[0], s = x && pfSel(x.ref); if(!s || x.funcao) return; mudou = true; x.funcao = y.funcao; x.soPedido = true;
+      var f = (esc.funcoes.coroinhas || []).filter(function(z){ return z[0] === y.funcao; })[0], c = contagem()["coroinhas|" + y.funcao] || 0; if(!s.value && f && (!f[1] || c < f[1])){ [].forEach.call(s.options, function(o){ o.disabled = false; }); s.value = y.funcao; }
+    });
+    if(mudou) semPular(ajustaOpcoes);
+  }
+  // ---- depois do fim, o coroinha diz em que função serviu, se o 02 não marcou (Pe. Rodrigo, 23/12/2026; servidor: PontosDo02.gs) ----
+  // "o coroinha se declara no que serviu qdo logar apos o prazo do 02". A pergunta vem junto com a resposta da entrada (ou do quadro das funções, com a tela aberta): nenhum pedido a mais. Não impede nada: quem não responder usa a página normalmente.
+  var DC = {d: null, lista: false, foi: null, erro: ""};
+  function dcLiga(d){ DC = {d: d || null, lista: !!d && !d.funcao, foi: null, erro: ""}; dcDesenha(); }
+  function dcChegou(d){ if(!d || DC.d || DC.foi) return; semPular(function(){ dcLiga(d); }); }
+  function dcQuando(d){ return d.titulo + ", " + d.dia + ", às " + d.hora + "."; }
+  function dcDesenha(){
+    var box = $("declara"), d = DC.d, onde = altarCartao() || "cardMenu"; if(!d && !DC.foi){ if(box) box.remove(); return; }
+    if(!box){ box = el("div"); box.id = "declara"; box.setAttribute("aria-live", "polite"); } if(box.parentNode !== $(onde)) $(onde).insertBefore(box, onde === "cardMenu" ? $("menuPrio") : $("irEscala")); box.textContent = "";
+    if(DC.foi){
+      var o = el("div", "altar"), n = DC.foi.funcao === "Não tive função"; o.appendChild(el("b", "", n ? "Resposta anotada" : "Função anotada: " + DC.foi.funcao)); o.appendChild(el("div", "", n ? "Você não teve função nesta celebração." : DC.foi.pontos ? "Você ganhou meio ponto. Obrigado por servir!" : "Obrigado por servir!"));
+      if(DC.foi.de && !d) pfBt(o, "sec", "Corrigir", function(){ DC = {d: DC.foi.de, lista: true, foi: null, erro: ""}; semPular(dcDesenha); }); box.appendChild(o); if(!d) return;
+    }
+    var q = el("div", "altar"); box.appendChild(q);
+    if(!DC.lista){
+      q.appendChild(el("b", "", "Você serviu como " + d.funcao + "?")); q.appendChild(el("div", "", dcQuando(d)));
+      pfBt(q, "main", "Sim, " + d.funcao, function(b){ dcManda(d.funcao, b); }); pfBt(q, "sec", "Foi outra", function(){ DC.lista = true; DC.erro = ""; semPular(dcDesenha); });
+    } else {
+      q.appendChild(el("b", "", "Em que função você serviu?")); q.appendChild(el("div", "", dcQuando(d))); var g = el("div", "funcs");
+      d.funcoes.forEach(function(f){ var b = el("button", "", f[0]); b.type = "button"; b.disabled = !f[1]; if(!f[1]) b.appendChild(el("small", "", "já marcada")); b.addEventListener("click", function(){ dcManda(f[0], b); }); g.appendChild(b); }); q.appendChild(g);
+      pfBt(q, "sec", "Não tive função", function(b){ dcManda("Não tive função", b); });
+    }
+    var m = el("div", "msg"); m.setAttribute("role", "alert"); q.appendChild(m); if(DC.erro) erro(m, DC.erro);
+  }
+  function dcManda(f, b){
+    var d = DC.d, bs = [].slice.call(document.querySelectorAll("#declara button:not(:disabled)")); if(!d) return; bs.forEach(function(x){ x.disabled = true; });
+    var falha = function(t, novo){ if(DC.d !== d) return; if(novo) DC.d = novo, DC.lista = true; DC.erro = t; semPular(dcDesenha); };
+    post({acao: "funcaoAltar", ver: "declarar", senha: $("senha").value.trim(), local: estado.local, c: d.c, funcao: f}, {bt: b}).then(function(r){
+      if(DC.d !== d) return; if(!r.ok){ falha(r.erro || "Não foi possível agora. Tente de novo.", r.declara); return; }
+      d.funcao = ""; var p = r.declara || null; DC = {d: p, lista: !!p && !p.funcao, foi: {funcao: f, pontos: (r.declarou || {}).pontos, de: d}, erro: ""}; semPular(dcDesenha); if(ALTAR.r) altarVe();
+    }).catch(function(){ falha("Sem conexão. Tente de novo."); });
+  }
+  document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(), b = $("declara"); if(b && c && b.parentNode !== $(c)) semPular(dcDesenha); }, 0); });
 
   // ---- o coroinha pede uma função depois do check-in (pedido do Pe. Rodrigo em 23/12/2026; servidor: PedidoFuncao.gs) ----
   // "É um pedido. O 02 (ou o responsável de distribuir segundo as regras) precisa confirmar; se nao houver responsavel [...] vale quem pediu primeiro".
@@ -4577,20 +4670,22 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pfNaDica(){ var d = $("diPede"); return !!d && d.dataset.q === "pede" && gdVe(d); } // a dica já tem os dois botões: o ícone não se repete ali
   function pfDesenha(){
     var r = PF.r, k = PF.k, onde = altarCartao(), box = $("pedido"); if(!onde) return;
-    var meu = r && r.meu, pode = !!r && r.aberta && !meu, tem = pode || meu || (k && k.quantos) || PF.erro; if(!r || !r.aberta) PF.aberta = false;
+    var meu = r && r.meu, pode = !!r && r.aberta && !meu, tem = pode || meu || (k && (k.quantos || d2Tem(k))) || PF.erro; if(!r || !r.aberta) PF.aberta = false;
     if(!tem){ if(box) box.remove(); PF.visto = ""; return; }
-    var chave = onde + JSON.stringify([r && [r.aberta, r.meu, r.haCer, r.funcoes], k && k.quantos, PF.aberta, PF.erro, pfNaDica()]); if(chave === PF.visto && box) return; PF.visto = chave;
+    var chave = onde + JSON.stringify([r && [r.aberta, r.meu, r.haCer, r.funcoes], k && [k.quantos, k.confirmar, k.sem, k.ate], PF.aberta, PF.erro, pfNaDica()]); if(chave === PF.visto && box) return; PF.visto = chave;
     if(!box){ box = el("div"); box.id = "pedido"; box.setAttribute("aria-live", "polite"); }
     var ap = $("mPedir") ? $("mPedir").parentNode : null; [].slice.call(box.children).forEach(function(e){ if(e !== ap) e.remove(); });
     if(box.parentNode !== $(onde)) $(onde).insertBefore(box, onde === "cardMenu" ? $("menuServir") : $("irEscala"));
     var quadro = function(tit, tx){ var d = el("div", "altar"); d.appendChild(el("b", "", tit)); if(tx) d.appendChild(el("div", "", tx)); box.insertBefore(d, ap && ap.parentNode === box ? ap : null); return d; };
+    if(k) d2Quadro(k, quadro, onde);
     if(k && k.quantos){ var q = quadro(k.quantos === 1 ? "1 pedido de função" : k.quantos + " pedidos de função", k.quantos === 1 ? "Um coroinha pediu uma função e espera a sua confirmação." : "Coroinhas pediram uma função e esperam a sua confirmação."); altarDistribui(q, onde); q.lastChild.textContent = k.quantos === 1 ? "Ver o pedido" : "Ver os pedidos"; }
     if(meu && !PF.aberta){
-      var s = meu.sit, d = s === "espera" ? quadro("Você pediu: " + meu.funcao, "Pedido feito às " + pfHora(meu.as) + ". " + (r.haCer ? "O cerimoniário que distribui as funções precisa confirmar." : "O cerimoniário 02 confirma quando chegar. Se nenhum cerimoniário chegar até " + r.liberaAs + ", vale quem pediu primeiro."))
+      var s = meu.sit, d = s === "espera" ? quadro("Você pediu: " + meu.funcao, "Pedido feito às " + pfHora(meu.as) + ". " + (r.valeJa ? "Se a função continuar livre, ela fica com você." : r.haCer ? "O cerimoniário que distribui as funções precisa confirmar." + (r.valeAs ? " Se ele não responder até " + r.valeAs + ", vale o seu pedido." : "") : "O cerimoniário 02 confirma quando chegar. Se nenhum cerimoniário chegar até " + r.liberaAs + ", vale quem pediu primeiro."))
         : s === "semvaga" ? quadro(meu.funcao + ": não há mais vaga", r.aberta ? "A função ficou com outra pessoa. Se quiser, peça outra." : "A função ficou com outra pessoa.")
         : s === "passou" ? quadro("O pedido não foi confirmado", "A celebração já começou. Veja com o cerimoniário qual é a sua função.")
         : s === "sim" ? quadro("Pedido confirmado", "A sua função nesta celebração é: " + meu.funcao + ".")
         : s === "ordem" ? quadro("A função é sua: " + meu.funcao, "Não havia cerimoniário para confirmar, e valeu a ordem dos pedidos.")
+        : s === "auto" ? quadro("A função é sua: " + meu.funcao, "Valeu o seu pedido. O cerimoniário ainda pode mudar, se precisar.")
         : quadro("Você recebeu outra função", "Você pediu " + meu.funcao + ", e o cerimoniário precisou de você em outra. Vale a função que ele deu.");
       if(r.aberta){ pfBt(d, s === "semvaga" ? "main" : "sec", "Pedir outra função", function(){ PF.aberta = true; PF.erro = ""; pfDesenha(); altarVe(); }); if(s === "espera") pfBt(d, "sec", "Desistir do pedido", function(b){ pfManda({ver: "retirar"}, b); }); }
     }
@@ -4601,7 +4696,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function pfEscolhe(box, r){ if(!PF.lista) PF.abriu = Date.now(); PF.lista = true;
     var d = el("div", "altar"), g = el("div", "funcs"), fecha = r.funcoes.filter(function(f){ return f.abre; }), minha = r.geral === r.grupo; d.id = "pfLista"; box.appendChild(d);
-    d.appendChild(el("b", "", "Qual função você quer pedir?")); d.appendChild(el("div", "", r.haCer ? "É um pedido: o cerimoniário que distribui as funções precisa confirmar." : "É um pedido. Se nenhum cerimoniário chegar até " + r.liberaAs + ", vale quem pediu primeiro."));
+    d.appendChild(el("b", "", "Qual função você quer pedir?")); d.appendChild(el("div", "", r.valeJa ? "Se a função estiver livre, ela fica com você. O cerimoniário ainda pode mudar." : r.haCer ? "É um pedido: o cerimoniário que distribui as funções precisa confirmar." + (r.valeAs ? " Se ele não responder até " + r.valeAs + ", vale o pedido. Se mais de um pedir a mesma, vale a prioridade." : "") : "É um pedido. Se nenhum cerimoniário chegar até " + r.liberaAs + ", vale quem pediu primeiro."));
     if(r.niver) d.appendChild(el("div", "pfa", "Feliz aniversário! Hoje, o seu pedido vem em primeiro lugar."));
     if(fecha.length) d.appendChild(el("div", "pfn", fecha.length === r.funcoes.length ? "Nesta celebração, a vez é " + pfDas(fecha[0].outra) + ". Às " + fecha[0].abre + ", você pode pedir o que sobrar." : "Algumas funções são " + pfDas(fecha[0].outra) + " nesta celebração. Às " + fecha[0].abre + ", você pode pedir o que sobrar delas."));
     else if(minha && !r.especial) d.appendChild(el("div", "pfn", "Nesta celebração, a vez é " + pfDas(r.grupo) + "."));
@@ -4626,7 +4721,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // A ordem vem do servidor: a pastoral da vez, o aniversariante do dia, quem ficou menos naquela função e quem pediu antes. O primeiro já vem marcado; um toque em Confirmar dá e salva tudo.
   // Pedido que chega com a lista aberta não entra sozinho: aparece um aviso, para nada mudar debaixo do dedo.
   var PL = {marca: {}, mexeu: {}, de: null, novos: 0, foi: {}, salva: false, erro: "", bom: ""};
-  function pfZera(){ PL.marca = {}; PL.mexeu = {}; PL.de = null; PL.novos = 0; PL.foi = {}; PL.erro = PL.bom = ""; var b = $("escPed"); if(b) b.remove(); }
+  function pfZera(){ PL.marca = {}; PL.mexeu = {}; PL.de = null; PL.novos = 0; PL.foi = {}; PL.erro = PL.bom = ""; ["escPed", "escD2"].forEach(function(i){ var b = $(i); if(b) b.remove(); }); }
   function pfSel(ref){ return document.querySelector('#escLista select[data-ref="' + ref + '"]'); }
   function pfConta(){ // o que falta decidir, contando também o que já está escolhido na lista e não foi salvo
     var c = contagem(), tur = 0, l = []; [].forEach.call(document.querySelectorAll("#escLista select"), function(s){ if(s.value === "Turíbulo") tur = 1; });
@@ -4673,10 +4768,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var era = esc, m = $("msgPed"), t = b.textContent; limpa(m); PL.salva = true; PL.erro = PL.bom = "";
     pfConta().forEach(function(q){ if(!q.cheia) PL.marca[q.f].forEach(function(ref){ var s = pfSel(ref); if(s) s.value = q.f; }); }); ajustaOpcoes();
     var fim = function(e){ PL.salva = false; PL.erro = e || ""; PL.mexeu = {}; ajustaOpcoes(); }, fr = faltaRegra(); if(fr){ fim(fr + " Acerte na lista abaixo e toque em Salvar funções."); return; }
-    var at = pfMudou(); b.disabled = true; b.textContent = "Confirmando…";
+    var at = pfMudou().concat(d2Refs()); b.disabled = true; b.textContent = "Confirmando…";
     post({acao: "distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: "", trocas: esc.trocas ? esc.trocas.length : undefined, atribuicoes: at}, {bt: b}).then(function(r){
       b.textContent = t; if(esc !== era){ PL.salva = false; return; } if(!r.ok){ fim(r.erro || "Não foi possível salvar."); if(/trocaram de função agora/.test(r.erro || "") && typeof thLista === "function") thLista(); return; }
-      at.forEach(function(a){ esc.presentes.forEach(function(x){ if(x.ref === a.ref) x.funcao = a.funcao; }); }); PL.bom = "As funções já foram salvas, e cada um vê a sua na página."; fim("");
+      at.forEach(function(a){ esc.presentes.forEach(function(x){ if(x.ref === a.ref) x.funcao = a.funcao; }); }); d2Depois(r, at); PL.bom = "As funções já foram salvas, e cada um vê a sua na página."; fim("");
     }).catch(function(){ b.textContent = t; if(esc !== era){ PL.salva = false; return; } fim("Sem conexão. Tente de novo."); });
   }
   function pfSalvou(m){ var n; if(!esc || !esc.pedidos) return; PL.erro = ""; pfNaLista(); n = pfQuantos(pfConta()); if(n) m.textContent = "Funções salvas. Ainda há " + (n === 1 ? "1 pedido" : n + " pedidos") + " para confirmar, no alto da lista."; }
@@ -4684,7 +4779,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pfPega(){ var era = esc; return post({acao: "escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}, {quieto: true}).then(function(r){ return r.ok && r.pedidos && esc === era && !PL.salva && !$("cardEscala").classList.contains("hide") ? r : null; }); }
   function pfNovos(){
     pfPega().then(function(r){
-      if(!r) return; var ch = function(x){ return x.ref + "|" + x.funcao + "|" + x.as; }, tem = esc.pedidos.itens.map(ch), agora = r.pedidos.itens.map(ch);
+      if(!r) return; d2Chegou(r); var ch = function(x){ return x.ref + "|" + x.funcao + "|" + x.as; }, tem = esc.pedidos.itens.map(ch), agora = r.pedidos.itens.map(ch);
       PL.novos = agora.filter(function(k){ return tem.indexOf(k) < 0; }).length; PL.foi = {}; esc.pedidos.itens.forEach(function(x){ if(agora.indexOf(ch(x)) < 0) PL.foi[x.ref] = true; }); if(PL.novos) PL.bom = ""; pfNaLista();
     }).catch(function(){});
   }
@@ -4780,7 +4875,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     bx.style.borderLeftColor = f ? "#b3261e" : ""; bx.style.fontWeight = f ? "600" : "";
   }
   function ajustaOpcoes(){
-    mostraRegra(); pfNaLista();
+    mostraRegra(); d2NaLista(); pfNaLista();
     var c = contagem();
     [].forEach.call(document.querySelectorAll("#escLista select"), function(s){
       [].forEach.call(s.options, function(o){ if(!o.value) return; var lim = Number(o.dataset.lim); var usadas = c[s.dataset.eq + "|" + o.value] || 0;
@@ -4819,11 +4914,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("escSalvar").addEventListener("click", function(){
     var m = $("msgFuncoes"); limpa(m); var fr = faltaRegra(); if(fr){ erro(m, fr); return; }
     var bt = this; bt.disabled = true; bt.textContent = "Salvando…";
-    var at = [].map.call(document.querySelectorAll("#escLista select"), function(s){ return {ref: s.dataset.ref, funcao: s.value}; }).filter(function(a){ return a.funcao !== eraFunc(a.ref); });
+    var at = [].map.call(document.querySelectorAll("#escLista select"), function(s){ return {ref: s.dataset.ref, funcao: s.value}; }).filter(function(a){ return a.funcao !== eraFunc(a.ref); }).concat(d2Refs());
     post({acao:"distribuir", senha: estado.senhaEscala, local: estado.local, celebracao: "", trocas: esc && esc.trocas ? esc.trocas.length : undefined, atribuicoes: at}).then(function(r){
       bt.disabled = false; bt.textContent = "Salvar funções";
       if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); if(/trocaram de função agora/.test(r.erro || "")) thLista(); return; }
-      if(esc) at.forEach(function(a){ esc.presentes.forEach(function(x){ if(x.ref === a.ref) x.funcao = a.funcao; }); });
+      if(esc) at.forEach(function(a){ esc.presentes.forEach(function(x){ if(x.ref === a.ref) x.funcao = a.funcao; }); }); d2Depois(r, at); ajustaOpcoes();
       m.textContent = "Funções salvas."; pfSalvou(m); m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; m.style.color = "#1f5c3f";
       setTimeout(function(){ m.removeAttribute("style"); }, 4000);
     }).catch(function(){ bt.disabled = false; bt.textContent = "Salvar funções"; erro(m, "Sem conexão. Tente de novo."); });
@@ -9923,7 +10018,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   GD_TX.pcMem = {m: "A história de quem já serviu.", u: [["#jskForam", "Quem já serviu, com o tempo de serviço de cada um. Toque no nome para abrir a ficha."], ["#jskPerto", "Quem está perto de completar o tempo. Aqui se marca Já conversei e se confirma a saída."], ["#jskMarc,#jskOutra", "As saídas já marcadas, e a busca para quem sai por decisão própria."]]};
   GD_TX.colLivro = GD_TX.distLivro = {m: "Quanto vale cada coisa na sua pastoral.", u: [["#lpLista .lpp:nth-child(2)", "Ao lado de cada linha está quantos pontos ela vale."]]};
   GD_TX.pcRank = {m: "A colocação do mês em cada pastoral que tem ranking.", u: [["#pcR", "Escolha a pastoral."], ["#kBoxPc .kdata", "As setas mudam o mês."], ["#kBoxPc .pnrk", "O nome abre a ficha, os pontos mostram de onde vieram, e os distintivos abrem todos os que a pessoa ganhou."]]};
-  GD_TX.mPedir = {m: "Para pedir uma função nesta Santa Missa. É um pedido: quem distribui as funções confirma.", u: [["#pfLista", "Toque na função que você quer. Você pode mudar ou desistir enquanto ninguém confirmou."], ["", "A resposta aparece aqui mesmo. Se a função já foi dada a outra pessoa, você pode pedir outra."]]};
+  GD_TX.mPedir = {m: "Para pedir uma função nesta Santa Missa. É um pedido: quem distribui as funções confirma.", u: [["#pfLista", "Toque na função que você quer. Você pode mudar ou desistir enquanto ninguém confirmou."], ["", "A resposta aparece aqui mesmo. Se o cerimoniário não responder até 5 minutos antes, vale o pedido. Se a função já foi dada a outra pessoa, você pode pedir outra."]]};
   GD_TX.agGuia = GD_TX.tGuia = GD_TX.jsGuia = GD_TX.mGuia;
   document.querySelector("#cardJs .apps").appendChild(gdBotao(GD_ROT[2], "app", "jsGuia"));
   // os botões "Aprender a usar"
@@ -10467,6 +10562,110 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao: "pendencias", senha: senha}, {quieto: true}).then(function(q){ if(q.ok && $("senha").value.trim() === senha && !pvTem(senha)) semPular(function(){ pvRecebe(q.pend, senha); }); }).catch(function(){});
   }
   GD_ROT[1].itens.unshift(["pendencias", "#pvBox", "O que espera uma resposta", "O número diz quantos são. Toque na linha para abrir. O mesmo número aparece no botão da área."]);
+
+  // ==== POSTAR NO INSTAGRAM: a coleção de distintivos e a colocação (pedido do Pe. Rodrigo em 23/12/2026) ====
+  // "Criar postar no Instagram a coleção de distintivos e tb a posição do ranking". A imagem é desenhada no próprio aparelho, na cor do dia; nada é enviado ao servidor e o site não posta sozinho: abre o compartilhar do celular.
+  // Só o primeiro nome, sem foto, sem pontos, sem horário; só o que é da própria pessoa.
+  // MENORES DE 18 ANOS: false = o botão não aparece para eles; true = aparece, com o lembrete de mostrar antes ao responsável.
+  var IG_MENOR = true;
+  // Com os menores ligados, e fora do Acolhimento, que é só de adultos, estes não entram na imagem: dizem em que capela ou em que dia da semana a pessoa costuma servir.
+  var IG_FORA = /^(cap_.+|segunda)$/, IG_COR = ["teresinhas", "tarcisinhos"], IG_FRASE = "“Servi ao Senhor com alegria”", IG_REF = "Salmo 99(100),2";
+  var IG = {dist: null, col: null, sen: "", maior: null, vez: 0, de: "", arq: null, url: ""};
+  (function(){
+    var c = el("div", "card hide"), q = el("div", "igquad"), d = el("div", "priv"), m = el("div", "msg"), b = el("button", "main", "Compartilhar"), s = el("button", "link", "Salvar a imagem"), v = el("button", "sec", "Voltar");
+    c.id = "cardIg"; q.id = "igQuad"; d.id = "igDiz"; m.id = "igMsg"; m.setAttribute("role", "alert"); b.id = "igVai"; s.id = "igSalva"; v.id = "igVoltar"; b.type = s.type = v.type = "button";
+    [el("h2", "", "Postar no Instagram"), d, q, m, b, s, v].forEach(function(e){ c.appendChild(e); }); $("cardDist").insertAdjacentElement("afterend", c);
+    [["igColoc", "colLivro", "col"], ["igDist", "distLivro", "dist"]].forEach(function(x){ var a = el("button", "app hide", "Postar no Instagram"); a.type = "button"; a.id = x[0]; $(x[1]).insertAdjacentElement("afterend", a); a.addEventListener("click", function(){ igAbre(x[2]); }); });
+    b.addEventListener("click", igCompartilha); s.addEventListener("click", igSalva);
+    v.addEventListener("click", function(){ igLimpa(); c.classList.add("hide"); $(IG.de).classList.remove("hide"); window.scrollTo(0, IG.y || 0); });
+    $("menuSair").addEventListener("click", function(){ igLimpa(); IG.dist = IG.col = IG.maior = null; IG.sen = ""; ["igColoc", "igDist"].forEach(function(i){ $(i).classList.add("hide"); }); });
+  })();
+  function igLimpa(){ IG.vez++; IG.arq = null; IG.url = ""; $("igQuad").textContent = ""; limpa($("igMsg")); }
+  // quem pode: com IG_MENOR ligado, todos. Desligado, só com 18 anos ou mais: coroinha não; os outros, pela data de nascimento do próprio cadastro, perguntada uma vez.
+  function igPode(grupo){
+    var s = $("senha").value.trim(); if(IG_MENOR) return Promise.resolve(true); if(IG_COR.indexOf(grupo) >= 0) return Promise.resolve(false);
+    if(IG.sen !== s || !IG.maior){ IG.sen = s; IG.maior = post({acao: "meuCadastro", senha: s}, {quieto: true}).then(function(r){ return !!r.ok && igIdade(r.nascimento) >= 18; }).catch(function(){ IG.maior = null; return false; }); }
+    return IG.maior;
+  }
+  function igIdade(n){ var h = hojeSP(); return /^\d{4}-\d{2}-\d{2}$/.test(n || "") ? +h.slice(0,4) - +n.slice(0,4) - (h.slice(5) < n.slice(5) ? 1 : 0) : -1; }
+  function igBotao(id, livro, tem, grupo){
+    var b = $(id), cx = b.parentNode, s = $("senha").value.trim(), poe = function(sim){ b.classList.toggle("hide", !sim); cx.classList.toggle("igdois", sim && !livro.classList.contains("hide")); if(cx.id === "distLivroBox") cx.classList.toggle("hide", !sim && livro.classList.contains("hide")); };
+    if(!tem || !b.classList.contains("hide")) return poe(!!tem);
+    poe(false); if(IG_MENOR) return poe(true); igPode(grupo).then(function(sim){ if(sim && $("senha").value.trim() === s) semPular(function(){ poe(true); }); });
+  }
+  function igLista(r){ var menor = IG_MENOR && (r.grupo || estado.servindo) !== "acolhida", o = {d: 0, r: 1, c: 2}; return r.distintivos.map(function(d, i){ return {d: d, i: i}; }).filter(function(x){ return x.d.ganho && !(menor && IG_FORA.test(x.d.id)); }).sort(function(a, b){ return o[dfParte(a.d.id)] - o[dfParte(b.d.id)] || a.i - b.i; }).map(function(x){ return x.d; }); }
+  // a colocação de agora; sem ela, o resultado do mês passado
+  function igLugar(r){ var g = r.grupos.filter(function(x){ return x.lugar; })[0], a = r.grupos.filter(function(x){ return x.anterior && x.anterior.lugar; })[0]; return g ? {n: g.lugar, mes: r.mes, id: g.id, agora: true} : a ? {n: a.anterior.lugar, mes: a.anterior.mes, id: a.id} : null; }
+  mostraDist = (function(antes){ return function(r){
+    antes(r); if(IG.dist && IG.dist.nome !== r.nome) $("igDist").classList.add("hide"); IG.dist = r; $("distLivro").classList.toggle("hide", typeof r.pontos !== "number"); igBotao("igDist", $("distLivro"), igLista(r).length, r.grupo || estado.servindo);
+  }; })(mostraDist);
+  mostraColoc = (function(antes){ return function(r){ antes(r); if(IG.col && IG.col.nome !== r.nome) $("igColoc").classList.add("hide"); IG.col = r; var l = igLugar(r); igBotao("igColoc", $("colLivro"), l, l && l.id); }; })(mostraColoc);
+  function igAbre(q){
+    var de = q === "col" ? "cardColoc" : "cardDist", card = $("cardIg"), v; igLimpa(); v = IG.vez; IG.de = de; IG.y = window.scrollY; IG.nome = q === "col" ? "minha-colocacao" : "meus-distintivos";
+    var pode = igCanShare(); $("igVai").textContent = pode ? "Compartilhar" : "Salvar a imagem"; $("igSalva").classList.toggle("hide", !pode); $("igVai").disabled = $("igSalva").disabled = true;
+    $("igDiz").textContent = (pode ? "Toque em Compartilhar e escolha o Instagram." : "Salve a imagem e poste nos seus Stories.") + (IG_MENOR && (q === "col" || (IG.dist.grupo || estado.servindo) !== "acolhida") ? " Se você tem menos de 18 anos, mostre antes ao seu responsável." : "");
+    $("igQuad").textContent = "Preparando a imagem…"; $(de).classList.add("hide"); card.classList.remove("hide"); card.scrollIntoView({block: "start"});
+    igFontes().then(function(){ return q === "col" ? igColocacao(IG.col) : igColecao(IG.dist); }).then(function(u){
+      if(v !== IG.vez) return; var im = el("img"); im.alt = q === "col" ? "A imagem com a sua colocação" : "A imagem com os seus distintivos"; im.src = u; $("igQuad").textContent = ""; $("igQuad").appendChild(im); IG.url = u; IG.arq = igArquivo(u); $("igVai").disabled = $("igSalva").disabled = false;
+    }).catch(function(){ if(v !== IG.vez) return; $("igQuad").textContent = ""; erro($("igMsg"), "Não foi possível preparar a imagem. Volte e tente de novo."); });
+  }
+  // ---- compartilhar e salvar ----
+  function igArquivo(u){ var b = atob(u.split(",")[1]), a = new Uint8Array(b.length); for(var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); var o = {type: "image/jpeg"}; try { return new File([a], IG.nome + ".jpg", o); } catch(e){ return new Blob([a], o); } }
+  function igCanShare(){ try { return !!(navigator.share && navigator.canShare && navigator.canShare({files: [new File([new Uint8Array(1)], "a.jpg", {type: "image/jpeg"})]})); } catch(e){ return false; } }
+  function igCompartilha(){
+    if(!IG.arq) return; limpa($("igMsg")); if(!igCanShare()){ igSalva(); return; }
+    navigator.share({files: [IG.arq]}).catch(function(e){ if(e && e.name === "AbortError") return; erro($("igMsg"), "O celular não abriu o compartilhar. Toque em Salvar a imagem e poste pelo Instagram."); });
+  }
+  function igSalva(){
+    if(!IG.arq) return; var a = document.createElement("a"), u = URL.createObjectURL(IG.arq); a.href = u; a.download = IG.nome + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
+    vsOk($("igMsg"), "Procure nas suas fotos ou nos downloads. Se não salvou, segure o dedo na imagem.");
+  }
+  // ---- o desenho, 1080 x 1920; o que importa fica longe do alto e do pé, que o Instagram cobre ----
+  var IG_T = '"Cormorant Garamond",Georgia,serif', IG_L = 'Jost,"Helvetica Neue",Arial,sans-serif';
+  function igFontes(){ var f = document.fonts; return !f || !f.load ? Promise.resolve() : Promise.race([Promise.all(["700 90px " + IG_T, "600 40px " + IG_L, "500 40px " + IG_L].map(function(x){ return f.load(x, "Aãç1º"); })).catch(function(){}), new Promise(function(ok){ setTimeout(ok, 2500); })]); }
+  function igIm(src){ return new Promise(function(ok, no){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = no; i.src = src; }); }
+  function igCor(n){ return getComputedStyle(document.body).getPropertyValue(n).trim(); }
+  function igTx(g, t, x, y, f, cor, larg){ var n = +/(\d+)px/.exec(f)[1]; g.font = f; while(larg && g.measureText(t).width > larg && n > 20){ n -= 2; f = f.replace(/\d+px/, n + "px"); g.font = f; } g.fillStyle = cor; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(t, x, y); }
+  function igCaixa(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function igPastoral(id){ return id === "sacristao" ? "Pastoral dos Sacristão" : (GRUPOS.filter(function(x){ return x.id === id; })[0] || {nome: ""}).nome; }
+  function igBase(titulo, nome, pastoral){
+    return igIm(document.querySelector(".brand img").src).then(function(br){
+      var c = document.createElement("canvas"), g; c.width = 1080; c.height = 1920; g = c.getContext("2d"); var f = g.createLinearGradient(0, 0, 300, 1920), ht = igCor("--ht"), hk = igCor("--hk");
+      f.addColorStop(0, igCor("--h1")); f.addColorStop(.5, igCor("--h2")); f.addColorStop(1, igCor("--h3")); g.fillStyle = f; g.fillRect(0, 0, 1080, 1920);
+      var h = 220, w = br.width * h / br.height; g.drawImage(br, 540 - w / 2, 215, w, h);
+      igTx(g, titulo, 540, 535, "700 98px " + IG_T, ht, 960); igTx(g, nome + (pastoral ? " · " + pastoral : ""), 540, 598, "500 40px " + IG_L, igCor("--hs"), 960);
+      g.save(); g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 36; g.shadowOffsetY = 12; igCaixa(g, 70, 645, 940, 800, 44); g.fillStyle = "#fffdf7"; g.fill(); g.restore(); igCaixa(g, 70, 645, 940, 800, 44); g.lineWidth = 6; g.strokeStyle = igCor("--gold") || "#b08a2e"; g.stroke();
+      igTx(g, IG_FRASE, 540, 1522, "600 50px " + IG_T, ht, 960); igTx(g, IG_REF, 540, 1562, "500 28px " + IG_L, hk);
+      igTx(g, "Servos do Altar", 540, 1632, "600 38px " + IG_L, ht); igTx(g, "Santuário Arquidiocesano de São Benedito · Pilares", 540, 1678, "500 32px " + IG_L, igCor("--hs"), 960);
+      return {c: c, g: g};
+    });
+  }
+  function igFim(b){ return b.c.toDataURL("image/jpeg", .92); }
+  function igLinhas(g, t, w){ var l = [""], k = 0; String(t).split(" ").forEach(function(p){ var q = l[k] ? l[k] + " " + p : p; if(!l[k] || g.measureText(q).width <= w) l[k] = q; else l[++k] = p; }); if(l.length > 2){ l = [l[0], l.slice(1).join(" ")]; while(l[1].length > 2 && g.measureText(l[1] + "…").width > w) l[1] = l[1].slice(0, -1); l[1] = l[1].trim() + "…"; } return l; }
+  function igColecao(r){
+    var l = igLista(r), n = l.length, max = 48, sobra = n > max ? n - (max - 1) : 0; if(sobra) l = l.slice(0, max - 1); var k = l.length + (sobra ? 1 : 0);
+    var nomes = k < 10, W = 880, Y = 760, H = 665, nh = nomes ? 72 : 0, cabe = function(c){ return Math.min(W / c * (nomes ? .8 : .92), H / Math.ceil(k / c) - nh - 10, 430); }, cols = k < 2 ? 1 : k < 5 ? 2 : 3;
+    if(!nomes) for(var c = 4; c < 9; c++) if(cabe(c) > cabe(cols)) cols = c; // sem os nomes, quantos por linha deixa os desenhos maiores
+    var lin = Math.ceil(k / cols), cw = W / cols, ch = H / lin, t = cabe(cols), lh = Math.min(ch, t + nh + 40), y0 = Y + (H - lh * lin) / 2, pos = [], s = "";
+    for(var i = 0; i < k; i++){ var li = Math.floor(i / cols), q = Math.min(cols, k - li * cols); pos.push({x: 540 + (i - li * cols - (q - 1) / 2) * cw, y: y0 + li * lh + (lh - t - nh) / 2}); } // a última linha fica no meio
+    l.forEach(function(d, i){ var rec = d.id === "recorde", p = pos[i]; s += pinSvg(d.id, dVezes(d), rec && d.recorde >= 2 ? d.recorde : 0, dfMarca(d)).replace("<svg ", '<svg x="' + (p.x - t / 2).toFixed(1) + '" y="' + p.y.toFixed(1) + '" width="' + t.toFixed(1) + '" height="' + t.toFixed(1) + '" '); });
+    s = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">' + s + "</svg>";
+    return Promise.all([igBase("Meus distintivos", qvPrim(r.nome), igPastoral(r.grupo || estado.servindo)), igIm("data:image/svg+xml;charset=utf-8," + encodeURIComponent(s))]).then(function(a){
+      var g = a[0].g, cor = igCor("--red"); igTx(g, n === 1 ? "1 distintivo" : n + " distintivos", 540, 728, "600 50px " + IG_L, cor); g.drawImage(a[1], 0, 0, 1080, 1920);
+      if(nomes) l.forEach(function(d, i){ var tam = cols > 2 ? 28 : 34; g.font = "500 " + tam + "px " + IG_L; igLinhas(g, d.nome, cw - 14).forEach(function(z, j){ igTx(g, z, pos[i].x, pos[i].y + t + 32 + j * (tam + 4), "500 " + tam + "px " + IG_L, "#2a1714", cw - 8); }); });
+      if(sobra) igTx(g, "+" + sobra, pos[k - 1].x, pos[k - 1].y + t * .66, "700 " + Math.round(t * .5) + "px " + IG_L, cor); return igFim(a[0]);
+    });
+  }
+  function igColocacao(r){
+    var l = igLugar(r), h = hojeSP(); return igBase("Minha colocação", qvPrim(r.nome), igPastoral(l.id)).then(function(b){
+      var g = b.g, cor = igCor("--red"), an = {1: ["#e3bf4a", "#9a6e1f"], 2: ["#c9d0d6", "#5f6972"], 3: ["#cd8a55", "#8a4c22"]}[l.n] || ["#ecd28a", cor], x = 540, y = 970, R = 205;
+      [-1, 1].forEach(function(s){ for(var i = 0; i < 9; i++){ var t = (18 + i * 16) * Math.PI / 180, px = x + s * (R + 44) * Math.sin(t), py = y + (R + 44) * Math.cos(t); g.save(); g.translate(px, py); g.rotate(-s * (t - .5)); g.scale(1, .42); g.beginPath(); g.arc(0, 0, 40 - i * 1.5, 0, 7); g.restore(); g.fillStyle = "#b08a2e"; g.fill(); } }); // os ramos de louro
+      g.beginPath(); g.arc(x, y, R, 0, 7); g.fillStyle = an[0]; g.fill(); g.beginPath(); g.arc(x, y, R - 22, 0, 7); g.fillStyle = "#fffdf7"; g.fill(); g.lineWidth = 4; g.strokeStyle = an[1]; g.stroke();
+      igTx(g, l.n + "º", x, y + 42, "600 190px " + IG_L, an[1], 310); igTx(g, "lugar", x, y + 112, "700 74px " + IG_T, an[1]);
+      igTx(g, l.mes.charAt(0).toUpperCase() + l.mes.slice(1), x, 1318, "600 58px " + IG_L, cor, 840); igTx(g, l.agora ? "até " + h.slice(8) + "/" + h.slice(5, 7) : "resultado do mês", x, 1378, "500 40px " + IG_L, "#2a1714"); return igFim(b);
+    });
+  }
+  GD_TX.igDist = GD_TX.igColoc = {m: "Faz uma imagem para você postar nos seus Stories.", u: [["#igQuad", "A imagem leva só o seu primeiro nome. O site não posta sozinho."], ["#igVai", "Toque aqui para escolher onde postar."]]};
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
