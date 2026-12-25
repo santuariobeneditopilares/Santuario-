@@ -902,6 +902,13 @@ body.anfesta header{position:relative}.anfaixa{position:absolute;top:0;left:0;wi
 .cqcomo span{display:block;font:600 11px var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--hk);margin-bottom:3px}
 .cqextra{margin-top:8px;font:600 14px/1.35 var(--label);color:var(--hk)}
 .cqamem{display:flex;justify-content:center;margin-top:14px}
+/* Last Dance: a última Santa Missa como servo (pedido do Pe. Rodrigo em 25/12/2026) */
+.ldq{margin-top:14px;padding:14px 16px;border-radius:16px;border:2px solid var(--gold);background:#fff7e6;text-align:center;font:600 17px/1.35 var(--label);color:var(--ink)}
+.ldq b{display:block;font:700 26px/1.15 var(--display);font-variant-numeric:lining-nums;color:var(--red)}.fscorpo .ldq small{margin-top:4px;font-size:14px}
+.fscorpo .ldpin{width:104px;height:104px;margin:0 auto 10px}.ldpin svg{width:104px;height:104px;display:block}
+.fscorpo .ldl button{display:block;width:100%;margin-top:8px;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-align:left;font:600 16px/1.3 var(--label);color:var(--ink);cursor:pointer}.fscorpo .ldl small{margin-top:2px;font-size:13.5px}
+.ldl{max-height:44vh;overflow-y:auto;margin-top:10px}.fscorpo .ldn{margin-top:18px;font:600 16px/1.3 var(--label)}.ldd{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;text-align:left}.ldd label{margin-top:8px}
+#ldAmem{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M7 8h10'/%3E%3Cpath d='M3.5 4.5l1.5 1.5M20.5 4.5 19 6M3 12h1.5M21 12h-1.5'/%3E%3C/svg%3E")}
 .cqamem button.app{color:var(--ht);font:700 17px/1.2 var(--label);min-height:0;gap:6px;animation:cqPulsa 1.6s ease-in-out infinite 1s}
 .cqamem button.app:before{width:76px;height:76px;border-radius:22px;background:linear-gradient(155deg,#f1cf6b,var(--gold) 60%,#7a5b14);box-shadow:0 4px 12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.45)}
 .cqamem button.app:after{top:18px;width:40px;height:40px;margin-left:-20px;background:#fff}
@@ -6562,6 +6569,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function estTxt(n){ return n < 2 ? "" : n > 7 ? "★ " + n : new Array(n + 1).join("★"); }
   function pinSvg(id, vezes, num, df){
     var pf = /^pf_/.test(id) && PIN["r" + id.slice(1)], p = (pf ? [pf[3] && pf[0] === "#4a1f2b" ? "#6b2436" : "#2a5d73", pf[1], pf[2]] : PIN[id] || ["#555","star"]).slice(), c = p[0], ic = p[1], w = "#fff", g = ""; if(num) p[2] = String(num);
+    if(ic==="lastdance") return LD_SVG; // dourado especial: Last Dance, a última Santa Missa como servo
     var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
     if((g = lsPino(ic, w, c, star))) ; else if(ic==="star") g = star(50,51,24,w);
     else if(ic==="num") g = '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="'+(p[2].length>2?24:32)+'" fill="'+w+'">'+p[2]+'</text>';
@@ -6654,7 +6662,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var DF = {v: "c", r: null}, DF_REC = /^(destaque(_prata|_bronze)?|fidelidade|segunda|espbatismo|espadoracao|espcomunhao|espsolenidade|espfesta|recorde|cap_.+|rf_.+|rec_.+|sac_espbc|sac_fiel|aco_fiel|anv_.+)$/, DF_MES = /^(fidelidade|segunda|sac_fiel|aco_fiel)$/;
   // Dourados: os especiais do pároco (16:11 UTC: "divididos entre Dourados / Conquitas e recordes"); são reconhecidos pelo desenho. Os especiais roxos continuam em Conquistas.
   var DF_PT = [["d", "Dourados", "dfADou"], ["c", "Conquistas", "dfAConq"], ["r", "Recordes", "dfARec"]];
-  function dfParte(id){ return /^esp_/.test(id) && PIN[id] && /^(turma1|turmater|zelo|pioneiros|pioaco)$/.test(PIN[id][1]) ? "d" : DF_REC.test(id) ? "r" : "c"; }
+  function dfParte(id){ return /^esp_/.test(id) && PIN[id] && /^(turma1|turmater|zelo|pioneiros|pioaco|lastdance)$/.test(PIN[id][1]) ? "d" : DF_REC.test(id) ? "r" : "c"; }
   function dfTem(d){ return typeof d.esp === "boolean"; }
   // o que vai no desenho: o = estrela dourada, p = estrela prata, a = estrela azul, l = ramos da menção honrosa
   function dfMarca(d){ return !d || !d.ganho ? null : dfTem(d) ? {o: d.esp, p: !!(d.prata && d.prata.length), l: !!d.mencao} : {o: /^(recorde$|cap_|rf_|rec_)/.test(d.id), p: DF_MES.test(d.id), a: !!d.azul}; }
@@ -8049,6 +8057,57 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(r.titulos.length){ box.appendChild(el("div", "kmissa", "Quem tem cada título agora")); r.titulos.forEach(function(t){ var e = anMedalha({id: t.id, nome: t.nome, n: t.n, quem: t.donos}, true); box.appendChild(e); }); }
     if(r.antes.length){ box.appendChild(el("div", "kmissa", "Aniversários anteriores")); r.antes.forEach(function(x){ um(x, box); }); }
   }
+  // ---- Last Dance: o distintivo dourado da última Santa Missa como servo (pedidos do Pe. Rodrigo em 25/12/2026; servidor: LastDance.gs) ----
+  // O servidor só manda "lastDance" para quem já concluiu a saída e ainda não disse qual foi a última. Primeiro o Parabéns, depois a pergunta, já com a última presença marcada.
+  // Quem deixa para depois tem o distintivo do mesmo jeito; a pergunta volta noutro dia. A resposta fica só no distintivo: não cria presença nem ponto.
+  var LD = {t: 0, vez: 0, aberto: false}, LD_ESPERA = 72000000, LD_TXT = {pergunta: "Qual foi a sua última Santa Missa?", sub: "como servo do altar", // LD_ESPERA: 20 horas
+    esta: "Esta é a última em que você marcou presença aqui no site. Foi esta mesmo?", outra: "Toque na Santa Missa certa.", fora: "Não está na lista? Diga o dia e o horário.", sem: "Diga o dia e o horário. Eles ficam gravados no seu distintivo.",
+    nota: "Fica escrito só no seu distintivo. A sua história de serviço não muda.", feito: "Ficou gravado no seu Last Dance."};
+  var LD_SVG = '<svg viewBox="0 0 200 200" aria-hidden="true"><polygon points="100.0,2.0 111.2,14.7 125.4,5.3 132.9,20.5 149.0,15.1 152.4,31.8 169.3,30.7 168.2,47.6 184.9,51.0 179.5,67.1 194.7,74.6 185.3,88.8 198.0,100.0 185.3,111.2 194.7,125.4 179.5,132.9 184.9,149.0 168.2,152.4 169.3,169.3 152.4,168.2 149.0,184.9 132.9,179.5 125.4,194.7 111.2,185.3 100.0,198.0 88.8,185.3 74.6,194.7 67.1,179.5 51.0,184.9 47.6,168.2 30.7,169.3 31.8,152.4 15.1,149.0 20.5,132.9 5.3,125.4 14.7,111.2 2.0,100.0 14.7,88.8 5.3,74.6 20.5,67.1 15.1,51.0 31.8,47.6 30.7,30.7 47.6,31.8 51.0,15.1 67.1,20.5 74.6,5.3 88.8,14.7" fill="#C8921A"/><circle cx="100" cy="100" r="82" fill="#DDA728"/><circle cx="100" cy="100" r="79" fill="none" stroke="#F5CF5E" stroke-width="5"/><circle cx="100" cy="100" r="62" fill="#FFF6DA" stroke="#8A5A0C" stroke-width="4"/><path d="M100 57v-3a4.500 4.500 0 1 0-4.500-4.500" fill="none" stroke="#8A5A0C" stroke-width="3" stroke-linecap="round"/><path d="M82 66L100 57L118 66" fill="none" stroke="#8A5A0C" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 100H116L125 156H75Z" fill="#7B1E24"/><path d="M100 122V150" stroke="#F5CF5E" stroke-width="2.600" stroke-dasharray="0.100 6" stroke-linecap="round"/><path d="M88 62L79 66Q64 82 50 107Q58 115 70 117Q77 104 81 94Q79 108 74 124Q80 128 86.500 124.500Q93 128 100 124.500Q107 128 113.500 124.500Q120 128 126 124Q121 108 119 94Q123 104 130 117Q142 115 150 107Q136 82 121 66L112 62Q100 71 88 62Z" fill="#fff" stroke="#7B1E24" stroke-width="2.600" stroke-linejoin="round"/><path d="M53.500 102.500Q61 109.500 72 112M146.500 102.500Q139 109.500 128 112M76.500 118Q88 121 100 119.500Q112 121 123.500 118" fill="none" stroke="#DDA728" stroke-width="2.400"/><path d="M88 74L86 96M112 74L114 96" stroke="#E3D3C0" stroke-width="1.800" stroke-linecap="round"/><path d="M100 81V104M91.500 89H108.500" stroke="#C8921A" stroke-width="4.600" stroke-linecap="round"/><path d="M18 151L40 155V179L18 183L27 167ZM182 151L160 155V179L182 183L173 167Z" fill="#5C1419" stroke="#F5CF5E" stroke-width="2.500" stroke-linejoin="round"/><rect x="32" y="146" width="136" height="29" fill="#7B1E24" stroke="#F5CF5E" stroke-width="2.500"/><text x="100" y="166.300" text-anchor="middle" font-family="Georgia,\'DejaVu Serif\',serif" font-weight="700" font-size="15.500" fill="#FFF6DA">LAST DANCE</text></svg>';
+  function ldChave(nome, d){ return "ldDepois|" + pnChave(nome) + "|" + d.saida; }
+  function ldEntra(d, nome, senha){
+    clearInterval(LD.t); var vez = ++LD.vez; if(!d || LD.aberto) return; nome = String(nome || "").split(" ")[0];
+    if(Date.now() - (Number(store.get(ldChave(nome, d))) || 0) < LD_ESPERA) return; var fim = Date.now() + 900000, calmo = 0;
+    LD.t = setInterval(function(){ // uma janela por vez, num momento calmo
+      if(vez !== LD.vez || Date.now() > fim || cgVisivel($("fPres"))){ clearInterval(LD.t); return; }
+      calmo = !FS.aberto && !CG.n && !CQ.aberto && !CQ.fila.length && !(performance.now() - TF.toque < 1200) && !document.querySelector(".gdv,.fsv,.cqv") && ["cardJs", "cardMenu", "cardAgora", "ok"].some(function(id){ return cgVisivel($(id)); }) ? calmo + 1 : 0; if(calmo < 2) return;
+      clearInterval(LD.t); if(d.missa) ldParabens(d, nome, function(){ ldPergunta(d, nome, senha); }); else ldOutra(d, nome, senha);
+    }, 700);
+  }
+  function ldParabens(d, nome, depois){ // a mesma festa dos outros distintivos
+    LD.aberto = CQ.aberto = true; var v = el("div", "cqv"), c = el("div", "cqcard"), pin = el("div", "cqpin"), nm = el("div", "cqnome", d.nome), am = el("div", "cqamem"), nasceu = performance.now();
+    v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "ldNome"); nm.id = "ldNome";
+    c.appendChild(el("div", "cqtit", nome ? "Parabéns, " + nome + "!" : "Parabéns!")); c.appendChild(el("div", "cqsub", "Você desbloqueou o distintivo")); pin.appendChild(el("div", "cqraios")); pin.insertAdjacentHTML("beforeend", LD_SVG);
+    [[6,18,0],[86,10,.5],[92,70,.9],[2,78,.3],[48,-4,.7]].forEach(function(s){ var i = el("i"); i.style.left = s[0] + "%"; i.style.top = s[1] + "%"; i.style.animationDelay = s[2] + "s"; pin.appendChild(i); });
+    c.appendChild(pin); c.appendChild(nm); c.appendChild(el("div", "cqcomo", d.texto)).style.textAlign = "center"; c.appendChild(el("div", "cqextra", "Conquistado em " + d.missa.data));
+    var bt = ppBotao(am, "app", "Amém!", function(){ if(bt.disabled || performance.now() - nasceu < 700) return; bt.disabled = true; c.classList.add("sai"); setTimeout(function(){ v.remove(); LD.aberto = CQ.aberto = false; depois(); }, 280); }); bt.id = "ldAmem";
+    c.appendChild(am); v.appendChild(c); cqConfete(v); document.body.appendChild(v); setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 400);
+  }
+  function ldJanela(tit, sub){ var j = fsJanela(tit, sub), f = j.fecha; LD.aberto = true; j.fecha = function(){ LD.aberto = false; f(); }; return j; }
+  function ldQuando(m){ return m.dia.charAt(0).toUpperCase() + m.dia.slice(1) + ", " + m.data; }
+  function ldOnde(m){ return [m.cel, m.local, m.funcao].filter(Boolean).join(" · "); }
+  function ldCaixa(m){ var q = el("div", "ldq"); q.appendChild(document.createTextNode(m.dia.charAt(0).toUpperCase() + m.dia.slice(1))); q.appendChild(el("b", "", m.data + (m.hora ? ", " + m.hora : ""))); if(ldOnde(m)) q.appendChild(el("small", "", ldOnde(m))); return q; }
+  function ldDepois(b, j, d, nome){ ppBotao(b, "link", "Responder depois", function(){ if(j.cedo()) return; store.set(ldChave(nome, d), String(Date.now())); j.fecha(); }).id = "ldDepois"; }
+  function ldGrava(o, bt, m, senha, bom){
+    limpa(m); o.acao = "lastDance"; o.senha = senha; post(o, {bt: bt}).then(function(r){ if(!r.ok){ erro(m, r.erro || "Não foi possível gravar. Tente de novo."); return; } bom(r.lastDance); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function ldPergunta(d, nome, senha){
+    var j = ldJanela(LD_TXT.pergunta, LD_TXT.sub), b = j.corpo, m = el("div", "msg"); m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", LD_TXT.esta)); b.appendChild(ldCaixa(d.missa)); b.appendChild(m);
+    var ok = ppBotao(b, "main", "Sim, foi esta", function(){ if(!j.cedo()) ldGrava({id: d.missa.id}, ok, m, senha, function(x){ j.fecha(); ldFeito(x, nome, senha); }); }); ok.id = "ldSim";
+    ppBotao(b, "sec", "Foi outra", function(){ if(j.cedo()) return; j.fecha(); ldOutra(d, nome, senha); }).id = "ldNao"; ldDepois(b, j, d, nome); b.appendChild(el("small", "", LD_TXT.nota));
+  }
+  function ldOutra(d, nome, senha){
+    var j = ldJanela(LD_TXT.pergunta, LD_TXT.sub), b = j.corpo, m = el("div", "msg"), l = el("div", "ldl"), g = el("div", "ldd"), a = el("div"), h = el("div"), i = el("input"), t = el("input"), la = el("label", "", "Dia"), lh = el("label", "", "Horário");
+    m.setAttribute("role", "alert"); var bom = function(x){ j.fecha(); if(d.missa) ldFeito(x, nome, senha); else ldParabens(x, nome, function(){ ldFeito(x, nome, senha); }); }; // quem não tinha nenhuma presença recebe o distintivo só agora
+    if(d.lista.length){ b.appendChild(el("p", "", LD_TXT.outra)); d.lista.forEach(function(x){ var q = ppBotao(l, "", ldQuando(x) + (x.hora ? ", " + x.hora : ""), function(){ if(!j.cedo()) ldGrava({id: x.id}, q, m, senha, bom); }); if(ldOnde(x)) q.appendChild(el("small", "", ldOnde(x))); }); b.appendChild(l); }
+    b.appendChild(el("p", d.lista.length ? "ldn" : "", d.lista.length ? LD_TXT.fora : LD_TXT.sem)); i.type = "date"; i.id = "ldDia"; i.max = d.saida; la.htmlFor = "ldDia"; t.type = "time"; t.id = "ldHora"; lh.htmlFor = "ldHora"; a.appendChild(la); a.appendChild(i); h.appendChild(lh); h.appendChild(t); g.appendChild(a); g.appendChild(h); b.appendChild(g); b.appendChild(m);
+    var ok = ppBotao(b, d.lista.length ? "sec" : "main", "Gravar", function(){ if(!i.value){ erro(m, "Escolha o dia da Santa Missa."); return; } if(!t.value){ erro(m, "Escolha o horário da Santa Missa."); return; } ldGrava({data: i.value, hora: t.value.slice(0, 5)}, ok, m, senha, bom); }); ok.id = "ldGravar"; ldDepois(b, j, d, nome);
+  }
+  function ldFeito(d, nome, senha){
+    var j = ldJanela("Obrigado" + (nome ? ", " + nome : "") + "!", LD_TXT.feito), b = j.corpo, p = el("div", "ldpin"); p.innerHTML = LD_SVG; b.appendChild(p); b.appendChild(ldCaixa(d.missa));
+    if(JS.d) JS.d.lastDance = null; ppBotao(b, "main", "Fechar", function(){ if(!j.cedo()) j.fecha(); }).id = "ldFim"; ppBotao(b, "link", "Corrigir", function(){ if(j.cedo()) return; j.fecha(); ldOutra(d, nome, senha); }).id = "ldCorrige";
+  }
   // ---- quem já serviu (pedido do Pe. Rodrigo em 22/12/2026: "nao perde acesso ao sistema [...] algo honroso pq foi servo"; "Mantém acesso tipo memorial") ----
   // Servidor: JaServiu.gs. É ele que decide e que recusa; aqui só se mostra. As palavras que a pessoa lê estão todas em JS_TXT e JS_SAUD.
   var JS_TXT = {area: "Minha história de serviço", selo: "Com gratidão", rodape: "Obrigado por servir ao Senhor nesta casa. Deus lhe pague!",
@@ -8083,14 +8142,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     JS.d = d; JS.senha = senha; JS.volta = volta || "";
     var s = volta ? ["Onde você já serviu", "A sua história de serviço fica guardada aqui."] : jsSaudacao(d), br = document.querySelector(".brand img");
     $("jsBras").src = br ? br.src : ""; $("jsTit").textContent = s[0]; $("jsTx").textContent = s[1];
-    var box = $("jsPas"); box.textContent = ""; if(!volta) box.appendChild(el("div", "kmissa", JS_TXT.area));
+    ldEntra(d.lastDance, d.nome, senha); var box = $("jsPas"); box.textContent = ""; if(!volta) box.appendChild(el("div", "kmissa", JS_TXT.area));
     d.passagens.forEach(function(p){ var q = el("div", "jspas"); q.appendChild(el("b", "", p.servico)); q.appendChild(document.createTextNode(jsTempo(p))); if(p.total) q.appendChild(el("small", "", jsVezes(p.total))); box.appendChild(q); });
     var so = !volta, poe = function(id, tem){ $(id).classList.toggle("hide", !tem); };
     poe("jsDist", d.distintivos); poe("jsMissas", so); poe("jsRec", so); poe("jsOutra", so); poe("jsIns", so && d.inscricao); poe("jsTreino", d.treino); poe("jsVoltaMenu", !so); $("jsSair").parentNode.classList.toggle("hide", !so);
     if(so) jsLocal(true); limpa($("msgJs")); ["fPres", "cardMenu", "cardAgora", "cardJsV", "cardModo"].forEach(function(x){ $(x).classList.add("hide"); }); $("cardJs").classList.remove("hide"); window.scrollTo(0,0);
   }
   // quem ainda serve, ou coordena, e já deixou uma pastoral: um ícone a mais no menu (ou no painel da Santa Missa)
-  function jsMenu(r){ var tem = !!(r.jaServi && r.jaServi.length); $("mJs").classList.toggle("hide", !tem || !!r.coordenacao); $("agJs").classList.toggle("hide", !tem || !r.coordenacao); }
+  function jsMenu(r){ ldEntra(r.lastDance, r.nome, $("senha").value.trim()); var tem = !!(r.jaServi && r.jaServi.length); $("mJs").classList.toggle("hide", !tem || !!r.coordenacao); $("agJs").classList.toggle("hide", !tem || !r.coordenacao); }
   function jsDoMenu(de, m){ return function(){
     var b = this, s = $("senha").value.trim(); limpa($(m));
     post({acao: "jaServi", ver: "minha", senha: s}, {bt: b}).then(function(r){ if($(de).classList.contains("hide")) return; if(!r.ok){ erro($(m), r.erro || "Não foi possível abrir."); return; } jsAbre(r.jaServiu, s, de); }).catch(function(){ erro($(m), "Sem conexão. Tente de novo."); });
@@ -8418,7 +8477,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var aco = typeof sac !== "string" && r.distintivos.some(function(d){ return /^aco_/.test(d.id); }); // a mesma chave que o pacote das dicas vai usar
     var vistos = (cqLocal()[r.nome] || []).concat(r.vistos || []), novos = [];
     r.distintivos.forEach(function(d){
-      if(!d.ganho) return; if(dfTem(d)){ novos = novos.concat(dfFestas(d, sac || (aco ? "a:" : ""), vistos)); return; } if(d.azul){ novos = novos.concat(dfFestaA(d, sac || (aco ? "a:" : ""), vistos)); d = Object.assign({}, d, {nome: d.geral, azul: ""}); }
+      if(!d.ganho || d.id === "esp_lastdance") return; if(dfTem(d)){ novos = novos.concat(dfFestas(d, sac || (aco ? "a:" : ""), vistos)); return; } if(d.azul){ novos = novos.concat(dfFestaA(d, sac || (aco ? "a:" : ""), vistos)); d = Object.assign({}, d, {nome: d.geral, azul: ""}); }
       var ch = cqChaves(d, sac).map(function(c){ return aco ? "a:" + c : c; }), falta = ch.filter(function(c){ return vistos.indexOf(c) < 0; });
       if(!falta.length) return;
       var deNovo = dDatas(d).length > 1 && falta.length < ch.length;
@@ -10558,7 +10617,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var SE = {d: null, sen: "", t: 0, vez: 0, re: null, por: {}, tip: null, quem: null, nomes: null}, SE_VALE = 600000;
   var SE_FORA = "script,style,option,select,textarea,svg,.selos,.setip,.rgtx,.gdv,.ctv,#cardAssist,#cardVis,#kBoxAssist,#cardCart,#cardIns,#cardEnt,#cardAvisos,#cardAvs,#kAvParaMim,.gtm>p,.zebox textarea,[data-semselo]";
   var SE_BT = "button,a,label,summary,[role=button]:not(.selos),[role=tab]", SE_FICHA = ".finome,.pnnome,.pcn", SE_EU = ["menuTit", "modoTit", "okNome"];
-  var SE_NOME = {turma1: "Primeira turma de Cerimoniários", turmater: "Primeira turma de Teresinhas", pioneiros: "Pioneiros", pioaco: "Pioneiros do Acolhimento", zelo: "Zelo por tua Casa"};
+  var SE_NOME = {turma1: "Primeira turma de Cerimoniários", turmater: "Primeira turma de Teresinhas", pioneiros: "Pioneiros", pioaco: "Pioneiros do Acolhimento", zelo: "Zelo por tua Casa", lastdance: "Last Dance"};
   // os desenhos em miniatura: o mesmo símbolo do distintivo, com menos traços, para se entender em 18 pontos
   var SE_IC = (function(){
     var d = '<circle cx="12" cy="12" r="11.500" fill="#b9860f"/><circle cx="12" cy="12" r="10.300" fill="#f3cf62"/>', r = "#7a1f24", o = {
@@ -10566,6 +10625,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       turmater: '<path d="M12 14.500c-3.600.7-6 .1-7-2.300 2.700-1.200 5.200-.7 7 2.300 1.800-3 4.300-3.500 7-2.300-1 2.400-3.400 3-7 2.300z" fill="#2f6e3a"/><path d="M12 13v7.500" stroke="#2f6e3a" stroke-width="1.700" stroke-linecap="round"/><circle cx="12" cy="8.600" r="5" fill="#b8324f"/><path d="M12 8.800c0-1.300 1.900-1.200 1.800.2-.1 1.700-3.200 1.800-3.400-.4-.1-1.900 2.200-2.700 3.700-1.600" fill="none" stroke="#fbd9df" stroke-width="1.100" stroke-linecap="round"/>',
       pioneiros: '<circle cx="12" cy="7" r="3.100" fill="#fff" stroke="' + r + '" stroke-width="1.100"/><path d="M6.300 10.600h11.400c0 3.600-1.800 5.500-4.600 6v1.600c1.900.2 2.900.9 3.100 2H7.800c.2-1.100 1.200-1.800 3.100-2v-1.600c-2.800-.5-4.600-2.400-4.600-6z" fill="' + r + '"/>',
       pioaco: '<path d="M12 13.200C6.300 9.500 7.100 4.300 10 4.300c1.100 0 1.700.700 2 1.500.300-.800.900-1.500 2-1.500 2.900 0 3.700 5.200-2 8.900z" fill="#c2453a"/><path d="M3.900 11.600c2.200-.500 4 .600 5.600 2.300l1.800 1.900v4H9.200c-3-.800-5-3.900-5.300-8.200zM20.100 11.600c-2.200-.500-4 .600-5.600 2.300l-1.800 1.900v4h2.100c3-.800 5-3.900 5.300-8.200z" fill="#2f6e3a"/>',
+      lastdance: '<path d="M12 6.200V5.600a1.300 1.300 0 1 0-1.300-1.300" fill="none" stroke="#6d4708" stroke-width="1.100" stroke-linecap="round"/><path d="M9.300 13.500h5.400l1.500 6.300H7.800z" fill="' + r + '"/><path d="M9.700 6.400 8.200 7Q5.800 9.600 4 13.200q1.300 1 3 1.200l1.300-2.500-.900 4.800q4.600 1.200 9.200 0l-.900-4.800 1.300 2.500q1.700-.200 3-1.200Q18.200 9.600 15.800 7l-1.500-.600q-2.300 1.500-4.600 0z" fill="#fff" stroke="' + r + '" stroke-width=".9" stroke-linejoin="round"/><path d="M12 9v4.600M10.400 10.600h3.200" stroke="#b9860f" stroke-width="1.200" stroke-linecap="round"/>',
       zelo: '<path d="M11.200 2.700h1.600v1.400h1.400v1.500h-1.400v1.500h-1.600V5.600H9.800V4.100h1.400z" fill="' + r + '"/><path d="M12 6.300 20 12.400h-1.700v7H5.700v-7H4z" fill="' + r + '"/><path d="M12 9.800c.8 2.300 3.500 3.200 3.300 5.700-.2 1.700-1.600 2.700-3.300 2.700s-3.200-1-3.300-2.700c-.1-1.700 1.200-2.200 1.500-3.800.9.300 1.500-.7 1.800-1.900z" fill="#ffd257"/>'}, k;
     for(k in o) o[k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + d + o[k] + "</svg>") + '")';
     return o;
