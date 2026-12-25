@@ -135,6 +135,28 @@ button.app:disabled{opacity:.55;cursor:default}
 .aviso .de small{display:block;font-weight:400;color:var(--muted)}
 .aviso .tx{white-space:pre-wrap;margin:8px 0 4px;font:16px/1.5 var(--body);color:var(--ink)}
 .aviso button{margin-top:8px;min-height:44px}
+/* ---- cuidado com quem se ausenta por doença (pedido do Pe. Rodrigo em 24/12/2026) ---- */
+#cardAus.cdon > :not(#cdBox):not(#ausTit){display:none!important}
+#cdBox h3{font:700 24px/1.15 var(--display);margin:22px 0 6px;color:var(--ink)}
+#cdBox p{margin:6px 0;font:17px/1.5 var(--body);color:var(--ink)}
+#cdBox .cdq{font:600 17px/1.35 var(--label);margin:18px 0 0}
+#cdBox .cdun{margin-top:22px;padding:2px 16px 14px;border:1.5px solid var(--gold);border-radius:16px;background:#fffaf0}
+#cdBox .cdun h3{margin-top:14px}
+.cdurg{margin-top:12px;padding:10px 12px;border-left:3px solid var(--red);background:var(--paper);border-radius:6px;font:15px/1.45 var(--label);color:var(--ink)}
+.cdok{margin-top:10px;padding:10px 12px;border-radius:12px;background:#dcefe2;color:#1f5c3f;font:15px/1.45 var(--label)}
+.cdped{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdfa;font:15px/1.45 var(--label)}
+.cdped.chama{border-color:var(--gold);background:#fffaf0}
+.cdped b{display:block;font:600 18px/1.25 var(--label);overflow-wrap:anywhere}
+.cdped small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.cdped .cdl{margin-top:6px;overflow-wrap:anywhere}
+.cdped .cdl a{color:var(--red)}
+.cdped .cdav{margin-top:8px;font-weight:600;color:var(--red)}
+.cdped button.sec{min-height:46px;margin-top:10px;padding:10px}
+.cdped .cdlk{display:flex;flex-wrap:wrap;gap:0 20px}
+.cdcv .grupos,.cdqv .grupos{margin-top:10px}
+.cdqv .cdq{font-weight:600;margin-top:8px}
+#cdDisp:not(:empty){margin:8px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#aAus{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='m10 13.5 4 4M14 13.5l-4 4'/%3E%3C/svg%3E")}
 .avchk{display:flex;align-items:center;gap:8px;font:15px/1.4 var(--label);margin:6px 0}
 .avchk input{width:auto;margin:0}
 .kvazio{font:15px/1.45 var(--label);color:var(--muted);margin-top:16px}
@@ -422,6 +444,22 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
       </div>
       <button class="link" type="button" id="sair" style="margin-top:8px">Sair</button>
     </div>
+    <div class="card hide" id="cardAus">
+      <h2 id="ausTit">Aviso de ausência</h2>
+      <div id="cdBox" class="hide"></div>
+      <div class="priv aviso" style="margin-top:0">Somos uma família de fé. É importante avisar pessoalmente a sua ausência.</div>
+      <label for="ausMotivo">Motivo</label>
+      <select id="ausMotivo"><option value="">Escolha</option><option value="Saúde">Saúde</option><option value="Viagem">Viagem</option></select>
+      <div class="priv hide" id="ausSaude" style="margin-top:6px">Não precisa dizer qual é a doença. Depois de enviar, você pode falar com um dos padres e pedir a comunhão em casa.</div>
+      <label for="ausDe">Primeiro dia</label><input type="date" id="ausDe">
+      <label for="ausAte">Último dia</label><input type="date" id="ausAte">
+      <label for="ausObs">Observação (se quiser)</label><textarea id="ausObs" rows="3" maxlength="300"></textarea>
+      <div class="priv">A coordenação da Catequese vê só os dias da ausência. O motivo, só os padres veem.</div>
+      <div class="msg" id="msgAus" role="alert"></div>
+      <button class="main" type="button" id="ausOk">Enviar o aviso</button>
+      <div id="ausBox" class="hide"><div class="kmissa">Seus avisos</div><div id="ausLista"></div></div>
+      <button class="sec" type="button" id="ausVoltar">Voltar</button>
+    </div>
     <div class="card hide" id="cardPed">
       <h2>Catequizandos no altar</h2>
       <div class="priv" style="margin-top:0" id="pedInfo">Coroinhas que indicaram você como catequista. A aprovação vale por 6 meses.</div>
@@ -436,6 +474,8 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
       <table class="lst" id="tCat"></table>
       <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Presenças nos últimos 2 meses</h3>
       <table class="lst" id="tPres"></table>
+      <h3 class="hide" id="tAusTit" style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Avisos de ausência</h3>
+      <table class="lst" id="tAus"></table>
       <h3 style="font:600 16px Jost,Arial,sans-serif;margin:14px 0 0">Senhas trocadas</h3>
       <div class="priv" style="margin-top:2px">Catequistas que criaram uma senha nova em “Esqueci minha senha”.</div>
       <table class="lst" id="tSenhas"></table>
@@ -1087,6 +1127,147 @@ function corLiturgica(iso) {
     ["btPres", "#btPres", "Presença", "Na hora do encontro ou da formação, toque aqui para marcar a sua presença. O botão abre 1 hora antes do início."],
     "#cardIni .apps button.app"]}];
   document.querySelector("#cardIni .apps").appendChild(gdBotao(GD_ROT[0], "app", "aGuia"));
+  // ---- cuidado com quem se ausenta por doença (pedido do Pe. Rodrigo em 24/12/2026; acao "cuidado", AusenciaDoenca.gs) ----
+  // Aparece depois que o aviso já está gravado. Nada aqui é obrigatório, e o site não pergunta qual é a doença. O mesmo bloco está nos Servos do Altar e na Catequese.
+  // CD_TEL: telefone para chamar um padre com urgência, se o Padre quiser mostrar (vazio = só o texto).
+  var CD_TEL = "", CD = {vez: 0, c: null, a: null, comunga: false, menor: null, form: false};
+  var CD_UNCAO = ["É o sacramento em que Cristo dá força, paz e consolo a quem enfrenta uma doença séria, vai passar por uma cirurgia importante ou sente o peso da idade.", "Não é só para a última hora, e pode ser recebida mais de uma vez."];
+  // o que a pessoa lê quando a visita não é possível (a coordenação do MESC lê o mesmo texto antes de enviar)
+  var CD_SEM = {distancia: ["Obrigado por nos escrever. Pela distância, não conseguimos levar a comunhão até a sua casa.", "Procure o padre e entre em contato com a secretaria para mais informações."],
+    falta: ["Obrigado por nos escrever. Nestes dias não temos um MESC disponível para ir à sua casa.", "Você pode pedir de novo mais adiante."]};
+  function cdErro(r, padrao){ return /desconhecido/i.test(r.erro || "") ? "Esta parte ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
+  function cdPar(rot, ops, vale, toca){ // dois botões lado a lado
+    var g = el("div", "grupos"); g.setAttribute("role", "group"); g.setAttribute("aria-label", rot);
+    ops.forEach(function(o){ var b = el("button", "", o[0]); b.type = "button"; b.setAttribute("aria-pressed", vale === o[1] ? "true" : "false"); b.addEventListener("click", function(){ [].forEach.call(g.children, function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); toca(o[1], b); }); g.appendChild(b); });
+    return g;
+  }
+  function cdFone(t){ var a = el("a", "", t); a.href = "tel:" + String(t).replace(/\D/g, ""); return a; }
+  function cdUrgente(){
+    var d = el("div", "cdurg", "É urgente? Não espere pelo site. Procure atendimento médico e ligue para chamar um padre" + (CD_TEL ? ": " : "."));
+    if(CD_TEL) d.appendChild(cdFone(CD_TEL)); return d;
+  }
+  function cdDiz(m, t, ok){ m.textContent = t || ""; m.className = "msg" + (t && !ok ? " err" : ""); m.removeAttribute("style"); if(t && ok){ m.style.display = "block"; m.style.background = "#dcefe2"; } }
+  function cdFecha(){ CD.vez++; CD.c = CD.a = null; CD.form = false; $("cdBox").textContent = ""; $("cdBox").classList.add("hide"); $("cardAus").classList.remove("cdon"); }
+  function cdGuarda(o, m, quieto){ // guarda a resposta no toque: quem fechar a página não perde
+    var v = CD.vez; return cdPost(Object.assign({acao: "cuidado", ver: "responder", de: CD.a.de}, o), quieto ? {quieto: true} : null).then(function(r){
+      if(v !== CD.vez) return; if(!r.ok){ cdDiz(m, cdErro(r, "Não foi possível guardar a resposta. Toque de novo.")); return; } CD.c = r.cuidado; cdDiz(m, "");
+    }).catch(function(){ if(v === CD.vez) cdDiz(m, "Sem conexão. Toque de novo na resposta."); });
+  }
+  // abre as perguntas de um aviso de saúde. alto = o que dizer no alto (o aviso acabou de ser enviado)
+  function cdAbre(c, de, alto){
+    var a = c.doente.filter(function(x){ return x.de === de; })[0] || c.doente[0]; if(!a) return false;
+    CD.vez++; CD.c = c; CD.a = a; CD.form = false; CD.comunga = c.comunga === "sim"; CD.menor = c.menor;
+    var b = $("cdBox"), r = a.resp || {}, m1 = el("div", "msg"), m2 = el("div", "msg"); b.textContent = ""; m1.setAttribute("role", "alert"); m2.setAttribute("role", "alert");
+    if(alto) b.appendChild(el("div", "cdok", alto));
+    b.appendChild(el("h3", "", "Que Deus lhe dê saúde e paz")); b.appendChild(el("p", "", "Responda só o que quiser. Não precisa dizer qual é a doença."));
+    b.appendChild(el("div", "cdq", "Você já avisou ao padre?"));
+    var nota = el("div", "priv"); function diz(v){ nota.textContent = v === "Sim" ? "Que bom. Obrigado por avisar." : v ? "Os padres vão ver o seu aviso quando abrirem o site. Se puder, fale também com um deles, pessoalmente ou por telefone." : ""; nota.classList.toggle("hide", !v); }
+    b.appendChild(cdPar("Você já avisou ao padre?", [["Sim", "Sim"], ["Ainda não", "Ainda não"]], r.avisou || "", function(v){ diz(v); cdGuarda({avisou: v}, m1, true); })); diz(r.avisou || ""); b.appendChild(nota); b.appendChild(m1);
+    var u = el("div", "cdun"), l = el("label", "chk"), k = el("input"); u.appendChild(el("h3", "", "Unção dos Enfermos")); CD_UNCAO.forEach(function(t){ u.appendChild(el("p", "", t)); });
+    k.type = "checkbox"; k.id = "cdUncao"; k.checked = !!r.uncao; l.appendChild(k); l.appendChild(el("span", "", "Quero falar com um dos padres sobre a Unção")); k.addEventListener("change", function(){ cdGuarda({uncao: k.checked}, m2, true); });
+    u.appendChild(l); u.appendChild(m2); u.appendChild(cdUrgente()); b.appendChild(u);
+    var com = el("div"); com.id = "cdCom"; b.appendChild(com); cdComunhao();
+    var f = el("button", "sec", "Concluir"); f.type = "button"; f.id = "cdFim"; f.addEventListener("click", function(){ cdFecha(); cdVolta(); }); b.appendChild(f);
+    b.classList.remove("hide"); $("cardAus").classList.add("cdon"); window.scrollTo(0, 0); return true;
+  }
+  function cdSitua(p){ return p.sit === "Assumido" ? (p.fora ? "A coordenação do MESC já combinou a sua visita." : p.mesc + " aceitou levar a comunhão e vai falar com você.") : "Pedido enviado em " + p.em + ". A coordenação do MESC está vendo a distância e quem pode ir. Ainda não é uma confirmação."; }
+  function cdComunhao(){
+    var b = $("cdCom"), c = CD.c, p = c.pedido, m = el("div", "msg"); b.textContent = ""; m.setAttribute("role", "alert"); b.oninput = function(){ cdDiz(m, ""); }; b.appendChild(el("h3", "", "Comunhão em casa"));
+    if(p){
+      b.appendChild(el("div", "cdok", cdSitua(p))); b.appendChild(el("div", "priv", "Volte aqui para acompanhar. Se melhorar antes, toque em Já voltei no seu aviso."));
+      var x = el("button", "link", p.sit === "Assumido" ? "Não preciso mais da visita" : "Cancelar o pedido"); x.type = "button"; x.id = "cdDesiste";
+      x.addEventListener("click", function(){ if(!window.confirm("Cancelar o pedido de comunhão em casa?")) return; cdManda({ver: "desistir", id: p.id}, x, m); }); b.appendChild(x); b.appendChild(m); return;
+    }
+    if(c.sem && !CD.form){
+      var s = el("div", "cdun"); s.id = "cdSem"; CD_SEM[c.sem].forEach(function(t){ s.appendChild(el("p", "", t)); }); s.appendChild(el("p", "", (c.sem === "distancia" ? "Se quiser falar sobre a Unção dos Enfermos, marque a opção acima." : "Os padres continuam à sua disposição, também para a Unção dos Enfermos: marque a opção acima ou fale com um deles.") + " Conte com a nossa oração.")); b.appendChild(s);
+      var o = el("button", "link", c.sem === "distancia" ? "Pedir para outro endereço" : "Pedir de novo"); o.type = "button"; o.id = "cdOutro"; o.addEventListener("click", function(){ CD.form = CD.comunga = true; cdComunhao(); }); b.appendChild(o); return;
+    }
+    if(!CD.comunga){
+      b.appendChild(el("div", "cdq", "Você já fez a Primeira Comunhão?")); var n = el("div", "priv hide", "Conte com a nossa oração. Se quiser receber a visita de um padre, marque a opção acima ou fale com um deles.");
+      b.appendChild(cdPar("Você já fez a Primeira Comunhão?", [["Sim", 1], ["Ainda não", 0]], "", function(v){ if(v){ CD.comunga = true; cdComunhao(); } else n.classList.remove("hide"); })); b.appendChild(n); return;
+    }
+    if(!CD.form){
+      b.appendChild(el("div", "cdq", "Quer receber a comunhão em casa nesses dias?")); b.appendChild(el("div", "priv", "Um ministro extraordinário da Sagrada Comunhão (MESC) leva a Eucaristia até você. A visita depende da distância e da disponibilidade dos MESCs.")); b.appendChild(el("div", "priv", "Se você mora muito longe daqui, procure o padre ou entre em contato com a secretaria para mais informações."));
+      b.appendChild(cdPar("Quer receber a comunhão em casa?", [["Sim, quero pedir", 1], ["Agora não", 0]], "", function(v){ if(v){ CD.form = true; cdComunhao(); $("cdEnd").focus({preventScroll: true}); } })); return;
+    }
+    function campo(id, rot, tipo, val, max, dica){ var l = el("label", "", rot), i = el("input"); l.htmlFor = i.id = id; i.type = tipo; i.maxLength = max; i.value = val || ""; if(dica) i.placeholder = dica; if(tipo === "tel") i.inputMode = "tel"; b.appendChild(l); b.appendChild(i); return i; }
+    b.appendChild(el("p", "", "O pedido já vai com o seu nome. Confira o resto:")); b.appendChild(el("div", "priv", "O pedido ainda não é uma confirmação. Vamos ver a distância e quem pode ir, e a resposta aparece aqui."));
+    var tel = campo("cdTel", "Telefone de contato", "tel", c.tel, 20, "(21) 98765-4321"), end = campo("cdEnd", "Rua, número e complemento", "text", "", 200), bai = campo("cdBai", "Bairro", "text", "", 60), rb = el("div"), rn, rt;
+    if(c.menor === null){ b.appendChild(el("div", "cdq", "Você é menor de 18 anos?")); b.appendChild(cdPar("Você é menor de 18 anos?", [["Sim", true], ["Não", false]], CD.menor, function(v){ CD.menor = v; resp(); })); }
+    b.appendChild(rb);
+    function resp(){
+      var alvo = b; rb.textContent = ""; rn = rt = null; if(CD.menor !== true) return; b = rb;
+      rb.appendChild(el("div", "cdurg", "Converse com o seu responsável antes de enviar. A coordenação do MESC vai falar com ele, e ele precisa estar em casa na visita."));
+      rn = campo("cdRn", "Nome do responsável", "text", c.resp, 80); rt = campo("cdRt", "Telefone do responsável", "tel", c.telResp, 20); b = alvo;
+    }
+    resp();
+    b.appendChild(el("div", "priv", "Quem vê: a coordenação do MESC e os padres. O endereço e o telefone vão também para o MESC que aceitar, e saem do pedido quando você voltar. O pedido não diz que você está doente."));
+    var e = el("button", "main", "Enviar o pedido"), d = el("button", "link", "Agora não"); e.type = d.type = "button"; e.id = "cdEnvia"; b.appendChild(m); b.appendChild(e); b.appendChild(d);
+    d.addEventListener("click", function(){ CD.form = false; cdComunhao(); });
+    e.addEventListener("click", function(){
+      var v = function(i){ return i ? i.value.replace(/\s+/g, " ").trim() : ""; }, falta = v(tel).replace(/\D/g, "").length < 10 ? "Escreva o telefone com DDD." : v(end).length < 5 ? "Escreva a rua e o número." : v(bai).length < 3 ? "Escreva o bairro." : CD.menor === null ? "Diga se você é menor de 18 anos." :
+        CD.menor && v(rn).split(" ").length < 2 ? "Escreva o nome e o sobrenome do seu responsável." : CD.menor && v(rt).replace(/\D/g, "").length < 10 ? "Escreva o telefone do responsável com DDD." : "";
+      if(falta){ cdDiz(m, falta); return; }
+      cdManda({ver: "pedir", comunga: true, telefone: v(tel), endereco: v(end), bairro: v(bai), menor: CD.menor, resp: v(rn), telResp: v(rt)}, e, m);
+    });
+  }
+  function cdManda(o, bt, m){
+    var v = CD.vez; cdDiz(m, ""); bt.disabled = true;
+    cdPost(Object.assign({acao: "cuidado"}, o)).then(function(r){
+      bt.disabled = false; if(v !== CD.vez) return; if(!r.ok){ cdDiz(m, cdErro(r, "Não foi possível enviar. Tente de novo.")); return; }
+      CD.c = r.cuidado; CD.form = false; cdComunhao(); $("cdCom").scrollIntoView({block: "center"});
+    }).catch(function(){ bt.disabled = false; if(v === CD.vez) cdDiz(m, "Sem conexão. O pedido não foi enviado. Tente de novo."); });
+  }
+  // no aviso, na lista "Seus avisos": o que já foi pedido e a porta para as perguntas
+  function cdNaLista(li, a, c){
+    if(!c || a.motivo !== "Saúde") return; var d = li.firstChild; if(c.pedido || c.sem) d.appendChild(el("small", "", "Comunhão em casa: " + (c.pedido ? cdSitua(c.pedido) : CD_SEM[c.sem][0])));
+    var b = el("button", "link", "Padre e comunhão em casa"); b.type = "button"; b.style.cssText = "text-align:left;padding:6px 0"; b.addEventListener("click", function(){ cdAbre(c, a.de, ""); }); d.appendChild(b);
+  }
+  // ---- aviso de ausência do catequista (pedido do Pe. Rodrigo em 24/12/2026: "O mesmo vale pros catequistas") ----
+  function cdPost(o, op){ return post(Object.assign({senha: $("senha").value.trim(), publico: "cateq"}, o), op || undefined); }
+  function cdHoje(){ return new Date(Date.now() - 3*3600*1000).toISOString().slice(0,10); }
+  function cdVolta(){ cdPost({ver: "minhasAusencias"}, {quieto: true}).then(function(r){ if(r.ok && !$("cardAus").classList.contains("hide") && !$("cardAus").classList.contains("cdon")) semPular(function(){ auLista(r.avisos, r.cuidado); }); }).catch(function(){}); window.scrollTo(0, 0); }
+  function auLista(l, c){
+    var box = $("ausLista"); box.textContent = ""; $("ausBox").classList.toggle("hide", !l.length);
+    l.forEach(function(a){
+      var li = el("div", "kli"), d = el("div", "", a.de === a.ate ? a.de : a.de + " a " + a.ate), volta = a.agora && a.de.split("/").reverse().join("-") < cdHoje(), b = el("button", "link tirar", volta ? "Já voltei" : "Desfazer"); d.appendChild(el("small", "", a.motivo + (a.obs ? " · " + a.obs : ""))); li.appendChild(d); b.type = "button";
+      b.addEventListener("click", function(){
+        if(!window.confirm(volta ? "Terminar a ausência? O último dia passa a ser ontem." : "Desfazer este aviso?")) return; var m = $("msgAus"); msg(m, ""); b.disabled = true;
+        cdPost({ver: volta ? "voltei" : "cancelarAusencia", linha: a.linha}).then(function(r){ b.disabled = false; if(!r.ok){ msg(m, r.erro); return; } auLista(r.avisos, r.cuidado); msg(m, volta ? "Que bom que você voltou!" : "Aviso desfeito.", true); }, function(){ b.disabled = false; falha(m)(); });
+      });
+      li.appendChild(b); box.appendChild(li); cdNaLista(li, a, c);
+    });
+  }
+  (function(){
+    var b = el("button", "app", "Aviso de ausência"); b.type = "button"; b.id = "aAus"; $("aPed").insertAdjacentElement("afterend", b);
+    GD_TX.aAus = {m: "Vai viajar ou está doente? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo: saúde ou viagem."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Avise também a coordenação e as famílias, pessoalmente."]]};
+    var vistaA = vista; vista = function(id){ $("cardAus").classList.toggle("hide", id !== "cardAus"); if(id !== "cardAus"){ cdFecha(); $("ausLista").textContent = ""; } vistaA(id); };
+    b.addEventListener("click", function(){
+      cdPost({ver: "minhasAusencias"}).then(function(r){
+        if(!r.ok){ msg($("msgPres"), /desconhecido/i.test(r.erro || "") ? "O aviso de ausência ainda está sendo ligado. Tente de novo mais tarde." : r.erro); return; }
+        ["ausDe", "ausAte"].forEach(function(i){ $(i).min = cdHoje(); $(i).value = ""; }); $("ausMotivo").value = ""; $("ausObs").value = ""; $("ausSaude").classList.add("hide"); msg($("msgAus"), ""); vista("cardAus"); auLista(r.avisos, r.cuidado);
+      }, falha($("msgPres")));
+    });
+    $("ausVoltar").addEventListener("click", function(){ vista("cardIni"); }); $("sair").addEventListener("click", function(){ vista("cardIni"); });
+    $("ausMotivo").addEventListener("change", function(){ $("ausSaude").classList.toggle("hide", this.value !== "Saúde"); });
+    $("ausDe").addEventListener("change", function(){ if(!$("ausAte").value || $("ausAte").value < this.value) $("ausAte").value = this.value; $("ausAte").min = this.value || cdHoje(); });
+    $("ausOk").addEventListener("click", function(){
+      var m = $("msgAus"), bt = this, saude = $("ausMotivo").value === "Saúde", de = $("ausDe").value; msg(m, "");
+      if(!$("ausMotivo").value){ msg(m, "Escolha o motivo: saúde ou viagem."); return; } if(!de){ msg(m, "Escolha o primeiro dia da ausência."); return; }
+      bt.disabled = true; bt.textContent = "Enviando…";
+      cdPost({ver: "ausencia", motivo: $("ausMotivo").value, de: de, ate: $("ausAte").value || de, obs: $("ausObs").value}).then(function(r){
+        bt.disabled = false; bt.textContent = "Enviar o aviso"; if(!r.ok){ msg(m, r.erro); return; }
+        var t = "Aviso enviado: " + (r.de === r.ate ? r.de : r.de + " a " + r.ate) + "."; ["ausMotivo", "ausDe", "ausAte", "ausObs"].forEach(function(i){ $(i).value = ""; }); $("ausSaude").classList.add("hide"); auLista(r.avisos, r.cuidado);
+        if(!(saude && r.cuidado && cdAbre(r.cuidado, r.de, t))) msg(m, t + " Não esqueça de avisar pessoalmente.", true);
+      }, function(){ bt.disabled = false; bt.textContent = "Enviar o aviso"; falha(m)(); });
+    });
+    // a coordenação da Catequese vê os dias; os padres, também o motivo
+    var mostraA = mostra; mostra = function(r){
+      mostraA(r); $("aAus").classList.toggle("hide", r.modo === "paroco"); var t = $("tAus"), l = r.ausencias; $("tAusTit").classList.toggle("hide", !l); t.textContent = ""; if(!l) return;
+      if(!l.length){ var v = el("tr"); v.appendChild(el("td", "", "Nenhum aviso de ausência por agora.")); t.appendChild(v); }
+      l.forEach(function(a){ var tr = el("tr"), n = el("td", "", a.nome); if(a.motivo !== "Ausência") n.appendChild(el("div", "", a.motivo + (a.obs ? " · " + a.obs : ""))); else if(a.obs) n.appendChild(el("div", "", a.obs)); tr.appendChild(n); tr.appendChild(el("td", "", a.de === a.ate ? a.de : a.de + " a " + a.ate)); t.appendChild(tr); });
+    };
+  })();
   // ---- aniversário dos catequistas (pedido do Pe. Rodrigo em 23/12/2026; servidor: AniversarioCateq.gs) ----
   // O catequista informa só o dia e o mês. Na semana, os outros recebem um aviso, uma vez, e podem mandar um elogio escrito. No dia, a página abre em festa para ele.
   // O bloco se junta à página sem mudar as funções dela: vista e gdEntra são chamadas por dentro das que ficam aqui. Tudo o que se escreve entra como texto puro.
