@@ -2051,6 +2051,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <h2 id="kNome" style="margin-top:4px"></h2>
       <div class="kalc" id="kAlcance"></div>
       <div class="priv" style="margin-top:0" id="kGrupos"></div>
+      <a class="hide" id="kGuiaCoord" href="coordenador.html" target="_blank" rel="noopener" style="display:block;margin-top:12px;border:1.5px solid var(--red);background:#fff;color:var(--red);border-radius:14px;font:600 16px var(--label);padding:14px;text-align:center;text-decoration:none">Guia do Coordenador ›</a>
       <div class="vsaviso hide" id="vsAvisoK"><span id="vsAvisoKTx"></span><br><button class="sec" type="button" id="vsAvisoKBt">Ver na aba Veste</button></div>
       <div class="priv hide" id="kCarrega" role="status" style="margin-top:8px"></div>
       <button class="sec hide" type="button" id="kTentar">Tentar de novo</button>
@@ -6170,7 +6171,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   });
   function desenhaPainel(){
     var r = coord.dados; if(r.pend) pvRecebe(r.pend, coord.senha); else pvDesenha();
-    $("kModo").textContent = lsRot(r); $("kNome").textContent = r.nome;
+    $("kModo").textContent = lsRot(r); $("kNome").textContent = r.nome; $("kGuiaCoord").classList.toggle("hide", !/^Modo (coordenador|administrativo|pároco)/.test(r.modo || ""));
     epAbaPode(r); vpPainel(r);
     $("tEsc").textContent = (r.gruposIds || []).some(function(k){ return ESM_GRUPOS.indexOf(k) >= 0; }) ? "Escala" : "Escala do mês";
     $("kAlcance").textContent = mdAlcance(r) + (r.rotulo ? " As fichas dos doentes do MESC não aparecem aqui, e os novos coroinhas são aprovados só pelos padres." : ""); mdDesenha(r.acessos); smPainel(r.seminaristas);

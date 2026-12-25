@@ -8,121 +8,15 @@
 <link rel="apple-touch-icon" href="icones/santuario-180.png">
 <meta name="application-name" content="Santuário">
 <meta name="apple-mobile-web-app-title" content="Santuário">
-<title>Santuário São Benedito – Links</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --marrom:#4a2c1a; --vermelho:#8e1b1b; --dourado:#b8913a; --creme:#faf6ee; --texto:#2b1d14;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:'Lato',system-ui,sans-serif;background:var(--creme);color:var(--texto);
-    min-height:100vh;display:flex;justify-content:center;padding:32px 18px 40px;
-  }
-  .caixa{width:100%;max-width:460px}
-  header{text-align:center;margin-bottom:28px}
-  .cruz{width:34px;height:34px;margin:0 auto 10px;color:var(--dourado)}
-  .sup{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--vermelho);font-weight:700}
-  h1{font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--marrom);font-size:30px;line-height:1.15;margin:6px 0 8px}
-  .lema{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--dourado);font-size:18px}
-  .filete{height:2px;width:90px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--dourado),transparent)}
-  nav{display:flex;flex-direction:column;gap:14px}
-  a.link,div.link{
-    display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--texto);
-    background:#fff;border:1.5px solid var(--dourado);border-radius:14px;padding:16px 18px;
-    box-shadow:0 2px 6px rgba(74,44,26,.08);transition:transform .15s,box-shadow .15s;
-  }
-  a.link:hover,a.link:focus-visible{transform:translateY(-2px);box-shadow:0 6px 14px rgba(74,44,26,.15);outline:none}
-  .ic{flex:0 0 44px;height:44px;border-radius:50%;background:var(--marrom);color:#fff;display:grid;place-items:center}
-  .ic svg{width:22px;height:22px}
-  .tx{flex:1}
-  .tx b{display:block;font-size:17px;color:var(--marrom)}
-  .tx span{display:block;font-size:13.5px;color:#6b5a4c}
-  .tx em.pub{display:inline-block;margin-top:6px;font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#efe6d4;color:var(--marrom);border-radius:20px;padding:3px 9px}
-  .seta{color:var(--vermelho);font-size:22px;font-weight:700}
-  div.link{opacity:.6;border-style:dashed;cursor:default}
-  div.link .ic{background:#9a8a7c}
-  .selo{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#efe6d4;color:var(--marrom);border-radius:20px;padding:4px 9px;white-space:nowrap}
-  footer{text-align:center;margin-top:30px;font-size:12.5px;color:#7d6c5e;line-height:1.6}
-</style>
+<title>Guia do Paroquiano – Santuário de São Benedito</title>
+<meta name="description" content="Horários, pastorais, avisos e capelas do Santuário de São Benedito, em Pilares.">
+<meta property="og:title" content="Guia do Paroquiano – Santuário de São Benedito">
+<meta property="og:description" content="Horários, pastorais, avisos e capelas do Santuário de São Benedito, em Pilares.">
+<meta property="og:image" content="https://santuariobenedito.com.br/icones/santuario-mascara-512.png">
+<!-- passagem-dominio: abre pastoral.html sem perder o que vem depois de ? ou # -->
+<script>location.replace("pastoral.html" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url=pastoral.html"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#faf6ee;color:#4a2c1a;font-family:system-ui,sans-serif;text-align:center}a{color:#8e1b1b;font-weight:700;font-size:18px}</style>
 </head>
-<body>
-<div class="caixa">
-  <header>
-    <svg class="cruz" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.5 2h3v6h6v3h-6v11h-3V11h-6V8h6z"/></svg>
-    <div class="sup">Santuário Arquidiocesano</div>
-    <h1>São Benedito</h1>
-    <div class="lema">Em favor das almas</div>
-    <div class="filete"></div>
-  </header>
-
-  <nav>
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/calendario/" target="_blank" rel="noopener">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
-      <div class="tx"><b>Calendário Paroquial</b><span>Missas, eventos e atividades</span><em class="pub">Para a comunidade</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/pastoral.html">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M12 7v6M9 10h6"/></svg></div>
-      <div class="tx"><b>Guia do Paroquiano</b><span>Horários, sacramentos e pastorais</span><em class="pub">Para a comunidade</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/coordenador.html">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .7 3 3 3 6"/></svg></div>
-      <div class="tx"><b>Guia do Coordenador</b><span>Orientações para pastorais, movimentos e grupos</span><em class="pub">Para coordenadores</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/matrimonio.html">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M10 4l2 3 2-3" stroke-linejoin="round"/></svg></div>
-      <div class="tx"><b>Guia do Matrimônio</b><span>Para os noivos que vão se casar no Santuário</span><em class="pub">Para a comunidade</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/gracas.html">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z"/><path d="M16.5 7v5M14.5 9h4"/></svg></div>
-      <div class="tx"><b>Livro de Graças Alcançadas</b><span>Graças alcançadas por intercessão de São Benedito ou no Santuário</span><em class="pub">Para a comunidade</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/guardioes.html">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="2.6"/><path d="M12 1.8v1.6M12 12.6v1.6M5.8 8h1.6M16.6 8h1.6M7.6 3.6l1.1 1.1M15.3 11.3l1.1 1.1M16.4 3.6l-1.1 1.1M8.7 11.3l-1.1 1.1M12 14.2v4.3M10.6 16h2.8M7.5 21.5c.6-1.9 2.4-3 4.5-3s3.9 1.1 4.5 3z"/></svg></div>
-      <div class="tx"><b>Guardiões do Santíssimo</b><span>Escala da Quinta-feira de Adoração</span><em class="pub">Para lideranças</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/presenca.html">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M9 5h6"/><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8.5 15.5l2.5 2.5 4.5-5"/></svg></div>
-      <div class="tx"><b>Servos do Altar</b><span>Presença de Cerimoniários, Coroinhas, MESC, Pastoral dos Sacristão e Ministério do Acolhimento nas Missas, batismos e casamentos (com senha)</span><em class="pub">Para o serviço do altar</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://santuariobeneditopilares.github.io/Santuario-/catequese.html">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2 2 0 0 0 6 21h13"/><path d="M11.5 7v6M9 9.5h5"/></svg></div>
-      <div class="tx"><b>Catequese e Perseverança</b><span>Presença dos catequistas nos encontros e formações e aprovação dos catequizandos que servem no altar (com senha)</span><em class="pub">Para catequistas</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://claude.ai/artifact/M6AHeH6ycWMCf1qMv4d9Ld" target="_blank" rel="noopener">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></div>
-      <div class="tx"><b>Atualizações Secretaria</b><span>Pedidos de agenda, atualizações e compromissos (com senha)</span><em class="pub">Para Secretaria e Reitoria</em></div>
-      <div class="seta">›</div>
-    </a>
-
-    <a class="link" href="https://claude.ai/artifact/DhUkKUjhjQKh7o2pq8uEhc" target="_blank" rel="noopener">
-      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="14" r="1.5"/></svg></div>
-      <div class="tx"><b>Cantinas e Saldos</b><span>Lançamentos financeiros: cantina, brechó, pastorais e capelas (com senha)</span><em class="pub">Para a Reitoria</em></div>
-      <div class="seta">›</div>
-    </a>
-  </nav>
-
-  <footer>
-    Santuário Arquidiocesano de São Benedito<br>
-    Av. Dom Hélder Câmara, 6653 – Pilares · Rio de Janeiro
-  </footer>
-</div>
-</body>
+<body><p><a href="pastoral.html">Abrir: Guia do Paroquiano – Santuário de São Benedito</a></p></body>
 </html>
