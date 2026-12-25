@@ -6997,34 +6997,41 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var FS = {aberto: false};
   function fsTxt(r){ var t = r.fim && FIM_TXT[r.fim.etapa]; return t && t.texto ? t : null; }
   function fsLinha(r){
+    if(r.ficar) r.escolha = r.ficar; // Cerimoniário que está saindo (servidor: FicarAte.gs): os textos vêm de lá
     var t = fsTxt(r), e = r.escolha, noAltar = ["cerimoniarios","tarcisinhos","teresinhas"].indexOf(r.servindo) >= 0;
     var tx = !noAltar ? "" : t ? t.linha.replace("{d}", r.fim.data) : e && e.feita ? "No altar até " + e.data : "";
     $("menuFim").textContent = tx; $("menuEsc").textContent = e && e.feita ? ESC_TXT.trocar : ESC_TXT.chama;
     $("menuEsc").classList.toggle("hide", !(noAltar && e)); $("menuFimBox").classList.toggle("hide", !(tx || (noAltar && e)));
   }
+  // Uma escolha que não dá para trocar depois pede mais um toque
+  function escConfirma(corpo, b, o, m){
+    var v = [].slice.call(corpo.children).filter(function(x){ return x !== m; }), c = el("div"), volta = function(){ c.remove(); v.forEach(function(x){ x.classList.remove("hide"); }); };
+    v.forEach(function(x){ x.classList.add("hide"); }); c.id = "escConf"; c.appendChild(el("p", "", o.nome + "?")).style.fontWeight = "600"; c.appendChild(el("p", "", o.confirma));
+    ppBotao(c, "main", "Confirmar", function(){ volta(); b.dataset.sim = "1"; b.click(); }).id = "escSim"; ppBotao(c, "link", "Voltar", volta).id = "escNao"; corpo.appendChild(c);
+  }
   // Janela da escolha. sozinha = abriu ao entrar (aí tem "Escolher depois" e respeita os 7 dias)
   function escJanela(r, senha, sozinha){
-    var e = r.escolha, chave = r.nome + "|" + (e ? e.opcoes[0].data : ""), adiou = (store.get("escDepois") || "").split("#");
-    if(!e || FS.aberto || (sozinha && (e.feita || (adiou[0] === chave && Date.now() - Number(adiou[1]) < ESC_TXT.dias * 86400000)))) return false;
-    var j = fsJanela(ESC_TXT.titulo, ""), corpo = j.corpo, bts = [];
-    corpo.appendChild(el("p", "", ESC_TXT.texto.replace("{n}", r.nome)));
+    var e = r.escolha, X = e && e.tx || ESC_TXT, chave = r.nome + "|" + (e ? e.opcoes[0].data : ""), adiou = (store.get("escDepois") || "").split("#");
+    if(!e || FS.aberto || (sozinha && (e.feita || (adiou[0] === chave && Date.now() - Number(adiou[1]) < X.dias * 86400000)))) return false;
+    var j = fsJanela(X.titulo, X.sub || ""), corpo = j.corpo, bts = [];
+    corpo.appendChild(el("p", "", X.texto.replace("{n}", r.nome)));
     var m = el("div", "msg"); m.setAttribute("role", "alert");
     e.opcoes.forEach(function(o){
       var b = el("button", "fsop", o.nome); b.type = "button"; b.dataset.id = o.id; b.appendChild(el("b", "", o.data)); b.setAttribute("aria-pressed", e.feita === o.id ? "true" : "false");
       b.addEventListener("click", function(){
-        if(j.cedo()) return; limpa(m); if(e.feita === o.id){ j.fecha(); return; }
+        if(j.cedo()) return; limpa(m); if(e.feita === o.id){ j.fecha(); return; } if(o.confirma && !b.dataset.sim){ escConfirma(corpo, b, o, m); return; } delete b.dataset.sim;
         bts.forEach(function(x){ x.disabled = true; });
-        post({acao:"escolhaFim", senha: senha, opcao: o.id}).then(function(q){
+        post({acao: X.acao || "escolhaFim", senha: senha, opcao: o.id}).then(function(q){
           bts.forEach(function(x){ x.disabled = false; });
           if(!q.ok){ erro(m, /desconhecido/i.test(q.erro || "") ? "A escolha ainda está sendo ligada. Tente de novo mais tarde." : (q.erro || "Não foi possível salvar.")); return; }
-          r.escolha = q.escolha; r.fim = q.fim; fsLinha(r); corpo.textContent = "";
-          corpo.appendChild(el("p", "", ESC_TXT.feito.replace("{n}", r.nome).replace("{d}", o.data)));
-          var f = el("button", "main", "Fechar"); f.type = "button"; f.id = "escFim"; f.addEventListener("click", j.fecha); corpo.appendChild(f);
+          r.ficar = q.ficar; r.escolha = q.ficar || q.escolha; r.fim = q.fim; fsLinha(r); corpo.textContent = "";
+          corpo.appendChild(el("p", "", (o.feito || X.feito).replace("{n}", r.nome).replace("{d}", o.diz || o.data)));
+          var f = el("button", "main", "Fechar"); f.type = "button"; f.id = "escFim"; f.addEventListener("click", function(){ j.fecha(); if(q.concluiu){ $("cardMenu").classList.add("hide"); $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); } }); corpo.appendChild(f);
         }).catch(function(){ bts.forEach(function(x){ x.disabled = false; }); erro(m, "Sem conexão. Tente de novo."); });
       });
       bts.push(b); corpo.appendChild(b);
     });
-    corpo.appendChild(m); corpo.appendChild(el("small", "", ESC_TXT.nota));
+    corpo.appendChild(m); corpo.appendChild(el("small", "", X.nota));
     var d = el("button", "link", e.feita ? "Deixar como está" : "Escolher depois"); d.type = "button"; d.id = "escDepois"; corpo.appendChild(d); bts.push(d);
     d.addEventListener("click", function(){ if(j.cedo()) return; if(!e.feita) store.set("escDepois", chave + "#" + Date.now()); j.fecha(); });
     return true;
@@ -7844,6 +7851,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("jskTit").textContent = r.tudo ? T[v][0] : "Quem já serviu"; $("jskTx").textContent = T[v][1]; $("jskApps").classList.toggle("hide", !r.tudo); $("jskApps").classList.toggle("tres", !r.decide); $("jskOutra").classList.toggle("hide", !r.decide);
     [["jskPerto","perto"],["jskMarc","marcadas"],["jskForam","serviram"],["jskOutra","pessoas"]].forEach(function(x){ var b = $(x[0]), n = x[1] === "pessoas" ? 0 : r[x[1]].length, a = b.querySelector(".apn"); b.setAttribute("aria-pressed", x[1] === v ? "true" : "false"); if(a) a.remove(); if(n) b.appendChild(el("span", "apn", n)); });
     var ant = $("jskBusca"), busca = ant ? ant.value : ""; box.textContent = "";
+    if(r.ficar){ var fq = el("div", "jsk"); fq.id = "jskFicar"; fq.appendChild(el("b", "", r.ficar.titulo)); fq.appendChild(document.createTextNode(r.ficar.responderam + " de " + r.ficar.total + (r.ficar.total === 1 ? " respondeu" : " responderam"))); r.ficar.lista.forEach(function(x){ var q = el("div", "jsdata"); q.appendChild(el("b", "", x.nome)); q.appendChild(document.createElement("br")); q.appendChild(document.createTextNode(x.diz)); fq.appendChild(q); }); box.appendChild(fq); } // servidor: FicarAte.gs
     if(v === "pessoas"){
       var lb = el("label", "", "Nome"), i = el("input"), l = el("div"); i.type = "text"; i.id = "jskBusca"; i.autocomplete = "off"; i.value = busca; lb.htmlFor = "jskBusca"; box.appendChild(lb); box.appendChild(i); box.appendChild(l);
       var acha = function(){ var t = jsSem(i.value); l.textContent = ""; if(t.length < 2){ l.appendChild(el("div", "kvazio", "Escreva o nome de quem vai sair.")); return; } var z = r.pessoas.filter(function(x){ return jsSem(x.nome).indexOf(t) >= 0; }).slice(0, 12); z.forEach(function(x){ l.appendChild(jskCartao(x, v)); }); if(!z.length) l.appendChild(el("div", "kvazio", "Ninguém com esse nome.")); };
@@ -9664,7 +9672,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pcNum(){
     if(!$("pcApps")) return; var n = JS.k && JS.k.decide ? JS.k.perto.length : 0;
     [["pcServos","Servos"],["pcMem","Memorial"]].forEach(function(x){ var b = $(x[0]); if(!b) return; fiNum(x[0], n); if(n) b.setAttribute("aria-label", x[1] + ": " + pnPlural(n, "pessoa", "pessoas") + " perto de sair"); else b.removeAttribute("aria-label"); });
-    if($("pcMem")) $("pcMem").querySelector("small").textContent = !JS.k ? "" : JS.k.serviram.length ? pnPlural(JS.k.serviram.length, "pessoa", "pessoas") : JS.k.marcadas.length ? pnPlural(JS.k.marcadas.length, "saída marcada", "saídas marcadas") : "";
+    if($("pcMem")) $("pcMem").querySelector("small").textContent = !JS.k ? "" : JS.k.ficar && JS.k.ficar.aberta ? JS.k.ficar.responderam + " de " + JS.k.ficar.total + " responderam" : JS.k.serviram.length ? pnPlural(JS.k.serviram.length, "pessoa", "pessoas") : JS.k.marcadas.length ? pnPlural(JS.k.marcadas.length, "saída marcada", "saídas marcadas") : "";
   }
   function pcAbre(v){
     if(!pcPode()) return; if(!PC.v) PC.rol = window.pageYOffset; PC.deServos = v === "mem" && PC.v === "servos"; PC.v = v; $("kPainel").classList.add("nopc"); $("kBoxPc").classList.remove("hide");
