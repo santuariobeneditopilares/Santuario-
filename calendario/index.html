@@ -411,8 +411,8 @@ mark{background:var(--yellow);color:#16131C;border-radius:3px;padding:0 1px}
     <div id="olist" class="olist"></div>
   </details></section>
 
-  <section id="rifas"><details class="secfold" id="fold-rifas"><summary><div class="sechead"><span class="eyebrow">Informe</span><h2>Rifas <small class="foldn" id="nrifas"></small></h2></div></summary>
-      <p class="lead">Rifas das pastorais aprovadas pelo Pároco: período de venda, data do sorteio e prêmio. Para pedir uma rifa, toque no botão e complete a mensagem; a secretaria lança no formulário Pedidos de Agenda.</p>
+  <section id="rifas"><details class="secfold" id="fold-rifas"><summary><div class="sechead"><span class="eyebrow">Informe</span><h2>Ações entre irmãos <small class="foldn" id="nrifas"></small></h2></div></summary>
+      <p class="lead">Ações entre irmãos das pastorais aprovadas pelo Pároco: período de venda, data do sorteio e prêmio. Para pedir uma Ação entre irmãos, toque no botão e complete a mensagem; a secretaria lança no formulário Pedidos de Agenda.</p>
       <div id="rifalist" class="rifalist"></div>
       <div id="rifawa"></div>
   </details></section>
@@ -1003,7 +1003,7 @@ renderOrient();
 const RIFAS=[
  {p:"ECC",ini:"2027-03-06",fim:"2027-05-09",pr:"Smart TV 43\"",ext:0},
  {p:"EAC",ini:"2027-06-13",fim:"2027-08-08",pr:"Celular Samsung (modelo a definir)",ext:0},
- {p:"Rifa de Natal – Paroquial",ini:"2027-10-05",fim:"2027-12-19",pr:"3 cestas de Natal; 1 prêmio eletrônico (a confirmar); 1 cesta de produtos de beleza",ext:0}
+ {p:"Ação entre irmãos de Natal – Paroquial",ini:"2027-10-05",fim:"2027-12-19",pr:"3 cestas de Natal; 1 prêmio eletrônico (a confirmar); 1 cesta de produtos de beleza",ext:0}
 ];
 (function(){
   const f=d=>{const[a,m,x]=d.split("-");return x+"/"+m};
@@ -1012,9 +1012,9 @@ const RIFAS=[
   const ativas=L.filter(r=>nk(r.fim)>=hk).length;
   document.getElementById("nrifas").textContent=L.length?(ativas?ativas+" em andamento ou marcada"+(ativas>1?"s":""):L.length+" no ano"):"";
   const es=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
-  document.getElementById("rifalist").innerHTML=L.length?L.map(r=>`<div class="rifa${nk(r.fim)<hk?" past":""}"><b>${/^Rifa/.test(r.p)?es(r.p):"Rifa – "+es(r.p)}</b>${r.ext?'<span class="ext">externa</span>':""}<div class="rd">De ${f(r.ini)} a ${f(r.fim)} · <b>Sorteio ${f(r.fim)}</b></div>${r.pr?`<div class="rd">Prêmio: ${es(r.pr)}</div>`:""}</div>`).join(""):`<p class="lead">Nenhuma rifa marcada ainda.</p>`;
-  const msg="Pedido de Rifa – Santuário São Benedito\n\nPastoral: \nData de passar a rifa (início da venda): \nData do sorteio: \nAnunciada na comunidade ou só passada externamente: \nQuantos talões: \nValor do número (R$): \nPrêmio(s) (marca e modelo): \nResponsável (nome e telefone): ";
-  document.getElementById("rifawa").innerHTML=`<a class="rifabtn" href="https://wa.me/5521995736975?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Pedir uma rifa pelo WhatsApp (Reitoria)</a>`;
+  document.getElementById("rifalist").innerHTML=L.length?L.map(r=>`<div class="rifa${nk(r.fim)<hk?" past":""}"><b>${/^(Rifa|Ação entre irmãos)/.test(r.p)?es(r.p).replace(/^Rifa/,"Ação entre irmãos"):"Ação entre irmãos – "+es(r.p)}</b>${r.ext?'<span class="ext">externa</span>':""}<div class="rd">De ${f(r.ini)} a ${f(r.fim)} · <b>Sorteio ${f(r.fim)}</b></div>${r.pr?`<div class="rd">Prêmio: ${es(r.pr)}</div>`:""}</div>`).join(""):`<p class="lead">Nenhuma Ação entre irmãos marcada ainda.</p>`;
+  const msg="Pedido de Ação entre irmãos – Santuário São Benedito\n\nPastoral: \nData de passar a Ação entre irmãos (início da venda): \nData do sorteio: \nAnunciada na comunidade ou só passada externamente: \nQuantos talões: \nValor do número (R$): \nPrêmio(s) (marca e modelo): \nResponsável (nome e telefone): ";
+  document.getElementById("rifawa").innerHTML=`<a class="rifabtn" href="https://wa.me/5521995736975?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Pedir uma Ação entre irmãos pelo WhatsApp (Reitoria)</a>`;
 })();
 </script>
 <script>
