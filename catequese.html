@@ -125,6 +125,8 @@ button.app:disabled{opacity:.55;cursor:default}
 .kmissa{font:600 16px/1.3 var(--label);margin:20px 0 4px;color:var(--red)}
 .kmissa small{font-weight:400;color:var(--muted)}
 .kli{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}
+.bvolta{margin:14px 0;padding:14px 16px;border-radius:16px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:inset 0 0 0 2px rgba(236,210,138,.55);font:16px/1.45 var(--label)}
+.bvolta b{display:block;margin-bottom:4px;font:700 25px/1.15 var(--display);overflow-wrap:anywhere}.bvolta span{display:block}
 .kli .tirar{flex:none;font-size:13px;padding:0 0 0 6px}
 .kli small{display:block;color:var(--muted);font-size:13px}
 .kli .fn{font-weight:600;color:var(--ink);text-align:right}
@@ -437,6 +439,7 @@ table.lst td{border-top:1px solid #eee3d0;padding:6px 4px;vertical-align:top}
         <div class="st" id="encSt"><span class="dot"></span><div><span id="encTit"></span><small id="encSub"></small></div></div>
         <button class="main" type="button" id="btPres">Marcar presença</button>
         <div class="msg" id="msgPres" role="alert"></div>
+        <div class="bvolta hide" id="presVolta" role="status"></div>
       </div>
       <div class="apps">
       <button class="app" type="button" id="aPed">Catequizandos no altar</button>
@@ -765,7 +768,7 @@ function corLiturgica(iso) {
     var e = r.encontro; $("encSt").className = "st" + (e ? " on" : "");
     $("encTit").textContent = e ? e.titulo : "Nenhum encontro ou formação agora";
     $("encSub").textContent = e ? e.dia + ", " + e.data + " às " + e.hora + (e.local ? " · " + e.local : "") : "Vale para encontros, formações, Reunião mensal e Terço dos Catequistas. A presença abre 1 hora antes do início, pela agenda do Santuário, e pede a localização do celular.";
-    $("btPres").disabled = !e; msg($("msgPres"), "");
+    $("btPres").disabled = !e; msg($("msgPres"), ""); bvPoe("presVolta");
     $("pedInfo").textContent = r.modo === "paroco" ? "Todos os coroinhas que estão na Catequese ou na Perseverança. A aprovação vale por 6 meses." :
       r.modo === "coord" ? "Coroinhas da " + r.pastoral + ". Você responde pelos que indicaram você e, como coordenação, pode responder pelos demais." : "Coroinhas que indicaram você como catequista. A aprovação vale por 6 meses.";
     var L = $("pedLista"); L.innerHTML = "";
@@ -798,6 +801,7 @@ function corLiturgica(iso) {
       });
       if(!(r.catequistas || []).length){ var tr0 = document.createElement("tr"); tr0.appendChild(el("td", "", "Ninguém cadastrado ainda.")); tc.appendChild(tr0); }
       var tp = $("tPres"); tp.innerHTML = "";
+      bvLista(tp.closest("table"), r.voltas);
       (r.presencas || []).forEach(function(x){ var tr = document.createElement("tr"); tr.appendChild(el("td", "", x.data + " " + x.hora)); tr.appendChild(el("td", "", x.nome)); tr.appendChild(el("td", "", x.encontro)); tp.appendChild(tr); });
       if(!(r.presencas || []).length){ var tr1 = document.createElement("tr"); tr1.appendChild(el("td", "", "Nenhuma presença ainda.")); tp.appendChild(tr1); }
     }
@@ -934,6 +938,21 @@ function corLiturgica(iso) {
       }, 200);
     });
   }, 0);
+  // ---- "que bom ter você de volta" depois de um Aviso de ausência (Pe. Rodrigo, 24/12/2026; servidor: BoasVindas.gs) ----
+  // "Qm volta do pedido de ausencia ganha um que bom que vc voltou (melhore)". "O mesmo vale pros catequistas".
+  // Não é janela: fica dentro da tela da presença, sem tapar a função e sem entrar na fila das outras janelas. Quem decide é o servidor (r.volta = o primeiro nome).
+  var BV_TX = ["Que bom ter você de volta, {n}!", "Sentimos a sua falta. Que Deus abençoe o seu retorno."];
+  function bvPoe(id, r){
+    var b = $(id); b.textContent = ""; b.classList.toggle("hide", !(r && r.volta)); if(!r || !r.volta) return;
+    b.appendChild(el("b", "", BV_TX[0].replace("{n}", r.volta))); b.appendChild(el("span", "", BV_TX[1]));
+  }
+  // Para a coordenação, só quando o servidor manda: quem voltou nos últimos dias. Sem o motivo.
+  function bvLista(depois, l){
+    var x = $("bvVoltas"); if(x) x.remove(); if(!(l || []).length) return;
+    var d = el("div"); d.id = "bvVoltas"; d.appendChild(el("h2", "", "Voltaram a servir")).style.marginTop = "26px";
+    l.forEach(function(a){ var li = el("div", "kli"), e = el("div", "", a.nome); e.appendChild(el("small", "", (a.grupo ? a.grupo + " · " : "") + "voltou em " + a.em)); li.appendChild(e); d.appendChild(li); });
+    depois.insertAdjacentElement("afterend", d);
+  }
   function marcaPres(tentou){
     var m = $("msgPres"), b = $("btPres"); b.disabled = true; b.textContent = "Marcando…";
     var g = geoAtual && Date.now() - geoAtual.t < 120000 ? geoAtual : null;
@@ -949,7 +968,7 @@ function corLiturgica(iso) {
       }
       if(r.longe) geoAtual = null;
       if(!r.ok){ b.disabled = false; msg(m, r.erro); return; }
-      msg(m, r.ja ? "Sua presença já estava marcada." : "Presença marcada. Obrigado!", true);
+      msg(m, r.ja ? "Sua presença já estava marcada." : "Presença marcada. Obrigado!", true); bvPoe("presVolta", r);
     }, function(){ b.disabled = false; b.textContent = "Marcar presença"; falha(m)(); });
   }
   $("btPres").addEventListener("click", function(){ msg($("msgPres"), ""); marcaPres(false); });
