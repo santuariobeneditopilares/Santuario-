@@ -11361,7 +11361,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // vindo da Central: o endereço traz o botão da área. Se há pendência nela, para em cima; se já foi resolvida, a área abre assim mesmo
   function pvDaCentral(id){
-    var k = id === "kPedidosBox" ? "acessos" : Object.keys(PV_AREA).filter(function(x){ return PV_AREA[x].aba === id; }).sort(function(x, y){ return (PV.n[y] > 0) - (PV.n[x] > 0); })[0], b = $(id);
+    var k = id === "nxBox" ? "natal" : id === "kPedidosBox" ? "acessos" : Object.keys(PV_AREA).filter(function(x){ return PV_AREA[x].aba === id; }).sort(function(x, y){ return (PV.n[y] > 0) - (PV.n[x] > 0); })[0], b = $(id);
     if(k){ PV.vai = k; pvPronto(); return; } if(!b || b.classList.contains("hide")) return;
     if(b.getAttribute("role") === "tab") b.click(); setTimeout(function(){ b.scrollIntoView({block: "start"}); }, 60);
   }
