@@ -4132,7 +4132,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Instruções de cada função (pedido do Pe. Rodrigo em 22/12/2026): aparecem para quem recebe a função. Os textos são só dele e ficam só aqui.
   // Para outra função: "Nome da função": "texto". Função fora da lista não mostra nada.
   var INSTRUCOES = {
-    "Turíbulo": "Não ficar balançando o turíbulo durante o Evangelho e durante a Consagração. Se tiver dúvidas, procure o padre antes da Santa Missa.",
+    "Turíbulo": "Atenção, turíbulo e naveta:\n\n1. Não balance o turíbulo durante o Evangelho e a Consagração.\n2. Não use a colherinha da naveta para mexer o carvão. Ela serve só para o incenso.\n\nSe tiver dúvidas, procure o padre antes da Santa Missa.",
     "Acólito": {
       solene: "Ajudar o padre a receber as ofertas e levar para o altar.\nAjudar o padre durante as orações do ofertório e durante a purificação.",
       semana: "Ajudar o padre no ofertório e na purificação."
@@ -4146,6 +4146,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       semana: "Conferir as leituras."
     }
   };
+  INSTRUCOES["Naveta"] = INSTRUCOES["Turíbulo"]; // uma orientação só para as duas (Pe. Rodrigo, 24/12/2026): muda ali em cima, muda nas duas
   // O que é cada função dos Cerimoniários (textos aprovados pelo Pe. Rodrigo em 23/12/2026; ele numera Turíbulo = 04 e Ambão = 05). Quem tem a função lê isto primeiro e, embaixo, o texto de INSTRUCOES. Só na Santa Missa.
   // O 06 só aparece quando essa função existir no servidor.
   var DESCRICOES = {
