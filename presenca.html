@@ -99,6 +99,8 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .okcard .ic{width:64px;height:64px;border-radius:50%;background:#2e8b57;color:#fff;font:700 38px/64px var(--label);margin:0 auto 8px}
 .okcard .nm{font:700 30px var(--display);margin:4px 0}
 .okcard .ms{font:500 17px/1.4 var(--label)}
+.bvolta{margin:14px 0;padding:14px 16px;border-radius:16px;text-align:center;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:inset 0 0 0 2px rgba(236,210,138,.55);font:16px/1.45 var(--label)}
+.bvolta b{display:block;margin-bottom:4px;font:700 25px/1.15 var(--display);overflow-wrap:anywhere}.bvolta span{display:block}
 .okcard .sm{font:14px var(--label);color:var(--muted);margin-top:6px}
 /* a presença vale no primeiro toque (pedido do Pe. Rodrigo em 22/12/2026) */
 #ok #okLb{font:700 27px/1.2 var(--display);color:#1f5c3f;margin-top:4px}
@@ -1691,6 +1693,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <div class="ic">✓</div>
       <div class="sm" id="okLb">Presença marcada!</div>
       <div class="nm" id="okNome"></div>
+      <div class="bvolta hide" id="okVolta" role="status"></div>
       <div class="ms" id="okMissa"></div>
       <div class="ms" id="okFunc"></div>
       <div class="instr hide" id="okInstr"></div>
@@ -2899,7 +2902,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function ptAbreOk(comCelebracao){ limpa($("msgOk")); ptSo("ok"); ptSobe("ok"); altarLiga(comCelebracao); epLiga(comCelebracao); diVe(comCelebracao); setTimeout(cqProcura, 1200); }
   function ptPreenche(r, senha){
     $("okLb").textContent = PT.primeira ? "Presença marcada" + (!r.fora && ptJa().length > 1 ? " " + rfQuantas(ptJa().length) : "") + "!" : r.mudou ? "Função corrigida" : "Sua presença está marcada";
-    $("okNome").textContent = r.nome;
+    $("okNome").textContent = r.nome; bvPoe("okVolta", r);
     $("okMissa").textContent = r.fora ? "Fora do horário de Santa Missa" : (r.celebracao + " das " + r.hora);
     $("okFunc").textContent = r.funcao ? "Função: " + r.funcao : ""; instrui(r.funcao, r);
     $("irEscala").classList.toggle("hide", !r.ehSecundario);
@@ -5802,7 +5805,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var fn = document.createElement("div"); fn.className = "fn"; fn.textContent = x.funcao || "";
       li.appendChild(esq); li.appendChild(fn); box.appendChild(li);
     });
-    thDia(r);
+    thDia(r); bvLista($("kAusBox"), r.voltas);
     var ka = $("kAus"); ka.innerHTML = ""; var avs = r.ausencias || []; $("kAusBox").classList.toggle("hide", !r.ausencias);
     if(!avs.length){ var va = document.createElement("div"); va.className = "kvazio"; va.textContent = "Nenhum aviso de ausência por agora."; ka.appendChild(va); }
     avs.forEach(function(a){ ka.appendChild(linhaAviso(a, true)); });
@@ -7164,6 +7167,21 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return d;
   }
   function pmPoe(id, r, eq){ var c = $(id); c.textContent = ""; var q = pmQuadro(r, eq); if(q) c.appendChild(q); }
+  // ---- "que bom ter você de volta" depois de um Aviso de ausência (Pe. Rodrigo, 24/12/2026; servidor: BoasVindas.gs) ----
+  // "Qm volta do pedido de ausencia ganha um que bom que vc voltou (melhore)". "O mesmo vale pros catequistas".
+  // Não é janela: fica dentro da tela da presença, sem tapar a função e sem entrar na fila das outras janelas. Quem decide é o servidor (r.volta = o primeiro nome).
+  var BV_TX = ["Que bom ter você de volta, {n}!", "Sentimos a sua falta. Que Deus abençoe o seu retorno."];
+  function bvPoe(id, r){
+    var b = $(id); b.textContent = ""; b.classList.toggle("hide", !(r && r.volta)); if(!r || !r.volta) return;
+    b.appendChild(el("b", "", BV_TX[0].replace("{n}", r.volta))); b.appendChild(el("span", "", BV_TX[1]));
+  }
+  // Para a coordenação, só quando o servidor manda: quem voltou nos últimos dias. Sem o motivo.
+  function bvLista(depois, l){
+    var x = $("bvVoltas"); if(x) x.remove(); if(!(l || []).length) return;
+    var d = el("div"); d.id = "bvVoltas"; d.appendChild(el("h2", "", "Voltaram a servir")).style.marginTop = "26px";
+    l.forEach(function(a){ var li = el("div", "kli"), e = el("div", "", a.nome); e.appendChild(el("small", "", (a.grupo ? a.grupo + " · " : "") + "voltou em " + a.em)); li.appendChild(e); d.appendChild(li); });
+    depois.insertAdjacentElement("afterend", d);
+  }
   // ---- dica depois da presença, para variar as funções (pedido do Pe. Rodrigo em 22/12/2026; servidor: Dicas.gs) ----
   // Quem escolhe a dica e faz a conta dos pontos é o servidor; aqui ficam só as palavras. Servidor antigo ou sem resposta: nada aparece.
   var DI = {n: 0, f: null, ligada: false};
