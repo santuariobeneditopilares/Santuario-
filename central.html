@@ -110,6 +110,8 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
 .filtro button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 #cNov h3,#cPes h3{font:600 17px/1.3 var(--label);margin:0 0 8px}
 #cPes .nota{margin:0 0 8px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 2px;font:16px/1.45 var(--label);color:var(--ink)}.chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--red)}.chk small{display:block;font-size:14px;color:var(--muted)}
+button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#fff;color:var(--red);border-radius:14px;font:600 16px var(--label);padding:13px;min-height:52px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -122,9 +124,13 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
     <h2>Entrar</h2>
     <label for="senha">Sua senha</label>
     <div class="row"><input type="password" id="senha" maxlength="20" autocapitalize="none" autocomplete="current-password"><button class="link" type="button" id="ver">Mostrar</button></div>
+    <label class="chk"><input type="checkbox" id="sempre"><span>Continuar conectado neste celular<small>Marque só se o celular for seu.</small></span></label>
     <button class="main" type="submit" id="btEnt">Entrar</button>
     <div class="msg" id="msgEnt" role="alert"></div>
     <p class="nota">A senha é a mesma do Modo pároco nos Servos do Altar. Ela não fica guardada neste aparelho.</p>
+    <div style="text-align:center"><button class="link" type="button" id="todos">Perdeu o celular?</button></div>
+    <div class="nota hide" id="boxTodos">Escreva a sua senha no campo de cima e confirme. Todos os celulares e computadores conectados com ela, também este, vão pedir a senha de novo.<button class="sec" type="button" id="todosSim">Sair de todos os aparelhos</button></div>
+    <p class="nota" id="todosFim" role="status" style="font-weight:600"></p>
   </form>
   <div class="esp hide" id="esp" role="status"><i></i>Olhando cada sistema…</div>
   <div class="hide" id="painel">
@@ -212,8 +218,30 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
   function le(){ try { var x = JSON.parse(sessionStorage.getItem(CH) || "null"); return x && x.p && x.ate > Date.now() ? x : null; } catch(e){ return null; } }
   function poe(x){ passe = x; try { if(x) sessionStorage.setItem(CH, JSON.stringify(x)); else sessionStorage.removeItem(CH); } catch(e){} }
 
+  // ---- Continuar conectado neste celular (Pe. Rodrigo, 24/12/2026: "Quero sair e voltar e continuar logado"; servidor: FicaDentro.gs) ----
+  // No celular fica só um passe sorteado, nunca a senha. Ele abre a Central e recebe o passe de 2 horas de sempre. Termina em Sair, em "Sair de todos", na troca de senha ou depois do prazo sem usar.
+  var FC_LIGADO = true, SP = "ficaCentralSempre"; // false desliga só isto: a Central volta a pedir a senha ao abrir, com as 2 horas de sempre
+  function sp0(){ if(!FC_LIGADO) return null; try { var x = JSON.parse(localStorage.getItem(SP) || "null"); return x && /^passe-/.test(x.p || "") ? x : null; } catch(e){ return null; } }
+  function sp(){ var x = sp0(); return x && x.ate > Date.now() ? x : null; }
+  function spPoe(f){ try { if(FC_LIGADO && f && f.sempre) localStorage.setItem(SP, JSON.stringify({p: f.p, ate: Date.now() + f.seg * 1000})); else localStorage.removeItem(SP); } catch(e){} }
+  function spSai(){ var x = sp0(); spPoe(null); $("sempre").checked = false; if(x) pede({acao: "ficaSair", passe: x.p}).catch(function(){}); }
+  function spVelho(){ if(sp0()){ spPoe(null); $("sempre").checked = true; $("msgEnt").textContent = "Este celular ficou um tempo sem entrar aqui. Digite a sua senha de novo."; } }
+  function spEntra(inicio){
+    var x = sp(), b = $("atu"); if(inicio) so("esp"); b.disabled = true; b.textContent = "Olhando…";
+    pede({ver: "entrar", senha: x.p, fica: x.p}).then(function(r){
+      b.disabled = false; b.textContent = "Atualizar";
+      if(!r.ok){ if(/^Muita/.test(r.erro || "")){ if(inicio){ so("fEnt"); $("msgEnt").textContent = r.erro; } else $("msgPainel").textContent = r.erro; return; } spPoe(null); fora("Por segurança, digite a sua senha de novo."); return; }
+      if(r.fica) spPoe(r.fica); poe({p: r.passe, ate: Date.now() + (r.vale - 60) * 1000}); desenha(r); if(inicio) ondeEstava();
+    }, function(){ b.disabled = false; b.textContent = "Atualizar"; if(inicio){ so("fEnt"); $("msgEnt").textContent = "Sem conexão. Confira a internet e abra a página de novo."; } else $("msgPainel").textContent = "Sem conexão. Tente de novo."; });
+  }
+  if(!FC_LIGADO){ spPoe(null); $("sempre").closest("label").classList.add("hide"); $("todos").parentNode.classList.add("hide"); }
+  $("todos").addEventListener("click", function(){ $("boxTodos").classList.toggle("hide"); $("msgEnt").textContent = $("todosFim").textContent = ""; });
+  $("todosSim").addEventListener("click", function(){
+    var b = this, m = $("msgEnt"), s = $("senha").value.trim(); if(s.length < 4){ m.textContent = "Primeiro escreva a sua senha no campo de cima."; $("senha").focus(); return; } b.disabled = true; m.textContent = "";
+    pede({acao: "ficaSairTodos", senha: s}).then(function(r){ b.disabled = false; if(!r.ok){ m.textContent = /^Muit|^Senha|^Digite/.test(r.erro || "") ? r.erro : "Não foi possível agora. Tente de novo em instantes."; return; } spPoe(null); $("sempre").checked = false; $("senha").value = ""; $("boxTodos").classList.add("hide"); $("todosFim").textContent = "Pronto. Todos os aparelhos vão pedir a senha de novo."; }, function(){ b.disabled = false; m.textContent = "Sem conexão. Confira a internet e tente de novo."; });
+  });
   function pede(o){
-    o.acao = "central";
+    o.acao = o.acao || "central";
     var c = window.AbortController ? new AbortController() : null, t = setTimeout(function(){ if(c) c.abort(); }, 60000);
     return fetch(API, {method: "POST", body: JSON.stringify(o), signal: c ? c.signal : undefined}).then(function(r){ return r.json(); }).then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
   }
@@ -426,7 +454,7 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
   $("vSal").addEventListener("click", function(){ history.back(); });
   window.addEventListener("popstate", function(ev){ // o Voltar do celular anda pelas telas da Central
     if($("esp").offsetParent || $("fEnt").offsetParent) return;
-    if(!le()){ fora("Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
+    if(!le() && sp()){ spEntra(true); return; } if(!le()){ fora("Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
     var v = (ev.state || {}).v; vez++;
     if(v === "saldos") abreSal(false); else if(v === "novidades") abreNovs(false); else if(v === "pessoas") abrePes(false); else { viu(); so("painel"); }
   });
@@ -436,31 +464,32 @@ button.sal[disabled]{cursor:default;background:transparent;border-style:dashed}
     ev.preventDefault(); var s = $("senha").value.trim(), m = $("msgEnt"), b = $("btEnt"); m.textContent = "";
     if(s.length < 4){ m.textContent = "Digite a sua senha."; $("senha").focus(); return; }
     b.disabled = true; b.textContent = "Entrando…";
-    pede({ver: "entrar", senha: s}).then(function(r){
+    pede({ver: "entrar", senha: s, fica: (sp() || {}).p || 1, sempre: $("sempre").checked ? 1 : undefined}).then(function(r){
       b.disabled = false; b.textContent = "Entrar";
       if(!r.ok){ m.textContent = /desconhecido/i.test(r.erro || "") ? "A Central ainda está sendo ligada. Tente mais tarde." : r.erro || "Não foi possível entrar."; return; }
       $("senha").value = ""; $("senha").type = "password"; $("ver").textContent = "Mostrar";
-      poe({p: r.passe, ate: Date.now() + (r.vale - 60) * 1000}); desenha(r); window.scrollTo(0, 0); $("conta").focus({preventScroll: true});
+      spPoe(r.fica); poe({p: r.passe, ate: Date.now() + (r.vale - 60) * 1000}); desenha(r); window.scrollTo(0, 0); $("conta").focus({preventScroll: true});
     }, function(){ b.disabled = false; b.textContent = "Entrar"; m.textContent = "Sem conexão. Confira a internet e tente de novo."; });
   });
   function fora(texto){ esquece(); limpaG(); nov = null; ["lNov", "cNov", "nNov", "qNov", "cPes"].forEach(function(i){ $(i).textContent = ""; }); poe(null); so("fEnt"); $("msgEnt").textContent = texto || ""; document.title = "Central do Pároco"; }
+  function ondeEstava(){ var v = (history.state || {}).v; if(v === "saldos" || v === "extrato") abreSal(false); else if(v === "novidades") abreNovs(false); else if(v === "pessoas") abrePes(false); } // Pe. Rodrigo, 24/12/2026: atualizar a tela não tira da área em que estava
   function atualiza(inicio){
-    var x = le(); if(!x){ fora(inicio ? "" : "Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
+    var x = le(); if(!x && sp()){ spEntra(inicio); return; } if(!x){ fora(inicio ? "" : "Por segurança, a Central pede a senha de novo depois de 2 horas."); return; }
     passe = x; var b = $("atu"); $("msgPainel").textContent = ""; b.disabled = true; b.textContent = "Olhando…"; if(inicio) so("esp");
     pede({ver: "atualizar", senha: x.p}).then(function(r){
       b.disabled = false; b.textContent = "Atualizar";
-      if(!r.ok){ if(r.terminou) fora(r.erro); else if(inicio) fora(r.erro); else $("msgPainel").textContent = r.erro || "Não foi possível atualizar."; return; }
-      desenha(r);
+      if(!r.ok){ if(r.terminou && sp()){ poe(null); spEntra(inicio); return; } if(r.terminou) fora(r.erro); else if(inicio) fora(r.erro); else $("msgPainel").textContent = r.erro || "Não foi possível atualizar."; return; }
+      desenha(r); if(inicio) ondeEstava();
     }, function(){
       b.disabled = false; b.textContent = "Atualizar";
       if(inicio){ so("fEnt"); $("msgEnt").textContent = "Sem conexão. Confira a internet e abra a página de novo."; } else $("msgPainel").textContent = "Sem conexão. Tente de novo.";
     });
   }
   $("atu").addEventListener("click", function(){ atualiza(false); });
-  $("sair").addEventListener("click", function(){ var x = le(); if(x) pede({ver: "sair", senha: x.p, bilhete: bil ? bil.b : ""}).catch(function(){}); fora(""); window.scrollTo(0, 0); });
+  $("sair").addEventListener("click", function(){ spSai(); var x = le(); if(x) pede({ver: "sair", senha: x.p, bilhete: bil ? bil.b : ""}).catch(function(){}); fora(""); window.scrollTo(0, 0); });
   // Ao voltar de um sistema, olha tudo de novo: o que ele resolveu já sai da lista.
   window.addEventListener("pageshow", function(ev){ if(ev.persisted && !$("painel").classList.contains("hide")) atualiza(false); });
-  if(le()) atualiza(true);
+  if(le() || sp()) atualiza(true); else spVelho();
 })();
 </script>
 </body>
