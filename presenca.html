@@ -1814,8 +1814,11 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <div id="boxVeste">
       <label for="cVeste">Veste</label>
       <select id="cVeste"><option value="">Escolha</option><option>Tenho a veste oficial – está boa</option><option>Tenho a veste oficial – está pequena</option><option>Tenho a veste oficial – outra situação</option><option>Tenho a veste branca</option><option>Não tenho veste</option></select>
+      <div class="priv hide" id="vesteDica" style="margin-top:8px">Precisa de algum ajuste? Escolha outra situação.</div>
+      <div id="boxObsVeste">
       <label for="cObsVeste">Observação sobre a veste <span class="opt" id="obsOpt">(opcional)</span></label>
       <input type="text" id="cObsVeste" maxlength="200" placeholder="Ex.: precisa de ajuste na manga">
+      </div>
       </div>
       <div id="boxCrisma" class="hide">
       <label for="cCrisma">Como crismando, você está na Crisma ou no ICJA?</label>
@@ -4995,7 +4998,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function crismando(){ var x = document.querySelector('#sacr input[value="Crismando"]'); return !!(x && x.checked); }
   function ajustaGrupos(){
     tresAvisa(); var sel = selGrupos(), cor = sel.some(function(k){ return COM_VESTE.indexOf(k) >= 0; }), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; });
-    $("boxVeste").classList.toggle("hide", !cor); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
+    $("boxVeste").classList.toggle("hide", !cor); vesteDiz(); $("boxCrisma").classList.toggle("hide", !(cor && crismando()));
     ajustaMatr();
     $("boxAco").classList.toggle("hide", sel.indexOf("acolhida") < 0);
     icAjusta(sel);
@@ -5025,7 +5028,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("cNome").value = r.nome; $("cNasc").value = r.nascimento; $("cTel").value = r.telefone;
       $("cResp").value = r.responsavel; $("cVinc").value = r.vinculo; $("cTelResp").value = r.telefoneResponsavel;
       [].forEach.call(document.querySelectorAll("#sacr input"), function(x){ x.checked = r.sacramentos.indexOf(x.value) >= 0; });
-      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; estado.desdeSalvo = String(r.servoDesde || "").trim(); estado.cadastroIso = /^\d{4}-\d{2}-\d{2}/.test(String(r.cadastradoEm || "")) ? String(r.cadastradoEm).slice(0, 10) : ""; icPoe(r); $("cOutraPast").value = r.outraPastoral; estado.cerAuto = r.cerAuto || ""; CER.campo.poe(r.cerimoniarioDesde || ""); dsPoe(r);
+      $("cVeste").value = r.veste; $("cObsVeste").value = r.obsVeste; estado.vesteIgual = true; $("cCrisma").value = r.crisma === "Crismado" ? "" : r.crisma; estado.desdeSalvo = String(r.servoDesde || "").trim(); estado.cadastroIso = /^\d{4}-\d{2}-\d{2}/.test(String(r.cadastradoEm || "")) ? String(r.cadastradoEm).slice(0, 10) : ""; icPoe(r); $("cOutraPast").value = r.outraPastoral; estado.cerAuto = r.cerAuto || ""; CER.campo.poe(r.cerimoniarioDesde || ""); dsPoe(r);
       semCateqLiga(!!r.semCatequista); $("cEnc").value = r.semCatequista ? "Nenhuma" : r.encontro; semCateqCampos(); $("cDia").value = r.dia; $("cHora").value = r.horario; $("cCateq").value = r.catequista;
       acoPoe(r.ministerio); ajustaResp(); renderOutros(); ajustaGrupos();
       $("okCad").classList.add("hide"); $("fCad").classList.remove("hide"); mostra("vCadastro"); pdCarrega();
@@ -5268,7 +5271,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mostra(v){ ["vPresenca","vInscricao","vCadastro","vCoord"].forEach(function(x){ $(x).classList.toggle("hide", x !== v); }); window.scrollTo(0,0); }
   function abreCad(){ mostra("vCadastro"); }
   function abrePres(){ mostra("vPresenca"); }
-  $("cVeste").addEventListener("change", function(){ $("obsOpt").textContent = /outra situação/.test(this.value) ? "(conte como está)" : "(opcional)"; });
+  // Com "está boa" não há observação: o campo some, mas guarda o que foi digitado até salvar, para quem trocar de opção.
+  // Quem abre o cadastro para mudar outra coisa e não mexe na veste não perde o que já estava gravado (vesteIgual).
+  function vesteDiz(){ var v = $("cVeste").value, boa = vsBoa(v); $("obsOpt").textContent = /outra situação/.test(v) ? "(conte como está)" : "(opcional)"; $("vesteDica").classList.toggle("hide", !boa); $("boxObsVeste").classList.toggle("hide", boa); }
+  function vesteObs(){ return vsBoa($("cVeste").value) && !(estado.atualizando && estado.vesteIgual) ? "" : $("cObsVeste").value; }
+  $("cVeste").addEventListener("change", function(){ estado.vesteIgual = false; vesteDiz(); });
   $("irCad").addEventListener("click", abreCad);
   // ---- Esqueci minha senha ----
   function abreEsq(dados){
@@ -5349,7 +5356,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(tro && !enFechou() && !window.confirm("Você passa " + tro.de.map(function(k){ return TRES_NOME[k][1]; }).join(" e ") + " para " + TRES_NOME[tro.para][0] + ", com todo o seu histórico. Confirmar?")) return;
     var bt = $("btCad"); bt.disabled = true; bt.textContent = "Enviando…";
     post({acao: atu ? "atualizarCadastro" : NS.k && !NS.velho ? "entrada" : "cadastrar", ver: NS.k && !NS.velho ? "inscrever" : undefined, pastoral: tresEscolhida(), ministerio: acoValor(), grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: atu ? $("cNome").value : nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value,
-      responsavel: nomePadrao($("cResp").value), vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : $("cObsVeste").value,
+      responsavel: nomePadrao($("cResp").value), vinculo: $("cVinc").value, telefoneResponsavel: $("cTelResp").value, sacramentos: sacr, veste: semVeste ? "" : $("cVeste").value, obsVeste: semVeste ? "" : vesteObs(),
       crisma: temCor && crismando() ? $("cCrisma").value : "", outraPastoral: $("cOutraPast").value, servoDesde: !desdeAberto() || (NS.k && !NS.velho) ? (atu ? (estado.desdeSalvo || mesAnoDe(estado.cadastroIso || hojeSP())) : mesAnoDe(hojeSP())) : icPrimeira(sel), inicios: icValores(sel), semCatequista: semCq, encontro: cateq && !semCq ? $("cEnc").value : "", dia: cateq ? $("cDia").value : "", horario: cateq ? $("cHora").value : "", catequista: cateq ? nomePadrao($("cCateq").value) : "",
       cerimoniarioDesde: pedeCer ? CER.campo.valor() : icCerData(), datas: dsValores(), senha: atu ? $("senha").value.trim() : s1, site: $("site2").value}).then(function(r){
       bt.disabled = false; bt.textContent = atu ? "Salvar alterações" : enBt();
@@ -5899,6 +5906,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var VS_GRUPOS = ["cerimoniarios","tarcisinhos","teresinhas"];
   var VS_MESES_PERTO = 6; // "muito perto" dos 15 anos = faz 15 nos próximos 6 meses
   var VS_NAO = "Não tenho veste", VS_BRANCA = "Tenho a veste branca";
+  // "Quem escolhe veste boa, significa que não tem demanda" e "Qm escolhe esta boa, nao marca observação" (Pe. Rodrigo, 25/12/2026)
+  function vsBoa(v){ return /está boa/.test(v || ""); }
+  function vsObsTx(c){ return c.obsVeste && !vsBoa(c.veste) ? ": " + c.obsVeste : ""; }
   var vs = {vista: "inv", reg: null, ligado: null, podeMudar: false, podeMissa: false, podeMissal: false, provas: {}, candidatos: [], atendentes: {}, pendentes: [], eu: "", avisoSenha: ""};
   function vsNomeGrupo(id){ var g = GRUPOS.filter(function(x){ return x.id === id; })[0]; return g ? g.nome : ""; }
   function vsDoSetor(x){ return VS_GRUPOS.map(vsNomeGrupo).indexOf(x.grupo) >= 0; }
@@ -5920,7 +5930,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         if(x.idade >= 15 || faz15 <= lim){ x.faz15 = String(n.d).padStart(2,"0") + "/" + String(n.m).padStart(2,"0") + "/" + (n.a + 15); x.falta15 = Math.round((faz15 - Date.UTC(+hoje.slice(0,4), +hoje.slice(5,7) - 1, +hoje.slice(8,10))) / 86400000); L.prova.push(x); }
       }
       if(veste === VS_NAO || !veste){ x.destino = !veste ? "" : (!x.comunhao && x.idade !== null && x.idade < 15) ? "branca" : "oficial"; L.sem.push(x); }
-      if(/está pequena|outra situação/.test(veste) || (veste && veste !== VS_NAO && x.obsVeste)) { x.motivo = /está pequena/.test(veste) ? "Está pequena" : /outra situação/.test(veste) ? "Outro motivo" : "Pediu ajuste"; L.troca.push(x); }
+      if(/está pequena|outra situação/.test(veste) || (veste && veste !== VS_NAO && !vsBoa(veste) && x.obsVeste)) { x.motivo = /está pequena/.test(veste) ? "Está pequena" : /outra situação/.test(veste) ? "Outro motivo" : "Pediu ajuste"; L.troca.push(x); }
     });
     (vs.candidatos || []).forEach(function(x0){ // Tarcisinhos para a Prova de Missal, para quem só coordena os Cerimoniários
       var ch = x0.grupo + "|" + x0.nome.toLowerCase(); if(vistos[ch] || /cancelad/i.test(x0.situacao || "")) return; vistos[ch] = 1;
@@ -6161,7 +6171,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mvVeste(v){ return v ? v.replace(/^Tenho a /, "").replace(/^Não tenho veste$/, "sem veste") : "não informada"; }
   function desenhaMv(r){
     mv.dados = r;
-    $("mvAgora").textContent = r.grupo + " · sua veste no cadastro: " + mvVeste(r.veste) + (r.obsVeste ? " (" + r.obsVeste + ")" : "");
+    $("mvAgora").textContent = r.grupo + " · sua veste no cadastro: " + mvVeste(r.veste) + (r.obsVeste && !vsBoa(r.veste) ? " (" + r.obsVeste + ")" : "");
     var sel = $("mvAtend"), at = sel.value; sel.innerHTML = "";
     var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Escolha o coordenador"; sel.appendChild(o0);
     (r.atendentes || []).forEach(function(n){ var o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
@@ -9023,7 +9033,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(x.coord){ var t = document.createElement("div"); t.className = "kcoordtag"; t.textContent = x.coord + " aprovado"; d.appendChild(t); }
       [["Nascimento", x.nascimento ? x.nascimento + " (" + idadeDe(x.nascimento) + ")" : ""], ["Celular", x.telefone],
        [(x.nascimento && parseInt(idadeDe(x.nascimento), 10) >= 18) ? "Contato de emergência" : "Responsável", x.responsavel ? x.responsavel + (x.vinculo ? " (" + x.vinculo + ")" : "") : ""], [(x.nascimento && parseInt(idadeDe(x.nascimento), 10) >= 18) ? "Celular do contato" : "Contato do responsável", x.contatoResponsavel],
-       ["Sacramentos", x.sacramentos], ["Datas", x.datas], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""],
+       ["Sacramentos", x.sacramentos], ["Datas", x.datas], ["Veste", x.veste ? x.veste + vsObsTx(x) : ""],
        ["Cadastrado em", x.cadastradoEm ? x.cadastradoEm.slice(8,10) + "/" + x.cadastradoEm.slice(5,7) + "/" + x.cadastradoEm.slice(0,4) : ""]].forEach(function(l){
         if(!l[1]) return; var li = document.createElement("div"); var sp = document.createElement("span"); sp.textContent = l[0] + ": "; li.appendChild(sp); li.appendChild(document.createTextNode(l[1])); d.appendChild(li);
       });
@@ -9323,7 +9333,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       ["Sacramentos", (r.sacramentos || "").replace("Já fiz primeira comunhão", "Primeira Comunhão")], ["Datas", r.datas], ["Acesso", (r.acessos || []).join(", ")]]);
     (r.pastorais || []).forEach(function(x){
       c.appendChild(el("div", "kmissa", x.nome));
-      fiDl(c, [["Situação", x.ate ? "Serviu até " + x.ate : x.saida ? "Serve até " + x.saida + " (saída marcada)" : x.preparo ? "Em preparação para Cerimoniário" : "Serve"], ["Função", x.coord ? "Coordena esta pastoral" : ""], ["Serve desde", x.desde || (x.naoLembra ? "Não lembra" : "")], ["Cerimoniário desde", x.cerimoniarioDesde], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm) : ""], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""],
+      fiDl(c, [["Situação", x.ate ? "Serviu até " + x.ate : x.saida ? "Serve até " + x.saida + " (saída marcada)" : x.preparo ? "Em preparação para Cerimoniário" : "Serve"], ["Função", x.coord ? "Coordena esta pastoral" : ""], ["Serve desde", x.desde || (x.naoLembra ? "Não lembra" : "")], ["Cerimoniário desde", x.cerimoniarioDesde], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm) : ""], ["Veste", x.veste ? x.veste + vsObsTx(x) : ""],
         ["Outra pastoral", x.outraPastoral], ["Catequista", x.catequista], ["Turma", x.turma], ["Aprovação do catequista", x.catequistaDiz], ["Crisma", x.crisma], ["Recebeu o Ministério do Acolhimento", x.ministerio === undefined ? "" : {sim: "Sim", nao: "Ainda não"}[x.ministerio] || "Não respondeu"]]);
       if(x.id === "mesc" && x.ativa && !$("tAssist").classList.contains("hide")) c.appendChild(fiBt("fiaj", "Ver o serviço e os assistidos", function(){ fiVista("serv"); window.scrollTo(0, $("kPainel").offsetTop || 0); }));
     });
@@ -9400,7 +9410,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var x = q.x, cer = x.id === "cerimoniarios"; if(x.id === "acolhida") fiDl(q.d, [["Recebeu o Ministério do Acolhimento", {sim: "Sim", nao: "Ainda não"}[x.ministerio] || "Não respondeu"]]); if(!SV_FN[x.id]) return;
     svQuando(q.d, function(w, p){ if(!p) return; svTit(w, "Caminho na pastoral");
       var l = (p.investidura || []).filter(function(i){ return cer || !/como Cerimoni/.test(i.titulo); }).map(function(i){ return [i.titulo, i.nome ? i.nome + (i.grupo ? " (" + i.grupo + ")" : "") + " · " + pdSelo(i.sit).toLowerCase() : "Ainda não informou"]; });
-      fiDl(w, l.concat([["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : "Ainda não informou"]])); if(!x.ate) pnFim(w, {hoje: p.hoje, fichas: p.fichas.filter(function(f){ return f.id === x.id; })});
+      fiDl(w, l.concat([["Veste", x.veste ? x.veste + vsObsTx(x) : "Ainda não informou"]])); if(!x.ate) pnFim(w, {hoje: p.hoje, fichas: p.fichas.filter(function(f){ return f.id === x.id; })});
     });
   }
   function svCompromisso(q){
@@ -9513,7 +9523,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     function gente(x){ var i = idadeDe(x.nascimento), m = /^(\d+)/.exec(i), ad = m && Number(m[1]) >= 18; fiDl(c, [["Nascimento", x.nascimento ? x.nascimento + (i ? " (" + i + ")" : "") : ""], ["Celular", x.telefone], [ad ? "Contato de emergência" : "Responsável", x.responsavel ? x.responsavel + (x.vinculo ? " (" + x.vinculo + ")" : "") : ""], [ad ? "Celular do contato" : "Celular do responsável", x.contatoResponsavel], ["Sacramentos", (x.sacramentos || "").replace("Já fiz primeira comunhão", "Primeira Comunhão")], ["Datas", x.datas]]); }
     if(!um) c.appendChild(el("div", "apnota", "Há mais de um cadastro com este nome. Confira pela data de nascimento.")); else gente(l[0]);
     l.forEach(function(x){ var f = um ? r.fichas.filter(function(y){ return y.grupo === x.grupo; })[0] || {} : {}; c.appendChild(el("div", "kmissa", x.grupo)); if(!um) gente(x);
-      fiDl(c, [["Situação", x.situacao && x.situacao !== "Ativo" ? x.situacao.replace(/^Ativo · /, "").replace(/^e/, "E") : "Serve"], ["Função", x.coord && !/geral/i.test(x.coord) ? "Coordena esta pastoral" : ""], ["Serve desde", f.servoDesde || (f.naoLembra ? "Não lembra" : "")], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm.slice(0,10)) : ""], ["Veste", x.veste ? x.veste + (x.obsVeste ? ": " + x.obsVeste : "") : ""], ["Outra pastoral", f.outraPastoral], ["Turma", f.turma]]); });
+      fiDl(c, [["Situação", x.situacao && x.situacao !== "Ativo" ? x.situacao.replace(/^Ativo · /, "").replace(/^e/, "E") : "Serve"], ["Função", x.coord && !/geral/i.test(x.coord) ? "Coordena esta pastoral" : ""], ["Serve desde", f.servoDesde || (f.naoLembra ? "Não lembra" : "")], ["Cadastro em", x.cadastradoEm ? pnIsoBr(x.cadastradoEm.slice(0,10)) : ""], ["Veste", x.veste ? x.veste + vsObsTx(x) : ""], ["Outra pastoral", f.outraPastoral], ["Turma", f.turma]]); });
     c.appendChild(el("div", "priv", "Para corrigir o cadastro, fale com o Padre Rodrigo."));
   }); }
 
