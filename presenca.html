@@ -4825,7 +4825,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // na lista de quem distribui: o Turíbulo da escala, ou já escolhido, espera a Cruz e as duas Velas sem impedir de salvar o resto (o servidor confere igual)
   function ocEsperaCruz(){ return esc.presentes.some(function(x){ return x.funcao === "Turíbulo" && fpTem(x) === "Turíbulo"; }) && (!afLivre() || (esc.presentes.filter(function(x){ return x.equipe === "coroinhas"; }).length > 2 && esc.presentes.some(function(x){ return x.equipe === "coroinhas" && !fpTem(x); }))); }
 
-  // ---- em que celebração pode haver Turíbulo, e a liberação pelos padres (Pe. Rodrigo, 24/12/2026; servidor: Turibulo.gs) ----
+  // ---- em que celebração pode haver Turíbulo, e a liberação pelos padres e pelo seminarista (Pe. Rodrigo, 24 e 25/12/2026; servidor: Turibulo.gs) ----
   // "Sabado 16h nunca tem turibilo [...] Missas dominicais, solenidades, segunda 19h e especiais podem ter mesmo sem escala [...] Outras missas um dos padres precisam liberar pelo sistema a função"
   var TL = {itens: null, erro: "", feito: ""};
   function tlAgora(r){
@@ -4843,7 +4843,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var b = $("tlBox"), a = TL.agora; if(!b) return; b.textContent = ""; b.appendChild(el("div", "kmissa", "Turíbulo"));
     var bt = function(em, c, tx, op, id){ var x = el("button", c, tx); x.type = "button"; x.addEventListener("click", function(){ tlManda(op, id, x); }); em.appendChild(x); return x; };
     if(a){
-      b.appendChild(el("div", "priv", a.sit === "nunca" ? "Sábado às 16h não há Turíbulo." : a.sit === "falta" ? "Nesta celebração, o Turíbulo só aparece para os servos se um dos padres liberar." : a.sit === "liberado" ? tlQuem(a) + " Os Cerimoniários já podem escolher." : a.sit === "escala" ? "O Turíbulo está na escala desta celebração. Não precisa liberar." : "Nesta celebração pode haver Turíbulo. Não precisa liberar."));
+      b.appendChild(el("div", "priv", a.sit === "nunca" ? "Sábado às 16h não há Turíbulo." : a.sit === "falta" ? "Nesta celebração, o Turíbulo só aparece para os servos se um dos padres ou um seminarista liberar." : a.sit === "liberado" ? tlQuem(a) + " Os Cerimoniários já podem escolher." : a.sit === "escala" ? "O Turíbulo está na escala desta celebração. Não precisa liberar." : "Nesta celebração pode haver Turíbulo. Não precisa liberar."));
       if(a.sit === "falta") bt(b, "sec", "Liberar o Turíbulo agora", "liberar", a.id).id = "tlLibera"; else if(a.sit === "liberado"){ var c = el("div"); c.style.textAlign = "center"; b.appendChild(c); bt(c, "link", "Retirar a liberação", "retirar", a.id).id = "tlRetira"; }
     }
     if(TL.erro){ var e = el("div", "msg on erro", TL.erro); e.setAttribute("role", "alert"); erro(e, TL.erro); b.appendChild(e); }
@@ -4859,7 +4859,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // na lista de quem distribui, no lugar da frase do Turíbulo
   function tlRegra(){
     var s = esc.regras.turibulo, tem = esc.presentes.some(function(x){ return x.funcao === "Turíbulo"; });
-    return tem || (s !== "nunca" && s !== "falta") ? "Turíbulo só com Cruz e duas Velas." : s === "nunca" ? "Sábado às 16h não há Turíbulo." : esc.paroco ? "Se der o Turíbulo a alguém, ele fica liberado nesta celebração, com a Cruz e as duas Velas." : "O Turíbulo não aparece porque ainda não foi liberado por um dos padres.";
+    return tem || (s !== "nunca" && s !== "falta") ? "Turíbulo só com Cruz e duas Velas." : s === "nunca" ? "Sábado às 16h não há Turíbulo." : esc.paroco ? "Se der o Turíbulo a alguém, ele fica liberado nesta celebração, com a Cruz e as duas Velas." : "O Turíbulo não aparece porque ainda não foi liberado por um dos padres ou por um seminarista.";
   }
   function tlSabado(ms){ return ms.hora === "16h" && new Date(ms.data.slice(6, 10) + "-" + ms.data.slice(3, 5) + "-" + ms.data.slice(0, 2) + "T12:00:00Z").getUTCDay() === 6; }
 
