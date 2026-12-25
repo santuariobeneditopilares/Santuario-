@@ -829,6 +829,11 @@ body.vcon{overflow:hidden}
 .pdk{padding:12px 0;border-bottom:1px solid var(--line);font:16px/1.35 var(--label)}.pdk>b{display:block}.pdk>small{color:var(--muted);font-size:14px}.pdk .pdl{border:0;padding:6px 0 0}
 /* Servos, Ranking e Memorial no Modo pároco, e os distintivos à vista (pedidos do Pe. Rodrigo em 23/12/2026) */
 #kPainel.nopc:not(.naficha)>*:not(#kBoxPc){display:none!important}
+/* visitas ao site (Pe. Rodrigo, 25/12/2026) */
+#pcVis{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.500 20.500h17M6 17v-5M10 17V8.500M14 17v-3.500M18 17V4.500'/%3E%3C/svg%3E")}
+#pcApps #pcVis{grid-column:1/-1}.cvper{display:flex;gap:8px;margin-top:14px}.cvper .servir{flex:1;margin:0;min-height:44px;padding:8px 6px;border-radius:12px;font-size:15px}
+.cvtot{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fffdfa;font:15px/1.4 var(--label);color:var(--ink)}.cvtot b{display:block;margin:2px 0 4px;font:700 46px/1.15 var(--display);font-variant-numeric:lining-nums;color:var(--red)}.cvtot span{display:block}.cvtot small{display:block;margin-top:6px;font-size:14px;color:var(--muted)}
+button.cvd{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;color:var(--ink);cursor:pointer}button.cvd .pnbar span{color:var(--red);text-decoration:underline;text-underline-offset:3px}button.cvd .pnbar small{display:block;font-size:13px;color:var(--muted)}button.cvd .tr{display:block}
 .pcapps{grid-template-columns:1fr 1fr;margin-top:16px;padding:16px 0 4px}.pcapps.um{grid-template-columns:1fr}
 .pcg{margin-top:14px;padding-top:16px}.pcg small{display:block;min-height:17px;margin-top:2px;font:400 13px/1.3 var(--label);color:var(--muted)}
 .pcg button.app[aria-pressed=true]{color:var(--red);font-weight:700}.pcg button.app[aria-pressed=true]:before{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--red)}
@@ -11555,6 +11560,84 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fecha(); if(ev.key === "Tab"){ ev.preventDefault(); ok.focus(); } });
     setTimeout(function(){ try { ok.focus({preventScroll: true}); } catch(e){} }, 400);
   }
+
+  // ---- VISITAS AO SITE (pedido do Pe. Rodrigo em 25/12/2026: "Tivemos muitas visitas apos a meia noite?"; quem vê: "Só eu"; servidor: ContadorVisitas.gs) ----
+  // Visita = a página foi aberta. Voltar ou atualizar a tela em menos de 30 minutos é a mesma visita. "Com entrada" = naquela visita alguém entrou.
+  // Ninguém espera pela conta: uns 15 segundos depois de abrir, 3 depois de entrar, ou ao sair da página, vai um recado só com os números, e a resposta não é esperada.
+  // Neste celular fica só a hora do último toque e se a visita já foi contada (visitaServos). Nenhum nome, nada que diga quem é. O Modo pároco não conta.
+  function cvLigado(){ return true; } // <<< false desliga a contagem deste lado; o quadro continua abrindo
+  var CV = {indo: false, v: 0, n: 0, t: null, r: null, de: "", per: 1, dia: "", em: 0};
+  function cvFora(){ try { return window.name === "vcComo"; } catch(e){ return true; } } // "Usar esta conta" é experiência
+  function cvGuarda(x){ CV.x = x; try { localStorage.setItem("visitaServos", JSON.stringify(x)); } catch(e){} }
+  function cvVisita(toque){ // a visita de agora: {t: último toque, a: abertura contada, e: entrada contada}. toque = a pessoa está usando
+    var x = CV.x, n = Date.now(); try { x = JSON.parse(localStorage.getItem("visitaServos") || "null") || x; } catch(e){}
+    if(!x || !(Math.abs(n - x.t) < 1800000)){ if(!toque) return {velha: true}; x = {t: n, a: 0, e: 0}; cvGuarda(x); } else if(toque && Math.abs(n - x.t) > 60000){ x.t = n; cvGuarda(x); }
+    return x;
+  }
+  var CV_ESPERA = [15000, 3000]; // depois de abrir (dá tempo de digitar a senha: a abertura e a entrada vão juntas) e depois de entrar
+  function cvFalta(){ clearTimeout(CV.t); if(CV.v || CV.n) CV.t = setTimeout(cvManda, CV_ESPERA[CV.n]); }
+  function cvManda(){ clearTimeout(CV.t); if(CV.indo || !(CV.v || CV.n)) return; var u = API + "?cv=" + (CV.v ? 1 : 0) + (CV.n ? 1 : 0); CV.v = CV.n = 0; try { fetch(u, {keepalive: true, cache: "no-store"}).catch(function(){}); } catch(e){} }
+  window.addEventListener("pagehide", cvManda); document.addEventListener("visibilitychange", function(){ if(document.hidden) cvManda(); });
+  qmLeu = (function(antes){ return function(d){ var y = antes(d); if(cvLigado() && !cvFora() && !store.get("presencaParoco")){ var x = cvVisita(QM.cv !== 1); QM.cv = 1; if(!x.velha && !x.a){ x.a = 1; cvGuarda(x); CV.v = 1; cvFalta(); } } return y; }; })(qmLeu); // a lista chegou: a página abriu
+  eaChave = (function(antes){ return function(o){ var y = Object.assign({}, o); delete y.cv; return antes(y); }; })(eaChave); // a entrada adiantada continua servindo
+  mvPede = (function(antes){ return function(o){
+    delete o.cv; if(!cvLigado() || CV.indo || cvFora()) return antes(o);
+    var entra = o.acao === "historico" && o.ver === "entrar", x = cvVisita(entra);
+    if(x.velha || x.e || !(entra || (FC.on && o.senha && !store.get("presencaParoco")))) return antes(o); // quem volta depois de um tempo, com a página aberta e já dentro, conta no primeiro pedido que fizer
+    if(entra && x.a && !CV.v) o.cv = 1; // a abertura já foi somada: se for o pároco, o servidor a tira
+    CV.indo = true; var fim = function(){ CV.indo = false; cvFalta(); };
+    return antes(o).then(function(r){
+      if(r && (r.ok || r.entrada || r.jaServiu || r.inscricao)){ x = cvVisita(true); if(r.coordenacao && r.modo === "Modo pároco"){ x.a = 0; CV.v = 0; } else { CV.n = 1; if(!x.a) CV.v = 1; x.a = 1; } x.e = 1; cvGuarda(x); }
+      fim(); return r; }, function(e){ fim(); throw e; });
+  }; })(mvPede);
+  document.addEventListener("pointerdown", function(){ if(cvLigado() && !cvFora()) cvVisita(true); }, true);
+  fcSai = (function(antes){ return function(){ if(FC.on && cvLigado() && !cvFora()) cvGuarda({t: Date.now(), a: 0, e: 0}); antes(); }; })(fcSai); // saiu: quem entrar depois é outra visita
+
+  // o quadro, só no Modo pároco: Área da coordenação > Visitas ao site
+  var CV_PER = [["Hoje", 1], ["7 dias", 7], ["30 dias", 30]];
+  function cvN(n){ return String(n).replace(/\B(?=(\d{3})+$)/g, "."); }
+  function cvPl(n, um, varios){ return cvN(n) + " " + (n === 1 ? um : varios); }
+  function cvDia(iso, n){ return isoMais(iso, n); }
+  function cvLe(t){ var h = []; for(var i = 0; i < 24; i++) h.push([0, 0]); String(t || "").split(";").forEach(function(x){ var m = /^(\d+):(-?\d+),(-?\d+)$/.exec(x); if(m && h[+m[1]]) h[+m[1]] = [Math.max(0, +m[2]), Math.max(0, +m[3])]; }); return h; }
+  function cvSoma(dias){ var h = cvLe(""); dias.forEach(function(d){ cvLe(CV.r.dias[d]).forEach(function(x, i){ h[i][0] += x[0]; h[i][1] += x[1]; }); }); var v = 0, e = 0; h.forEach(function(x){ v += x[0]; e += x[1]; }); return {h: h, v: v, e: Math.min(e, v)}; }
+  function cvNome(iso, longo){ var t = ESM_DIA[new Date(iso + "T12:00:00Z").getUTCDay()], r = CV.r.hoje, n = iso === r ? "Hoje" : iso === cvDia(r, -1) ? "Ontem" : ""; return (n ? n + (longo ? ", " + t.toLowerCase() : "") : t) + ", " + iso.slice(8,10) + "/" + iso.slice(5,7); }
+  function cvBloco(i){ return "das " + i + "h às " + (i === 23 ? "24" : i + 1) + "h"; }
+  function cvQuadro(b){
+    b.appendChild(el("div", "priv", "Só o senhor vê este quadro. O site conta quantas visitas teve, sem guardar quem entrou."));
+    var w = el("div"), s = coord.senha, v = ++PC.vez; w.id = "cvQ"; b.appendChild(w);
+    if(CV.r && CV.de === s && Date.now() - CV.em < 60000){ cvPoe(w); return; }
+    carregando(w, "Contando as visitas…"); var vale = function(){ return v === PC.vez && PC.v === "vis" && coord.senha === s; };
+    var falha = function(t){ if(!vale()) return; w.textContent = ""; erro(w.appendChild(el("div", "msg")), t); w.appendChild(fiBt("sec", "Tentar de novo", pcDesenha)); };
+    post({acao: "movimento", senha: s}).then(function(r){ if(!vale()) return; if(!r.ok){ falha(/desconhecid/i.test(r.erro || "") ? "Esta parte ainda está sendo ligada." : r.erro || "Não foi possível abrir as visitas."); return; } CV.r = r; CV.de = s; CV.em = Date.now(); cvPoe(w); }).catch(function(){ falha("Sem conexão. Tente de novo."); });
+  }
+  function cvPoe(w){
+    var r = CV.r, um = CV.dia || (CV.per === 1 ? r.hoje : ""), dias = [], i, s, mx, antes; w.textContent = "";
+    if(!r.desde){ w.appendChild(el("div", "kvazio", "Nenhuma visita contada ainda. A conta começa agora.")); return; }
+    var de = r.desde.slice(0, 10); if(um) dias = [um]; else for(i = 0; i < CV.per; i++){ var d = cvDia(r.hoje, -i); if(d >= de) dias.push(d); }
+    var p = el("div", "cvper"); CV_PER.forEach(function(x){ var y = fiBt("servir", x[0], function(){ CV.per = x[1]; CV.dia = ""; cvPoe(w); }); y.id = "cvP" + x[1]; y.setAttribute("aria-pressed", !CV.dia && CV.per === x[1] ? "true" : "false"); p.appendChild(y); }); w.appendChild(p);
+    s = cvSoma(dias); mx = Math.max.apply(null, s.h.map(function(x){ return x[0]; }));
+    var c = el("div", "cvtot"); c.appendChild(document.createTextNode(um ? cvNome(um, true) : "Últimos " + CV.per + " dias")); c.appendChild(el("b", "", cvN(s.v))); c.appendChild(el("span", "", (s.v === 1 ? "visita" : "visitas") + (s.v ? ". " + (s.e === s.v ? (s.v === 1 ? "A pessoa entrou" : "Em todas, a pessoa entrou") : !s.e ? "Em nenhuma a pessoa entrou" : "Em " + cvN(s.e) + " delas, a pessoa entrou") + "." : "")));
+    if(um === r.hoje){ antes = cvDia(r.hoje, -1); if(antes >= de){ var o = cvLe(r.dias[antes]).slice(0, r.hora + 1).reduce(function(q, x){ return q + x[0]; }, 0); c.appendChild(el("small", "", "Até agora, " + r.agora + ". Ontem, até " + r.hora + "h59, " + cvPl(o, "visita", "visitas") + ".")); } else c.appendChild(el("small", "", "Até agora, " + r.agora + ".")); }
+    else if(!um && dias.length > 1) c.appendChild(el("small", "", "Média de " + cvPl(Math.round(s.v / dias.length), "visita", "visitas") + " por dia" + (dias.length < CV.per ? ", em " + dias.length + " dias contados" : "") + "."));
+    w.appendChild(c);
+    if(s.v){
+      pnTitulo(w, "Horas de mais movimento"); var top = []; s.h.forEach(function(x, i){ if(x[0] === mx) top.push(i); });
+      w.appendChild(el("div", "priv", top.length > 3 ? "O movimento ficou espalhado pelo dia." : "Mais visitas " + pnLista(top.map(cvBloco)) + ": " + cvN(mx) + (top.length > 1 ? " em cada hora" : "") + "."));
+      pnColunas(w, s.h.map(function(x, i){ return {rot: i + "h", valor: x[0], forte: x[0] === mx, titulo: cvBloco(i) + ": " + cvPl(x[0], "visita", "visitas")}; }), 3);
+    }
+    if(CV.dia) w.appendChild(fiBt("sec", "Ver os últimos " + (CV.per === 1 ? 7 : CV.per) + " dias", function(){ if(CV.per === 1) CV.per = 7; CV.dia = ""; cvPoe(w); }));
+    else if(!um){
+      pnTitulo(w, "Dia por dia", "toque no dia para ver as horas"); var T = dias.map(function(d){ return cvSoma([d]); }), m = Math.max.apply(null, T.map(function(x){ return x.v; }).concat(1));
+      dias.forEach(function(d, i){ var y = fiBt("cvd", "", function(){ CV.dia = d; cvPoe(w); window.scrollTo(0, $("kPainel").offsetTop || 0); }, cvNome(d, true) + ": " + cvPl(T[i].v, "visita", "visitas") + ". Ver as horas."), x = el("div", "pnbar"), t = el("div", "tr"), f = el("i"), n = el("span", "", cvNome(d)); f.style.width = Math.round(T[i].v / m * 100) + "%"; t.appendChild(f); x.appendChild(n); x.appendChild(el("b", "", cvN(T[i].v))); x.appendChild(t); y.appendChild(x); w.appendChild(y); });
+    }
+    w.appendChild(el("div", "priv", "Conta desde " + r.desde.slice(8,10) + "/" + r.desde.slice(5,7) + "/" + r.desde.slice(0,4) + ", às " + r.desde.slice(11) + ". Abrir o site é uma visita. Atualizar a tela, ou voltar em menos de 30 minutos, não conta de novo. As visitas do senhor, a Catequese e a Central ficam de fora."));
+  }
+  pcPainel = (function(antes){ return function(){ antes(); var a = $("pcApps"), b = $("pcVis"); if(!a) return; if(!fiPode()){ if(b) b.remove(); return; } if(!b){ b = fiBt("app", "Visitas ao site", function(){ CV.per = 1; CV.dia = ""; pcAbre("vis"); }); b.id = "pcVis"; a.appendChild(b); } }; })(pcPainel);
+  pcDesenha = (function(antes){ return function(){
+    if(PC.v !== "vis"){ antes(); return; } if(!fiPode()){ pcFecha(); return; }
+    var b = $("kBoxPc"); pcJs(false); b.textContent = ""; b.appendChild(fiBt("link", "‹ Voltar", pcVolta)); b.appendChild(el("h2", "", "Visitas ao site")); cvQuadro(b); b.appendChild(fiBt("sec", "Voltar", pcVolta));
+  }; })(pcDesenha);
+  GD_TX.pcVis = {m: "Quantas visitas o site teve, por dia e por hora. Só o senhor vê.", u: [["#cvQ .cvper", "Escolha hoje, os últimos 7 dias ou os últimos 30."], ["#cvQ .pnsvg", "Cada coluna é uma hora do dia. A mais escura é a de mais movimento."], ["#cvQ .cvd", "Toque num dia para ver as horas dele."]]};
 
   // ==== CONTINUAR DENTRO (pedidos do Pe. Rodrigo em 24/12/2026: "Quando eu atualizo a tela, meu login cai. Corrigir"; "Quero sair e voltar e continuar logado"; servidor: FicaDentro.gs) ====
   // A senha nunca é guardada aqui. Na entrada, o servidor devolve um passe sorteado. Sem marcar nada, ele fica só nesta aba do navegador (sessionStorage) e some ao fechar a aba.
