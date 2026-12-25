@@ -163,6 +163,7 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .esc .nm2{font:600 16px/1.25 var(--label)}
 .esc .nm2 small{display:block;font:400 13px var(--label);color:var(--muted)}
 .esc .fixa{font:600 15px var(--label);color:var(--red)}
+.attx{font:16px/1.5 var(--label);color:var(--ink);margin-top:8px}.attx p{margin:0 0 8px}.atm{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdfa}.atm.sim{border-color:#2e8b57;background:#f3fbf5}.atm .ptsv{margin:0;border:0;padding:0;background:none;min-height:46px;font-size:18px}.atm .ptsv small,.atm .dia small{display:block;font:400 14px/1.3 var(--label);color:var(--muted)}.atm .dia{font:600 18px/1.3 var(--label);color:var(--ink)}.atm .era{margin:8px 0 0;font:16px/1.4 var(--label)}.atm label{display:block;margin:10px 0 4px;font:600 15px/1.3 var(--label)}.atm .ok{color:#2c6a3a;font:600 15px/1.35 var(--label)}.atm .dois{display:flex;gap:10px;margin-top:10px}.atm .dois button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 16px/1.2 var(--label);cursor:pointer}.atm .dois button[aria-pressed="true"]{border-color:#2e8b57;background:#2e8b57;color:#fff}.atdep{display:none;text-align:center}.atdep .link{display:block;margin:12px auto 0}.atprim .atdep{display:block}.atprim main>:not(#vPresenca),.atprim #vPresenca>:not(#cardAtr):not(#cardAtrasada){display:none!important}.atprim #cardAtr,.atprim #cardAtrasada{margin-top:18px}
 .esc select{min-height:46px;font-size:15px;padding:8px 10px}
 .hide{display:none!important}
 /* menu do servo em quadrados, como apps */
@@ -1248,6 +1249,23 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
     </div>
 
     <div class="card okcard hide" id="cardInBv"><div class="ic">✓</div><div class="nm" id="inBvNome"></div><div class="ms" id="inBvTx"></div><div class="sm" id="inBvSub"></div><button class="main" type="button" id="inBvOk">Amém!</button></div>
+
+    <!-- Santas Missas do Natal: confirmar, corrigir ou dar presença, só até as 17h de 25/12/2026; quem abre e fecha é o servidor (PresencaAtrasada.gs) -->
+    <div class="card natal hide" id="cardAtr">
+      <h2>Santas Missas do Natal</h2>
+      <div class="attx" id="atTx"></div>
+      <button class="main" type="button" id="atAbre">Confirmar a minha função</button>
+      <div class="msg" id="msgAtAbre" role="alert"></div>
+      <div class="atdep"><button class="link" type="button" id="atDepois">Agora não</button><button class="link" type="button" id="atNao">Não servi nessas Santas Missas</button></div>
+    </div>
+    <div class="card hide" id="cardAtrasada">
+      <h2 id="atTit"></h2>
+      <div class="priv" style="margin-top:0" id="atSub"></div>
+      <div id="atCorpo"></div>
+      <div class="msg" id="msgAt" role="alert"></div>
+      <button class="main" type="button" id="atOk">Enviar</button>
+      <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="atVolta">Voltar</button></div>
+    </div>
 
     <div class="card hide" id="cardAvisos">
       <h2>Avisos para você</h2>
@@ -3098,7 +3116,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(qmAntesDeEntrar($("btPres"))) return;
     var bt = $("btPres"); bt.disabled = true; bt.textContent = "Entrando…";
     var adiantado = store.get("presencaParoco") ? post({acao:"coordEntrar", senha: senha, data: ""}, {quieto: true}).catch(function(){ return null; }) : null;
-    post({acao:"historico", ver:"entrar", senha: senha, local: estado.local}, {bt: bt}).then(function(r){
+    post({acao:"historico", ver:"entrar", senha: senha, local: estado.local}, {bt: bt}).then(atPrimeiro).then(function(r){
       eaChegou(r); prxEntrou(r, senha); if(!r.ok && r.entrada){ bt.disabled = false; bt.textContent = "Entrar"; if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); enTela(r.entrada, senha, false, false); return; }
       if(!r.ok && r.jaServiu) enMenu(r.jaServiu.entrada, senha, $("jsPas"));
       bt.disabled = false; bt.textContent = "Entrar";
@@ -3106,7 +3124,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!r.ok && r.inscricao){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); inMostra(r.inscricao, senha, false); return; }
       if(!r.ok){ erro(m, r.erro || "Não foi possível entrar."); qmVoltou(r.erro); return; }
       if(!/^passe-/.test(senha)){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); }
-      estado.entrada = r; bqMostra(r); gdEntra(r.nome, senha); if(estado.semEscolha) anEnfeita(!!r.festa); else anFesta(r, senha); jsMenu(r); var semEscolha = estado.semEscolha; estado.semEscolha = false;
+      estado.entrada = r; bqMostra(r); atMostra(r); gdEntra(r.nome, senha); if(estado.semEscolha) anEnfeita(!!r.festa); else anFesta(r, senha); jsMenu(r); var semEscolha = estado.semEscolha; estado.semEscolha = false;
       enEntrou(r, senha, semEscolha); if(!semEscolha) inBoasVindas(r);
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
       var ehParoco = !!(r.coordenacao && r.modo === "Modo pároco"); if(ehParoco) store.set("presencaParoco", "1"); else store.del("presencaParoco");
@@ -5967,6 +5985,75 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("kVer").addEventListener("click", function(){ var s = $("kSenha"); s.type = s.type === "password" ? "text" : "password"; this.textContent = s.type === "password" ? "Mostrar" : "Esconder"; });
   function isoMais(iso, n){ var d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0,10); }
   function diaBr(iso){ var dias = ["domingo","segunda","terça","quarta","quinta","sexta","sábado"]; var d = new Date(iso + "T12:00:00Z"); return dias[d.getUTCDay()] + ", " + iso.slice(8,10) + "/" + iso.slice(5,7) + "/" + iso.slice(0,4); }
+  // ---- Santas Missas do Natal: confirmar, corrigir ou dar presença, até as 17h de 25/12/2026 (pedido do Pe. Rodrigo; servidor: PresencaAtrasada.gs). Só vale depois que ele aprovar ----
+  var ATR = {a: null, r: null, sel: {}, volta: []};
+  // "essa confirmação deve ser a primeira coisa que a pessoa ve qndo logar" (25/12/2026, 14:45 UTC): a entrada espera aqui, sozinha na tela. Festa, avisos, boas-vindas, guia e convites só
+  // começam quando a pessoa responde ou toca em "Agora não", porque nada do que vem depois da senha começa antes de esta promessa terminar.
+  function atPrimeiro(r){
+    var a = r && r.ok && r.atrasada, sen = $("senha").value.trim(); if(!a || (a.disse && !a.falta) || estado.semEscolha || ATR.adiou === sen || (!a.falta && store.get("natalNaoServi") === r.nome)) return r;
+    return new Promise(function(ok){
+      ATR.segue = function(){ ATR.segue = null; ATR.adiou = sen; document.body.classList.remove("atprim"); $("cardAtrasada").classList.add("hide"); $("cardAtr").classList.add("hide"); window.scrollTo(0,0); ok(r); };
+      ATR.a = a; ATR.nome = r.nome; limpa($("msgAtAbre")); atAviso(); $("atNao").classList.toggle("hide", !!a.falta); $("cardAtrasada").classList.add("hide"); document.body.classList.add("atprim"); atVe(); window.scrollTo(0,0);
+    });
+  }
+  $("atDepois").addEventListener("click", function(){ if(ATR.segue) ATR.segue(); });
+  $("atNao").addEventListener("click", function(){ store.set("natalNaoServi", ATR.nome || ""); if(ATR.segue) ATR.segue(); });
+  function atVe(){ $("cardAtr").classList.toggle("hide", !(ATR.a && $("cardAtrasada").classList.contains("hide") && (ATR.segue || !$("cardMenu").classList.contains("hide") || !$("cardModo").classList.contains("hide")))); }
+  function atMostra(r){
+    ATR.a = r && r.atrasada || null; $("cardAtrasada").classList.add("hide"); limpa($("msgAtAbre")); if(ATR.a) atAviso(); atVe();
+    if(ATR.a && !ATR.olho && window.MutationObserver){ ATR.olho = new MutationObserver(atVe); ["cardMenu","cardModo"].forEach(function(id){ ATR.olho.observe($(id), {attributes: true, attributeFilter: ["class"]}); }); }
+  }
+  function atAviso(){
+    var a = ATR.a, t = $("atTx"), fim = a.disse && !a.falta; t.textContent = "";
+    t.appendChild(el("p", "", fim ? "Está anotado, e o Padre Rodrigo vai conferir. Obrigado por servir no Natal!" : a.disse ? "Ainda falta confirmar uma Santa Missa em que você serviu." : "Confirme em que função você serviu no dia 24, às 17h e às 19h, e no dia 25, às 9h. Se serviu e não conseguiu marcar presença, diga aqui."));
+    t.appendChild(el("p", "", "Não precisa estar na igreja. Só até as " + a.ate + " de hoje.")); $("atAbre").textContent = fim ? "Ver ou mudar" : "Confirmar a minha função";
+  }
+  function atPede(q){ q.acao = "presencaAtrasada"; q.senha = $("senha").value.trim(); return post(q); }
+  $("atAbre").addEventListener("click", function(){
+    var m = $("msgAtAbre"), v = ptTexto(this, "Abrindo…"); limpa(m);
+    atPede({}).then(function(r){ v(); if(!r.ok){ erro(m, r.erro || "Não foi possível abrir."); return; }
+      ATR.volta = ["cardAvisos","cardModo","cardMenu","cardNatal"].filter(function(id){ return !$(id).classList.contains("hide"); }); ATR.volta.forEach(function(id){ $(id).classList.add("hide"); });
+      ATR.r = r; ATR.sel = {}; ATR.feito = false; limpa($("msgAt")); atTela(); $("cardAtrasada").classList.remove("hide"); atVe(); window.scrollTo(0,0);
+    }).catch(function(){ v(); erro(m, "Sem conexão. Tente de novo."); });
+  });
+  function atFecha(){ $("cardAtrasada").classList.add("hide"); ATR.volta.forEach(function(id){ $(id).classList.remove("hide"); }); atVe(); window.scrollTo(0,0); }
+  $("atVolta").addEventListener("click", atFecha);
+  // sel[id] = {on: vai dizer algo desta Santa Missa, c: está certo (a função marcada), f: a função escolhida}; o que a pessoa já disse entra marcado
+  function atSel(x){ return ATR.sel[x.id] || (ATR.sel[x.id] = {on: !!x.disse || (x.tem && !x.funcao), c: !!x.funcao && x.disse === x.funcao, f: x.disse}); }
+  function atFuncao(x){ var s = atSel(x); return !s.on ? "" : s.c ? x.funcao : s.f; }
+  function atTela(){
+    var r = ATR.r, c = $("atCorpo"); c.textContent = ""; $("atTit").textContent = "Em que função você serviu?"; $("atSub").textContent = "Confirme, corrija ou diga em quais você serviu. Diga só o que de fato aconteceu: o Padre Rodrigo vai conferir."; $("atOk").textContent = "Enviar"; $("atVolta").textContent = "Voltar";
+    r.missas.forEach(function(x){
+      var s = atSel(x), b = el("div", "atm" + (s.on && atFuncao(x) ? " sim" : "")), quando = x.data + ", às " + x.hora, muda = function(f){ return function(){ f(); limpa($("msgAt")); semPular(atTela); }; }; b.dataset.hora = x.data + " " + x.hora;
+      if(x.fechada){ b.appendChild(el("div", "dia", quando)); b.appendChild(el("p", "era", "O Padre Rodrigo já conferiu: " + x.disse + ".")); c.appendChild(b); return; }
+      if(!x.tem){
+        var t = el("button", "ptsv"), i = el("i", "", "✓"), sp = el("span", "", quando); t.type = "button"; i.setAttribute("aria-hidden", "true"); sp.appendChild(el("small", "", "Toque se você serviu nesta")); t.setAttribute("aria-pressed", s.on ? "true" : "false"); t.appendChild(i); t.appendChild(sp); t.addEventListener("click", muda(function(){ s.on = !s.on; })); b.appendChild(t);
+      } else {
+        var h = el("div", "dia", quando); h.appendChild(el("small", "", "presença já marcada")); b.appendChild(h);
+        if(x.funcao){ b.appendChild(el("p", "era", "Função marcada: " + x.funcao)); var d = el("div", "dois"), bt = function(tx, on, f){ var z = el("button", "", tx); z.type = "button"; z.setAttribute("aria-pressed", on ? "true" : "false"); z.addEventListener("click", muda(f)); d.appendChild(z); };
+          bt("Está certo", s.on && s.c, function(){ s.on = !(s.on && s.c); s.c = true; }); bt("Corrigir", s.on && !s.c, function(){ s.on = !(s.on && !s.c); s.c = false; if(s.f === x.funcao) s.f = ""; }); b.appendChild(d); }
+      }
+      if(s.on && !s.c){ var q = document.createElement("select"), o = function(v, y){ var z = document.createElement("option"); z.value = v; z.textContent = y; q.appendChild(z); }; q.id = "atF" + x.id; var l = el("label", "", "Em que função você serviu?"); l.htmlFor = q.id; b.appendChild(l);
+        o("", "Escolha a função"); r.funcoes.forEach(function(f){ if(f !== x.funcao) o(f, f); }); o(r.naoTive, r.naoTive); q.value = s.f; q.addEventListener("change", muda(function(){ s.f = q.value; })); b.appendChild(q); }
+      c.appendChild(b);
+    });
+  }
+  $("atOk").addEventListener("click", function(){
+    var m = $("msgAt"), r = ATR.r, bt = this; limpa(m); if(ATR.feito){ if(ATR.segue) ATR.segue(); else atFecha(); return; }
+    var abertas = r.missas.filter(function(x){ return !x.fechada; }), sem = abertas.filter(function(x){ var s = atSel(x); return s.on && !atFuncao(x) && (!x.tem || x.funcao); })[0];
+    if(sem){ erro(m, "Diga a função da Santa Missa do dia " + sem.data + ", às " + sem.hora + "."); return; }
+    var muda = abertas.filter(function(x){ var f = atFuncao(x); return f && f !== x.disse; }), tira = abertas.filter(function(x){ return x.disse && !atFuncao(x); });
+    if(!muda.length && !tira.length){ erro(m, abertas.some(function(x){ return x.disse; }) ? "Nada mudou. Está tudo anotado." : "Confirme, corrija ou diga pelo menos uma Santa Missa."); return; }
+    var v = ptTexto(bt, "Enviando…"); atPede({ver: "salvar", itens: muda.map(function(x){ return {id: x.id, funcao: atFuncao(x)}; }), tirar: tira.map(function(x){ return x.id; })}).then(function(q){
+      v(); if(!q.ok){ erro(m, q.erro || "Não foi possível enviar."); return; }
+      ATR.r = q; ATR.sel = {}; ATR.feito = true; var c = $("atCorpo"), n = 0, falta = 0; c.textContent = "";
+      q.missas.forEach(function(x){ if(x.tem && !x.disse) falta++; if(!x.disse) return; n++; var d = el("div", "atm sim"); d.appendChild(el("div", "ok", "✓ " + x.data + ", às " + x.hora)); d.appendChild(el("div", "", x.disse)); if(x.tem && x.funcao && x.funcao !== x.disse) d.appendChild(el("div", "priv", "Antes: " + x.funcao)); c.appendChild(d); });
+      $("atTit").textContent = n ? "Está anotado!" : "Retirado."; $("atSub").textContent = n ? "O Padre Rodrigo vai conferir, e só depois passa a valer. Até as " + q.ate + " você ainda pode abrir e mudar." : "Nada ficou anotado. Até as " + q.ate + " você ainda pode abrir e dizer.";
+      if(falta) c.appendChild(el("div", "priv aviso", falta === 1 ? "Ainda falta confirmar uma Santa Missa." : "Ainda falta confirmar " + falta + " Santas Missas."));
+      if(ATR.a){ ATR.a.disse = n; ATR.a.falta = falta; atAviso(); } bt.textContent = "Concluir"; $("atVolta").textContent = ""; window.scrollTo(0,0);
+    }).catch(function(){ v(); erro(m, "Sem conexão. Tente de novo."); });
+  });
+  ["menuSair","modoSair","agSair"].forEach(function(id){ $(id).addEventListener("click", function(){ ATR.a = null; atVe(); }); });
   // ---- avisos ----
   function quandoBr(q){ return q ? q.slice(8,10) + "/" + q.slice(5,7) + " às " + q.slice(11) : ""; }
   function caixaAviso(a, senhaFn, aoLer){
