@@ -1068,15 +1068,22 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <button class="link" id="outraIgreja" type="button">Estou em outra igreja</button>
     </div>
 
+    <!-- continuar dentro ao atualizar a tela e ao voltar depois (Pe. Rodrigo, 24/12/2026): aparece no lugar de "Entrar" enquanto a página volta sozinha. O comando está no fim do script. -->
+    <style>#fcCard{display:none}.voltando #fcCard{display:block}.voltando #fPres{display:none}#fcCard .link{display:block;margin:10px auto 0}.chk small{display:block;font-size:14px;color:var(--muted)}#fcTb{margin-top:10px;text-align:left}#fcTb button{margin-top:10px}</style>
+    <div class="card" id="fcCard" role="status"><div id="fcTx"></div><button class="main hide" type="button" id="fcDenovo">Tentar de novo</button><button class="link" type="button" id="fcOutra">Entrar com a senha</button></div>
+    <script>try{var fc0=[sessionStorage.getItem("ficaServos"),localStorage.getItem("ficaServosSempre")].some(function(x){x=JSON.parse(x||"null");return x&&x.ate>Date.now()&&(x.p||x.c&&/^#central(=|$)/.test(location.hash)&&(JSON.parse(sessionStorage.getItem("centralPasse")||"{}").ate>Date.now()))});if(fc0&&!sessionStorage.getItem("loVolta")&&!/[?&]cadastro/.test(location.search))document.documentElement.classList.add("voltando")}catch(e){}</script>
     <form class="card" id="fPres" autocomplete="off" novalidate>
       <h2>Entrar</h2>
       <label for="senha">Sua senha</label>
       <div class="row"><input type="password" id="senha" class="senha" autocapitalize="none" autocomplete="current-password" maxlength="20"><button class="link" type="button" id="ver" style="flex:none">Mostrar</button></div>
-      <label class="chk"><input type="checkbox" id="lembrar"> Lembrar a senha neste celular</label>
+      <label class="chk"><input type="checkbox" id="lembrar"><span>Continuar conectado neste celular<small>Marque só se o celular for seu.</small></span></label>
+      <div class="priv hide" id="fcVelha">A sua senha estava guardada neste celular. Depois desta entrada, ela é apagada daqui. Toque em Mostrar e confira se ainda se lembra dela.</div>
       <input class="hp" type="text" id="site1" tabindex="-1" aria-hidden="true">
       <button class="main" id="btPres" type="submit">Entrar</button>
       <div class="msg" id="msgPres" role="alert"></div>
       <div style="text-align:center;margin-top:8px"><button class="link" type="button" id="irEsq">Esqueci minha senha</button></div>
+      <div style="text-align:center;margin-top:2px"><button class="link" type="button" id="fcTodos">Perdeu o celular?</button></div>
+      <div class="priv hide" id="fcTb">Escreva a sua senha no campo de cima e confirme. Todos os celulares e computadores conectados com ela, também este, vão pedir a senha de novo.<button class="sec" type="button" id="fcTs">Sair de todos os aparelhos</button><div style="text-align:center"><button class="link" type="button" id="fcTn" style="margin:0">Voltar</button></div></div>
       <div class="inent"><b>Primeira vez aqui?</b>
         <div class="apps"><button class="app" type="button" id="irCad"><span>Já sirvo<small>Fazer o meu cadastro</small></span></button><button class="app" type="button" id="irIns"><span>Novo servo<small>Quero começar a servir</small></span></button><button class="app" type="button" id="irSem"><span>Seminarista<small>Fazer o meu cadastro</small></span></button></div>
       </div>
@@ -2283,8 +2290,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   trocaNome(document.body);
   if(window.MutationObserver) new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type === "characterData") trocaTexto(m.target); else [].forEach.call(m.addedNodes, trocaNome); }); }).observe(document.body, {childList: true, subtree: true, characterData: true});
   var qs = new URLSearchParams(location.search);
-  var store = {get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
-  var estado = {local: qs.get("local") || "santuario", grupo: "", dados: null};
+  var store = {get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){if(k==="presencaSenha")return;try{localStorage.setItem(k,v)}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
+  var estado = {local: fcLocal() || qs.get("local") || "santuario", grupo: "", dados: null};
 
   function erro(el, t){ el.textContent = t; el.className = "msg err"; }
   function limpa(el){ el.textContent = ""; el.className = "msg"; el.removeAttribute("style"); }
@@ -10036,7 +10043,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   (function(){
     var d = el("div"), b = el("button", "link", "Como usar esta página?"); d.style.textAlign = "center"; b.type = "button"; b.id = "gdEntrada"; d.appendChild(b); $("fPres").appendChild(d);
     b.addEventListener("click", function(){
-      gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#senha", "A sua senha", "Escreva aqui a senha que você criou no cadastro."], ["#lembrar", "Lembrar a senha", "Marque só se o celular for seu. Assim, não precisa escrever a senha toda vez."], ["#btPres", "Entrar", "Toque aqui. Na tela seguinte você marca a sua presença."], ["#irEsq", "Esqueci minha senha", "Com o celular, o nome e a data de nascimento, você cria outra."], ["#irCad", "Já sirvo", "Se você já serve e nunca entrou aqui, faça o seu cadastro."], ["#irIns", "Novo servo", "Para quem quer começar a servir. Escolha a pastoral, faça a inscrição e espere a aprovação."], ["#irSem", "Seminarista", "Só para os seminaristas indicados pelo Padre Rodrigo."]]
+      gdAbre([["", "Como entrar", "São poucos passos. Toque em Começar."], ["#senha", "A sua senha", "Escreva aqui a senha que você criou no cadastro."], ["#lembrar", "Continuar conectado", "Marque só se o celular for seu. Assim, você fecha a página, volta depois e continua dentro. Em celular emprestado, deixe sem marcar."], ["#btPres", "Entrar", "Toque aqui. Na tela seguinte você marca a sua presença."], ["#irEsq", "Esqueci minha senha", "Com o celular, o nome e a data de nascimento, você cria outra."], ["#irCad", "Já sirvo", "Se você já serve e nunca entrou aqui, faça o seu cadastro."], ["#irIns", "Novo servo", "Para quem quer começar a servir. Escolha a pastoral, faça a inscrição e espere a aprovação."], ["#irSem", "Seminarista", "Só para os seminaristas indicados pelo Padre Rodrigo."]]
         .filter(function(p){ return !p[0] || gdVe(document.querySelector(p[0])); }).map(function(p){ return {q: p[0] === "#lembrar" ? "#fPres .chk" : p[0], t: p[1], x: p[2], ic: p[0] === "#irCad" || p[0] === "#irIns" ? getComputedStyle(document.querySelector(p[0])).getPropertyValue("--ic") : ""}; }), {comeca: "Começar", fim: "Pronto"});
     });
   })();
@@ -10666,6 +10673,132 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
   }
   GD_TX.igDist = GD_TX.igColoc = {m: "Faz uma imagem para você postar nos seus Stories.", u: [["#igQuad", "A imagem leva só o seu primeiro nome. O site não posta sozinho."], ["#igVai", "Toque aqui para escolher onde postar."]]};
+
+  // ==== CONTINUAR DENTRO (pedidos do Pe. Rodrigo em 24/12/2026: "Quando eu atualizo a tela, meu login cai. Corrigir"; "Quero sair e voltar e continuar logado"; servidor: FicaDentro.gs) ====
+  // A senha nunca é guardada aqui. Na entrada, o servidor devolve um passe sorteado. Sem marcar nada, ele fica só nesta aba do navegador (sessionStorage) e some ao fechar a aba.
+  // Com "Continuar conectado neste celular", fica no celular (localStorage) e vale o prazo do servidor sem usar (FD_LONGO_SEG_), renovado a cada uso.
+  // Termina em Sair, em "Sair de todos os aparelhos", na troca de senha e no fim do prazo. Ao voltar, a página faz a mesma entrada de sempre, com o passe no lugar da senha.
+  // A senha legível que o antigo "Lembrar a senha" guardava é apagada na primeira entrada em que este celular fica conectado. FC_LIGADO = false desliga tudo.
+  // Junto vai onde a pessoa estava (modo, aba ou ícone, igreja e Santa Missa escolhida); nenhum nome.
+  var FC_LIGADO = true, FC_CH = "ficaServos", FC_SP = "ficaServosSempre", FC_VELHA = "presencaSenha", FC_RENOVA = 600000, FC_FIM = /^Por segurança, a sua entrada terminou/, FC = {on: false, indo: null, p: "", s: "", l: 0, c: 0, ate: 0, t: 0, seg: 0, b: "", x: null, rel: null};
+  var FC_ICONES = ["irHist","mEsc","mPadres","mDist","mColoc","mCart","mRegras","mAnv","mGrat","mJs","mVeste","mOfert","mAssist","mVis","mAvs","mAus","mDispo","mPrep","mEquipe"]; // os que só abrem uma tela; nenhum grava ao abrir
+  function fcSp(){ try { var x = JSON.parse(localStorage.getItem(FC_SP) || "null"); return x && /^passe-/.test(x.p || "") ? x : null; } catch(e){ return null; } } // o passe deste celular
+  function fcSpPoe(x){ try { if(x) localStorage.setItem(FC_SP, JSON.stringify(x)); else localStorage.removeItem(FC_SP); } catch(e){} }
+  function fcLe(){ var x = null, l = fcSp(); try { x = JSON.parse(sessionStorage.getItem(FC_CH) || "null"); } catch(e){} if(x && x.ate > Date.now()) return x; return l && l.ate > Date.now() ? {p: l.p, l: 1, ate: l.ate, o: l.o || {}, volta: 1} : null; }
+  function fcLocal(){ try { var x = JSON.parse(sessionStorage.getItem("ficaServos") || "null"); return x && x.ate > Date.now() && x.local || ""; } catch(e){ return ""; } } // a igreja escolhida; usada lá em cima, em "estado", antes de FC existir
+  function fcApaga(p){ var l = fcSp(); try { sessionStorage.removeItem(FC_CH); } catch(e){} if(p && l && (p === true || l.p === p)) fcSpPoe(null); } // p: tira também o deste celular (true = qualquer um)
+  function fcTira(p){ if(p) post({acao: "ficaSair", passe: p}, {quieto: true}).catch(function(){}); }
+  function fcCentral(){ var c = null; try { c = JSON.parse(sessionStorage.getItem("centralPasse") || "null"); } catch(e){} return /^#central(=|$)/.test(location.hash) && c && c.p && c.ate >= Date.now() ? c.p : ""; }
+  function fcNova(){ // true = a pessoa acabou de chegar por um botão da Central: vale o destino que ela tocou, e não onde estava antes. false = atualizou a tela
+    try { var n = performance.getEntriesByType("navigation")[0]; return !document.wasDiscarded && (n ? n.type === "navigate" : !!performance.navigation && performance.navigation.type === 0); } catch(e){ return true; }
+  }
+  function fcVe(id){ var e = $(id); return !!e && e.offsetParent !== null; }
+  function fcOnde(){ // onde a pessoa está agora
+    var o = {}, t = document.querySelector("#kPainel .ktabs [aria-selected=true]");
+    if(fcVe("kPainel")){ o.k = 1; o.t = t ? t.id : ""; o.v = PC.v || ""; o.g = PC.g || ""; if(LS.dentro) o.ls = o.t === "tEsc" ? "mCoEsc" : "mCoTudo"; }
+    else if(fcVe("cardModo")) o.q = 1; else if(fcVe("cardAgora")) o.a = 1; else if(!fcVe("cardMenu") && FC.b && !$("vPresenca").classList.contains("hide")) o.b = FC.b;
+    return o;
+  }
+  function fcGrava(){
+    if(!FC_LIGADO || !FC.on || !(FC.p || FC.c)) return; if(fcFora()){ fcSai(); return; } var o = fcOnde(), l = fcSp();
+    try { sessionStorage.setItem(FC_CH, JSON.stringify({p: FC.p, l: FC.l, c: FC.c, ate: FC.ate, local: estado.local, qm: QM.id, servir: estado.servir || "", o: o})); } catch(e){}
+    if(FC.l && l && l.p === FC.p) fcSpPoe({p: FC.p, ate: FC.ate, o: o.k && !o.ls ? o : {}}); // saiu noutra aba: não volta a guardar. Depois de fechar, só o painel é lembrado, nunca uma ficha aberta
+  }
+  function fcFora(){ return (fcVe("fPres") && !$("btPres").disabled) || (fcVe("fCoord") && !coord.senha); } // voltou à tela de entrar, por qualquer botão
+  function fcLimpaCampo(){ var s = $("senha"); if(/^passe-/.test(s.value) || !fcVe("fPres")) s.value = store.get(FC_VELHA) || ""; if(/^passe-/.test($("kSenha").value)) $("kSenha").value = ""; }
+  function fcSai(){
+    if(!FC.on) return; var p = FC.p, l = (fcSp() || {}).p; FC.on = false; FC.p = FC.s = FC.b = ""; FC.l = FC.c = 0; clearInterval(FC.rel); fcApaga(true); fcLimpaCampo(); $("lembrar").checked = false; $("fcVelha").classList.toggle("hide", !store.get(FC_VELHA));
+    if(/^#central(=|$)/.test(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} // Sair vale também para quem veio da Central
+    fcTira(p); if(l && l !== p) fcTira(l);
+  }
+  function fcConfere(){ if(FC.on) setTimeout(function(){ if(FC.on && fcFora()) fcSai(); }, 0); }
+  post = (function(antes){ return function(o, op){
+    var e = o.acao === "historico" && o.ver === "entrar", s = o.senha, agora = Date.now(); if(!FC_LIGADO) return antes(o, op);
+    if(e){ o.fica = FC.p && (s === FC.p || s === FC.s) ? FC.p : (fcSp() || {}).p || 1; if(!/^passe-/.test(s) && $("lembrar").checked) o.sempre = 1; }
+    else if(FC.on && FC.p && !(op && op.quieto) && agora - FC.t > FC_RENOVA){ o.fica = FC.p; FC.t = agora; FC.ate = agora + FC.seg * 1000; } // vai de carona num pedido que já ia sair
+    return antes(o, op).then(function(r){ if(e) fcChegou(r, s); else if(FC.on && r && r.ok === false && FC_FIM.test(r.erro || "")) fcTermina(); return r; }, function(x){ if(e && FC.indo) setTimeout(function(){ fcFalhou(null); }, 0); throw x; });
+  }; })(post);
+  function fcChegou(r, s){
+    var bom = !!(r && (r.ok || r.entrada || r.jaServiu || r.inscricao)), agora = Date.now();
+    if(bom){
+      if(s !== FC.s && s !== FC.p) FC.p = ""; FC.on = true; FC.s = s; FC.t = agora; FC.c = s === fcCentral() ? 1 : 0;
+      if(r.fica && /^passe-/.test(r.fica.p || "")){ FC.p = r.fica.p; FC.seg = r.fica.seg; FC.l = r.fica.sempre ? 1 : 0; } FC.ate = agora + (FC.p ? FC.seg : 43200) * 1000;
+      if(FC.p && FC.l){ if(!/^passe-/.test(s) || !fcSp()) fcSpPoe({p: FC.p, ate: FC.ate, o: {}}); store.del(FC_VELHA); $("fcVelha").classList.add("hide"); } else if(!/^passe-/.test(s)) fcSpPoe(null);
+      setTimeout(fcGrava, 0);
+    }
+    else if(FC.on && FC_FIM.test(r && r.erro || "")){ fcTermina(); return; }
+    if(FC.indo) setTimeout(function(){ if(bom) fcDepois(r); else fcFalhou(r); }, 0); // depois que a entrada de sempre desenhar a tela
+  }
+  function fcTermina(){ FC.on = false; fcApaga(FC.p); try { sessionStorage.setItem("ficaMsg", "1"); } catch(e){} location.reload(); } // o passe venceu com a página aberta
+  // ---- a volta ----
+  function fcTexto(t, sub){ $("fcTx").textContent = ""; $("fcDenovo").classList.add("hide"); carregando($("fcTx"), t, 0, sub); }
+  // quem atualiza a tela muitas vezes seguidas durante uma celebração espera um pouco mais a cada vez: atualizar não pode encher o servidor
+  function fcCalma(){ var v = {t: 0, n: 0}, agora = Date.now(); try { v = JSON.parse(sessionStorage.getItem("ficaVez") || "null") || v; v.n = agora - v.t < 20000 ? v.n + 1 : 0; v.t = agora; sessionStorage.setItem("ficaVez", JSON.stringify(v)); } catch(e){} return Math.min(v.n || 0, 4) * 2000; }
+  function fcVolta(){
+    var x = FC.x; FC.indo = x; document.documentElement.classList.add("voltando"); if(x.volta) fcTexto("Entrando…", "Este celular continua conectado."); else fcTexto("Voltando…", "A tela foi atualizada. Só um instante."); $("fcOutra").textContent = x.l ? "Não é você? Entrar com outra senha" : "Entrar com a senha"; limpa($("msgPres"));
+    if(x.qm) QM.id = x.qm; estado.servir = x.servir || "";
+    if(!x.p){ fcLarga(""); return; } $("senha").value = FC.p = x.p;
+    var calma = fcCalma(), vai = function(){ if(FC.indo === x) $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); };
+    if(!calma) vai(); else (QM.indo || Promise.resolve()).then(function(){ if(qmAbertas().length) setTimeout(vai, calma); else vai(); });
+    fcPergunta();
+  }
+  function fcPergunta(){
+    clearInterval(FC.rel); var perg = false; FC.rel = setInterval(function(){ // duas Santas Missas abertas: a pergunta de sempre, no quadro de cima
+      if(!FC.indo){ clearInterval(FC.rel); return; } var q = QM.quer === "entrar"; if(q === perg) return; perg = q; if(q){ $("fcTx").textContent = ""; $("fcTx").appendChild(el("div", "priv", "Falta só dizer qual é a celebração. Toque na sua, no quadro de cima.")); } else fcTexto("Voltando…", "Só um instante.");
+    }, 200);
+  }
+  function fcAcaba(){ FC.indo = null; clearInterval(FC.rel); document.documentElement.classList.remove("voltando"); $("fcOutra").classList.remove("hide"); }
+  function fcLarga(t){ fcAcaba(); FC.on = false; fcApaga(FC.p); FC.p = ""; $("senha").value = store.get(FC_VELHA) || ""; limpa($("msgPres")); if(t) erro($("msgPres"), t); }
+  function fcFalhou(r){
+    if(!FC.indo) return; var t = r && r.erro || "";
+    if(r && t !== MV_DEPOIS_TOQUE){ fcLarga("Por segurança, digite a sua senha de novo."); return; } // venceu, trocou a senha ou o acesso mudou
+    FC.indo = null; clearInterval(FC.rel); $("fcTx").textContent = ""; $("fcTx").appendChild(el("div", "priv", r ? "Muitas pessoas estão usando agora. Aguarde um pouquinho e toque em Tentar de novo." : "Sem conexão. Confira a internet e toque em Tentar de novo.")); $("fcDenovo").classList.remove("hide");
+  }
+  $("fcDenovo").addEventListener("click", function(){ if(FC.x && FC.x.c && fcCentral()) location.reload(); else fcVolta(); }); // pela Central, o passe é o dela: começa a página de novo
+  $("fcOutra").addEventListener("click", function(){ var i = FC.indo, p = FC.x && FC.x.p; fcLarga(""); fcApaga(true); fcTira(p); if(i) setTimeout(function(){ location.reload(); }, 300); else $("senha").focus(); }); // com a entrada a caminho, começa a página de novo
+  function fcEspera(pronto, fn){ var fim = Date.now() + 60000, t = setInterval(function(){ if(!FC.on || Date.now() > fim){ clearInterval(t); return; } if(!pronto()) return; clearInterval(t); fn(); }, 150); }
+  function fcAba(o){ // na coordenação: a mesma aba; em Servos e Ranking, a mesma lista
+    fcEspera(function(){ return coord.dados && fcVe("kPainel") && !$("kPainel").classList.contains("carregando"); }, function(){
+      if(o.v && $("pcApps")){ PC.g = o.g || PC.g; pcAbre(o.v === "mem" || (o.v === "lista" && !o.g) ? "servos" : o.v); return; }
+      var b = o.t && o.t !== "tPres" ? $(o.t) : null; if(!b || b.classList.contains("hide")) return; b.click(); setTimeout(function(){ b.scrollIntoView({block: "start"}); }, 60);
+    });
+  }
+  function fcToca(id){ var b = $(id); if(b && b.offsetParent !== null && !b.disabled) b.click(); }
+  function fcDepois(r){
+    var o = (FC.x || {}).o || {}; fcAcaba();
+    if(!r.ok) return; // pedido esperando, pré-inscrição ou Memorial: já está na tela certa
+    if($("kPainel").classList.contains("emb")){ if(o.v || (o.t && o.t !== "tPres")) fcAba(o); return; }
+    if(o.k && !o.ls && (r.coordenacao || r.temCoord || r.seminarista || r.presLivre)){ $("cardModo").classList.add("hide"); $("cardMenu").classList.add("hide"); $("agCoord").click(); fcAba(o); return; }
+    if(o.q || (FC.x && FC.x.volta)) return; if(fcVe("cardModo")){ if(o.a) $("modoSim").click(); else if(!$("modoNao").classList.contains("hide")) $("modoNao").click(); }
+    else if(o.a && fcVe("cardMenu")) fcToca("mPainel");
+    if(!fcVe("cardMenu") || o.a) return; // com celebração aberta, fica no menu: a presença passa na frente e nada mais é pedido ao servidor
+    if(o.ls){ fcToca(o.ls); fcEspera(function(){ return LS.dentro; }, function(){ fcAba(o); }); } else if(o.b && FC_ICONES.indexOf(o.b) >= 0 && !mvCheio()) fcToca(o.b);
+  }
+  // ---- celular perdido: sair de todos os aparelhos ----
+  $("fcTodos").addEventListener("click", function(){ $("fcTb").classList.toggle("hide"); limpa($("msgPres")); if(!$("fcTb").classList.contains("hide")) $("senha").focus(); });
+  $("fcTn").addEventListener("click", function(){ $("fcTb").classList.add("hide"); });
+  $("fcTs").addEventListener("click", function(){
+    var b = this, s = $("senha").value.trim(); if(s.length < 4){ fcErro("Primeiro escreva a sua senha no campo de cima."); $("senha").focus(); return; } limpa($("msgPres")); b.disabled = true;
+    post({acao: "ficaSairTodos", senha: s}).then(function(r){ b.disabled = false; if(!r.ok){ fcErro(/^Muit|^Senha|^Digite/.test(r.erro || "") ? r.erro : "Não foi possível agora. Tente de novo em instantes."); return; }
+      fcApaga(true); $("senha").value = ""; $("lembrar").checked = false; $("fcTb").classList.add("hide"); fcBom("Pronto. Todos os aparelhos vão pedir a senha de novo. Se alguém pode saber a sua senha, troque-a em Esqueci minha senha.");
+    }, function(){ b.disabled = false; fcErro("Sem conexão. Confira a internet e tente de novo."); });
+  });
+  function fcErro(x){ erro($("msgPres"), x); }
+  function fcBom(x){ vsOk($("msgPres"), x); }
+  document.addEventListener("click", function(ev){ var b = ev.target && ev.target.closest ? ev.target.closest("#cardMenu button") : null; if(b) FC.b = b.id; fcConfere(); }, true);
+  ["fPres","fCoord","vPresenca","vCoord"].forEach(function(id){ new MutationObserver(fcConfere).observe($(id), {attributes: true, attributeFilter: ["class"]}); });
+  window.addEventListener("pagehide", fcGrava); document.addEventListener("visibilitychange", function(){ if(document.hidden) fcGrava(); });
+  (function(){
+    if(!FC_LIGADO){ // desligado: a página é como antes. Quem estava conectado cai na tela de entrar; a senha que o antigo "Lembrar" deixou continua no campo
+      document.documentElement.classList.remove("voltando"); fcApaga(true); $("lembrar").closest("label").classList.add("hide"); $("fcVelha").classList.add("hide"); $("fcTodos").parentNode.classList.add("hide"); return;
+    }
+    var l = fcSp(), x = fcLe(), dentro = document.documentElement.classList, m = null; try { m = sessionStorage.getItem("ficaMsg"); sessionStorage.removeItem("ficaMsg"); } catch(e){}
+    if(m) erro($("msgPres"), "Por segurança, digite a sua senha de novo."); if(!x) fcApaga(); FC.x = x; $("fcVelha").classList.toggle("hide", !store.get(FC_VELHA));
+    if(l && !(l.ate > Date.now())){ fcSpPoe(null); $("lembrar").checked = true; if(!x) erro($("msgPres"), "Este celular ficou um tempo sem entrar aqui. Digite a sua senha de novo."); }
+    if(x && fcCentral() && fcNova()){ dentro.remove("voltando"); FC.x = null; return; }
+    if(x && x.c && fcCentral()){ FC.indo = x; if(dentro.contains("voltando")){ fcTexto("Voltando…", "A tela foi atualizada. Só um instante."); $("fcOutra").classList.add("hide"); fcPergunta(); } if(x.qm) QM.id = x.qm; try { history.replaceState(null, "", location.pathname + location.search + "#central"); } catch(e){} return; } // a entrada pela Central acontece logo abaixo
+    if(dentro.contains("voltando") && x && x.p && !fcCentral()) fcVolta(); else dentro.remove("voltando");
+  })();
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
