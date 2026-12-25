@@ -164,6 +164,7 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .esc .nm2 small{display:block;font:400 13px var(--label);color:var(--muted)}
 .esc .fixa{font:600 15px var(--label);color:var(--red)}
 .attx{font:16px/1.5 var(--label);color:var(--ink);margin-top:8px}.attx p{margin:0 0 8px}.atm{margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fffdfa}.atm.sim{border-color:#2e8b57;background:#f3fbf5}.atm .ptsv{margin:0;border:0;padding:0;background:none;min-height:46px;font-size:18px}.atm .ptsv small,.atm .dia small{display:block;font:400 14px/1.3 var(--label);color:var(--muted)}.atm .dia{font:600 18px/1.3 var(--label);color:var(--ink)}.atm .era{margin:8px 0 0;font:16px/1.4 var(--label)}.atm label{display:block;margin:10px 0 4px;font:600 15px/1.3 var(--label)}.atm .ok{color:#2c6a3a;font:600 15px/1.35 var(--label)}.atm .dois{display:flex;gap:10px;margin-top:10px}.atm .dois button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 16px/1.2 var(--label);cursor:pointer}.atm .dois button[aria-pressed="true"]{border-color:#2e8b57;background:#2e8b57;color:#fff}.atdep{display:none;text-align:center}.atdep .link{display:block;margin:12px auto 0}.atprim .atdep{display:block}.atprim main>:not(#vPresenca),.atprim #vPresenca>:not(#cardAtr):not(#cardAtrasada){display:none!important}.atprim #cardAtr,.atprim #cardAtrasada{margin-top:18px}
+.nxq{margin:0 0 18px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:#fffaf0}.nxq h3{margin:0 0 4px;font:700 22px/1.2 var(--display)}.nxm{margin:16px 0 0;font:700 17px/1.3 var(--label);color:var(--ink)}.nxi{margin-top:10px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}.nxi.dv{border-color:#c8860a;background:#fff6e3}.nxi b{display:block;font:700 17px/1.3 var(--label)}.nxi b small{display:block;font:400 14px/1.3 var(--label);color:var(--muted)}.nxi p{margin:6px 0 0;font:16px/1.4 var(--label)}.nxi .nxd{color:#7a4a00;font-weight:600;font-size:15px}.nxi .dois{display:flex;gap:10px;margin-top:10px}.nxi .dois button{flex:1;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 16px/1.2 var(--label);cursor:pointer}.nxi .dois button.sim{border-color:#2e8b57;background:#2e8b57;color:#fff}.nxq .priv{margin-top:8px}
 .esc select{min-height:46px;font-size:15px;padding:8px 10px}
 .hide{display:none!important}
 /* menu do servo em quadrados, como apps */
@@ -6193,7 +6194,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(r.pedidos) desenhaPedidos(r.pedidos);
     desenhaAvisosCoord();
     ofDia(r);
-    vsAvisoLogin(); anAvisoLogin(); pvPronto();
+    vsAvisoLogin(); anAvisoLogin(); nxVe(); pvPronto();
   }
   // ---- modos de acesso (pedido do Pe. Rodrigo em 22/12/2026; servidor: Acessos.gs) ----
   function mdAlcance(r){
@@ -11372,6 +11373,35 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   GD_ROT[1].itens.unshift(["pendencias", "#pvBox", "O que espera uma resposta", "O número diz quantos são. Toque na linha para abrir. O mesmo número aparece no botão da área."]);
 
+  // ---- Santas Missas do Natal: o pároco aprova ou recusa o que cada um confirmou (pedido do Pe. Rodrigo em 25/12/2026; servidor: AprovarNatal.gs) ----
+  PV_AREA.natal = {aba: "tPres", alvo: "#nxBox", t: ["Confirmação do Natal para conferir", "Confirmações do Natal para conferir"], onde: "Presenças"};
+  function nxVe(){ var q = $("nxBox"); if(!fiPode() || !PV.n.natal){ if(q) q.remove(); return; } nxPede({}, null); }
+  function nxPede(o, volta){
+    var sen = coord.senha; o.acao = "aprovarNatal"; o.senha = sen;
+    return post(o, {quieto: !volta}).then(function(r){ if(sen !== coord.senha) return; if(!r.ok){ if(volta) volta(r.erro || "Não foi possível guardar."); return; } r.sim = o.sim; nxQuadro(r); }).catch(function(){ if(volta) volta("Sem conexão. Tente de novo."); });
+  }
+  function nxQuadro(r){
+    var q = $("nxBox"); if(!q){ q = el("div", "nxq"); q.id = "nxBox"; $("kBoxPres").insertAdjacentElement("afterbegin", q); }
+    semPular(function(){
+      var todos = r.missas.reduce(function(s, x){ return s.concat(x.itens); }, []), dv = todos.filter(function(x){ return x.dv; }).length, limpas = todos.filter(function(x){ return !x.dv; }), m = el("div", "msg"); m.setAttribute("role", "alert"); q.textContent = ""; pvPoe("natal", todos.length);
+      q.appendChild(el("h3", "", "Santas Missas do Natal"));
+      if(r.fez) { var ok = el("div", "msg", (r.sim ? "Aprovado" : "Recusado") + (r.fez > 1 ? ": " + r.fez + "." : ".")); ok.style.cssText = "display:block;background:var(--ok)"; q.appendChild(ok); }
+      if(r.mudou) { var mu = el("div", "msg err", r.mudou === 1 ? "Uma linha mudou enquanto o senhor conferia. Veja de novo." : r.mudou + " linhas mudaram enquanto o senhor conferia. Veja de novo."); mu.style.display = "block"; q.appendChild(mu); }
+      q.appendChild(el("div", "priv", (todos.length ? todos.length + (todos.length === 1 ? " espera" : " esperam") + " o senhor, " + (dv ? dv : "nenhuma") + " com divergência." : "Tudo conferido.") + (r.aberta ? " Até as " + r.aberta + " ainda pode chegar mais." : ""))); q.appendChild(m);
+      function envia(b, l, sim, limpa_){ limpa(m); var v = ptTexto(b, "Guardando…"); [].forEach.call(q.querySelectorAll("button"), function(x){ x.disabled = true; }); nxPede({ver: "decidir", sim: sim, limpas: !!limpa_, itens: l.map(function(x){ return {linha: x.linha, nome: x.nome, f: x.f, em: x.em}; })}, function(t){ v(); [].forEach.call(q.querySelectorAll("button"), function(x){ x.disabled = false; }); erro(m, t); m.scrollIntoView({block: "center"}); }); }
+      if(limpas.length){ var certo = false, bt = ppBotao(q, "main", "Aprovar todas as sem divergência (" + limpas.length + ")", function(b){ if(!certo){ certo = true; b.textContent = "Toque de novo para aprovar " + (limpas.length === 1 ? "a 1" : "as " + limpas.length); return; } envia(b, limpas, true, true); }); bt.id = "nxTodas"; }
+      r.missas.forEach(function(x){
+        if(!x.itens.length && !x.sim && !x.nao && !x.calados.length) return; q.appendChild(el("div", "nxm", x.dia + ", às " + x.hora));
+        x.itens.filter(function(i){ return !i.igual; }).sort(function(a, b){ return !!b.dv - !!a.dv; }).forEach(function(i){
+          var c = el("div", "nxi" + (i.dv ? " dv" : "")), n = el("b", "", i.nome), d = el("div", "dois"); n.appendChild(el("small", "", i.grupo)); c.appendChild(n); c.appendChild(el("p", "", !i.tem ? "Diz que serviu: " + i.f : i.antes ? "Corrige: era " + i.antes + ", diz " + i.f : "Diz a função: " + i.f)); if(i.dv) c.appendChild(el("p", "nxd", i.dv.charAt(0).toUpperCase() + i.dv.slice(1) + "."));
+          ppBotao(d, "sim", "Aprovar", function(b){ envia(b, [i], true); }).setAttribute("aria-label", "Aprovar " + i.nome); ppBotao(d, "", "Recusar", function(b){ envia(b, [i], false); }).setAttribute("aria-label", "Recusar " + i.nome); c.appendChild(d); q.appendChild(c);
+        });
+        var ig = x.itens.filter(function(i){ return i.igual; }); if(ig.length) q.appendChild(el("div", "priv", "Confirmaram o que já estava: " + ig.map(function(i){ return i.nome + " (" + i.f + ")"; }).join(", ") + "."));
+        if(x.sim || x.nao) q.appendChild(el("div", "priv", [x.sim ? x.sim + (x.sim === 1 ? " aprovada" : " aprovadas") : "", x.nao ? x.nao + (x.nao === 1 ? " recusada" : " recusadas") : ""].filter(Boolean).join(" e ") + "."));
+        if(x.calados.length) q.appendChild(el("div", "priv", "Com presença e ainda sem confirmar: " + x.calados.join(", ") + "."));
+      });
+    });
+  }
   // ==== POSTAR NO INSTAGRAM: a coleção de distintivos e a colocação (pedido do Pe. Rodrigo em 23/12/2026) ====
   // "Criar postar no Instagram a coleção de distintivos e tb a posição do ranking". A imagem é desenhada no próprio aparelho, na cor do dia; nada é enviado ao servidor e o site não posta sozinho: abre o compartilhar do celular.
   // Só o primeiro nome, sem foto, sem pontos, sem horário; só o que é da própria pessoa.
