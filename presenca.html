@@ -226,6 +226,7 @@ button.app:disabled{opacity:.55;cursor:default}
 .colg .lg{font:700 68px/1.05 var(--display);font-variant-numeric:lining-nums;margin:8px 0 0}
 .colg .lg small{display:block;font:500 17px/1.3 var(--label);margin-top:2px}
 .colg .tx{font:16px/1.45 var(--label);margin-top:10px}
+.colg .dsp{margin:12px auto 0;padding:9px 12px;border-radius:12px;border:1px solid rgba(236,210,138,.55);font:15px/1.4 var(--label)}
 .colg .ant{margin-top:14px;padding-top:12px;border-top:1px solid rgba(236,210,138,.5);font:15px/1.4 var(--label)}
 .colg .ant svg{width:64px;height:64px;display:block;margin:0 auto 6px}
 .colpin{display:flex;justify-content:center;gap:18px;margin:10px 0 4px;text-align:center;font:600 13px/1.25 var(--label)}.colpin svg{width:62px;height:62px;display:block;margin:0 auto 4px}
@@ -7429,7 +7430,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         : g.lugar === 1 ? "Você está na frente. Continue firme até o fim do mês!"
         : g.lugar <= 3 ? "Você está entre os três primeiros. Continue firme!"
         : "Cada presença ajuda você a subir.";
-      c.appendChild(el("div", "tx", tx));
+      c.appendChild(el("div", "tx", tx)); if(g.desempate) c.appendChild(el("div", "dsp", g.desempate));
       if(g.anterior){
         var a = el("div", "ant"), id = {ouro: "destaque", prata: "destaque_prata", bronze: "destaque_bronze"}[g.anterior.distintivo];
         if(id) a.insertAdjacentHTML("beforeend", pinSvg(id));
@@ -9143,7 +9144,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var pin = {destaque: "Ganhou o Destaque ouro", destaque_prata: "Ganhou o Destaque prata", destaque_bronze: "Ganhou o Destaque bronze"}[x.distintivo];
       var si = el("div", "si" + (pin || (x.concorre && !x.faltam) ? " ok" : x.concorre ? " falta" : "")); if(pin) si.insertAdjacentHTML("beforeend", pinSvg(x.distintivo));
       si.appendChild(document.createTextNode(pin || (r.encerrado ? (x.concorre ? "Cumpriu a regra" : "Não cumpriu a regra") : !x.concorre ? "Não concorre mais neste mês" : x.faltam ? "Concorre, " + (x.faltam === 1 ? "falta 1 dia" : "faltam " + x.faltam + " dias") + " de Santa Missa" : "Concorre ao destaque")));
-      me.appendChild(si); pt.appendChild(el("small", "", pnPlural(x.dias, "dia servido", "dias servidos"))); l.appendChild(lu); l.appendChild(me); l.appendChild(pt); box.appendChild(l); poPainel(l, pt, x, g.id, r.mes); if(P) l.appendChild(pcMed({nome: x.nome}));
+      me.appendChild(si); if(x.desempate) me.appendChild(el("div", "si", x.desempate)); pt.appendChild(el("small", "", pnPlural(x.dias, "dia servido", "dias servidos"))); l.appendChild(lu); l.appendChild(me); l.appendChild(pt); box.appendChild(l); poPainel(l, pt, x, g.id, r.mes); if(P) l.appendChild(pcMed({nome: x.nome}));
     });
     box.appendChild(el("div", "priv", "Toque nos pontos para ver de onde vieram. Só os padres e a coordenação veem esta lista. Os três primeiros lugares aparecem para todos, ao lado do nome; fora isso, cada servo vê apenas a própria colocação e os próprios pontos, e os dos seus irmãos de altar e afilhados."));
   }
