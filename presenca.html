@@ -32,9 +32,14 @@ Tudo o que a página guardaria neste celular fica só na memória da janela e so
   try { Object.defineProperty(navigator, "share", {configurable: true, value: function(){ P.nota("Aqui a pessoa escolheria para onde mandar a imagem."); var e = new Error("experiência"); e.name = "AbortError"; return Promise.reject(e); }}); } catch(e){}
   window.open = function(){ P.nota(fora); return null; };
   document.addEventListener("DOMContentLoaded", function(){
-    var s = document.getElementById("senha"), f = document.getElementById("fPres"), n = 0; document.getElementById("lembrar").checked = false; s.value = P.marca;
+    var s = document.getElementById("senha"), f = document.getElementById("fPres"), bt = document.getElementById("btPres"), ms = document.getElementById("msgPres"), n = 0, saiu = false; document.getElementById("lembrar").checked = false; s.value = P.marca;
     f.dispatchEvent(new Event("submit", {cancelable: true}));
-    setInterval(function(){ n = P.entrou() && f.getClientRects().length ? n + 1 : 0; if(n > 3) P.fecha(); }, 300); // voltou à tela de entrar por outro caminho
+    // Só fecha quando a entrada parou com um aviso, ou quando a conta já tinha aberto e voltou à tela de entrar; enquanto a entrada está a caminho, espera. Sempre diz o motivo.
+    setInterval(function(){
+      var ve = f.getClientRects().length > 0, m = ms.textContent.trim(); if(!ve) saiu = true;
+      n = ve && !bt.disabled && (m || (saiu && P.entrou())) ? n + 1 : 0; if(n < 4) return;
+      P.fecha(!m ? "A conta voltou à tela de entrar, e a experiência terminou. Nada foi gravado." : P.entrou() && /^Sem conexão/.test(m) ? "A resposta chegou, mas o site não conseguiu montar a tela desta conta. Nada foi gravado." : "A conta não abriu. O site respondeu: " + m);
+    }, 300);
   });
 })();
 </script>
@@ -2709,7 +2714,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function eaAdianta(senha){ // o mesmo pedido que a entrada vai fazer, saindo já
     if(!EA_LIGADO || EA.p || estado.dados || Date.now() < MV.ate) return;
-    var o = {acao: "historico", ver: "entrar", senha: senha, local: estado.local, df: 1}; if(estado.servir) o.servir = estado.servir;
+    var o = {acao: "historico", ver: "entrar", senha: senha, local: estado.local, df: 2}; if(estado.servir) o.servir = estado.servir;
     if(typeof FC !== "undefined" && FC_LIGADO){ o.fica = FC.p && (senha === FC.p || senha === FC.s) ? FC.p : (fcSp() || {}).p || 1; if(!/^passe-/.test(senha) && $("lembrar").checked) o.sempre = 1; }
     EA.ch = eaChave(o); EA.em = Date.now(); EA.p = mvPede(o); EA.p.catch(function(){});
   }
@@ -11962,7 +11967,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(x.k) post({acao: "como", como: {id: x.id, senha: x.senha, k: x.k, sair: 1}}, {quieto: true}).catch(function(){}); // apaga o rascunho
     if(!voltou && x.hist){ VC_SAIU = Date.now(); try { history.back(); } catch(e){} }
     var b = $("fiIComo"); if(b) try { b.focus({preventScroll: true}); } catch(e){}
-    if(t && $("fiC")){ var m = el("div", "msg"); $("fiC").insertBefore(m, $("fiC").firstChild); erro(m, t); }
+    if(t && $("fiC")){ var m = el("div", "msg"); m.setAttribute("role", "alert"); $("fiC").insertBefore(m, $("fiC").firstChild); erro(m, t); setTimeout(function(){ if(m.isConnected) m.scrollIntoView({block: "nearest"}); }, 300); }
   }
   window.addEventListener("popstate", function(){ if(VC && Date.now() - VC_SAIU > 800) vcFecha("", true); }); // o botão Voltar do celular também traz de volta
   GD_TX.fiIComo = {m: "Abre o site como esta pessoa o vê, para o senhor experimentar. A faixa de cima fica sempre à vista, nada é gravado, e o botão Voltar ao Modo pároco traz de volta a esta ficha.", u: 0};
