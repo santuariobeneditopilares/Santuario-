@@ -315,6 +315,11 @@ button.app:disabled{opacity:.55;cursor:default}
 .d2l{margin-top:8px}.d2l div{padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.d2l div:first-child{border-top:0}.d2l span{color:var(--red);font-weight:600}#declara .altar button.sec{margin-top:10px}
 #ocBox .funcs{grid-template-columns:1fr}#ocBox .funcs button{text-align:left;min-height:56px}#ocBox .altar button.sec{margin-top:10px}#ocBox .altar>div{overflow-wrap:anywhere}#ocBox .calmo{font-size:15px}#ocPede>div+div{margin-top:8px}#ocPede button.main{margin-top:12px}#ocPede button.sec+div{margin-top:10px;font-size:14px;opacity:.85}#ocBox .ocl{margin:8px 0 12px}#ocBox .ocl>div{padding:7px 0;border-top:1px solid rgba(0,0,0,.1)}#ocBox .ocl span{font-weight:600}#ocBox .ocl small{display:block;opacity:.75}#ocBox .altar button.main+div{margin-top:8px;font-size:14px;opacity:.85}
 .tlb{flex:none;padding:0 0 0 8px}#tlBox .priv{margin-top:6px}.altar>b{display:block;font-variant-numeric:lining-nums;font:700 20px/1.25 var(--display);color:var(--red);margin-bottom:4px}
+/* o coroinha sem localização, e quem confirma (pedido do Pe. Rodrigo em 25/12/2026) */
+.vpsai{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.vpsai button.sec{margin-top:8px;min-height:60px;font-size:19px}.vpsai small{display:block;margin-top:8px;font:16px/1.35 var(--label);color:var(--muted)}.msg .vpsai{margin-top:10px;padding-top:10px}.msg .vpsai small{font-size:14px}
+#cardEspera{text-align:center;border:2px solid var(--gold)}#cardEspera .ic{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--gold);color:#fff}#cardEspera .ic svg{width:34px;height:34px}#cardEspera h2{margin:0 0 6px}#cardEspera .ms{font:500 17px/1.4 var(--label)}#cardEspera .tx{margin-top:12px;font:17px/1.45 var(--label);text-align:left}#cardEspera .tx b{font-weight:600}
+#vpCx .altar>div,#vpMeu .altar>div{overflow-wrap:anywhere}.vpl{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.vpl b{display:block;font:600 18px/1.25 var(--label);color:var(--ink)}.vpl small{display:block;margin-top:2px;font:14px/1.35 var(--label);color:var(--muted)}.vpb{display:flex;gap:10px;margin-top:10px}.vpb button{flex:1;width:auto;margin:0!important;min-height:52px;padding:12px 8px;font-size:17px}.vpb button.main{flex:1.5}
+.vpr span{white-space:nowrap}.vpr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font:600 16px/1.3 var(--label);color:#2c6a3a}.vpr.nao{color:var(--muted)}.vpr button.link{padding:8px 4px}.vpok{margin-top:10px;font:600 15px/1.4 var(--label);color:#2c6a3a}#kVp{margin:4px 0 18px;border:2px solid var(--gold);border-radius:14px;padding:14px;background:#fffaf0}#kVp h3{margin:0 0 4px;font:700 20px/1.25 var(--display);color:var(--red)}#kVp .kmissa{margin:14px 0 0}
 .altar .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
 .altar button.main{margin-top:12px}
 /* troca de função na hora da Santa Missa (pedido do Pe. Rodrigo em 23/12/2026) */
@@ -2053,6 +2058,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <div class="msg" id="msgPainel" role="alert"></div>
       <div id="kBoxPres">
         <div class="kdata"><button class="sec" type="button" id="kAnt" aria-label="Dia anterior">‹</button><input type="date" id="kData" aria-label="Dia"><button class="sec" type="button" id="kProx" aria-label="Dia seguinte">›</button></div>
+        <div id="kVp" class="hide" aria-live="polite"></div>
         <div id="kLista"></div>
       </div>
       <div id="kBoxEsc" class="hide">
@@ -2893,10 +2899,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
           x[1].split("**").forEach(function(t, k){ s.appendChild(k % 2 ? el("b", "", t) : document.createTextNode(t)); }); if(x[2]) s.appendChild(el("small", "", x[2])); li.appendChild(i); li.appendChild(s); ol.appendChild(li);
         });
         if(ol.children.length) c.appendChild(ol);
+        var vpb = typeof vpSaida === "function" && vpPode() ? vpSaida(function(){ if(acabou) return; fecha(); res({sem: true}); }) : null; // só em presenca.html: o coroinha marca sem localização
         na = el("p", "lona"); na.setAttribute("role", "alert"); c.appendChild(na); if(igual) na.textContent = "Ainda não deu. Faça de novo, com calma.";
         b.type = f.type = "button"; b.addEventListener("click", function(){ na.textContent = ""; b.disabled = true; b.textContent = "Vendo…"; pede(true); });
-        c.appendChild(b); c.appendChild(el("p", "losai", "Não conseguiu? " + LO_SAIDA)); f.addEventListener("click", sai); c.appendChild(f); v.appendChild(c);
-        clearTimeout(relogio); if(qual === "pedir" || qual === "vendo"){ b.style.visibility = "hidden"; relogio = setTimeout(function(){ b.style.visibility = ""; }, 12000); } // só se a pergunta sumiu sem resposta
+        c.appendChild(b); c.appendChild(vpb || el("p", "losai", "Não conseguiu? " + LO_SAIDA)); f.addEventListener("click", sai); c.appendChild(f); v.appendChild(c);
+        clearTimeout(relogio); if(qual === "pedir" || qual === "vendo"){ b.style.visibility = "hidden"; if(vpb) vpb.style.visibility = "hidden"; relogio = setTimeout(function(){ b.style.visibility = ""; if(vpb) vpb.style.visibility = ""; }, 12000); } // só se a pergunta sumiu sem resposta
         try { (b.style.visibility ? h : b).focus({preventScroll: true}); } catch(e){}
       }
       document.addEventListener("visibilitychange", voltou);
@@ -2910,7 +2917,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   var LO_SAIDA = "Um coordenador pode dar a sua presença.";
   function loLeva(tela){ // antes de reabrir a página no iPhone: o que a pessoa já escolheu
-    var x = LO.volta || {senha: SM.on ? SM.senha : $("senha").value.trim(), local: estado.local, vez: (PT.vez || {}).id || "", sel: PT.sel || [], sem: SM.on ? 1 : 0}; x.t = Date.now(); x.tela = tela;
+    var x = LO.volta || {senha: SM.on ? SM.senha : $("senha").value.trim(), local: estado.local, vez: (PT.vez || {}).id || "", sel: PT.sel || [], sem: SM.on ? 1 : 0, vp: vpPode() ? 1 : 0}; x.t = Date.now(); x.tela = tela;
     try { sessionStorage.setItem("loVolta", JSON.stringify(x)); return true; } catch(e){ return false; }
   }
   setTimeout(function(){ // reabriu: pede a localização primeiro; só depois de dar certo entra e marca
@@ -2918,7 +2925,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!x || !x.senha || !(Date.now() - x.t < 900000)) return;
     $("senha").value = x.senha; LO.antes = x.tela; LO.volta = x; // reabrir outra vez não perde a escolha
     pegaLocal().then(function(g){
-      LO.volta = null;
+      LO.volta = null; if(g.sem) VP.quer = Date.now();
       if(g.erro){ erro($("msgPres"), g.erro); return; }
       (QM.indo || Promise.resolve()).then(function(){
         if(x.local !== estado.local || $("fPres").classList.contains("hide")) return;
@@ -2935,7 +2942,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // op.direto = grava já. Sem ele, só mostra a presença que existe. O servidor ainda pergunta, sem gravar, fora do horário e quando a celebração
   // de agora não é a que a pessoa viu ao entrar. Servidor antigo: não conhece "direto" e mostra a tela de confirmar, como antes.
   var PT = {vez: null, cel: "", dados: null, primeira: false, sel: []};
-  function ptSo(id){ ["fPres","cardMenu","cardEscolhe","cardReforco","cardConf","cardFunc","cardDesm","ok"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
+  function ptSo(id){ ["fPres","cardMenu","cardEscolhe","cardReforco","cardConf","cardFunc","cardDesm","ok","cardEspera"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); }
   function ptSobe(id){ window.scrollTo(0, Math.max(0, $(id).getBoundingClientRect().top + window.scrollY - 14)); } // o cartão inteiro à vista
   function ptTexto(bt, t){ // muda o texto do botão e devolve como desfazer (o botão pode ter duas linhas)
     var nos = [].slice.call(bt.childNodes); bt.disabled = true; bt.textContent = t;
@@ -2958,7 +2965,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       solta();
       if(r.longe) geoAtual = null;
       if(r.cheia){ mostraFuncoes(r.funcoes); erro(m, r.erro); return; }
-      if(!r.ok){ falha(r.erro || "Tente de novo."); return; }
+      if(!r.ok){ falha(r.erro || "Tente de novo."); if(r.longe) vpLonge(m, bt); return; }
       if(r.precisaConfirmar){
         $("confTit").textContent = r.nome + (r.fora ? ", confirme a presença" : ", confirme a celebração");
         $("confMissa").textContent = r.fora ? "Fora do horário de Santa Missa" : (r.celebracao + " das " + r.hora);
@@ -2980,8 +2987,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       estado.mudar = false; ptAbreOk(!r.fora); if(r.falhou) ptFalhou(r);
     }).catch(function(){ solta(); falha("Sem conexão. Toque de novo para conferir."); });
     function comLocal(){
+      if(vpQuer()){ solta(); return vpMarca("sem", bt); }
       bt.textContent = "Vendo onde você está…";
-      return espera(pegaLocal(), {bt: bt}).then(function(gl){ solta(); if(gl.erro){ falha(gl.erro); return; } return enviaPresenca(funcao, {bt: bt, direto: op.direto, tentou: true}); });
+      return espera(pegaLocal(), {bt: bt}).then(function(gl){ solta(); if(gl.sem) return vpMarca("sem", bt); if(gl.erro){ falha(gl.erro); return; } return enviaPresenca(funcao, {bt: bt, direto: op.direto, tentou: true}); });
     }
   }
   function ptFalhas(r){ return "Não deu para marcar em " + r.falhou.map(function(x){ return x.nome + ": " + x.erro; }).join(" "); }
@@ -3018,7 +3026,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     faltam.forEach(function(o){ var x = document.createElement("button"); x.type = "button"; x.className = "sec"; x.textContent = "Marcar também: " + o.nome; x.addEventListener("click", function(){ PT.primeira = false; ptToca(x, [o.id]); }); b.appendChild(x); });
   }
   function ptMuda(bt){ estado.mudar = true; if((estado.opcoes || []).some(function(o){ return o.id === "cerimoniarios"; })) estado.servir = "cerimoniarios"; enviaPresenca("", {bt: bt}); }
-  function ptBotoes(){ $("mPres").textContent = ptJa().length ? "Ver a minha presença" : "Marcar presença"; obMostra(); }
+  function ptBotoes(){ $("mPres").textContent = ptJa().length ? "Ver a minha presença" : "Marcar presença"; obMostra(); vpMenu(); }
   // ids = serviços a marcar (quem serve em mais de uma pastoral); sem ids, o serviço único. ver = só mostra a presença que já existe
   function ptToca(bt, ids, ver){
     estado.mudar = false; estado.confirmado = false; PT.primeira = false; PT.sel = ids || [];
@@ -4472,7 +4480,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Quem decide é o servidor (ação "funcaoAltar"); a tela só pergunta de novo na hora da liberação e, depois, de tempos em tempos.
   var ALTAR = {t: null, r: null, n: 0, visto: "", ocupado: false, desligado: false};
   function altarLiga(sim){
-    clearTimeout(ALTAR.t); ALTAR.n++; ALTAR.r = null; ALTAR.visto = ""; ALTAR.ocupado = false; altarTira(); ocMostra(null); if($("ocBox")) $("ocBox").remove(); thTira();
+    clearTimeout(ALTAR.t); ALTAR.n++; ALTAR.r = null; ALTAR.visto = ""; ALTAR.ocupado = false; altarTira(); vpTira(); ocMostra(null); if($("ocBox")) $("ocBox").remove(); thTira();
     pfTira(); var gs = [estado.servindo].concat((estado.opcoes || []).map(function(o){ return o.id; }));
     if(sim && !ALTAR.desligado && gs.some(function(g){ return ["cerimoniarios","tarcisinhos","teresinhas"].concat(TH_OUTRAS).indexOf(g) >= 0; })) altarVe();
   }
@@ -4492,7 +4500,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // quem passa por outra tela antes (escolha do modo, histórico...) encontra o quadro ao chegar no menu
   document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(ALTAR.r && !ALTAR.ocupado && c && ALTAR.visto.indexOf(c) !== 0) altarDesenha(); }, 0); });
   function altarMostra(r){
-    ALTAR.r = r; dcChegou(r.declara); semPular(altarDesenha); diFuncao(r.funcao); vezLista(); ocMostra(r); thMostra(r);
+    ALTAR.r = r; vpChega(r.vp); dcChegou(r.declara); semPular(altarDesenha); diFuncao(r.funcao); vezLista(); ocMostra(r); thMostra(r);
     pfMostra(r); if(r.fora || !r.presente || (r.sou02 && !r.temVez) || r.inicio < -1800) return;
     // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
     altarMarca(r.vez && r.faltam <= 0 ? 20 : r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25);
@@ -4648,7 +4656,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     clearTimeout(TH.t); var n = ++TH.n; if(!TH.r || !TH.r.aberta) return;
     TH.t = setTimeout(function(){
       if(n !== TH.n || !TH.r) return; var lista = !$("cardEscala").classList.contains("hide"); if(document.hidden || ALTAR.ocupado || !(altarCartao() || lista)){ thOuve(); return; }
-      post({acao: "trocaSinal", sinal: TH.r.sinal}, {quieto: true}).then(function(q){
+      post({acao: "trocaSinal", sinal: TH.r.sinal, vp: vpVai()}, {quieto: true}).then(function(q){ vpVeio(q);
         if(n !== TH.n || !TH.r) return; var novo = q.ok && (q.n === "0" ? "" : q.n || "") !== (TH.r.n === "0" ? "" : TH.r.n || "");
         if(novo && q.n){ TH.r.n = q.n; altarVe(); if(lista) thLista(); } thOuve();
       }).catch(function(){ if(n === TH.n) thOuve(); });
@@ -5163,7 +5171,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     clearTimeout(PF.t); var n = ++PF.n; if(!pfAlvo()) return;
     PF.t = setTimeout(function(){
       var a = pfAlvo(); if(n !== PF.n || !a) return; var lista = esc && a === esc.pedidos; if(document.hidden || ALTAR.ocupado || PL.salva || !(altarCartao() || lista)){ pfOuve(); return; }
-      post({acao: "pedidoSinal", sinal: a.sinal}, {quieto: true}).then(function(q){
+      post({acao: "pedidoSinal", sinal: a.sinal, vp: vpVai()}, {quieto: true}).then(function(q){ vpVeio(q);
         if(n !== PF.n) return; if(q.ok && q.n && q.n !== a.n && a === pfAlvo()){ a.n = q.n; if(lista) pfNovos(); else altarVe(); } pfOuve();
       }).catch(function(){ if(n === PF.n) pfOuve(); });
     }, PF.seg * 1000);
@@ -6163,7 +6171,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function desenhaPainel(){
     var r = coord.dados; if(r.pend) pvRecebe(r.pend, coord.senha); else pvDesenha();
     $("kModo").textContent = lsRot(r); $("kNome").textContent = r.nome;
-    epAbaPode(r);
+    epAbaPode(r); vpPainel(r);
     $("tEsc").textContent = (r.gruposIds || []).some(function(k){ return ESM_GRUPOS.indexOf(k) >= 0; }) ? "Escala" : "Escala do mês";
     $("kAlcance").textContent = mdAlcance(r) + (r.rotulo ? " As fichas dos doentes do MESC não aparecem aqui, e os novos coroinhas são aprovados só pelos padres." : ""); mdDesenha(r.acessos); smPainel(r.seminaristas);
     var ehPar = r.pode ? !!r.pode.aprovacoes : r.modo === "Modo pároco"; $("tAprov").classList.toggle("hide", !ehPar); if(!ehPar){ aprov.dados = null; if($("tAprov").getAttribute("aria-selected") === "true") aba("pres"); }
@@ -11274,6 +11282,139 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   GD_TX.pcQuem = {m: "Os Irmãos de Altar: quem vê os dados de quem, por convite ou como padrinho.", u: [["#qvCaixa", "Os irmãos de altar, os convites e os padrinhos. O senhor pode encerrar qualquer um deles."]]};
   if(GD_TX.mColoc && GD_TX.mColoc.u) GD_TX.mColoc.u = GD_TX.mColoc.u.map(function(x){ return x[0] === "#colMeus" ? [x[0], "Os seus pontos do mês e de onde veio cada um. De onde vieram, só você, os padres e a coordenação veem."] : x; });
 
+  // ---- o coroinha sem localização marca, e um Cerimoniário confirma (pedido do Pe. Rodrigo em 25/12/2026; servidor: ConfirmaPresenca.gs) ----
+  // "Quem não conseguir marcar, abrir a localização, você libera marcar, mas [...] algum outro cerimoniário que estiver marcado presença com localização, valida a presença da pessoa."
+  // "Só depois de confirmada": enquanto espera, a presença não conta e o coroinha ainda não recebe função. Depois, quem confirma é o coordenador da pastoral dele, ou um dos padres.
+  // A ajuda para permitir a localização vem sempre antes; a saída só aparece dentro dela, ou quando o celular mostra longe da igreja. Quem confere tudo é o servidor.
+  // VP.meu = o que este coroinha espera; VP.k = quem espera por este Cerimoniário; VP.co = a lista da coordenação. Servidor antigo: não manda nada disso, e tudo fica como era.
+  var VP = {meu: null, vez: null, k: null, co: null, marca: {}, tm: 0, t: 0, n: 0, sin: "", ouvi: 0, vezes: 0, indo: false, bom: "", erro: "", limpa: 0, quer: 0, visto: "", segMeu: 15, segCer: 20, desfaz: 4000};
+  var VP_RELOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  (function(){ var c = el("div", "card hide"); c.id = "cardEspera"; c.setAttribute("aria-live", "polite"); $("ok").insertAdjacentElement("afterend", c); })();
+  function vpNomes(l){ return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || ""; }
+  function vpCurto(n){ var p = String(n || "").split(" "); return p.length > 1 ? p[0] + " " + (/^d[aeo]s?$/i.test(p[1]) && p[2] ? p[1] + " " + p[2] : p[1]) : p[0]; }
+  function vpPost(o, op){ var id = qmId(); o.acao = "confirmaPresenca"; o.senha = o.senha || $("senha").value.trim(); o.local = estado.local; if(id){ o.celebracao = id; o.qm = 1; } return post(o, op); }
+  // ---- marcar ----
+  function vpPode(){ if(SM.on) return false; if(LO.volta) return !!LO.volta.vp; var l = (PT.vez && PT.vez.semLocal) || [], s = PT.sel && PT.sel.length ? PT.sel : null; return l.some(function(g){ return !s || s.indexOf(g) >= 0; }); }
+  function vpQuer(){ var q = VP.quer && Date.now() - VP.quer < 120000; VP.quer = 0; return !!q && vpPode(); }
+  function vpSaida(fn){
+    var d = el("div", "vpsai"), b = el("button", "sec", "Marcar sem a localização"); b.type = "button"; b.addEventListener("click", function(){ fn(b); });
+    d.appendChild(el("p", "", "Não conseguiu?")); d.appendChild(b); d.appendChild(el("small", "", "Um Cerimoniário confirma que você está aqui. Só depois disso a presença conta.")); return d;
+  }
+  function vpLonge(m, bt){ if(!vpPode()) return; var d = vpSaida(function(b){ vpMarca("longe", bt, m, b); }); d.firstChild.textContent = "Já está na igreja?"; m.appendChild(d); }
+  function vpMsg(){ return vpVe("cardEscolhe") ? $("msgEsc") : vpVe("cardReforco") ? $("msgRf") : vpVe("cardConf") ? $("msgConf") : vpVe("ok") ? $("msgOk") : vpVe("cardEspera") ? $("msgEspera") : $("msgVez"); }
+  function vpVe(id){ return !$(id).classList.contains("hide"); }
+  function vpMarca(motivo, bt, m, b){
+    m = m || vpMsg(); if(b) b.disabled = true; var volta = ptTexto(bt, "Marcando… aguarde");
+    return post({acao: "presenca", pt: 1, semLocal: motivo, visto: (PT.vez && PT.vez.id) || "", senha: $("senha").value.trim(), local: estado.local, celebracao: "", servicos: PT.sel || []}, {bt: b || bt}).then(function(r){
+      volta(); if(!r.ok || (!r.ja && !r.espera)){ erro(m, "A presença ainda não foi marcada. " + (r.ok || r.precisaLocal ? LO_SAIDA : r.erro || "Tente de novo.")); if(m.scrollIntoView) m.scrollIntoView({block: "nearest"}); return; }
+      limpa(m); estado.confirmado = false; if(r.servindo) estado.servir = r.servindo; if(r.ja) return vpAbre("");
+      VP.meu = r.espera; VP.sin = r.espera.n; VP.vezes = 0; vpCartao(); ptSo("cardEspera"); ptSobe("cardEspera"); ptBotoes(); if((r.falhou || []).length) erro($("msgEspera"), ptFalhas(r)); vpOuve();
+    }).catch(function(){ volta(); if(b) b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  // a presença já conta: abre a tela de sempre, com a função
+  function vpAbre(quem){
+    VP.meu = null; vpPara(); ptSo("cardMenu"); vpMenu(); estado.mudar = false; estado.confirmado = false; PT.primeira = true; PT.sel = [];
+    return enviaPresenca("", {bt: $("mPres")}).then(function(){ if(quem !== "" && vpVe("ok")) $("okLb").textContent = "Presença confirmada" + (quem ? " por " + vpCurto(quem) : "") + "!"; });
+  }
+  // ---- a tela de quem espera ----
+  function vpBt(d, cls, t, fn){ var b = el("button", cls, t); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); d.appendChild(b); return b; }
+  function vpAcabou(){ return !qmAbertas().length; }
+  function vpDiz(x){ // [título, texto]
+    if(x.sit === "nao") return ["Falta conversar com o Cerimoniário", (x.quem ? vpCurto(x.quem) : "Um Cerimoniário") + " respondeu que você não está aqui. Se você está, fale com ele e peça de novo."];
+    var p = (x.podem || []).map(vpCurto), t = vpAcabou() ? "A celebração terminou sem a confirmação. Agora quem confirma é o seu coordenador." : p.length ? "Procure " + (p.length > 1 ? "um destes Cerimoniários" : "o Cerimoniário") + " e peça para ele confirmar no celular dele: " + (p.length > 1 ? vpNomes(p.slice(0, 6)) : p[0]) + "." : "Quando um Cerimoniário marcar a presença dele, o seu nome aparece no celular dele. Peça para ele confirmar.";
+    return ["Falta um Cerimoniário confirmar", t];
+  }
+  function vpCartao(){
+    var c = $("cardEspera"), x = VP.meu, d, i, q; if(!x) return; q = vpDiz(x); c.textContent = "";
+    i = el("div", "ic"); i.innerHTML = VP_RELOGIO; c.appendChild(i); c.appendChild(el("h2", "", q[0])); c.appendChild(el("div", "ms", x.celebracao + " das " + x.hora)); c.appendChild(el("div", "ms", x.local + " · marcou às " + x.as));
+    d = el("div", "tx", q[1]); c.appendChild(d); if(x.sit === "espera") c.appendChild(el("div", "priv", "A presença só conta depois de confirmada. Até lá, você ainda não recebe função." + (vpAcabou() ? "" : " Esta tela avisa sozinha. Se ninguém confirmar hoje, o seu coordenador confirma depois.")));
+    var m = el("div", "msg"); m.id = "msgEspera"; m.setAttribute("role", "alert"); c.appendChild(m);
+    if(x.sit === "nao" && vpPode()) vpBt(c, "main", "Estou aqui, pedir de novo", function(b){ vpMarca("sem", b, m); });
+    vpBt(c, x.sit === "nao" ? "sec" : "main", "Voltar ao início", function(){ ptSo("cardMenu"); vpMenu(); window.scrollTo(0, 0); });
+    if(x.sit === "espera" && !vpAcabou()){ var s = el("div", "ptsq", "Tocou sem querer? "); s.style.marginBottom = "0"; vpBt(s, "link", "Desistir", vpDesiste); c.appendChild(s); }
+  }
+  function vpDesiste(b){
+    var m = $("msgEspera"); limpa(m); b.disabled = true;
+    vpPost({ver: "desistir"}, {bt: b}).then(function(r){ b.disabled = false; if(!r.ok){ erro(m, r.erro || "Tente de novo."); return; } if(r.estado && r.estado.sit === "sim"){ vpAbre(r.estado.quem || null); return; } VP.meu = null; vpPara(); ptSo("cardMenu"); ptBotoes(); window.scrollTo(0, 0); }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  // no menu: o que espera, e o que ficou para o coordenador
+  function vpMenu(){
+    if(PT.vez !== VP.vez){ VP.vez = PT.vez; VP.meu = (PT.vez && PT.vez.espera) || null; if(VP.meu){ VP.sin = VP.meu.n; VP.vezes = 0; vpPergunta(); } }
+    if(VP.meu && ptJa().indexOf(VP.meu.g) >= 0){ VP.meu = null; vpPara(); }
+    var b = $("vpMeu"), x = VP.meu, a = (PT.vez && PT.vez.antes) || []; if(b) b.remove(); if(!x && !a.length) return;
+    b = el("div"); b.id = "vpMeu"; $("menuPrio").parentNode.insertBefore(b, $("menuPrio"));
+    if(x){ var d = el("div", "altar"), q = vpDiz(x); d.appendChild(el("b", "", q[0])); d.appendChild(el("div", "", q[1])); vpBt(d, "sec", "Ver", function(){ vpCartao(); ptSo("cardEspera"); ptSobe("cardEspera"); }).style.marginTop = "10px"; b.appendChild(d); if(!ptJa().length) $("mPres").textContent = "Tentar com a localização"; }
+    if(a.length){ var c = el("div", "priv", a.length === 1 ? "A sua presença de " + a[0].dia + ", às " + a[0].hora + ", ainda espera a confirmação do seu coordenador." : "Estas presenças ainda esperam a confirmação do seu coordenador: " + vpNomes(a.map(function(y){ return y.dia + ", às " + y.hora; })) + "."); c.style.marginTop = "12px"; b.appendChild(c); }
+  }
+  function vpPergunta(){
+    var x = VP.meu; if(!x || VP.perg) return; VP.perg = true; VP.vezes = 0;
+    vpPost({ver: "minha"}, {quieto: true}).then(function(r){
+      VP.perg = false; if(!r.ok || VP.meu !== x) return; if(r.vp) VP.sin = r.vp; var e = r.estado || {};
+      if(e.sit === "sim"){ if(PT.vez && PT.vez.ja.indexOf(x.g) < 0) PT.vez.espera = null; if(vpVe("cardEspera") || vpVe("cardMenu")) vpAbre(e.quem || null); else { VP.meu = null; vpPara(); if(PT.vez) PT.vez.ja.push(x.g); ptBotoes(); } return; }
+      if(e.sit) VP.meu = e; semPular(function(){ if(vpVe("cardEspera")){ var t = $("msgEspera").textContent; vpCartao(); if(t) erro($("msgEspera"), t); } if(vpVe("cardMenu")) ptBotoes(); });
+    }).catch(function(){ VP.perg = false; });
+  }
+  // ---- saber quando algo mudou: um número só, sem abrir planilha; de carona nas perguntas da troca e do pedido de função ----
+  function vpPara(){ clearTimeout(VP.t); VP.n++; }
+  function vpVai(){ return VP.k || VP.meu ? 1 : undefined; }
+  function vpVeio(q){
+    if(!q || !q.ok || q.vp === undefined) return; VP.ouvi = Date.now(); if(!q.vp || q.vp === VP.sin) return;
+    if(VP.meu) vpPergunta(); if(VP.k && !ALTAR.ocupado && !VP.indo) altarVe();
+  }
+  function vpOuve(){
+    vpPara(); var n = VP.n; if(!(VP.meu && VP.meu.sit === "espera") && !VP.k) return;
+    VP.t = setTimeout(function(){
+      if(n !== VP.n) return; var acabou = vpAcabou(); if(acabou && !VP.k){ if(vpVe("cardEspera")) semPular(vpCartao); return; } if(acabou){ VP.k = null; semPular(vpQuadro); return; }
+      var ve = VP.meu ? vpVe("cardEspera") || vpVe("cardMenu") : !!vpOnde(); if(document.hidden || !ve || Date.now() - VP.ouvi < (VP.meu ? VP.segMeu : VP.segCer) * 900){ vpOuve(); return; }
+      if(VP.meu && ++VP.vezes % 8 === 0){ vpPergunta(); vpOuve(); return; } // de vez em quando pergunta por inteiro: a coordenação pode ter dado a presença
+      vpPost({ver: "sinal"}, {quieto: true}).then(function(q){ if(n !== VP.n) return; vpVeio(q); vpOuve(); }).catch(function(){ if(n === VP.n) vpOuve(); });
+    }, (VP.meu ? VP.segMeu : VP.segCer) * 1000);
+  }
+  document.addEventListener("visibilitychange", function(){ if(document.hidden){ if(VP.tm) vpManda(); } else if(VP.meu && VP.meu.sit === "espera") vpPergunta(); });
+  // ---- o Cerimoniário confirma: um toque por pessoa. Quatro segundos para desfazer, e as respostas vão juntas num pedido só ----
+  function vpOnde(){ return altarCartao() || (vpVe("cardEscala") ? "cardEscala" : ""); }
+  function vpChega(v){ if(!v){ if(VP.k){ VP.k = null; semPular(vpQuadro); } return; } var tinha = !!VP.k; VP.k = v; if(v.n) VP.sin = v.n; semPular(vpQuadro); if(!tinha || !VP.t) vpOuve(); }
+  function vpTira(){ if(VP.tm && !VP.co) vpManda(); if(VP.k) vpPara(); VP.k = null; VP.bom = VP.erro = ""; var b = $("vpCx"); if(b) b.remove(); VP.visto = ""; }
+  function vpLinha(box, x, sim, nao, redesenha, coord){
+    var d = el("div", "vpl"), q = VP.marca[x.l]; d.appendChild(el("b", "", x.n)); d.appendChild(el("small", "", x.g.replace(/^Coroinhas /, "") + " · marcou às " + x.as + (x.longe ? " · o celular mostrou longe da igreja" : "") + (x.nao ? " · " + vpCurto(x.nao) + " respondeu que não estava" : "")));
+    if(q){ var r = el("div", "vpr" + (q.sim ? "" : " nao")); r.appendChild(el("span", "", q.sim ? "✓ " + sim : nao)); if(!q.indo) vpBt(r, "link", "Desfazer", function(){ delete VP.marca[x.l]; redesenha(); }); d.appendChild(r); }
+    else { var b = el("div", "vpb"), poe = function(v){ return function(){ VP.marca[x.l] = {l: x.l, n: x.n, sim: v, coord: coord}; VP.erro = VP.bom = ""; redesenha(); clearTimeout(VP.tm); VP.tm = setTimeout(vpManda, VP.desfaz); }; };
+      vpBt(b, "main", sim, poe(true)).setAttribute("aria-label", sim + ": " + x.n); vpBt(b, "sec", nao, poe(false)).setAttribute("aria-label", nao + ": " + x.n); d.appendChild(b); }
+    box.appendChild(d);
+  }
+  function vpFim(box){ if(VP.bom) box.appendChild(el("div", "vpok", VP.bom)); if(VP.erro){ var m = el("div"); box.appendChild(m); erro(m, VP.erro); m.setAttribute("role", "alert"); } }
+  function vpQuadro(){
+    var onde = vpOnde(), l = VP.k ? VP.k.l : [], box = $("vpCx"); if(!onde) return; if(!l.length && !((VP.bom || VP.erro) && VP.k)){ if(box) box.remove(); VP.visto = ""; return; }
+    var ch = onde + JSON.stringify([l, VP.marca, VP.bom, VP.erro]); if(ch === VP.visto && box) return; VP.visto = ch;
+    if(!box){ box = el("div"); box.id = "vpCx"; box.setAttribute("aria-live", "polite"); } box.textContent = ""; var d = el("div", "altar"); box.appendChild(d);
+    if(l.length){ d.appendChild(el("b", "", l.length === 1 ? "1 coroinha espera você confirmar" : l.length + " coroinhas esperam você confirmar")); d.appendChild(el("div", "", l.length === 1 ? "O celular dessa pessoa não mostrou a localização. Confirme só se você a está vendo aqui." : "O celular dessas pessoas não mostrou a localização. Confirme só quem você está vendo aqui.")); }
+    l.forEach(function(x){ vpLinha(d, x, "Está aqui", "Não está", function(){ semPular(vpQuadro); }); }); vpFim(d);
+    var antes = onde === "cardMenu" ? $("menuPrio") : onde === "ok" ? $("okFim") : $("escVez"); if(box.nextSibling !== antes) antes.parentNode.insertBefore(box, antes);
+  }
+  document.addEventListener("click", function(){ setTimeout(function(){ var o = vpOnde(); if(VP.k && o && VP.visto.indexOf(o) !== 0) semPular(vpQuadro); }, 0); }); // passou de um cartão para o outro
+  function vpManda(){
+    clearTimeout(VP.tm); VP.tm = 0; if(VP.indo){ VP.tm = setTimeout(vpManda, 700); return; }
+    var l = Object.keys(VP.marca).map(function(k){ return VP.marca[k]; }).filter(function(x){ return !x.indo; }); if(!l.length) return; var co = !!l[0].coord; l = l.filter(function(x){ return !!x.coord === co; });
+    var pega = function(s){ return l.filter(function(x){ return x.sim === s; }).map(function(x){ return {l: x.l, n: x.n}; }); }, des = function(){ semPular(co ? vpCoDesenha : vpQuadro); }; VP.indo = true; l.forEach(function(x){ x.indo = true; }); des();
+    vpPost({ver: "responder", sim: pega(true), nao: pega(false), coord: co ? 1 : undefined, senha: co ? coord.senha : ""}, {quieto: true}).then(function(r){
+      VP.indo = false; l.forEach(function(x){ delete VP.marca[x.l]; }); if(!r.ok){ VP.erro = r.erro || "Não foi possível agora. Tente de novo."; des(); return; }
+      var s = r.feitas.filter(function(x){ return x.sim; }).map(function(x){ return vpCurto(x.n); }), n = r.feitas.filter(function(x){ return !x.sim; }).map(function(x){ return vpCurto(x.n); }), t = [];
+      if(s.length) t.push((s.length > 1 ? "Presenças confirmadas: " : "Presença confirmada: ") + vpNomes(s) + "."); if(n.length) t.push("Sem presença: " + vpNomes(n) + "."); r.foi.forEach(function(x){ t.push(vpCurto(x.n) + (x.sit === "sim" ? " já tem a presença" + (x.quem ? ", confirmada por " + vpCurto(x.quem) : "") + "." : x.sit === "nao" ? " já teve a resposta de " + vpCurto(x.quem) + "." : " desistiu do pedido.")); });
+      VP.bom = t.join(" "); if(r.vp) VP.sin = r.vp; clearTimeout(VP.limpa); VP.limpa = setTimeout(function(){ VP.bom = ""; des(); }, 15000);
+      if(co){ VP.co = r.coord; des(); vpConta(); return; }
+      if(!VP.k) return; VP.k.l = r.lista; des(); if(vpVe("cardEscala")){ if(s.length && esc && esc.pedidos) pfRecarrega({}); } else if(!ALTAR.ocupado) altarVe(); // quem foi confirmado entra na lista de distribuir, sem perder o que já estava escolhido
+    }).catch(function(){ VP.indo = false; l.forEach(function(x){ delete VP.marca[x.l]; }); VP.erro = "Sem conexão. Tente de novo."; des(); });
+  }
+  // ---- a coordenação confirma depois: cada um na sua pastoral; os padres, em todas ----
+  function vpPainel(r){ if(r.semLocal === undefined){ VP.co = null; } else { VP.co = r.semLocal; vpConta(); } vpCoDesenha(); }
+  function vpConta(){ pvPoe("semlocal", VP.co.filter(function(x){ return !x.nao && !x.cedo; }).length); }
+  function vpCoDesenha(){
+    var b = $("kVp"), l = VP.co || [], era = ""; b.textContent = ""; b.classList.toggle("hide", !l.length && !(VP.co && (VP.bom || VP.erro))); if(b.classList.contains("hide")) return;
+    b.appendChild(el("h3", "", "Presenças sem localização")); if(l.length) b.appendChild(el("div", "priv", "O celular não mostrou onde a pessoa estava, e nenhum Cerimoniário confirmou. Confirme só quem serviu: a presença passa a contar.")).style.marginTop = "0";
+    l.forEach(function(x){ var k = x.dia + " · " + x.h + " · " + x.c + (x.loc === "Santuário" ? "" : " · " + x.loc); if(k !== era){ era = k; b.appendChild(el("div", "kmissa", k)); } vpLinha(b, x, "Serviu", "Não serviu", function(){ semPular(vpCoDesenha); }, true); }); vpFim(b);
+  }
+  ["menuSair", "outraPessoa"].forEach(function(id){ $(id).addEventListener("click", function(){ VP.meu = VP.vez = null; VP.quer = 0; vpPara(); $("cardEspera").classList.add("hide"); $("cardEspera").textContent = ""; if($("vpMeu")) $("vpMeu").remove(); }); });
+
   // ---- pendências à vista (pedidos do Pe. Rodrigo em 23/12/2026; servidor: PendenciasVista.gs) ----
   // "Tornar fácil no painel inicial eu saber onde tem pendência"; os coordenadores também, "só o deles". A lista vem do servidor junto com o primeiro painel e é a mesma conta da
   // Central do Pároco. Depois, cada área que se abre ou se resolve acerta o seu número aqui (pvPoe). Sem pendência, nem quadro nem número.
@@ -11293,6 +11434,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     comunhao: {aba: "tAssist", alvo: "#cdK .cdped.chama,#cdK .kmissa,#kBoxAssist", t: ["Pedido de comunhão em casa", "Pedidos de comunhão em casa"], onde: ""},
     mensagens: {aba: "tGrat", alvo: "#kBoxGrat", t: ["Mensagem denunciada para decidir", "Mensagens denunciadas para decidir"], onde: ""},
     santos: {aba: "tCad", alvo: "#sdSem .sdq,#kBoxCad", t: ["Santo de Devoção sem o dia", "Santos de Devoção sem o dia"], onde: "Cadastros"},
+    semlocal: {aba: "tPres", alvo: "#kVp", t: ["Presença sem localização para confirmar", "Presenças sem localização para confirmar"], onde: ""},
     elogios: {aba: "tAnv", alvo: "#kBoxAnv", t: ["Elogio denunciado para decidir", "Elogios denunciados para decidir"], onde: ""}
   };
   function pvTem(sen){ return PV.on && PV.sen === sen; }
