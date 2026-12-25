@@ -9,6 +9,35 @@
 <meta name="application-name" content="Servos Altar">
 <meta name="apple-mobile-web-app-title" content="Servos Altar">
 <title>Servos do Altar – Santuário de São Benedito</title>
+<script>/* VER COMO A PESSOA VÊ (Pe. Rodrigo, 25/12/2026). Este trecho só age dentro da janela que o Modo pároco abre a partir da ficha; em qualquer outra visita, termina na primeira linha.
+Tudo o que a página guardaria neste celular fica só na memória da janela e some com ela; todo pedido ao servidor vai marcado como experiência (VerComo.gs), e lá nada é gravado. */
+(function(){
+  var P = null; try { P = window.name === "vcComo" && window.parent !== window ? window.parent.VC_PAI : null; } catch(e){} if(!P) return;
+  function gaveta(){ var d = {}; return {getItem: function(k){ return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; }, setItem: function(k, v){ d[k] = String(v); }, removeItem: function(k){ delete d[k]; }, clear: function(){ d = {}; }, key: function(i){ return Object.keys(d)[i] || null; }, get length(){ return Object.keys(d).length; }}; }
+  var a = gaveta(), b = gaveta(), f0 = window.fetch, indo = null;
+  try { Object.defineProperty(window, "localStorage", {configurable: true, value: a}); Object.defineProperty(window, "sessionStorage", {configurable: true, value: b}); } catch(e){}
+  if(window.localStorage !== a || window.sessionStorage !== b){ P.fecha("Este navegador não deixa abrir a experiência em segurança. Nada foi gravado."); return; }
+  window.fetch = function(u, op){
+    if(!op || !op.body) return f0.call(window, u, op); // a lista das Santas Missas do dia, igual para todos
+    var o; try { o = JSON.parse(op.body); } catch(e){ return Promise.reject(new TypeError("experiência")); }
+    function vai(){ o.como = P.como(); if(!o.como) return new Promise(function(){}); /* a experiência acabou: nada mais sai daqui */ return f0.call(window, u, {method: "POST", headers: op.headers, body: JSON.stringify(o)}).then(function(r){ return r.json(); }).then(function(r){ return P.veio(r, o) ? {ok: true, json: function(){ return Promise.resolve(r); }} : new Promise(function(){}); }); }
+    if(P.pronto()) return vai(); // o primeiro pedido cria o rascunho; os outros esperam por ele
+    var p = indo ? indo.then(vai, vai) : vai(); indo = p.catch(function(){}); return p;
+  };
+  // o que sairia desta página: o Quiz, a Catequese, compartilhar, salvar no celular
+  var fora = "Na conta da pessoa, este botão abre fora desta página. Aqui ele não sai da experiência.";
+  document.addEventListener("click", function(ev){ var l = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null; if(l && !/^#/.test(l.getAttribute("href"))){ ev.preventDefault(); P.nota(fora); } }, true);
+  document.addEventListener("click", function(ev){ var s = ev.target && ev.target.closest ? ev.target.closest("#menuSair,#modoSair,#agSair,#jsSair,#enSair,#inSair,#kSair") : null; if(s){ ev.preventDefault(); ev.stopImmediatePropagation(); P.fecha(); } }, true);
+  try { HTMLAnchorElement.prototype.click = function(){ P.nota("Aqui a pessoa salvaria a imagem no celular dela."); }; } catch(e){}
+  try { Object.defineProperty(navigator, "share", {configurable: true, value: function(){ P.nota("Aqui a pessoa escolheria para onde mandar a imagem."); var e = new Error("experiência"); e.name = "AbortError"; return Promise.reject(e); }}); } catch(e){}
+  window.open = function(){ P.nota(fora); return null; };
+  document.addEventListener("DOMContentLoaded", function(){
+    var s = document.getElementById("senha"), f = document.getElementById("fPres"), n = 0; document.getElementById("lembrar").checked = false; s.value = P.marca;
+    f.dispatchEvent(new Event("submit", {cancelable: true}));
+    setInterval(function(){ n = P.entrou() && f.getClientRects().length ? n + 1 : 0; if(n > 3) P.fecha(); }, 300); // voltou à tela de entrar por outro caminho
+  });
+})();
+</script>
 <meta name="description" content="Presença de Cerimoniários, Coroinhas, MESC, Pastoral dos Sacristão e Ministério do Acolhimento nas Missas, batismos e casamentos do Santuário de São Benedito.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -741,6 +770,17 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .fiav .fist.nao{background:#fff6e6;color:#7a4b00}
 #pnPessoa .fibl .chk{margin-top:10px}
 #fiIDad{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Ccircle cx='12' cy='9' r='2.6'/%3E%3Cpath d='M7.5 17c.6-2.3 2.3-3.5 4.5-3.5s3.9 1.2 4.5 3.5'/%3E%3C/svg%3E")}
+#fiIComo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+#vcJan{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;background:var(--paper)}
+.vcfx{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px;padding-top:calc(9px + env(safe-area-inset-top,0px));background:var(--dark);color:#fff;border-bottom:3px solid var(--gold);font:400 13.5px/1.3 var(--label)}
+.vcfx div{flex:1;min-width:0}.vcfx b{display:block;font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
+.vcfx button{flex:none;min-height:44px;max-width:128px;border:0;border-radius:10px;padding:6px 12px;background:#fff;color:#2a1714;font:600 14px/1.15 var(--label);cursor:pointer}
+.vcnt{flex:none;display:flex;align-items:flex-start;gap:8px;padding:10px 6px 10px 14px;background:#fff6dd;color:#4a3208;border-bottom:1px solid #e3cd8f;font:500 14.5px/1.35 var(--label)}
+.vcnt span{flex:1}.vcnt button{flex:none;border:0;background:none;color:inherit;min-width:44px;min-height:32px;font:600 14px var(--label);text-decoration:underline;cursor:pointer}
+.vcms{position:relative;flex:1;min-height:0}.vcms iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.vccp{position:absolute;inset:0;overflow:auto;background:var(--paper);padding:34px 24px;text-align:center}
+.vccp p{max-width:340px;margin:18px auto 0;font:400 16.5px/1.45 var(--body);color:var(--ink)}
+body.vcon{overflow:hidden}
 #fiIAju,#fiAFun{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z'/%3E%3Cpath d='M14.5 6.5l3 3'/%3E%3C/svg%3E")}
 #fiIAvi{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z'/%3E%3Cpath d='M10 21h4'/%3E%3C/svg%3E")}
 #fiIDist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='9' r='5.5'/%3E%3Cpath d='M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5'/%3E%3C/svg%3E")}
@@ -9716,7 +9756,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var l = (r.pastorais || []).map(function(x){ return x.nome + (x.ate ? " (serviu até " + x.ate + ")" : ""); }); if(r.idade !== null && r.idade !== undefined) l.push(r.idade + " anos");
     box.appendChild(el("div", "priv", r.sumiu ? "Este cadastro foi removido." : r.espera ? "Ainda não tem cadastro: espera a aprovação." : l.join(" · ") || r.nota || "")); if(r.pastorais && r.pastorais.length && !r.sumiu) ftCabeca(box, {fi: r.id, nome: r.nome}, (r.pastorais.filter(function(x){ return x.ativa; })[0] || {}).id);
     var ap = el("div", "apps fiapps"); ap.id = "fiApps"; FI_ABAS.forEach(function(x){ if(!fiTem(x[0])) return; var b = fiBt("app", x[1], function(){ FI.conf = null; FI.feito = ""; fiVista(x[0]); }); b.id = x[2]; b.setAttribute("aria-pressed", x[0] === a ? "true" : "false"); ap.appendChild(b); });
-    box.appendChild(ap); var c = el("div"); c.id = "fiC"; box.appendChild(c); fiNum("fiIAvi", fiNaoLidos()); fiNum("fiIAju", (r.pendentes || []).filter(function(x){ return !x.nao; }).length);
+    vcBotao(ap, r); box.appendChild(ap); var c = el("div"); c.id = "fiC"; box.appendChild(c); fiNum("fiIAvi", fiNaoLidos()); fiNum("fiIAju", (r.pendentes || []).filter(function(x){ return !x.nao; }).length);
     if(a === "dados") fiDados(c, r); else if(a === "aju") fiAju(c, r); else if(a === "avisos") fiAvisos(c, r); else if(a === "coloc") fiColoc(c, r); else if(a === "serv") svServico(c, r);
     else if(FI.p) ({dist: function(){ pnPResumo(c, FI.p, "dist"); }, resumo: function(){ pnPResumo(c, FI.p, "resumo"); }, graf: function(){ pnPGraf(c, FI.p); }, pres: function(){ pnPPres(c, FI.p); }, aviso: function(){ pnPAviso(c, FI.p); }, esp: function(){ pnPEsp(c, FI.p); }})[a]();
     else if(FI.falhou) erro(c.appendChild(el("div", "msg")), FI.falhou); else carregando(c, "Juntando as presenças e os distintivos…");
@@ -11271,6 +11311,63 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(x && x.c && fcCentral()){ FC.indo = x; if(dentro.contains("voltando")){ fcTexto("Voltando…", "A tela foi atualizada. Só um instante."); $("fcOutra").classList.add("hide"); fcPergunta(); } if(x.qm) QM.id = x.qm; try { history.replaceState(null, "", location.pathname + location.search + "#central"); } catch(e){} return; } // a entrada pela Central acontece logo abaixo
     if(dentro.contains("voltando") && x && x.p && !fcCentral()) fcVolta(); else dentro.remove("voltando");
   })();
+
+  // ---- VER COMO A PESSOA VÊ (pedido do Pe. Rodrigo em 25/12/2026; servidor: VerComo.gs) ----
+  // "Eu logo na minha conta: modo pároco. Abro a fica de um e tenho a opcao e usar como aquela conta conta para ver como a conta esta funcionando"; "nenhuma mudanca é gravada"; quem tem: "Só eu".
+  // O site abre dentro de uma janela, como a pessoa o vê, com a faixa sempre em cima. Quem manda é a senha do pároco, conferida pelo servidor em cada pedido; a da pessoa não é pedida nem conhecida.
+  // A janela não guarda nada neste celular (trecho no alto da página), e o servidor trabalha num rascunho. Ao voltar, a janela e o rascunho são apagados, e a ficha continua onde estava.
+  // VC_LIGADO = false tira o botão da ficha.
+  var VC_LIGADO = true, VC_MARCA = "experiencia-do-paroco", VC = null, VC_SAIU = 0;
+  function vcBotao(ap, r){
+    if(!VC_LIGADO || !fiPode() || r.semCad || r.semSenha || r.sumiu || !r.id || (r.acessos || []).some(function(x){ return /pároco/i.test(x); })) return;
+    var b = fiBt("app", "Usar esta conta", function(){ vcAbre(r.id, r.nome); }, "Usar o site como " + r.nome + ", só como experiência"); b.id = "fiIComo"; ap.appendChild(b);
+  }
+  function vcAbre(id, nome){
+    if(VC) return; var j = el("div"), fx = el("div", "vcfx"), t = el("div"), v = el("button", "", "Voltar ao Modo pároco"), ms = el("div", "vcms"), cp = el("div", "vccp"), q = document.createElement("iframe"), antes = document.activeElement;
+    j.id = "vcJan"; j.setAttribute("role", "dialog"); j.setAttribute("aria-modal", "true"); j.setAttribute("aria-label", "Experiência: o site como " + nome + " o vê"); v.type = "button"; v.id = "vcVolta";
+    t.appendChild(el("b", "", "Conta de " + nome)); t.appendChild(document.createTextNode("Só experiência: nada é gravado.")); fx.appendChild(t); fx.appendChild(v); j.appendChild(fx);
+    q.name = "vcComo"; q.title = "O site como " + nome + " o vê"; q.setAttribute("allow", "geolocation"); ms.appendChild(q); ms.appendChild(cp); j.appendChild(ms);
+    carregando(cp, "Abrindo a conta…", 0); cp.appendChild(el("p", "", "É assim que " + nome.split(" ")[0] + " vê o site. O senhor pode tocar em tudo: nada é gravado, e ninguém recebe aviso."));
+    var x = VC = {id: id, nome: nome, senha: coord.senha, j: j, cp: cp, fx: fx, nt: null, k: "", dentro: false, hist: false, antes: antes, relogio: 0};
+    window.VC_PAI = {marca: VC_MARCA, como: vcComo, veio: vcVeio, nota: vcNota, fecha: function(t){ setTimeout(function(){ if(VC === x) vcFecha(t); }, 0); }, pronto: function(){ return !!x.k; }, entrou: function(){ return x.dentro; }};
+    v.addEventListener("click", function(){ vcFecha(); }); document.body.appendChild(j); document.body.classList.add("vcon"); document.querySelectorAll("header,main").forEach(function(e){ e.inert = true; });
+    try { history.pushState({vcComo: 1}, ""); x.hist = true; } catch(e){}
+    q.src = location.pathname; try { v.focus({preventScroll: true}); } catch(e){}
+  }
+  function vcComo(){ // vai em cada pedido da janela
+    if(!VC) return null; var o = {id: VC.id, senha: VC.senha, k: VC.k}, agora = Date.now();
+    if(typeof FC !== "undefined" && FC.on && FC.p && agora - FC.t > FC_RENOVA){ o.fica = FC.p; FC.t = agora; FC.ate = agora + FC.seg * 1000; } // o pároco está usando: a entrada dele não vence
+    return o;
+  }
+  function vcVeio(r, o){ // falso = a janela já não usa esta resposta
+    if(!VC || !r) return false; var entra = o.acao === "historico" && o.ver === "entrar";
+    if(r.comoFim){ vcErro(r.erro); return false; }
+    if(!r.como){ if(entra && !VC.dentro){ vcErro(/^Muita gente/.test(r.erro || "") ? r.erro : "Esta parte ainda está sendo ligada. Tente mais tarde."); return false; } return true; }
+    VC.k = r.como.k;
+    if(entra && !VC.dentro){
+      if(!(r.ok || r.entrada || r.jaServiu || r.inscricao)){ vcErro("A pessoa também não consegue entrar agora. O site responde: " + (r.erro || "sem explicação") + "."); return false; }
+      VC.dentro = true; var c = VC.cp; setTimeout(function(){ c.remove(); }, 350);
+    }
+    if(!entra && r.como.fez && r.como.fez.length) vcNota("Só experiência: nada foi gravado. De verdade, ficaria em " + r.como.fez.join(", ").replace(/, ([^,]*)$/, " e $1") + ".");
+    return true;
+  }
+  function vcNota(t){
+    if(!VC) return; if(VC.nt) VC.nt.remove(); clearTimeout(VC.relogio); var n = VC.nt = el("div", "vcnt"), b = fiBt("", "Fechar", function(){ n.remove(); });
+    n.setAttribute("role", "status"); n.appendChild(el("span", "", t)); n.appendChild(b); VC.fx.insertAdjacentElement("afterend", n); VC.relogio = setTimeout(function(){ n.remove(); }, 12000);
+  }
+  function vcErro(t){ // a conta não abriu, ou a experiência acabou
+    var c = VC.cp, q = VC.j.querySelector("iframe"); if(q) q.remove(); if(!c.isConnected) VC.j.querySelector(".vcms").appendChild(c); c.textContent = "";
+    c.appendChild(el("p", "", t || "Não foi possível abrir agora.")); c.appendChild(fiBt("main", "Voltar à ficha", function(){ vcFecha(); }));
+  }
+  function vcFecha(t, voltou){
+    var x = VC; if(!x) return; VC = null; window.VC_PAI = null; clearTimeout(x.relogio); x.j.remove(); document.body.classList.remove("vcon"); document.querySelectorAll("header,main").forEach(function(e){ e.inert = false; });
+    if(x.k) post({acao: "como", como: {id: x.id, senha: x.senha, k: x.k, sair: 1}}, {quieto: true}).catch(function(){}); // apaga o rascunho
+    if(!voltou && x.hist){ VC_SAIU = Date.now(); try { history.back(); } catch(e){} }
+    var b = $("fiIComo"); if(b) try { b.focus({preventScroll: true}); } catch(e){}
+    if(t && $("fiC")){ var m = el("div", "msg"); $("fiC").insertBefore(m, $("fiC").firstChild); erro(m, t); }
+  }
+  window.addEventListener("popstate", function(){ if(VC && Date.now() - VC_SAIU > 800) vcFecha("", true); }); // o botão Voltar do celular também traz de volta
+  GD_TX.fiIComo = {m: "Abre o site como esta pessoa o vê, para o senhor experimentar. A faixa de cima fica sempre à vista, nada é gravado, e o botão Voltar ao Modo pároco traz de volta a esta ficha.", u: 0};
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
