@@ -1188,7 +1188,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
         <label for="loc">Igreja</label>
         <select id="loc"></select>
       </div>
-      <button class="link" id="outraIgreja" type="button">Estou em outra igreja</button>
+      <button class="link" id="outraIgreja" type="button">Estou na Capela</button>
     </div>
 
     <!-- continuar dentro ao atualizar a tela e ao voltar depois (Pe. Rodrigo, 24/12/2026): aparece no lugar de "Entrar" enquanto a página volta sozinha. O comando está no fim do script. -->
@@ -1633,7 +1633,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <div id="colMeus"></div>
       <div class="kmissa">No fim do mês</div>
       <div class="colpin" id="colPins"></div>
-      <div class="priv" style="margin-top:6px">Os três primeiros lugares de cada grupo ganham o distintivo. Para concorrer, é preciso servir em pelo menos 3 dias de Santa Missa e em todos os fins de semana do mês. O Aviso de ausência livra a falta.</div>
+      <div class="priv" style="margin-top:6px">Os três primeiros lugares de cada grupo ganham o distintivo. Para concorrer, é preciso servir em pelo menos 3 dias de Santa Missa e em todos os fins de semana do mês. A Celebração da Palavra também conta. O Aviso de ausência livra a falta.</div>
       <div class="priv hide" id="colNota" style="margin-top:6px"></div>
       <button class="sec" type="button" id="colVoltar">Voltar</button>
     </div>
@@ -9142,7 +9142,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pnTitulo(box, g.nome, MES_PT[Number(r.mes.slice(5,7)) - 1] + "/" + r.mes.slice(0,4) + (r.encerrado ? " · mês encerrado" : ""));
     lpCoord(box, g.id);
     if(!g.lista.length){ box.appendChild(el("div", "kvazio", "Ninguém deste grupo marcou presença neste mês.")); return; }
-    box.appendChild(el("div", "priv", (r.encerrado ? "Primeiro vem quem cumpriu a regra; depois, os outros." : "Primeiro vem quem ainda concorre ao destaque; depois, os outros.") + " A regra é servir em 3 dias de Santa Missa e em todos os fins de semana do mês." + (r.nota ? " " + r.nota : "")));
+    box.appendChild(el("div", "priv", (r.encerrado ? "Primeiro vem quem cumpriu a regra; depois, os outros." : "Primeiro vem quem ainda concorre ao destaque; depois, os outros.") + " A regra é servir em 3 dias de Santa Missa e em todos os fins de semana do mês. A Celebração da Palavra também conta." + (r.nota ? " " + r.nota : "")));
     g.lista.forEach(function(x){
       var l = el("div", "pnrk" + (x.concorre ? "" : " fora")), lu = el("div", "lu", x.lugar + "º"), me = el("div"), pt = el("div", "pt", pnPlural(x.pontos, "ponto", "pontos")); if(x.empate) lu.appendChild(el("small", "", "empate"));
       me.appendChild(pnNome(x.nome));
