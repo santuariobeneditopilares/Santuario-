@@ -258,6 +258,15 @@ button.app:disabled{opacity:.55;cursor:default}
 .thde{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff}.thde div{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;font:15px/1.35 var(--label)}.thde div+div{border-top:1px solid var(--line)}.thde b{flex:none;max-width:56%;overflow-wrap:normal;color:var(--red);text-align:right}.thde span{color:var(--muted)}
 .thp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;margin-top:8px;padding:11px 14px;min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 16px/1.3 var(--label);cursor:pointer}.thp small{flex:none;max-width:45%;text-align:right;font:14px/1.3 var(--label);color:var(--red)}.thp:disabled{opacity:.6;cursor:default}.thp:disabled small{color:var(--muted)}
 .thn{margin-top:10px;font-size:14px;color:var(--muted)}
+/* a próxima meta, junto das dicas (pedido do Pe. Rodrigo em 24/12/2026) */
+.meta{margin:16px 0 0;border:2px solid var(--gold);border-radius:18px;padding:16px;text-align:left;background:#fffaf0;color:var(--ink);font:16px/1.45 var(--label)}
+.meta .mtt{font:600 14px/1.3 var(--label);letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.meta b.mth{display:block;font:700 22px/1.25 var(--display);font-variant-numeric:lining-nums;margin:6px 0 10px}
+.meta .mtp{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:6px 14px;font:600 17px/1.2 var(--label);font-variant-numeric:lining-nums}
+.meta p{margin:10px 0 0}.meta .mts{font-size:14px;color:var(--muted)}
+.meta .mto{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.meta .mto b.mth{font-size:19px}.meta .mto .mtp{font-size:15px;padding:5px 12px}
+.meta button.sec{margin-top:14px}
+#distMeta .meta{margin:0 0 16px}
 /* dica depois da presença, para variar as funções (pedido do Pe. Rodrigo em 22/12/2026) */
 .dica{margin-top:16px;border-radius:18px;padding:16px;text-align:left;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));box-shadow:inset 0 0 0 2px rgba(236,210,138,.55);font:16px/1.45 var(--label)}
 .dica .dit{font:600 14px/1.3 var(--label);letter-spacing:.06em;text-transform:uppercase;opacity:.95}
@@ -639,6 +648,12 @@ button.pnnome small,.pnsub{display:block;font:400 12.5px/1.3 var(--label);color:
 .fscorpo .fsop[aria-pressed=true]:after{content:"✓ sua escolha";display:block;margin-top:4px;font:600 13px/1.2 var(--label);color:var(--red)}
 @keyframes fsEntra{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.fsv,.fscard{animation:none}}
+/* pontos por usar o site (pedido do Pe. Rodrigo em 24/12/2026) */
+.ust{font:700 62px/1 var(--display);font-variant-numeric:lining-nums;color:var(--red)}.usr{font:600 16px/1.2 var(--label);color:var(--muted);margin-top:2px}
+.usl{margin-top:14px;border-top:1px solid var(--line)}.usl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);text-align:left;font:600 17px/1.25 var(--label);color:var(--ink)}
+.fscorpo .usl small{margin-top:2px;font-size:14px}.usl b{flex:none;font:700 22px/1 var(--display);font-variant-numeric:lining-nums;color:var(--red)}
+.usd{display:flex;justify-content:center;gap:6px;margin-top:16px}.usd i{width:18px;height:18px;border-radius:50%;border:2px solid var(--gold);background:#fff}.usd i.s{background:var(--gold)}
+.fscorpo .usp{margin-top:8px;font-size:17px;line-height:1.35}
 /* compromisso semanal dos Cerimoniários (pedido do Pe. Rodrigo em 22/12/2026) */
 .cpc{margin:0 0 26px;padding:16px;border:1.5px solid var(--gold);border-radius:16px;background:#fffaf0;font:16px/1.45 var(--label)}
 .cpc h2{margin:0;font-size:22px}.cpc>b{display:block;margin:6px 0 2px;font:700 30px/1.1 var(--display);font-variant-numeric:lining-nums;color:var(--red)}
@@ -1481,6 +1496,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <h2 id="colTit">Minha colocação</h2>
       <div class="priv" style="margin-top:0" id="colSub">Os três primeiros lugares aparecem para todos, ao lado do nome. Os outros lugares e os pontos de cada um, só a própria pessoa, os padres, a coordenação, os irmãos de altar e o Padrinho de investidura veem.</div>
       <div id="colLista"></div>
+      <div id="colMeta"></div>
       <div id="colFunc"></div>
       <div class="apps lpbt"><button class="app" type="button" id="colLivro">Livro de regras dos pontos</button></div>
       <div class="msg" id="msgLivro" role="alert"></div>
@@ -1502,6 +1518,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       <h2 id="distTit">Meus distintivos</h2>
       <div class="dres"><div><b id="distGanhos">0</b><span>distintivos</span></div><div><b id="distTotal">0</b><span id="distTotRot">celebrações servidas</span></div><div class="hide" id="distPontosBox"><b id="distPontos">0</b><span id="distPontosRot">pontos de preparo</span></div></div>
       <div class="priv hide" id="distNota" style="margin-top:0"></div>
+      <div id="distMeta"></div>
       <div class="apps lpbt hide" id="distLivroBox" style="margin-bottom:14px"><button class="app" type="button" id="distLivro">Livro de regras dos pontos</button></div>
       <div class="priv" style="margin-top:0">Toque num distintivo para ver o que ele significa.<span id="dfToque"> Os apagados ainda estão por conquistar.</span></div>
       <div class="apps dfapps" id="dfApps">
@@ -2386,7 +2403,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cgLinhas(c, n){ for(var i = 0; i < n; i++) c.appendChild(document.createElement("div")).className = "cgl"; }
   function carregandoGrande(box, titulo, txt){ carregando(box, titulo, 3, txt); }
-  function post(o, op){ qmPede(o); if(estado.servir && o.servir === undefined) o.servir = estado.servir; o.df = 1; return espera(mvManda(o, op), op); }
+  function post(o, op){ qmPede(o); if(estado.servir && o.servir === undefined) o.servir = estado.servir; o.df = 1; return espera(usLeva(o, op), op); }
   // ---- muita gente ao mesmo tempo (pedido do Pe. Rodrigo em 23/12/2026, para o Natal) ----
   // O Google atende no máximo 30 pedidos juntos. Com uma celebração aberta, a presença passa na frente:
   // 1) distintivos, selos, aniversários, mensagens e dicas esperam a presença e vão um de cada vez, em instantes diferentes em cada celular;
@@ -2399,7 +2416,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mvAcaso(a, b){ return (a + Math.random() * (b - a)) * 1000; }
   function mvNome(o){ return o.acao + (o.ver ? "/" + o.ver : ""); }
   function mvCheio(){ return MV_LIGADO && (Date.now() < MV.ate || qmAbertas().length > 0); }
-  function mvPede(o){ return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}); }
+  function mvPede(o){ var ea = eaUsa(o); return ea || fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}); }
   function mvLotado(r){ return MV_LIGADO && !!r && r.ok === false && /^Muita gente usando agora/.test(r.erro || ""); }
   // o texto do aviso de espera: o de muita gente quando já houve recusa, ou quando a presença demora durante uma celebração
   function mvNota(t){ return MV_LIGADO && (MV.avisa > 0 || MV.marcando > 0 && qmAbertas().length > 0) ? MV_ESPERE : t; }
@@ -2530,9 +2547,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function qmAntesDeEntrar(bt){ // no começo da entrada. Verdadeiro = esta entrada parou aqui
     var hoje = hojeSP(), velho = !estado.dados || String(estado.dados.agora || hoje).slice(0, 10) !== hoje;
-    if(velho && !QM.leu){ // a página ficou aberta de um dia para o outro, ou a lista ainda não chegou
+    if(velho && !QM.leu && !eaParoco()){ // a página ficou aberta de um dia para o outro, ou a lista ainda não chegou
       var solta = ptTexto(bt, "Entrando…"), fim = false, segue = function(){ if(fim) return; fim = true; solta(); $("fPres").dispatchEvent(new Event("submit", {cancelable: true})); QM.leu = false; }; QM.leu = true;
-      (QM.indo || carregar()).then(segue); setTimeout(segue, 6000); return true;
+      (QM.indo || carregar()).then(segue); setTimeout(segue, 6000); eaAdianta($("senha").value.trim()); return true;
     }
     if(!estado.semEscolha && !QM.troca && qmPergunta("entrar")) return true;
     var l = qmAbertas(); QM.ctx = qmId() || qmPerto(l); if(!estado.semEscolha) QM.ja = {}; return false;
@@ -2544,13 +2561,41 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   setInterval(function(){ if(!document.hidden && !QM.troca && (QM.tinha || qmAbertas().length > 1)) semPular(qmDesenha); }, 15000);
   document.addEventListener("visibilitychange", function(){ if(document.hidden || QM.troca) return; if(qmVisto("fPres") && estado.dados && String(estado.dados.agora || "").slice(0, 10) !== hojeSP()) carregar(); else if(QM.tinha || qmAbertas().length > 1) semPular(qmDesenha); });
 
+  // ---- ENTRADA MAIS RÁPIDA (pedido do Pe. Rodrigo em 24/12/2026: "Preparar", para encurtar a espera) ----
+  // Antes, quem entrava enquanto a lista das Santas Missas ainda carregava esperava a lista (até 6 segundos) e só então a entrada era pedida.
+  // Modo pároco: não espera a lista. Quando ela chega, o painel já aberto fica na celebração que ele está mostrando; com duas abertas, o quadro de cima deixa trocar, como sempre.
+  // As outras pessoas: continuam esperando a lista, porque a página pode ter de perguntar "Qual Santa Missa?", mas a entrada já vai sendo pedida enquanto isso.
+  //   Se a pergunta aparecer, a resposta adiantada é jogada fora e a entrada é pedida com a escolhida. A resposta serve uma vez só, por 10 segundos, e só se o pedido for igual.
+  // Nada é guardado no celular. EA_LIGADO = false volta ao jeito de antes.
+  var EA_LIGADO = true, EA = {ch: "", p: null, em: 0, sem: false, hora: ""};
+  function eaChave(o){ return JSON.stringify(Object.keys(o).sort().map(function(k){ return [k, o[k]]; })); }
+  function eaParoco(){ // verdadeiro = não espera a lista
+    if(!EA_LIGADO || estado.dados || !store.get("presencaParoco")) return false;
+    EA.sem = true; EA.hora = ""; if(!QM.indo) carregar(); return true;
+  }
+  function eaAdianta(senha){ // o mesmo pedido que a entrada vai fazer, saindo já
+    if(!EA_LIGADO || EA.p || estado.dados || Date.now() < MV.ate) return;
+    var o = {acao: "historico", ver: "entrar", senha: senha, local: estado.local, df: 1}; if(estado.servir) o.servir = estado.servir;
+    if(typeof FC !== "undefined" && FC_LIGADO){ o.fica = FC.p && (senha === FC.p || senha === FC.s) ? FC.p : (fcSp() || {}).p || 1; if(!/^passe-/.test(senha) && $("lembrar").checked) o.sempre = 1; }
+    EA.ch = eaChave(o); EA.em = Date.now(); EA.p = mvPede(o); EA.p.catch(function(){});
+  }
+  function eaUsa(o){ // chamada por mvPede: a resposta adiantada, se for deste mesmo pedido
+    if(!EA.p || o.acao !== "historico" || o.ver !== "entrar") return null;
+    var p = EA.p; EA.p = null; return EA.ch === eaChave(o) && Date.now() - EA.em < 10000 ? p : null;
+  }
+  function eaChegou(r){ EA.hora = r && r.ok && !r.fora ? r.hora || "" : ""; if(EA.hora) eaLista(); else EA.sem = false; }
+  function eaLista(){ // o pároco entrou antes da lista: a celebração do painel é a que o servidor já mostrou
+    if(!EA.sem || !estado.dados || !EA.hora) return; EA.sem = false; if(QM.id || QM.ctx) return;
+    var l = qmAbertas(); QM.ctx = (l.filter(function(c){ return c.hora === EA.hora; })[0] || {}).id || qmPerto(l);
+  }
+
   // ---- celebrações de agora ----
   function carregar(){ var x = QM.indo = carregaDia().then(function(){ if(QM.indo === x) QM.indo = null; }); return x; }
   function carregaDia(){
     $("estTit").textContent = "Carregando as Missas de hoje…"; $("estSub").textContent = "\u00a0"; $("estado").className = "st espera";
     return espera(mvTenta(function(){ return fetch(API + "?local=" + encodeURIComponent(estado.local)).then(function(r){return r.json()}); }), {solto: true}).then(function(d){
       if(!d.ok) throw new Error(d.erro || "erro");
-      estado.dados = d; qmLeu(d); if(d.agora) aplicaCor(d.agora.slice(0,10)); semPular(function(){ enInfo(d.entrada); });
+      estado.dados = d; qmLeu(d); eaLista(); if(d.agora) aplicaCor(d.agora.slice(0,10)); semPular(function(){ enInfo(d.entrada); });
       var sel = $("cel"); sel.innerHTML = "";
       d.celebracoes.forEach(function(c){ var o = document.createElement("option"); o.value = c.id; o.textContent = c.hora + " · " + c.titulo; sel.appendChild(o); });
       var f = document.createElement("option"); f.value = "fora"; f.textContent = "Fora do horário de Missa (ensaio, formação…)"; sel.appendChild(f);
@@ -2952,7 +2997,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var bt = $("btPres"); bt.disabled = true; bt.textContent = "Entrando…";
     var adiantado = store.get("presencaParoco") ? post({acao:"coordEntrar", senha: senha, data: ""}, {quieto: true}).catch(function(){ return null; }) : null;
     post({acao:"historico", ver:"entrar", senha: senha, local: estado.local}, {bt: bt}).then(function(r){
-      prxEntrou(r, senha); if(!r.ok && r.entrada){ bt.disabled = false; bt.textContent = "Entrar"; if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); enTela(r.entrada, senha, false, false); return; }
+      eaChegou(r); prxEntrou(r, senha); if(!r.ok && r.entrada){ bt.disabled = false; bt.textContent = "Entrar"; if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); enTela(r.entrada, senha, false, false); return; }
       if(!r.ok && r.jaServiu) enMenu(r.jaServiu.entrada, senha, $("jsPas"));
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok && r.jaServiu){ if($("lembrar").checked) store.set("presencaSenha", senha); else store.del("presencaSenha"); estado.entrada = {fora: true}; gdEntra(r.jaServiu.nome, senha); jsAbre(r.jaServiu, senha); pdEntra(r.jaServiu, senha); gtEntra(r.jaServiu, senha, true); return; }
@@ -6255,7 +6300,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     rf_01:["#4a1f2b","num","01","#f1cf6b"],rf_02:["#4a1f2b","num","02","#f1cf6b"],rf_03:["#4a1f2b","num","03","#f1cf6b"],rf_turibulo:["#4a1f2b","turibulo","","#f1cf6b"],rf_ambao:["#4a1f2b","ambao","","#f1cf6b"],rf_06:["#4a1f2b","num","06","#f1cf6b"],rf_baculo:["#1f3d4a","cajado","","#f1cf6b"],rf_mitra:["#1f3d4a","mitra","","#f1cf6b"],rf_batismo:["#1f5f8b","gota"],rf_casamento:["#93365a","aliancas"],rf_adoracao:["#8a6214","sol"],rf_acolito:["#1f3d4a","galhetas","","#f1cf6b"],rf_cruz:["#1f3d4a","cruz","","#f1cf6b"],rf_vela:["#5b2a4a","vela","","#f1cf6b"],
     rf_naveta:["#1f3d4a","naveta","","#f1cf6b"],rf_lavabo:["#1f3d4a","gota","","#f1cf6b"],rf_cesta:["#1f3d4a","cesta","","#f1cf6b"],rf_patena:["#1f3d4a","patena","","#f1cf6b"],rf_carrilhao:["#1f3d4a","carrilhao","","#f1cf6b"],rf_sino:["#1f3d4a","sino","","#f1cf6b"],
     aco_primeiro:["#2e7d4f","star"],aco_porta:["#5a6b2e","porta"],aco_maos:["#3b6d8f","maos"],aco_tenda:["#8a5a1c","tenda"],aco_betania:["#7a1f2b","casa"],aco_coracao:["#8a6214","coracao","","#e3bf4a"],aco_bat1:["#2a7fb8","gota"],aco_bat5:["#1f5f8b","gota"],aco_bat15:["#17496b","gota"],aco_cas1:["#b5476b","aliancas"],aco_cas5:["#93365a","aliancas"],aco_cas15:["#702646","aliancas"],aco_fiel:["#2a6f6a","star"],
-    natal:["#1b2a55","star"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],casamento:["#b5476b","coroa"],destaque:["#c08a12","medalha","1","#e3bf4a"],destaque_prata:["#7d8790","medalha","2","#c9d0d6"],destaque_bronze:["#96562a","medalha","3","#cd8a55"],adoracao:["#a8781c","sol"],
+    natal:["#1b2a55","star"],missaonatal:["#8c1f2e","belem"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],casamento:["#b5476b","coroa"],destaque:["#c08a12","medalha","1","#e3bf4a"],destaque_prata:["#7d8790","medalha","2","#c9d0d6"],destaque_bronze:["#96562a","medalha","3","#cd8a55"],adoracao:["#a8781c","sol"],
     padroeiro:["#5a3b22","lirio"],viasacra:["#6d2c7a","cruz"],semanasanta:["#7a1f2b","vela"],triduo:["#9b1c2c","cruz"],semanacompleta:["#c0392b","coroa"],
     corpus:["#b03a2e","sol"],advento:["#5b2a86","vela"],primeiro:["#2e7d4f","star"],fidelidade:["#2a6f6a","star"],segunda:["#3f5f2a","calice"],
     m10:["#3b6d8f","num","10"],m25:["#2f5d7c","num","25"],m50:["#24496a","num","50"],m100:["#1a3654","num","100"],
@@ -6327,6 +6372,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         + '<path d="M48.300 11 h3.400 v4 h4 v3.400 h-4 v7 h-3.400 v-7 h-4 v-3.400 h4 z" fill="#7a1f24"/>'
         + '<text x="50" y="44" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="29" fill="#7a1f24">1ª</text><text x="50" y="63.500" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="9.500" letter-spacing=".6" fill="#7a1f24">TURMA</text>'
         + '<path d="M17 76 L25 83.500 L17 91 H83 L75 83.500 L83 76 Z" fill="#7a1f24" stroke="#f3cf62" stroke-width="1.5"/><text x="50" y="84" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="12.500" letter-spacing="1" fill="#fff7dc">2023</text>';
+    } else if(ic==="belem"){ // Missão de Natal (24/12/2026): a estrela de Belém sobre a manjedoura
+      g = '<path d="M50 20 L53.500 32 L64 28 L57.500 37 L68 42 L56.500 44.500 L50 58 L43.500 44.500 L32 42 L42.500 37 L36 28 L46.500 32 Z" fill="#f1cf6b"/><path d="M32 62 H68 L62 71 H38 Z" fill="'+w+'"/><path d="M39 71 L34 79 M61 71 L66 79" stroke="'+w+'" stroke-width="3.500" stroke-linecap="round"/><path d="M37 61 C40 55 60 55 63 61 Z" fill="#f2b632"/>';
     } else if(ic==="turmater"){ // dourado especial: primeira turma de Teresinhas (a rosa de Santa Teresinha)
       var bt = "", t2; for(t2=0;t2<8;t2++){ var a2 = t2*Math.PI/4; bt += '<circle cx="'+(50+33*Math.sin(a2)).toFixed(1)+'" cy="'+(50-33*Math.cos(a2)).toFixed(1)+'" r="16" fill="#c8921a"/>'; }
       for(t2=0;t2<8;t2++){ var a3 = t2*Math.PI/4; bt += '<circle cx="'+(50+32.500*Math.sin(a3)).toFixed(1)+'" cy="'+(50-32.500*Math.cos(a3)).toFixed(1)+'" r="13.500" fill="#f3cf62"/>'; }
@@ -6489,10 +6536,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   $("mDist").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
-    post({acao:"historico", ver:"distintivos", senha: $("senha").value.trim()}).then(function(r){
+    post({acao:"historico", ver:"distintivos", senha: $("senha").value.trim(), meta: 1}).then(function(r){
       bt.disabled = false; bt.textContent = t;
       if(!r.ok){ erro(m, /Coroinhas e Cerimoniários/.test(r.erro || "") ? "Os distintivos da Pastoral dos Sacristão ainda estão sendo ligados. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir os distintivos.")); return; }
-      mostraDist(r); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0);
+      mostraDist(r); pmPoe("distMeta", r, r.metaEq); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0);
       setTimeout(function(){ cqFesta(r); }, 350);
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
@@ -6842,6 +6889,51 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         .catch(function(){ if(x === box){ x.textContent = ""; erro(x.appendChild(el("div", "msg")), "Sem conexão. Tente de novo."); } });
     });
   }
+  // ---- a próxima meta de cada servo, junto das dicas (pedido do Pe. Rodrigo em 24/12/2026; servidor: Metas.gs) ----
+  // "Sempre propor o que ele precisa fazer para ganhar o que está mais próximo e vantajoso. Nas dicas, igual da função, mas fazer também."
+  // Quem escolhe e faz a conta é o servidor; aqui ficam só as palavras, sempre de convite. Vem na resposta que a tela já pedia: nenhum pedido a mais. Servidor antigo: nada aparece.
+  var PM_CEL = {missa: "na Santa Missa", batismo: "no Batismo", casamento: "no Casamento", adoracao: "na Adoração"};
+  function pmJunta(l){ return l.length > 1 ? l.slice(0, -1).join("; ") + "; e " + l[l.length - 1] : l[0] || ""; }
+  function pmDeOnde(x){
+    return diLista(x.partes.map(function(a){
+      return a.p + " " + (a.d ? "pelo distintivo " + a.t : {dia: "por mais um dia de serviço", tipo: "pelo primeiro serviço deste tipo no mês", extra: "por ajudar onde faltam servos", grupo: "porque a sua pastoral tem a preferência", escala: "por estar na sua escala",
+        compromisso: "por ser o dia do seu compromisso da semana", aniversario: "pelo seu aniversário", funcao: "pela função nova no mês"}[a.q]);
+    }));
+  }
+  // uma meta: {h: título, v: o que vale, l: [linhas]}
+  function pmTexto(x, eq){
+    var sv = eq === "sac" ? " de preparo" : eq === "aco" ? " de acolhida" : "", altar = !sv, l = [], h = "", v = x.pts ? "Vale " + diPts(x.pts) + sv : "", vz = function(n){ return n + (n > 1 ? " vezes" : " vez"); };
+    if(x.tipo === "celebracao"){
+      h = "Que tal servir " + PM_CEL[x.cel] + " de " + (x.hoje ? "hoje" : x.dia) + ", às " + x.hora + "?";
+      if(!x.hoje) l.push("É no dia " + x.data.slice(0, 5) + "."); if(altar && x.partes.length) l.push("Os pontos: " + pmDeOnde(x) + ".");
+      if(altar && x.depois) l.push("Estes pontos contam para " + x.mes + ".");
+      if(x.festa) l.push("É o seu aniversário: por isso vale 3 pontos a mais.");
+      if(!altar && x.partes.length) l.push("E você ganha " + (x.partes.length > 1 ? "os distintivos " : "o distintivo ") + diLista(x.partes.map(function(a){ return a.t; })) + ".");
+      if(x.novo) l.push("É um dos " + x.novo + " horários que faltam para o seu distintivo Todos os horários.");
+    } else if(x.tipo === "funcao"){
+      h = "Falta você ficar " + pmNa(x.funcao) + " em " + x.mes; l.push("Os pontos: " + pmDeOnde(x) + ".");
+      l.push(eq === "cer" ? "Procure esta função numa próxima Santa Missa, se ela estiver livre." + (/^Tur/.test(x.funcao) ? " Fora da adoração, o Turíbulo precisa da Cruz e das duas Velas." : "") + " Quem está na escala tem a preferência."
+        : "Numa próxima Santa Missa, peça esta função logo depois de marcar a presença. Quem distribui as funções confirma." + (x.funcao === "Naveta" ? " A Naveta acompanha o Turíbulo." : ""));
+    } else if(x.id === "horarios"){ h = "Faltam " + x.n + " horários para o distintivo Todos os horários"; l.push("São as Santas Missas de " + pmJunta(x.faltam) + ". Não há prazo: complete aos poucos."); }
+    else if(x.id === "todasfuncoes"){ h = "Faltam " + x.n + " funções para o distintivo Todas as funções"; l.push("São: " + diLista(x.funcoes) + "."); }
+    else if(/^es_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para a estrela azul"; l.push("É a estrela de Especialista, de quem serviu mais de 10 vezes na mesma função."); }
+    else if(/^rf_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para chegar ao recorde"; l.push((x.recorde ? "Hoje o recorde é de " + vz(x.recorde) + ", e pode mudar." : "Ninguém tem este recorde ainda. Ele começa em 3 vezes.") + " Quem alcança ganha o distintivo dourado de Recordista."); }
+    else if(x.pontos){ h = (x.n > 1 ? "Faltam " : "Falta ") + diPts(x.n) + sv + " para o distintivo " + x.nome; l.push("Cada celebração em que você serve aproxima você dele."); }
+    else { h = "Faltam " + x.n + " celebrações para o distintivo " + x.nome; l.push("Qualquer celebração conta."); }
+    return {h: h, v: v, l: l};
+  }
+  function pmNa(f){ return {"Principal (01)": "como 01", "Secundário (02)": "como 02", "Procissão (03)": "como 03", "Turíbulo": "no Turíbulo", "Ambão": "no Ambão", "Acólito": "como Acólito", "Cruz": "na Cruz", "Vela": "na Vela", "Naveta": "na Naveta", "Lavabo": "no Lavabo", "Cesta": "na Cesta", "Patena": "na Patena", "Carrilhão": "no Carrilhão", "Sino": "no Sino"}[f] || "na função " + f; }
+  function pmQuadro(r, eq){
+    var d = el("div", "meta"), m = r.metas || [], poe = function(pai, x){ var t = pmTexto(x, eq); pai.appendChild(el("b", "mth", t.h)); if(t.v) pai.appendChild(el("span", "mtp", t.v)); t.l.forEach(function(s){ pai.appendChild(el("p", "", s)); }); };
+    if(!m.length && !r.metaUso) return null;
+    if(m.length){ d.appendChild(el("div", "mtt", "Sua próxima meta")); poe(d, m[0]); }
+    if(r.metaUso) d.appendChild(el("p", "", "Hoje, abra também a Escala ou os Distintivos: usar o site vale mais " + diPts(r.metaUso) + "."));
+    if(m.length) d.appendChild(el("p", "mts", eq === "sac" || eq === "aco" ? "É só um convite, se você puder." : "É só um convite, se você puder. Servir ao Senhor vem antes dos pontos."));
+    if(m.length > 1){ var o = el("div", "hide"), b = el("button", "sec", "Ver outras ideias"); b.type = "button"; b.setAttribute("aria-expanded", "false"); m.slice(1).forEach(function(x){ var q = el("div", "mto"); poe(q, x); o.appendChild(q); });
+      b.addEventListener("click", function(){ var ab = o.classList.toggle("hide"); b.textContent = ab ? "Ver outras ideias" : "Esconder as outras ideias"; b.setAttribute("aria-expanded", String(!ab)); }); d.appendChild(b); d.appendChild(o); }
+    return d;
+  }
+  function pmPoe(id, r, eq){ var c = $(id); c.textContent = ""; var q = pmQuadro(r, eq); if(q) c.appendChild(q); }
   // ---- dica depois da presença, para variar as funções (pedido do Pe. Rodrigo em 22/12/2026; servidor: Dicas.gs) ----
   // Quem escolhe a dica e faz a conta dos pontos é o servidor; aqui ficam só as palavras. Servidor antigo ou sem resposta: nada aparece.
   var DI = {n: 0, f: null, ligada: false};
@@ -6852,7 +6944,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(![estado.servindo, estado.servir].concat((estado.opcoes || []).map(function(o){ return o.id; })).some(function(g){ return ["cerimoniarios","tarcisinhos","teresinhas","sacristao","acolhida"].indexOf(g) >= 0; })) return;
     post({acao: "dica", senha: senha, local: estado.local}, {quieto: true}).then(function(r){
       if(n !== DI.n || $("senha").value.trim() !== senha || !r.ok || !r.tipo) return;
-      semPular(function(){ box.textContent = ""; box.appendChild(diQuadro(r)); });
+      semPular(function(){ box.textContent = ""; var pq = pmQuadro(r, r.eq); if(!pq || r.tipo === "funcao" || r.eq === "cor" || r.eq === "cer") box.appendChild(diQuadro(r)); if(pq) box.appendChild(pq); });
       var c = $("ok"); c.style.pointerEvents = "none"; setTimeout(function(){ c.style.pointerEvents = ""; }, 500); // o quadro empurra os botões: por meio segundo ninguém acerta outro sem querer
     }).catch(function(){});
   }
@@ -6869,7 +6961,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(r.eq === "cer") p(/0[12]/.test(r.funcao) ? "Numa próxima Santa Missa, escolha essa função ao marcar a presença, se ela estiver livre." : "Numa próxima Santa Missa, diga ao 02 que você gostaria de ficar nela." + (/^Tur/.test(r.funcao) ? " Fora da adoração, o Turíbulo precisa da Cruz e das duas Velas." : ""));
       else { var pe = el("div"); pe.id = "diPede"; pe.dataset.f = r.funcao; if(r.livre) pe.dataset.livre = "1"; d.appendChild(pe); setTimeout(pfDica, 0); }
       if(r.eq === "cer") p("Quem está na escala tem a preferência.");
-    } else if(r.tipo === "celebracao"){ tit(r.escalaFeita ? "Você já fez neste mês todas as funções da sua pastoral nesta escala. Parabéns!" : "Você já passou por todas as funções neste mês. Parabéns!"); p("Agora varie a celebração: falta servir " + r.onde + " neste mês."); pt(r.pts); }
+    } else if(r.metas && r.metas.length && altar){ tit(r.escalaFeita ? "Você já fez neste mês todas as funções da sua pastoral nesta escala. Parabéns!" : "Você já passou por todas as funções neste mês. Parabéns!"); }
+    else if(r.tipo === "celebracao"){ tit(r.escalaFeita ? "Você já fez neste mês todas as funções da sua pastoral nesta escala. Parabéns!" : "Você já passou por todas as funções neste mês. Parabéns!"); p("Agora varie a celebração: falta servir " + r.onde + " neste mês."); pt(r.pts); }
     else if(r.tipo === "falta"){ tit("Falta um " + r.cel + " no seu histórico"); d.appendChild(el("span", "dipt", "Vale " + r.pts + " pontos " + r.unidade)); p("E você ganha o distintivo " + r.distintivo + "."); }
     else if(r.tipo === "horario"){ tit(altar ? r.escalaFeita ? "Você já fez neste mês todas as funções da sua pastoral nesta escala. Parabéns!" : "Você já passou por todas as funções neste mês. Parabéns!" : "Que tal variar o horário?"); p("Você ainda não serviu na Santa Missa de " + r.onde + "."); if(!altar) d.appendChild(el("span", "dipt", "Vale " + diPts(r.pts) + " " + r.unidade)); p(r.faltam > 1 ? "Com mais " + r.faltam + " horários, você ganha o distintivo Todos os horários." : "É o último que falta para o distintivo Todos os horários!"); }
     else if(r.tipo === "nivel"){ tit((r.faltam > 1 ? "Faltam " : "Falta ") + diPts(r.faltam) + " " + r.unidade + " para o distintivo " + r.distintivo); p("Cada celebração em que você serve aproxima você dele."); }
@@ -6884,10 +6977,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // na Colocação: as funções do mês, as que já fez e as que faltam
   function diCartela(){
-    var box = $("colFunc"), s = $("senha").value.trim(); box.textContent = "";
+    var box = $("colFunc"), s = $("senha").value.trim(); box.textContent = $("colMeta").textContent = "";
     post({acao: "dica", ver: "funcoes", senha: s}, {quieto: true}).then(function(r){
       if(!r.ok || !r.funcoes || $("senha").value.trim() !== s) return;
-      semPular(function(){ box.textContent = ""; box.appendChild(el("div", "kmissa", "As suas funções do mês")); var l = el("div", "difs"); r.funcoes.forEach(function(f){ l.appendChild(el("span", f.feita ? "sim" : "", (f.feita ? "✓ " : "") + f.nome)); }); box.appendChild(l); diMeta(box, r, "priv"); });
+      semPular(function(){ box.textContent = ""; pmPoe("colMeta", r, r.eq); box.appendChild(el("div", "kmissa", "As suas funções do mês")); var l = el("div", "difs"); r.funcoes.forEach(function(f){ l.appendChild(el("span", f.feita ? "sim" : "", (f.feita ? "✓ " : "") + f.nome)); }); box.appendChild(l); diMeta(box, r, "priv"); });
     }).catch(function(){});
   }
   $("colVoltar").addEventListener("click", function(){ $("cardColoc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
@@ -9958,13 +10051,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mDisp: {m: "Diga se você pode visitar mais enfermos e avise quando precisar se ausentar."},
     mPedA: {m: "Conhece alguém que precisa de visita? Faça o pedido por aqui."},
     mCart: {m: "A sua carteirinha de Servo do Altar. Ela abre deitada, na tela toda: é só virar o celular.", u: [["#cartCheia", "Toque aqui para abrir a carteirinha na tela toda. Depois vire o celular e mostre."], ["#cartFoto", "Para colocar a sua foto, escolha uma de rosto, de frente e com fundo claro."], ["#cartEnviar", "Depois toque aqui. A foto aparece quando a coordenação aprovar."]]},
-    mDist: {m: "As medalhas que você ganha por servir.", u: [["#dfApps", "São três partes. Dourados: dados pelo pároco, em ocasiões especiais. Conquistas: o que você já viveu, como a primeira vez em cada função, com a estrela azul de Especialista para quem passou de 10 vezes. Recordes: quem mais serviu. O número diz quantos você tem."], ["#distGrade", "Os coloridos você já ganhou. Os apagados ainda faltam. Toque em um deles para ver como se ganha."]]},
+    mDist: {m: "As medalhas que você ganha por servir.", u: [["#distMeta .meta", "A sua próxima meta: o que está mais perto de você. Toque em Ver outras ideias para mais opções."], ["#dfApps", "São três partes. Dourados: dados pelo pároco, em ocasiões especiais. Conquistas: o que você já viveu, como a primeira vez em cada função, com a estrela azul de Especialista para quem passou de 10 vezes. Recordes: quem mais serviu. O número diz quantos você tem."], ["#distGrade", "Os coloridos você já ganhou. Os apagados ainda faltam. Toque em um deles para ver como se ganha."]]},
     dfADou: {m: "Os distintivos dourados, dados só pelo pároco.", u: 0},
     dfAConq: {m: "O que você já viveu no serviço.", u: 0},
     dfARec: {m: "Quem tem cada recorde hoje.", u: [["#distGrade", "Cada linha diz quem tem o recorde e com quantas vezes. Toque para ver a regra e o seu número. A estrela dourada é do Recordista, quem mais serviu até hoje. A prata, de quem mais fez no mês. Os ramos verdes são a menção honrosa de quem ficou mais tempo com o recorde."]]},
     mAnv: {m: "Os aniversariantes da sua pastoral. Mande um presente e veja os que você recebeu.", u: [["#anCorpo", "Toque em Enviar presente ao lado do nome. O presente é um elogio ao serviço da pessoa. Se alguém de outra pastoral faz aniversário na mesma Santa Missa que você, aparece aqui também. Os que você receber também ficam aqui. Num texto escrito, toque em Eu li ou, se for ofensivo, em Denunciar."]]},
     tAnv: {m: "Quem faz aniversário e os presentes que cada um recebeu.", u: [["#ankLista", "Os aniversariantes de agora, com o botão de Enviar presente, quem tem cada título e os aniversários que já passaram."]]},
-    mColoc: {m: "O seu lugar no mês e como ganhar pontos.", u: [["#colLista", "Este é o seu lugar no mês, dentro do seu grupo. Os três primeiros aparecem para todos, ao lado do nome."], ["#colFunc", "As funções que você já fez neste mês e as que faltam. Cada função diferente vale 2 pontos."], ["#colMeus", "Os seus pontos do mês e de onde veio cada um. Só você, os padres e a coordenação veem."], ["#colLivro", "O livro de regras mostra quanto vale cada coisa na sua pastoral."]]},
+    mColoc: {m: "O seu lugar no mês e como ganhar pontos.", u: [["#colLista", "Este é o seu lugar no mês, dentro do seu grupo. Os três primeiros aparecem para todos, ao lado do nome."], ["#colMeta .meta", "A sua próxima meta: o que está mais perto de você e quanto vale. Toque em Ver outras ideias para mais opções."], ["#colFunc", "As funções que você já fez neste mês e as que faltam. Cada função diferente vale 2 pontos."], ["#colMeus", "Os seus pontos do mês e de onde veio cada um. Só você, os padres e a coordenação veem."], ["#colLivro", "O livro de regras mostra quanto vale cada coisa na sua pastoral."]]},
     mGrat: {m: "Para agradecer a quem está se despedindo e ler as mensagens que chegarem para você.", u: [["#gtCorpo .gtl", "Toque em Escrever mensagem e agradeça com as suas palavras. É uma mensagem para cada pessoa."], ["#gtCorpo .gtm", "Toque em Eu li depois de ler. Se alguma mensagem ofender, toque em Denunciar: ela some, e só os padres veem."]]},
     jsGrat: {m: "As mensagens de quem serviu com você.", u: [["#jsvCorpo .gtm", "Toque em Eu li depois de ler. Se alguma mensagem ofender, toque em Denunciar: ela some, e só os padres veem."]]},
     tGrat: {m: "As mensagens para quem está se despedindo.", u: [["#gtkLista", "Quem tem a saída marcada, com as mensagens que já recebeu. Você também pode escrever a sua."]]},
@@ -10692,6 +10785,56 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
   }
   GD_TX.igDist = GD_TX.igColoc = {m: "Faz uma imagem para você postar nos seus Stories.", u: [["#igQuad", "A imagem leva só o seu primeiro nome. O site não posta sozinho."], ["#igVai", "Toque aqui para escolher onde postar."]]};
+  // ---- pontos por usar o site e por conhecer cada recurso (pedido do Pe. Rodrigo em 24/12/2026; servidor: PontosUso.gs) ----
+  // "+1 para cada dia que o servo acessa o sistema e faz algum uso efetivo"; "Se usou um recurso pela primeira vez. 0.1 extra"; "abre a tela informado a pontuação"; "Check-in nao conta".
+  // O toque num destes botões leva o nome dele no pedido que o botão já fazia (usLeva, dentro de post): nenhum pedido a mais. Quem conta é o servidor; aqui só se mostra.
+  // A aba Recordes não pede nada ao servidor: manda um pedido próprio, só enquanto ainda há ponto a ganhar, e no fim da fila quando há muita gente.
+  // RECURSO NOVO: uma linha aqui, com o id do botão, e outra em US_REC_, no servidor. Meu cadastro conta ao salvar, e o servidor sabe sozinho.
+  var US_BT = {mEsc: "mEsc", mColoc: "mColoc", colLivro: "colLivro", distLivro: "colLivro", mDist: "mDist", dfARec: "dfARec", mCart: "mCart", irHist: "irHist", mRegras: "mRegras", mAnv: "mAnv", mQuem: "mQuem", mGrat: "mGrat", mDispo: "mDispo", menuDispoBt: "mDispo", mAus: "mAus", mVeste: "mVeste"};
+  // onde a tela dos pontos pode abrir: no menu e nas telas destes recursos. Nunca na presença, na escolha ou na distribuição das funções, nem na coordenação
+  var US_TELAS = ["cardMenu", "cardVerEsc", "cardColoc", "cardLivro", "cardDist", "cardCart", "cardHist", "cardRegras", "cardAnv", "cardQuem", "cardGrat", "cardDispo", "cardAus", "cardVeste"];
+  var US = {vai: "", fila: [], sen: "", sabe: {}, t: 0};
+  MV_DEPOIS.push("uso");
+  function usSenha(){ return $("senha").value.trim(); }
+  function usVale(){ return !$("mColoc").classList.contains("hide"); } // só quem tem colocação
+  document.addEventListener("click", function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest("button[id]") : null, id = b && US_BT[b.id]; if(!id || b.disabled || !usVale()) return;
+    if(id === "dfARec"){ var s = usSenha(), k = US.sabe[s] || {}; if(!k[id] || k[id] !== hojeSP() && hojeSP() <= "2026-12-31") post({acao: "uso", uso: id, senha: s}, {quieto: true}).catch(function(){}); return; }
+    US.vai = id; setTimeout(function(){ if(US.vai === id) US.vai = ""; }, 0);
+  }, true);
+  function usLeva(o, op){
+    if(US && US.vai && o.senha && o.senha === usSenha() && !/^(presenca|funcaoAltar|guia)$/.test(o.acao)){ o.uso = US.vai; US.vai = ""; }
+    var q = mvManda(o, op); q.then(function(r){ if(r && r.uso && o.senha === usSenha()) usChegou(r.uso, o.senha); }).catch(function(){}); return q;
+  }
+  function usChegou(u, sen){
+    (US.sabe[sen] = US.sabe[sen] || {})[u.rec] = u.dia; if(US.sen !== sen){ US.sen = sen; US.fila = []; }
+    if(!u.novo && !u.antes) return; US.fila.push(u); clearInterval(US.t); var calmo = 0, fim = Date.now() + 900000;
+    US.t = setInterval(function(){
+      if(!US.fila.length || Date.now() > fim || usSenha() !== US.sen){ clearInterval(US.t); US.fila = []; return; }
+      calmo = usPode() ? calmo + 1 : 0; if(calmo < 3) return; clearInterval(US.t); usMostra(US.fila.splice(0));
+    }, 300);
+  }
+  // espera a explicação do modo guiado, o Parabéns, a carteirinha na tela toda e qualquer outra janela; numa celebração, a presença marcada e as funções dadas
+  function usPode(){
+    return US_TELAS.some(function(id){ return $(id) && gdVe($(id)); }) && gdMarcada() && !GD.pedindo && !CQ.buscando && gdCalmo(1500) && !document.querySelector("[role=dialog]") && !gdVe($("cardAvisos")) && !gdVe($("cardInBv"))
+      && !gdVe(document.querySelector("#altar button:not(:disabled),#troca .main:not(:disabled),#trocaL .main:not(:disabled)"));
+  }
+  function usMostra(l){
+    var novos = l.filter(function(u){ return u.novo; }), dia = l.filter(function(u){ return u.uso; })[0], a = l.map(function(u){ return u.antes; }).filter(Boolean)[0], n = novos.length ? novos[novos.length - 1].n : a.n;
+    var soma = Math.round((novos.reduce(function(s, u){ return s + u.p; }, 0) + (dia ? dia.uso : 0) + (a ? a.p : 0)) * 10) / 10;
+    var j = fsJanela(!novos.length ? "Pontos por usar o site" : novos.length > 1 ? "Você usou recursos novos!" : "Você usou um recurso novo!"), b = j.corpo, v = b.closest(".fsv"), q = el("div", "usl"), ok = el("button", "main", "Entendi"), nasceu = performance.now();
+    b.appendChild(el("div", "ust", poPts(soma))); b.appendChild(el("div", "usr", poUm(soma) ? "ponto" : "pontos"));
+    function linha(t, s, p){ var x = el("div"), y = el("span", "", t); if(s) y.appendChild(el("small", "", s)); x.appendChild(y); x.appendChild(el("b", "", poPts(p))); q.appendChild(x); }
+    novos.forEach(function(u){ linha(u.novo, "pela primeira vez", u.p); }); if(dia) linha("Uso do site hoje", "uma vez por dia, até 31/12", dia.uso);
+    if(a) linha("O que você já tinha usado", [a.n ? pnPlural(a.n, "recurso", "recursos") : "", a.dias ? pnPlural(a.dias, "dia", "dias") : ""].filter(Boolean).join(" e "), a.p); b.appendChild(q);
+    var f = el("div", "usd"); f.setAttribute("aria-hidden", "true"); for(var i = 0; i < 10; i++) f.appendChild(el("i", i < Math.min(n, 10) ? "s" : "")); b.appendChild(f);
+    b.appendChild(el("p", "usp", n < 10 ? "Você já conhece " + pnPlural(n, "recurso", "recursos") + ". Com 10, soma 1 ponto." : n === 10 ? "Você já conhece 10 recursos: 1 ponto completo!" : "Você já conhece " + n + " recursos: " + poTotal(n / 10) + "."));
+    b.appendChild(el("small", "", "Os pontos entram na sua conta quando você serve no mês.")); ok.type = "button"; ok.id = "usOk"; b.appendChild(ok);
+    function fecha(){ if(performance.now() - nasceu < 500 || !v.isConnected) return; j.fecha(); }
+    ok.addEventListener("click", fecha); v.addEventListener("click", function(ev){ ev.stopPropagation(); if(ev.target === v) fecha(); }); // um toque fora também fecha; estes toques não contam para o modo guiado
+    v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fecha(); if(ev.key === "Tab"){ ev.preventDefault(); ok.focus(); } });
+    setTimeout(function(){ try { ok.focus({preventScroll: true}); } catch(e){} }, 400);
+  }
 
   // ==== CONTINUAR DENTRO (pedidos do Pe. Rodrigo em 24/12/2026: "Quando eu atualizo a tela, meu login cai. Corrigir"; "Quero sair e voltar e continuar logado"; servidor: FicaDentro.gs) ====
   // A senha nunca é guardada aqui. Na entrada, o servidor devolve um passe sorteado. Sem marcar nada, ele fica só nesta aba do navegador (sessionStorage) e some ao fechar a aba.
