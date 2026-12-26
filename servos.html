@@ -1180,6 +1180,9 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 #mArroba,#tArr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/svg%3E")}
 .nua{display:inline-block;margin-left:6px;padding:0;font:500 .86em/1.3 var(--label);color:var(--gold-deep,#7a5b14);font-style:normal;text-decoration:none!important;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 .nub{font-size:0}.nub:after{content:"";display:inline-block;width:6px;height:1px}.nub+.nua{margin-left:0} /* o espaço antes do @: é nele que a linha quebra, e o @ desce sem ficar recuado (26/12/2026) */
+/* na ficha da pessoa, onde o nome é título: o @ sempre na linha de baixo, em letra menor, e os selos descem juntos se não couberem (Pe. Rodrigo, 26/12/2026) */
+#pnPessoa h2{overflow-wrap:anywhere}#pnPessoa h2 .nub{display:none}#pnPessoa h2 .nua{display:block;width:fit-content;max-width:100%;margin:2px 0 0;font:500 17px/1.3 var(--label)}
+#pnPessoa h2 .selos,.pcquem .selos{display:inline-block;max-width:100%;margin:-6px 0;padding-right:0;white-space:normal}
 .nua[role=button]{cursor:pointer;padding:5px 0}.nua:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}.pnnome .nua,.dfdono .nua,.kcad .nua{font-weight:400}
 .nugr{font:700 34px/1.1 var(--display);color:var(--red);margin:8px 0 2px;overflow-wrap:anywhere}.nugr:before{content:"@"}
 .nuop{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.nuop button{width:auto;margin:0;min-height:44px;padding:8px 14px;border:1.5px solid var(--gold);border-radius:22px;background:#fffdf7;color:var(--ink);font:500 16px/1.2 var(--label);cursor:pointer}.nuop button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
