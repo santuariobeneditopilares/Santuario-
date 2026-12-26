@@ -12792,7 +12792,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Sem service worker de propósito: nada da página nem de pessoa fica guardado no celular além do que o site já guardava, e nunca há página velha presa. Sem internet, o app não abre a presença, como o site.
   // O scope é só /servos: Catequese, Guia do Coordenador, Central e Quiz abrem por cima, com o botão de fechar do próprio celular.
   // AP_OFERECE = false tira os botões de instalar; quem já instalou continua usando. Mesmo assim, /servos?app=1 mostra o botão no alto, para o Padre testar antes de todos.
-  var AP_OFERECE = false, AP = {tela: false, saiu: 0, vendo: false, ja: false, feito: false, disse: false};
+  var AP_OFERECE = true, AP = {tela: false, saiu: 0, vendo: false, ja: false, feito: false, disse: false};
   function apModo(){ try { return navigator.standalone === true || ["standalone", "fullscreen", "minimal-ui"].some(function(m){ return window.matchMedia("(display-mode: " + m + ")").matches; }); } catch(e){ return false; } }
   (function(){
     if(window.name === "vcComo") return; // dentro de "Usar esta conta" não há o que instalar
