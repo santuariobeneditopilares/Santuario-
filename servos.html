@@ -238,6 +238,12 @@ button.app:after{content:"";position:absolute;top:15px;left:50%;width:32px;heigh
 .ofl{font:15px/1.4 var(--label);padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.ofl b{color:var(--ink);text-align:right}.ofl span{color:var(--muted)}
 .kof{font:14px/1.4 var(--label);color:var(--muted);margin:2px 0 6px}.kof b{color:var(--ink);font-weight:600}
 button.app:active:before{transform:scale(.94)}
+/* o toque (Pe. Rodrigo, 26/12/2026: "Alguns toque foram difíceis tb"): todo botão mostra na hora que foi tocado, e o toque duplo não amplia a tela */
+button,a,label,select,input,textarea,[role=button]{touch-action:manipulation}
+button:not(:disabled):active,a:active,[role=button]:active{opacity:.6}
+/* a parte de cima da barra de baixo é transparente: o que se vê ali pode ser tocado. Do fundo para baixo ela continua segurando o toque, para ninguém abrir um botão escondido */
+html.bvflu #bvBar{pointer-events:none}html.bvflu #bvBar:before{content:"";position:absolute;top:20px;left:0;right:0;bottom:0;pointer-events:auto}html.bvflu #bvBar button{position:relative;pointer-events:auto}
+.tfnota{z-index:10060;justify-content:center;text-align:center}
 button.app:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:12px}
 button.app:disabled{opacity:.55;cursor:default}
 /* regras de cada pastoral (pedido do Pe. Rodrigo em 22/12/2026) */
@@ -2624,7 +2630,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- toque firme (pedido do Pe. Rodrigo em 22/12/2026: "vou tocar num ícone mas ele clica outro ponto da tela") ----
   // Quando um botão acaba de aparecer ou de mudar de lugar sozinho, o dedo já vinha para o que estava ali antes. Por menos de meio segundo esse toque não vale.
   // Rolar a tela com o dedo não conta. Quem não saiu do lugar aceita o toque na hora.
-  var TF = {t: 450, y: window.scrollY, y0: 0, foto: [], mexeu: new WeakMap(), pede: false, barra: false, pe: null, era: null, cli: -1e4}, TF_ALVO = "button,select,input,textarea,a,label";
+  var TF = {t: 450, y: window.scrollY, y0: 0, foto: [], mexeu: new WeakMap(), pede: false, barra: false, pe: null, era: null, cli: -1e4, dedo: -1e4, rolou: false, nota: null}, TF_ALVO = "button,select,input,textarea,a,label";
   function tfFoto(){
     var l = [], y = window.scrollY;
     [].forEach.call(document.querySelectorAll(TF_ALVO), function(e){ var r = e.getBoundingClientRect(); if(r.width) l.push({e: e, x: r.left, y: r.top + y, w: r.width, h: r.height, s: tfNome(e)}); });
@@ -2636,8 +2642,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function tfMede(){
       if(!TF.pede) return; TF.pede = false; var y0 = TF.y0, andou = false, antes = new Map(), nova = tfFoto(), y1 = window.scrollY, h = performance.now(); TF.foto.forEach(function(a){ antes.set(a.e, a); });
+      // Com o dedo rolando, tudo anda junto na tela, e isso não é botão que mudou de lugar: aí só conta o que mudou de lugar também dentro da página (Pe. Rodrigo, 26/12/2026: o toque logo depois de rolar era ignorado)
+      var rola = TF.rolou && h - TF.dedo < 1500; TF.rolou = false; if(rola) TF.foto.forEach(function(v){ v.p = v.y; });
       nova.forEach(function(n){
-        var a = antes.get(n.e), dy = a ? (n.y - y1) - (a.y - y0) : 0;
+        var a = antes.get(n.e), dy = a ? (n.y - y1) - (a.y - y0) : 0; if(rola && (a ? Math.abs(n.y - a.y) <= 12 && Math.abs(n.x - a.x) <= 12 : TF.foto.some(function(v){ return !v.e.isConnected && v.s === n.s && Math.abs(n.y - v.p) <= 12 && Math.abs(n.x - v.x) <= 12; }))) return;
         // lista refeita igual, no mesmo lugar: é o mesmo botão
         if(a ? Math.abs(dy) > 12 || Math.abs(n.x - a.x) > 12 : !TF.foto.some(function(v){ return !v.e.isConnected && v.s === n.s && Math.abs((n.y - y1) - (v.y - y0)) <= 12 && Math.abs(n.x - v.x) <= 12; })){ TF.mexeu.set(n.e, h); if(a) andou = true; }
       });
@@ -2662,9 +2670,17 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }, true);
   ["mousedown", "click"].forEach(function(q){ document.addEventListener(q, function(ev){
     if(!ev.isTrusted || !ev.detail) return; if(q === "mousedown" && TF.pede) tfMede();
-    if(TF.barra || tfCedo(ev.target) || tfOutro(ev.target)){ TF.barra = true; ev.preventDefault(); ev.stopImmediatePropagation(); } else if(q === "click") TF.cli = performance.now();
+    if(TF.barra || tfCedo(ev.target) || tfOutro(ev.target)){ TF.barra = true; ev.preventDefault(); ev.stopImmediatePropagation(); if(q === "click" && ev.target.closest && ev.target.closest(TF_ALVO)) tfDiz("A tela mudou bem na hora. Toque de novo."); } else if(q === "click") TF.cli = performance.now();
   }, true); });
-  window.addEventListener("scroll", function(){ if(!TF.pede) TF.y = window.scrollY; }, {passive: true});
+  window.addEventListener("scroll", function(){ var h = performance.now(); if(h - TF.dedo < 600){ TF.dedo = h; TF.rolou = true; } if(!TF.pede) TF.y = window.scrollY; }, {passive: true});
+  ["touchmove", "wheel"].forEach(function(q){ document.addEventListener(q, function(){ TF.dedo = performance.now(); TF.rolou = true; }, {passive: true, capture: true}); });
+  // Um toque que não vale diz por quê, em vez de parecer que o celular não sentiu. Não aparece no toque duplo.
+  function tfDiz(t){
+    if(CG.nota || performance.now() - TF.cli < 700) return; if(TF.nota) TF.nota.remove(); var n = TF.nota = document.createElement("div"); n.className = "cgnota tfnota"; n.setAttribute("role", "status"); n.textContent = t; document.body.appendChild(n);
+    setTimeout(function(){ n.remove(); if(TF.nota === n) TF.nota = null; }, 2200);
+  }
+  // Toque num texto solto: o Chrome do Android abria a busca do Google por cima dos botões. Quando a página responde ao toque mudando algo em si, ele não abre. Segurar o dedo para copiar continua igual.
+  document.addEventListener("click", function(ev){ if(ev.target && ev.target.closest && !ev.target.closest(TF_ALVO)) document.documentElement.setAttribute("data-tq", String(ev.timeStamp | 0)); });
   if(window.MutationObserver) new MutationObserver(tfMudou).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style"]});
   if(window.ResizeObserver) new ResizeObserver(tfMudou).observe(document.body);
   TF.foto = tfFoto();
@@ -2690,7 +2706,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if(!b) return;
     if(b.cgN){ ev.preventDefault(); ev.stopImmediatePropagation(); return; } // toque duplo: o pedido já está a caminho
     // menu: enquanto um ícone abre, os outros esperam; senão a segunda tela abria por cima da primeira
-    var oc = b.id !== "menuSair" && b.closest("#cardMenu") && document.querySelector("#cardMenu button[aria-busy]"); if(oc && oc !== b && Date.now() - oc.cgDesde < CG_DEMAIS){ ev.preventDefault(); ev.stopImmediatePropagation(); return; }
+    var oc = b.id !== "menuSair" && b.closest("#cardMenu") && document.querySelector("#cardMenu button[aria-busy]"); if(oc && oc !== b && Date.now() - oc.cgDesde < CG_DEMAIS){ ev.preventDefault(); ev.stopImmediatePropagation(); TF.cli = -1e4; tfDiz("Só um instante, o outro ícone já está abrindo."); return; }
     if(b.matches("[role=tab],.pnapps button,.apapps button")) return; // nas abas, quem mostra a espera é a área que abre
     CG.toque = b; setTimeout(function(){ if(CG.toque === b) CG.toque = null; }, 0);
   }, true);
