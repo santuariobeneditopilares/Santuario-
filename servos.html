@@ -1998,7 +1998,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       </div>
       <div class="resp hide" id="boxSanto" role="group" aria-labelledby="sdRot">
         <div class="rk" id="sdRot">Seu Santo de Devoção <span class="opt">(opcional)</span></div>
-        <div class="priv" style="margin-top:4px">Comece a digitar o nome, e o site ajuda a achar. Pode ser também um título de Nossa Senhora. <span id="sdPts" class="hide">Servindo no dia dele, você ganha 5 pontos a mais.</span></div>
+        <div class="priv" style="margin-top:4px">Comece a digitar o nome, e o site ajuda a achar. Pode ser também um título de Nossa Senhora. <span id="sdPts" class="hide">Servindo no dia dele, você ganha 3 pontos a mais.</span></div>
         <div id="sdCampo"></div>
       </div>
       <div class="resp pdq hide" id="boxPad">
@@ -7571,7 +7571,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     } else if(x.id === "horarios"){ h = "Faltam " + x.n + " horários para o distintivo Todos os horários"; l.push("São as Santas Missas de " + pmJunta(x.faltam) + ". Não há prazo: complete aos poucos."); }
     else if(x.id === "todasfuncoes"){ h = "Faltam " + x.n + " funções para o distintivo Todas as funções"; l.push("São: " + diLista(x.funcoes) + "."); }
     else if(/^es_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para a estrela azul"; l.push("É a estrela de Especialista, de quem serviu mais de 10 vezes na mesma função."); }
-    else if(/^rf_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para chegar ao recorde"; l.push((x.recorde ? "Hoje o recorde é de " + vz(x.recorde) + ", e pode mudar." : "Ninguém tem este recorde ainda. Ele começa em 3 vezes.") + " Quem alcança ganha o distintivo dourado de Recordista."); }
+    else if(/^rf_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para chegar ao recorde"; l.push((x.recorde ? "Hoje o recorde é de " + vz(x.recorde) + ", e pode mudar." : "Ninguém tem este recorde ainda. Ele começa em " + vz(x.inicio || 3) + ".") + " Quem alcança ganha o distintivo dourado de Recordista."); }
     else if(x.pontos){ h = (x.n > 1 ? "Faltam " : "Falta ") + diPts(x.n) + sv + " para o distintivo " + x.nome; l.push("Cada celebração em que você serve aproxima você dele."); }
     else { h = "Faltam " + x.n + " celebrações para o distintivo " + x.nome; l.push("Qualquer celebração conta."); }
     return {h: h, v: v, l: l};
