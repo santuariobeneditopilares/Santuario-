@@ -857,8 +857,11 @@ input[type=text].sdi{padding-left:44px;background-image:url("data:image/svg+xml,
 .vcfx{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px;padding-top:calc(9px + env(safe-area-inset-top,0px));background:var(--dark);color:#fff;border-bottom:3px solid var(--gold);font:400 13.5px/1.3 var(--label)}
 .vcfx div{flex:1;min-width:0}.vcfx b{display:block;font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
 .vcfx button{flex:none;min-height:44px;max-width:128px;border:0;border-radius:10px;padding:6px 12px;background:#fff;color:#2a1714;font:600 14px/1.15 var(--label);cursor:pointer}
-.vcnt{flex:none;display:flex;align-items:flex-start;gap:8px;padding:10px 6px 10px 14px;background:#fff6dd;color:#4a3208;border-bottom:1px solid #e3cd8f;font:500 14.5px/1.35 var(--label)}
-.vcnt span{flex:1}.vcnt button{flex:none;border:0;background:none;color:inherit;min-width:44px;min-height:32px;font:600 14px var(--label);text-decoration:underline;cursor:pointer}
+/* Toque em texto solto (vídeo do Pe. Rodrigo, 26/12/2026): o Chrome do Android selecionava a palavra do rodapé e abria a busca do Google por cima dos botões; o toque seguinte só fechava a busca. Onde não há o que copiar, o texto não se seleciona. Nomes, telefones e recados das outras telas continuam copiáveis. */
+footer,header,#cardModo,#cardMenu,#cardDist,.vcfx,.vcnt{-webkit-user-select:none;user-select:none}
+header input,header textarea,#cardMenu input,#cardMenu textarea{-webkit-user-select:text;user-select:text}
+.vcnt{position:absolute;top:0;left:0;right:0;z-index:2;box-shadow:0 3px 10px rgba(40,20,10,.22);pointer-events:none;display:flex;align-items:flex-start;gap:8px;padding:10px 6px 10px 14px;background:#fff6dd;color:#4a3208;border-bottom:1px solid #e3cd8f;font:500 14.5px/1.35 var(--label)}
+.vcnt span{flex:1}.vcnt button{pointer-events:auto;flex:none;border:0;background:none;color:inherit;min-width:44px;min-height:32px;font:600 14px var(--label);text-decoration:underline;cursor:pointer}
 .vcms{position:relative;flex:1;min-height:0}.vcms iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .vccp{position:absolute;inset:0;overflow:auto;background:var(--paper);padding:34px 24px;text-align:center}
 .vccp p{max-width:340px;margin:18px auto 0;font:400 16.5px/1.45 var(--body);color:var(--ink)}
@@ -7332,13 +7335,36 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       gr.appendChild(b);
     });
   }
+  // ---- Distintivos na hora (vídeo do Pe. Rodrigo, 26/12/2026: 19 segundos em "Abrindo…") ----
+  // Logo depois de entrar, a página já busca os distintivos para o Parabéns. O ícone usava outro pedido igual e esperava tudo de novo. Agora abre com o que já veio e confere em seguida, sem empurrar nada.
+  // Só na memória da tela aberta, só para a mesma pessoa e por 15 minutos; ao marcar presença, é buscado de novo. DR_LIGADO = false volta ao jeito de antes.
+  var DR_LIGADO = true, DR_VALE = 900000, DR = {ch: "", r: null, tx: "", em: 0, p: null, pch: "", vez: 0};
+  function drCh(){ return $("senha").value.trim() + "|" + (estado.servir || ""); }
+  function drTx(r){ var o = {}; Object.keys(r).forEach(function(k){ if(!/^(vistos|uso|fica|como)$/.test(k)) o[k] = r[k]; }); return JSON.stringify(o); }
+  function drPede(op){
+    var ch = drCh(), v = ++DR.vez, naFila = !!(op && op.quieto && mvCheio()), p = post({acao:"historico", ver:"distintivos", senha: $("senha").value.trim(), meta: 1}, op).then(function(r){
+      if(v === DR.vez) DR.p = null; if(r && r.ok && v === DR.vez && ch === drCh()){ DR.ch = ch; DR.r = r; DR.tx = drTx(r); DR.em = Date.now(); } return r;
+    }, function(e){ if(v === DR.vez) DR.p = null; throw e; });
+    DR.p = naFila ? null : p; DR.pch = ch; return p; // o que ficou na fila (Santa Missa aberta) pode demorar: o toque não espera por ele
+  }
+  function drAbre(r){ mostraDist(r); pmPoe("distMeta", r, r.metaEq); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0); }
   $("mDist").addEventListener("click", function(){
-    var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent; bt.disabled = true; bt.textContent = "Abrindo…";
-    post({acao:"historico", ver:"distintivos", senha: $("senha").value.trim(), meta: 1}).then(function(r){
+    var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent, ch = drCh();
+    if(DR_LIGADO && DR.r && DR.ch === ch && Date.now() - DR.em < DR_VALE){
+      var tx = DR.tx, outro = DR.p && DR.pch === ch; drAbre(DR.r);
+      (outro ? DR.p : drPede({quieto: true})).then(function(r){ // conferido: só redesenha se mudou, e se a pessoa não está lendo um distintivo
+        if(!r || !r.ok || drCh() !== ch || $("cardDist").classList.contains("hide")) return;
+        if(DR.tx !== tx && $("distExp").classList.contains("hide")){ var parte = DF.v; semPular(function(){ DF.r = r; DF.v = parte; mostraDist(r); pmPoe("distMeta", r, r.metaEq); }); }
+        if(!outro) cqFesta(r); // o pedido do Parabéns já cuida dele
+      }).catch(function(){});
+      return;
+    }
+    bt.disabled = true; bt.textContent = "Abrindo…"; var junto = DR_LIGADO && DR.p && DR.pch === ch;
+    (junto ? espera(DR.p) : drPede()).then(function(r){
       bt.disabled = false; bt.textContent = t;
       if(!r.ok){ erro(m, /Coroinhas e Cerimoniários/.test(r.erro || "") ? "Os distintivos da Pastoral dos Sacristão ainda estão sendo ligados. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir os distintivos.")); return; }
-      mostraDist(r); pmPoe("distMeta", r, r.metaEq); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0);
-      setTimeout(function(){ cqFesta(r); }, 350);
+      drAbre(r);
+      if(!junto) setTimeout(function(){ cqFesta(r); }, 350);
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("distVoltar").addEventListener("click", function(){ $("cardDist").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
@@ -9108,8 +9134,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function cqProcura(){
     if(CQ.buscando || $("mDist").classList.contains("hide")) return;
     var senha = $("senha").value.trim(); if(senha.length < 4) return;
-    CQ.buscando = true;
-    post({acao:"historico", ver:"distintivos", senha: senha}, {quieto: true}).then(function(r){ CQ.buscando = false; cqFesta(r); }).catch(function(){ CQ.buscando = false; });
+    CQ.buscando = true; DR.r = null;
+    drPede({quieto: true}).then(function(r){ CQ.buscando = false; cqFesta(r); }).catch(function(){ CQ.buscando = false; });
   }
   // ---- carteirinha na tela toda (pedido do Pe. Rodrigo em 22/12/2026: "Abrir no modo retrato. A pessoa vira a tela pra ver") ----
   // Celular em pé: o cartão abre deitado e a pessoa vira o celular. Se a tela girar sozinha, ele aparece direito. Não trava a orientação (o iPhone não deixa).
@@ -12504,7 +12530,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function vcNota(t){
     if(!VC) return; if(VC.nt) VC.nt.remove(); clearTimeout(VC.relogio); var n = VC.nt = el("div", "vcnt"), b = fiBt("", "Fechar", function(){ n.remove(); });
-    n.setAttribute("role", "status"); n.appendChild(el("span", "", t)); n.appendChild(b); VC.fx.insertAdjacentElement("afterend", n); VC.relogio = setTimeout(function(){ n.remove(); }, 12000);
+    n.setAttribute("role", "status"); n.appendChild(el("span", "", t)); n.appendChild(b); VC.j.querySelector(".vcms").appendChild(n); /* por cima: um recado que chega sozinho não empurra botão */ VC.relogio = setTimeout(function(){ n.remove(); }, 12000);
   }
   function vcErro(t){ // a conta não abriu, ou a experiência acabou
     var c = VC.cp, q = VC.j.querySelector("iframe"); if(q) q.remove(); if(!c.isConnected) VC.j.querySelector(".vcms").appendChild(c); c.textContent = "";
