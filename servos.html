@@ -634,6 +634,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 /* observação de uma celebração (23/12/2026): depois do check-in e na escala dos padres */
 .obcel{margin:12px 0;border:2.5px solid var(--red);border-radius:14px;overflow:hidden;background:#fff;text-align:left;font:600 19px/1.4 var(--label);color:var(--ink)}
 .obcel>b{display:block;background:var(--red);color:#fff;font:600 13.5px/1.4 var(--label);letter-spacing:.04em;padding:7px 14px}.obcel>div{padding:11px 14px 12px}
+.obcl{font-weight:400;font-size:17px;line-height:1.45}.obcl>b{font-size:20px;line-height:1.3;letter-spacing:0;padding:9px 14px}.obcl p{margin:0 0 10px}.obcl p:last-child{margin-bottom:0}
 .epr small.epob{color:var(--red);font-weight:600;font-size:14px;margin-top:3px}
 /* setor de aprovações do catequista (Modo pároco, 22/12/2026) */
 .apapps{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px}
@@ -1882,6 +1883,7 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
       <div class="priv" style="margin-top:0" id="funcSub"></div>
       <div class="obcel hide" data-obcel role="note"></div>
       <div class="funcs" id="funcs" style="grid-template-columns:1fr"></div>
+      <div class="obcel obcl hide" data-obcel="longa" role="note"></div>
       <div class="priv aviso" id="funcAviso">Quem está na escala tem o lugar guardado até 10 minutos antes do início da celebração. Se o 01 ou o 02 não chegar, o lugar passa a outro presente, nesta ordem: o 02, o 03, os outros da escala e, depois, quem marcou presença primeiro. Do 03 em diante, a função vazia passa a quem está numa função abaixo ou sem função. O Turíbulo é de quem está na escala ou de quem o escolher.</div>
       <div class="msg" id="msgFunc" role="alert"></div>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="funcVoltar">Voltar</button></div>
@@ -1901,6 +1903,7 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
       <div class="obcel hide" data-obcel role="note"></div>
       <div class="cpok hide" id="okComp"></div>
       <div class="hide" id="clgOk"></div>
+      <div class="obcel obcl hide" data-obcel="longa" role="note"></div>
       <div class="ptsq hide" id="okFim">Tocou sem querer? <button class="link" type="button" data-desmarca>Desmarcar</button></div>
       <div id="okDica" aria-live="polite"></div>
       <button class="main hide" type="button" id="irEscala">Distribuir as funções</button>
@@ -4644,17 +4647,24 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var OBS_CEL = [
     {quando: "2026-12-26T16:00", local: "santuario", grupos: ["sacristao","cerimoniarios"], texto: "Usaremos o Evangelho mais curto. Atenção!"}
   ];
+  // Aviso de calor (Pe. Rodrigo, 26/12/2026): todas as pastorais, só nas Santas Missas de 27/12/2026. "longa" = quadro próprio, abaixo dos botões do check-in; não vai para o menu nem para a escala dos padres.
+  ["07:00","09:00","11:00","17:00"].forEach(function(h){ OBS_CEL.push({quando: "2026-12-27T" + h, local: "santuario", longa: true, titulo: "Atenção ao calor!", partes: [
+    "Beba água antes da Santa Missa e deixe a sua garrafinha por perto, na sacristia ou no seu lugar.",
+    "Sentiu tontura, fraqueza ou enjoo? Avise logo quem estiver ao seu lado, saia com calma e sente-se em lugar fresco. Ninguém precisa aguentar até o fim.",
+    "Fique atento aos idosos e às crianças. Se alguém passar mal, chame a coordenação. Se a pessoa desmaiar ou ficar confusa, procure ajuda."]}); });
+  function obHoje(){ return dlQuando(Date.now() + (QM ? QM.dif : 0)).slice(0, 10); } // pela hora do servidor
+  setInterval(function(){ if(document.querySelector('[data-obcel="longa"]:not(.hide)') && obHoje() !== "2026-12-27") semPular(obMostra); }, 60000); // página aberta na virada do dia: sai sozinho
   function obIni(o){ return Date.parse(o.quando + ":00-03:00"); }
   // o que está marcado agora: PT.vez traz a celebração (o começo dela, em milissegundos) e os serviços em que a pessoa tem presença
   function obMostra(){
-    var v = PT.vez, l = v && v.id && v.ja.length ? OBS_CEL.filter(function(o){ return String(obIni(o)) === String(v.id) && o.local === estado.local && o.grupos.some(function(g){ return v.ja.indexOf(g) >= 0; }); }) : [];
+    var v = PT.vez, l = v && v.id && v.ja.length ? OBS_CEL.filter(function(o){ return String(obIni(o)) === String(v.id) && o.local === estado.local && (o.longa ? obHoje() === o.quando.slice(0, 10) : o.grupos.some(function(g){ return v.ja.indexOf(g) >= 0; })); }) : [];
     [].forEach.call(document.querySelectorAll("[data-obcel]"), function(c){
-      c.textContent = ""; c.classList.toggle("hide", !l.length);
-      l.forEach(function(o){ c.appendChild(el("b", "", "Observação desta Santa Missa")); c.appendChild(el("div", "", o.texto)); });
+      var m = l.filter(function(o){ return !!o.longa === (c.getAttribute("data-obcel") === "longa"); }); c.textContent = ""; c.classList.toggle("hide", !m.length);
+      m.forEach(function(o){ c.appendChild(el("b", "", o.titulo || "Observação desta Santa Missa")); var d = c.appendChild(el("div", "", o.texto || "")); (o.partes || []).forEach(function(p){ d.appendChild(el("p", "", p)); }); });
     });
   }
   // na escala dos padres: a mesma observação, na linha da celebração. x.capela = fora do Santuário
-  function obLinha(x){ return x.capela || x.tipo === "confissao" ? [] : OBS_CEL.filter(function(o){ return o.local === "santuario" && obIni(o) === Date.parse(x.data + "T00:00:00-03:00") + x.min * 60000; }).map(function(o){ return o.texto; }); }
+  function obLinha(x){ return x.capela || x.tipo === "confissao" ? [] : OBS_CEL.filter(function(o){ return !o.longa && o.local === "santuario" && obIni(o) === Date.parse(x.data + "T00:00:00-03:00") + x.min * 60000; }).map(function(o){ return o.texto; }); }
 
   // ---- celebrante e confissões, só para quem já marcou presença ----
   function epMenu(r){
