@@ -689,6 +689,8 @@ button.app .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:2
 .pnrk .si{font-size:13px;color:var(--muted)}.pnrk .si.ok{color:var(--green)}.pnrk .si.falta{color:#9a5b00}
 .pnrk .si svg{width:24px;height:24px;vertical-align:middle;margin-right:5px}
 .pnrk.fora .lu,.pnrk.fora .pt{color:var(--muted)}
+/* tela pequena: o que não couber ao lado do nome desce (primeiro o @, depois os selos, juntos), sem invadir a coluna dos pontos (Pe. Rodrigo, 26/12/2026) */
+.pnrk .pnnome{max-width:100%}.pnrk .pnnome>span{overflow-wrap:anywhere}.pnrk .selos{display:inline-block;max-width:100%;margin:-6px 0;white-space:normal}
 /* de onde veio cada ponto (pedido do Pe. Rodrigo em 22/12/2026) */
 .poz{margin-top:12px;font:15px/1.4 var(--label)}.poz b{display:block;font:700 34px/1.1 var(--display);font-variant-numeric:lining-nums;color:var(--red)}.poz small{color:var(--muted);font-size:14px}
 .poi{padding:12px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}.poc{display:flex;justify-content:space-between;gap:12px}.poc b{display:block;font-weight:600}.poc small{display:block;color:var(--muted);font-size:14px}
@@ -1170,6 +1172,7 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 /* nome de usuário com @ (Pe. Rodrigo, 25/12/2026) */
 #mArroba,#tArr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/svg%3E")}
 .nua{display:inline-block;margin-left:6px;padding:0;font:500 .86em/1.3 var(--label);color:var(--gold-deep,#7a5b14);font-style:normal;text-decoration:none!important;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+.nub{font-size:0}.nub:after{content:"";display:inline-block;width:6px;height:1px}.nub+.nua{margin-left:0} /* o espaço antes do @: é nele que a linha quebra, e o @ desce sem ficar recuado (26/12/2026) */
 .nua[role=button]{cursor:pointer;padding:5px 0}.nua:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}.pnnome .nua,.dfdono .nua,.kcad .nua{font-weight:400}
 .nugr{font:700 34px/1.1 var(--display);color:var(--red);margin:8px 0 2px;overflow-wrap:anywhere}.nugr:before{content:"@"}
 .nuop{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.nuop button{width:auto;margin:0;min-height:44px;padding:8px 14px;border:1.5px solid var(--gold);border-radius:22px;background:#fffdf7;color:var(--ink);font:500 16px/1.2 var(--label);cursor:pointer}.nuop button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -11740,18 +11743,19 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     NU.re = l.length ? new RegExp("(?:" + l.map(function(k){ return k.split("").map(function(c){ return c === " " ? "\\s+" : L[c] ? "[" + L[c] + "]" : c.replace(/[^a-z0-9]/, "\\$&"); }).join(""); }).join("|") + ")", "i") : null; setTimeout(function(){ semPular(nuTudo); }, 0);
   }
   function nuTudo(){ if(NU.re) [].forEach.call(document.querySelectorAll(NU_ONDE), nuVe); }
-  function nuTira(){ nuTipFecha(); [].forEach.call(document.querySelectorAll(".nua"), function(e){ e.remove(); }); }
+  function nuTira(){ nuTipFecha(); [].forEach.call(document.querySelectorAll(".nua,.nub"), function(e){ e.remove(); }); }
   function nuSai(){ NU.vez++; NU.por = {}; NU.re = null; NU.sen = NU.viu = NU.kSen = ""; NU.d = NU.k = null; nuTira(); $("menuArr").classList.add("hide"); $("nuCorpo").textContent = ""; $("nukLista").textContent = ""; }
   function nuTexto(n){
     var t, m, i = 0, p, a, f, r, q; while(NU.re && n && (p = n.parentNode) && (t = n.nodeValue) && (m = NU.re.exec(t.slice(i)))){
       a = i + m.index; f = a + m[0].length; if(!seInteiro(t, a, f)){ i = f; continue; } if(!p.closest || !p.closest(NU_ONDE) || p.closest(NU_FORA)) return;
       r = f < t.length ? n.splitText(f) : null; q = p.closest(".senome") || n; while(q.nextSibling && q.nextSibling.nodeType === 1 && q.nextSibling.classList.contains("selos")) q = q.nextSibling;
-      if(!(q.nextSibling && q.nextSibling.nodeType === 1 && q.nextSibling.classList.contains("nua"))){ var e = nuFaz(pnChave(m[0]), m[0], p), pai = q.parentNode; if(q === n && /flex|grid/.test(getComputedStyle(pai).display)){ var w = document.createElement("n-s"); pai.insertBefore(w, n); w.appendChild(n); w.appendChild(e); } else pai.insertBefore(e, q.nextSibling); }
+      // Os selos são presos à última palavra do nome (o desenho termina num sinal que não deixa quebrar a linha), e o @ ficava preso junto: sem lugar, invadia a coluna dos pontos. O espaço (nub) devolve a quebra: se couber, fica ao lado; se não, desce (Pe. Rodrigo, 26/12/2026).
+      if(!(q.nextSibling && q.nextSibling.nodeType === 1 && /^nu[ab]$/.test(q.nextSibling.className))){ var e = nuFaz(pnChave(m[0]), m[0], p), pai = q.parentNode, cx = /flex|grid/.test(getComputedStyle(pai).display), w; if(q === n && cx){ w = document.createElement("n-s"); pai.insertBefore(w, n); w.appendChild(n); w.appendChild(el("i", "nub", " ")); w.appendChild(e); } else { w = q.nextSibling; if(!cx) pai.insertBefore(el("i", "nub", " "), w); pai.insertBefore(e, w); } }
       n = r; i = 0;
     }
   }
   function nuVe(e){ if(!NU.re) return; if(e.nodeType === 3){ nuTexto(e); return; } if(e.nodeType !== 1 || /^(SCRIPT|STYLE|SELECT|TEXTAREA)$/.test(e.nodeName) || e.classList.contains("nua")) return; var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null), n, l = []; while((n = w.nextNode())) if(n.nodeValue.length > 4) l.push(n); l.forEach(nuTexto); }
-  function nuFaz(k, nome, p){ var e = el("i", "nua", "@" + NU.por[k]); if(!p.closest(SE_BT)){ e.setAttribute("role", "button"); e.tabIndex = 0; e.nuX = {a: NU.por[k], nome: nome}; e.setAttribute("aria-label", "@" + NU.por[k] + ", nome de usuário de " + nome); } return e; }
+  function nuFaz(k, nome, p){ var e = el("i", "nua"); ("@" + NU.por[k]).replace(/([a-zà-ÿ])([A-ZÀ-Ý])/g,"$1 $2").split(" ").forEach(function(t, i){ if(i) e.appendChild(document.createElement("wbr")); e.appendChild(document.createTextNode(t)); }); if(!p.closest(SE_BT)){ e.setAttribute("role", "button"); e.tabIndex = 0; e.nuX = {a: NU.por[k], nome: nome}; e.setAttribute("aria-label", "@" + NU.por[k] + ", nome de usuário de " + nome); } return e; }
   new MutationObserver(function(ms){ if(NU.re) ms.forEach(function(m){ if(m.type === "characterData") nuTexto(m.target); else [].forEach.call(m.addedNodes, function(n){ if(n.nodeType === 3 || n.nodeType === 1) nuVe(n); }); }); }).observe(document.body, {childList: true, subtree: true, characterData: true});
   new MutationObserver(function(){ if((NU.sen || NU.viu || NU.k) && !$("fPres").classList.contains("hide") && gdVe($("fPres"))) nuSai(); }).observe($("fPres"), {attributes: true, attributeFilter: ["class"]});
 
