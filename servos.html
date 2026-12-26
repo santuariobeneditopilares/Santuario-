@@ -1141,6 +1141,17 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 /* a ficha aberta a partir de outra tela do Modo pároco (funções, por exemplo): o painel aparece, e a tela de baixo espera */
 #cardAgora.hide+#kPainel.emb.naficha{display:block!important}#kPainel.emb.naficha~.card,#cardAgora:has(+#kPainel.emb.naficha){display:none!important}
 @media print{.selos,.setip{display:none!important}}
+/* nome de usuário com @ (Pe. Rodrigo, 25/12/2026) */
+#mArroba,#tArr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8'/%3E%3C/svg%3E")}
+.nua{display:inline-block;margin-left:6px;padding:0;font:500 .86em/1.3 var(--label);color:var(--gold-deep,#7a5b14);font-style:normal;text-decoration:none!important;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+.nua[role=button]{cursor:pointer;padding:5px 0}.nua:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}.pnnome .nua,.dfdono .nua,.kcad .nua{font-weight:400}
+.nugr{font:700 34px/1.1 var(--display);color:var(--red);margin:8px 0 2px;overflow-wrap:anywhere}.nugr:before{content:"@"}
+.nuop{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.nuop button{width:auto;margin:0;min-height:44px;padding:8px 14px;border:1.5px solid var(--gold);border-radius:22px;background:#fffdf7;color:var(--ink);font:500 16px/1.2 var(--label);cursor:pointer}.nuop button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.nuin{position:relative;margin-top:10px}.nuin:before{content:"@";position:absolute;left:14px;top:50%;transform:translateY(-50%);font:600 18px/1 var(--label);color:var(--muted)}.nuin input{padding-left:36px!important}
+.nuq{padding:14px 0;border-bottom:1px solid var(--line);font:16px/1.4 var(--label);overflow-wrap:anywhere}.nuq>b{display:block;font-weight:600}.nuq small{display:block;margin-top:2px;font-size:14px;line-height:1.4;color:var(--muted)}.nuq .nude{margin-top:6px}.nuq .nude b{color:var(--red)}
+.nubt{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nubt .sec{margin-top:10px}.nul{display:flex;justify-content:space-between;align-items:center;gap:12px}.nul>div{min-width:0}.nul .link{flex:none;width:auto;padding:4px 0;min-height:44px;font-size:14px}
+.setip .nuden{margin-top:8px;padding:6px 0 0;min-height:40px;width:auto;text-align:left;font-size:14px}.setip .nut{font-weight:600}
+@media print{.nua{display:none!important}}
 /* quem pode ver (Pe. Rodrigo, 23/12/2026) */
 #mQuem,#pcQuem{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.300C9.600 5.700 9 4.700 9 3.700a1.500 1.500 0 0 1 3-.3 1.500 1.500 0 0 1 3 .3c0 1-.6 2-3 3.600Z'/%3E%3Ccircle cx='6.800' cy='11.500' r='2.900'/%3E%3Ccircle cx='17.200' cy='11.500' r='2.900'/%3E%3Cpath d='M1.800 20.500c.4-3 2.300-4.700 5-4.700s4.600 1.700 5 4.700M12.200 20.500c.4-3 2.300-4.700 5-4.700s4.600 1.700 5 4.700'/%3E%3C/svg%3E")}
 #qvConvidar{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9.500' cy='8' r='4'/%3E%3Cpath d='M2.500 20c.8-3.500 3.500-5.500 7-5.500 1.500 0 2.800.4 3.900 1M18 13.500v7M14.500 17h7'/%3E%3C/svg%3E")}
@@ -11580,6 +11591,150 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       });
     });
   }
+  // ==== NOME DE USUÁRIO COM @ (pedidos do Pe. Rodrigo em 25/12/2026; servidor: NomeUsuario.gs) ====
+  // "Vamos criar nome de usuario: @ fulaninho. [...] Pre aprovado, mas pode reportar e a pessoa refaz. Nao deve ser um @ qualquer mas como a pessoa é conhecida. Primeiro nome ou sobrenome real".
+  // "vc ja escolhe os @ e eles poderia mudar. Novos cadastros eles escolhem desde o início. Cadastros ja feitos vc designa e eles podem solicitar alteração".
+  // O @ só aparece ao lado de um nome que a tela já mostrava: o servidor junta, em cada resposta, o @ dos nomes que já estão nela (r.ar), e só com a senha. Some ao sair.
+  // Não serve para entrar nem para procurar. Servidor antigo: nada disso aparece, e o cadastro segue igual.
+  var NU = {por: {}, re: null, sen: "", d: null, on: false, vez: 0, viu: "", k: null, kSen: "", kVez: 0, tip: null, quem: null, cad: {}};
+  // onde o @ aparece: colocação, recordes, irmãos de altar, avisos, fichas e listas da coordenação. Fora daqui, só o nome, como sempre
+  var NU_ONDE = "#cardColoc,#cardDist,#cardQuem,#cardAvisos .de,#cardAvs .de,#cardAnv,#kBoxPainel,#kBoxPc,#pnPessoa,#kBoxAnv", NU_FORA = "script,style,option,select,textarea,input,svg,.nua,.selos,.setip,.gdv,.gtm>p,.tx,#pnPessoa .fitl,.pcm";
+  var NU_NOME = "Meu nome de usuário", NU_MOT = {nome: "Não é como a pessoa é conhecida", respeito: "Não é respeitoso", outra: "Parece ser de outra pessoa"};
+  function nuPede(o, sen, op){ o.acao = "arroba"; o.senha = sen; return post(o, op || {quieto: true}); }
+  function nuErro(r){ return /desconhecid/i.test(r.erro || "") ? "O nome de usuário ainda está sendo ligado. Tente de novo mais tarde." : r.erro || "Não foi possível agora. Tente de novo."; }
+  function nuLimpo(t){ return String(t || "").replace(/^\s*@/, "").replace(/\s+/g, " ").trim(); }
+
+  // ---- as opções prontas, na ficha de quem se cadastra (a mesma conta de NomeUsuario.gs; quem confere é o servidor) ----
+  var NU_DUPLOS = /^(ana|maria|joao|jose|pedro|paulo|luiz|luis|carlos|antonio|francisco|joana)$/, NU_LIGA = /^(d[aeo]s?|e)$/;
+  function nuChave(s){ return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, ""); }
+  function nuPartes(n){ return String(n || "").normalize("NFC").split(/[\s-]+/).map(function(w){ var t = w.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, ""); return t.charAt(0).toUpperCase() + t.slice(1); }).filter(function(t){ return nuChave(t).length > 1 && !NU_LIGA.test(nuChave(t)); }); }
+  function nuSugere(nome){
+    var l = nuPartes(nome), n = l.length, v = {}, out = []; if(!n) return []; var dois = n > 2 && NU_DUPLOS.test(nuChave(l[0])), c = (dois ? [[0, 1]] : []).concat([[0]]).concat(n > 1 ? [[0, n - 1]] : []).concat(dois ? [[0, 1, n - 1]] : []), i;
+    for(i = n - 1; i > (dois ? 1 : 0); i--) c.push([i]); for(i = n - 2; i > (dois ? 1 : 0); i--) c.push([0, i]);
+    c.forEach(function(p){ var t = p.map(function(j){ return l[j]; }).join(""), k = nuChave(t); if(v[k] || k.length < 3 || k.length > 24 || /^padre/.test(k) || /^Pe(?=[A-ZÀ-ÖØ-Þ])/.test(t)) return; v[k] = 1; out.push(t); }); return out.slice(0, 6);
+  }
+  function nuCampo(depois, nome){ // embaixo do nome completo, em cada ficha de cadastro novo
+    var c = el("div", "hide"), op = el("div", "nuop"), i = $(nome), x = {box: c, a: "", de: ""}; c.id = nome + "Arr"; c.appendChild(el("label", "", "Escolha o seu nome de usuário")); c.firstChild.id = c.id + "Lb"; op.setAttribute("role", "group"); op.setAttribute("aria-labelledby", c.id + "Lb"); c.appendChild(op); c.appendChild(el("div", "priv", "É como todos conhecem você. Para entrar, continua valendo só a senha.")).style.marginTop = "6px"; depois.insertAdjacentElement("afterend", c);
+    function pinta(){
+      var l = i.value.trim().split(/\s+/).length > 1 && !(nome === "cNome" && estado.atualizando) ? nuSugere(nomePadrao(i.value)) : [], k = l.join("|"); c.classList.toggle("hide", !l.length); if(k === x.de) return; x.de = k; if(l.indexOf(x.a) < 0) x.a = l[0] || ""; op.textContent = "";
+      l.forEach(function(t){ var b = el("button", "", "@" + t); b.type = "button"; b.setAttribute("aria-pressed", t === x.a ? "true" : "false"); b.addEventListener("click", function(){ x.a = t; [].forEach.call(op.children, function(y){ y.setAttribute("aria-pressed", y === b ? "true" : "false"); }); }); op.appendChild(b); });
+    }
+    i.addEventListener("input", pinta); i.addEventListener("blur", function(){ setTimeout(pinta, 0); }); x.pinta = pinta; NU.cad[nome] = x; return x;
+  }
+  nuCampo($("nomeFixo"), "cNome"); nuCampo($("iNome"), "iNome");
+  $("fCad").addEventListener("reset", function(){ setTimeout(NU.cad.cNome.pinta, 0); }); $("fIns").addEventListener("reset", function(){ setTimeout(NU.cad.iNome.pinta, 0); });
+
+  // ---- cada pedido ao servidor: leva o @ da ficha nova e recebe os que pode mostrar ----
+  post = (function(antes){ return function(o, op){
+    var qual = o ? o.acao + "/" + (o.ver || "") : "", ficha = qual === "inscricao/enviar" ? NU.cad.iNome : qual === "cadastrar/" || qual === "entrada/inscrever" ? NU.cad.cNome : null; if(ficha){ ficha.pinta(); if(ficha.a) o.arroba = ficha.a; }
+    var q = antes(o, op), s = o && o.senha; q.then(function(r){ if(!r) return; if(r.ar && s) nuRecebe(r.ar, s); if(ficha && r.arroba) setTimeout(function(){ nuNovo(r.arroba); }, 0); }, function(){}); return q;
+  }; })(post);
+  function nuNovo(x){
+    var c = ["okCad", "cardIns", "cardEnt"].map($).filter(function(e){ return e && e.getClientRects().length; })[0]; if(!c) return; var v = c.querySelector(".nufim"), d = el("div", "priv aviso nufim"); if(v) v.remove();
+    d.appendChild(el("b", "", "Seu nome de usuário: @" + x.a)); if(x.queria) d.appendChild(el("div", "", "@" + x.queria + " já é de outra pessoa. Se quiser outro, peça a troca depois de entrar, em " + NU_NOME + ".")); c.insertBefore(d, c.querySelector("button"));
+  }
+
+  // ---- o @ ao lado do nome ----
+  function nuRecebe(ar, s){
+    if(NU.sen !== s){ if(NU.sen) nuTira(); NU.por = {}; NU.sen = s; } var novo = false; Object.keys(ar).forEach(function(k){ if(NU.por[k] !== ar[k]){ if(NU.por[k]) nuTira(); NU.por[k] = ar[k]; novo = true; } }); if(!novo && NU.re) return;
+    var L = {a: "aáàâãä", e: "eéèêë", i: "iíìîï", o: "oóòôõö", u: "uúùûü", c: "cç", n: "nñ"}, l = Object.keys(NU.por).sort(function(a, b){ return b.length - a.length; });
+    NU.re = l.length ? new RegExp("(?:" + l.map(function(k){ return k.split("").map(function(c){ return c === " " ? "\\s+" : L[c] ? "[" + L[c] + "]" : c.replace(/[^a-z0-9]/, "\\$&"); }).join(""); }).join("|") + ")", "i") : null; setTimeout(function(){ semPular(nuTudo); }, 0);
+  }
+  function nuTudo(){ if(NU.re) [].forEach.call(document.querySelectorAll(NU_ONDE), nuVe); }
+  function nuTira(){ nuTipFecha(); [].forEach.call(document.querySelectorAll(".nua"), function(e){ e.remove(); }); }
+  function nuSai(){ NU.vez++; NU.por = {}; NU.re = null; NU.sen = NU.viu = NU.kSen = ""; NU.d = NU.k = null; nuTira(); $("menuArr").classList.add("hide"); $("nuCorpo").textContent = ""; $("nukLista").textContent = ""; }
+  function nuTexto(n){
+    var t, m, i = 0, p, a, f, r, q; while(NU.re && n && (p = n.parentNode) && (t = n.nodeValue) && (m = NU.re.exec(t.slice(i)))){
+      a = i + m.index; f = a + m[0].length; if(!seInteiro(t, a, f)){ i = f; continue; } if(!p.closest || !p.closest(NU_ONDE) || p.closest(NU_FORA)) return;
+      r = f < t.length ? n.splitText(f) : null; q = p.closest(".senome") || n; while(q.nextSibling && q.nextSibling.nodeType === 1 && q.nextSibling.classList.contains("selos")) q = q.nextSibling;
+      if(!(q.nextSibling && q.nextSibling.nodeType === 1 && q.nextSibling.classList.contains("nua"))){ var e = nuFaz(pnChave(m[0]), m[0], p), pai = q.parentNode; if(q === n && /flex|grid/.test(getComputedStyle(pai).display)){ var w = document.createElement("n-s"); pai.insertBefore(w, n); w.appendChild(n); w.appendChild(e); } else pai.insertBefore(e, q.nextSibling); }
+      n = r; i = 0;
+    }
+  }
+  function nuVe(e){ if(!NU.re) return; if(e.nodeType === 3){ nuTexto(e); return; } if(e.nodeType !== 1 || /^(SCRIPT|STYLE|SELECT|TEXTAREA)$/.test(e.nodeName) || e.classList.contains("nua")) return; var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null), n, l = []; while((n = w.nextNode())) if(n.nodeValue.length > 4) l.push(n); l.forEach(nuTexto); }
+  function nuFaz(k, nome, p){ var e = el("i", "nua", "@" + NU.por[k]); if(!p.closest(SE_BT)){ e.setAttribute("role", "button"); e.tabIndex = 0; e.nuX = {a: NU.por[k], nome: nome}; e.setAttribute("aria-label", "@" + NU.por[k] + ", nome de usuário de " + nome); } return e; }
+  new MutationObserver(function(ms){ if(NU.re) ms.forEach(function(m){ if(m.type === "characterData") nuTexto(m.target); else [].forEach.call(m.addedNodes, function(n){ if(n.nodeType === 3 || n.nodeType === 1) nuVe(n); }); }); }).observe(document.body, {childList: true, subtree: true, characterData: true});
+  new MutationObserver(function(){ if((NU.sen || NU.viu || NU.k) && !$("fPres").classList.contains("hide") && gdVe($("fPres"))) nuSai(); }).observe($("fPres"), {attributes: true, attributeFilter: ["class"]});
+
+  // ---- ao toque no @: de quem é, e denunciar ----
+  function nuTipFecha(){ if(NU.tip) NU.tip.remove(); NU.tip = NU.quem = null; }
+  function nuTip(s){
+    if(NU.quem === s){ nuTipFecha(); return; } nuTipFecha(); var t = el("div", "setip"), r = s.getBoundingClientRect(), x = s.nuX; t.appendChild(el("b", "nut", "@" + x.a)); t.appendChild(el("small", "", x.nome));
+    ppBotao(t, "link nuden", "Denunciar este nome de usuário", function(){ nuTipFecha(); nuDenuncia(x); }); document.body.appendChild(t); var h = t.offsetHeight, y = r.bottom + 6; if(y + h > window.innerHeight - 8) y = Math.max(8, r.top - h - 6); t.style.top = y + "px"; t.style.left = Math.max(12, Math.min(r.left - 20, window.innerWidth - t.offsetWidth - 12)) + "px"; NU.tip = t; NU.quem = s;
+  }
+  document.addEventListener("click", function(ev){ var s = ev.target && ev.target.closest ? ev.target.closest(".nua") : null; if(s && s.nuX){ ev.stopPropagation(); ev.preventDefault(); nuTip(s); } else if(NU.tip && !NU.tip.contains(ev.target)) nuTipFecha(); }, true);
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") nuTipFecha(); else if((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.nuX){ ev.preventDefault(); nuTip(ev.target); } }); window.addEventListener("scroll", nuTipFecha, {passive: true});
+  function nuDenuncia(x){
+    var j = fsJanela("O que está errado em @" + x.a + "?"), b = j.corpo, m = el("div", "msg"), s = NU.sen; m.setAttribute("role", "alert"); b.appendChild(el("p", "", "Os padres e o coordenador da pastoral veem e decidem. A pessoa não fica sabendo que houve uma denúncia."));
+    Object.keys(NU_MOT).forEach(function(k){ ppBotao(b, "sec", NU_MOT[k], function(bt){ if(j.cedo()) return; limpa(m); nuPede({ver: "denunciar", a: x.a, motivo: k}, s, {bt: bt}).then(function(r){ if(!r.ok){ erro(m, nuErro(r)); return; } b.textContent = ""; b.appendChild(el("p", "", r.visto ? "Este nome de usuário já foi conferido pela coordenação e fica como está." : "Denúncia enviada. Obrigado por avisar.")); ppBotao(b, "main", "Fechar", function(){ j.fecha(); }); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); }).id = "nuD_" + k; });
+    b.appendChild(m); ppBotao(b, "link", "Voltar", function(){ if(!j.cedo()) j.fecha(); });
+  }
+
+  // ---- o meu: o ícone no menu, o recado e a tela ----
+  (function(){
+    var b = el("button", "app hide", NU_NOME), c = el("div", "card hide"), x = el("div"), m = el("div", "msg"), v = el("button", "sec", "Voltar"), q = el("div", "aviso hide"); b.type = v.type = "button"; b.id = "mArroba"; c.id = "cardArr"; x.id = "nuCorpo"; m.id = "nuMsg"; m.setAttribute("role", "alert"); v.id = "nuVoltar"; q.id = "menuArr";
+    $("mQuem").insertAdjacentElement("afterend", b); c.appendChild(el("h2", "", NU_NOME)); [m, x, v].forEach(function(e){ c.appendChild(e); }); $("cardQuem").insertAdjacentElement("afterend", c); var ap = $("cardMenu").querySelector(".apps"); ap.parentNode.insertBefore(q, ap);
+    b.addEventListener("click", function(){ nuAbre(b); }); v.addEventListener("click", function(){ c.classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
+    new MutationObserver(function(){ var s = $("senha").value.trim(); if($("cardMenu").classList.contains("hide") || !s || NU.viu === s) return; NU.viu = s; NU.d = null; b.classList.add("hide"); q.classList.add("hide"); setTimeout(function(){ if(NU.viu === s) nuPede({}, s).then(function(r){ if(r.ok && NU.viu === s && $("senha").value.trim() === s) semPular(function(){ nuGuarda(r); }); }).catch(function(){}); }, 3000); }).observe($("cardMenu"), {attributes: true, attributeFilter: ["class"]});
+    $("menuSair").addEventListener("click", nuSai);
+  })();
+  function nuAbre(b){ var s = $("senha").value.trim(), m = $("msgMenu"); limpa(m); nuPede({}, s, {bt: b}).then(function(r){ if($("senha").value.trim() !== s || $("cardMenu").classList.contains("hide")) return; if(!r.ok){ erro(m, nuErro(r)); return; } nuGuarda(r); limpa($("nuMsg")); NU.abre = false; nuDesenha(); $("cardMenu").classList.add("hide"); $("cardArr").classList.remove("hide"); window.scrollTo(0,0); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); }
+  function nuRecado(d){ // [título, texto, botão, some com "Está bom"]
+    if(d.recusa) return ["@" + d.recusa.a + " não foi aceito", "Motivo: " + d.recusa.motivo + (/[.!?]$/.test(d.recusa.motivo) ? "" : ".") + (d.atual ? " O seu continua @" + d.atual + "." : " Escolha outro."), "Escolher outro", !!d.atual];
+    if(d.novo === "aceito") return ["Troca aceita: agora você é @" + d.atual, "", "", true]; if(d.novo === "designado") return ["Seu nome de usuário é @" + d.atual, "Ele aparece ao lado do seu nome para quem já vê você no site. A sua senha continua a mesma.", "Pedir outro", true];
+    if(!d.atual && !d.pedido) return ["Escolha o seu nome de usuário", "Um @ com o seu primeiro nome ou sobrenome, do jeito que todos conhecem você.", "Escolher", false]; return null;
+  }
+  function nuGuarda(d){
+    NU.d = d; $("mArroba").classList.remove("hide"); var q = $("menuArr"), t = nuRecado(d); q.textContent = ""; q.classList.toggle("hide", !t); q.classList.toggle("alerta", !!d.recusa && !d.atual); if(!t) return; q.appendChild(el("div", "de", t[0])); if(t[1]) q.appendChild(el("div", "tx", t[1]));
+    if(t[2]) ppBotao(q, t[3] ? "sec" : "main", t[2], function(b){ NU.quer = true; nuAbre(b); }).id = "menuArrBt"; if(t[3]) ppBotao(q, "link", "Está bom", function(){ q.classList.add("hide"); nuPede({ver: "viu"}, NU.viu).then(function(r){ if(r.ok) NU.d = r; }).catch(function(){}); }).id = "menuArrOk";
+  }
+  function nuManda(o, bt, ok){ var m = $("nuMsg"), s = $("senha").value.trim(), v = ++NU.vez; limpa(m); return nuPede(o, s, {bt: bt}).then(function(r){ if(v !== NU.vez) return r; if(!r.ok){ if(!r.apelido) erro(m, nuErro(r)); m.scrollIntoView({block: "nearest"}); return r; } NU.quer = false; semPular(function(){ nuGuarda(r); nuDesenha(); }); vsOk(m, typeof ok === "function" ? ok(r) : ok); m.scrollIntoView({block: "nearest"}); return r; }).catch(function(){ if(v === NU.vez) erro(m, "Sem conexão. Tente de novo."); }); }
+  function nuDesenha(){
+    var d = NU.d, b = $("nuCorpo"); b.textContent = ""; if(d.recusa){ var q = el("div", "aviso" + (d.atual ? "" : " alerta")), t = nuRecado(d); q.appendChild(el("div", "de", t[0])); q.appendChild(el("div", "tx", t[1])); b.appendChild(q); }
+    if(d.atual){ b.appendChild(el("div", "nugr", d.atual)); b.appendChild(el("div", "priv", "Aparece ao lado do seu nome para quem já vê você no site: na colocação, nos recordes, nos Irmãos de Altar e nos avisos. Para entrar, continua valendo só a senha.")).style.marginTop = "4px"; }
+    if(d.pedido){ var p = el("div", "aviso"); p.id = "nuPed"; p.appendChild(el("div", "de", "Você pediu @" + d.pedido.a)); p.appendChild(el("div", "tx", "Em " + d.pedido.em + ". Falta a resposta dos padres ou do coordenador." + (d.atual ? " Até lá, vale @" + d.atual + "." : ""))); ppBotao(p, "link", "Desistir do pedido", function(y){ nuManda({ver: "desistir"}, y, "Pedido desfeito."); }); b.appendChild(p); }
+    if(d.atual && !NU.quer){ var ap = el("div", "apps lpbt"); b.appendChild(ap); ppBotao(b, "sec", d.pedido ? "Pedir outro no lugar" : d.espera ? "Pedir outro nome de usuário" : "Trocar o nome de usuário", function(){ NU.quer = true; semPular(nuDesenha); }).id = "nuOutro"; ap.remove(); return; }
+    nuEscolhe(b, d);
+  }
+  function nuEscolhe(b, d){
+    var c = el("div"), lb, op = el("div", "nuop"), w = el("div", "nuin"), i = el("input"), n = el("div", "priv"), z = el("div", "hide"), tx = el("textarea"), bt, sel = d.sugestoes[0] || ""; c.id = "nuEsc"; b.appendChild(c); c.appendChild(el("h3", "", d.atual ? "Que nome você quer?" : "Escolha o seu")); c.appendChild(el("div", "priv", "Do jeito que todos conhecem você: primeiro nome ou sobrenome.")).style.marginTop = "4px"; c.appendChild(op); op.id = "nuOps"; op.setAttribute("role", "group"); op.setAttribute("aria-label", "Opções com o seu nome");
+    function marca(){ [].forEach.call(op.children, function(y){ y.setAttribute("aria-pressed", y.nuA === sel ? "true" : "false"); }); bt.textContent = ((d.atual && d.espera) || !z.classList.contains("hide") ? "Pedir" : "Usar") + " @" + (sel || nuLimpo(i.value).replace(/\s/g, "") || "…"); bt.disabled = !(sel || nuChave(i.value).length > 1); }
+    d.sugestoes.forEach(function(t){ var y = ppBotao(op, "", "@" + t, function(){ sel = t; i.value = ""; z.classList.add("hide"); marca(); }); y.nuA = t; });
+    lb = el("label", "", "Ou escreva"); lb.htmlFor = i.id = "nuTx"; i.type = "text"; i.maxLength = 30; i.autocomplete = "off"; i.spellcheck = false; i.setAttribute("autocapitalize", "words"); i.placeholder = d.partes.slice(0, 2).join(""); w.appendChild(i); c.appendChild(lb); c.appendChild(w); n.style.marginTop = "6px"; n.textContent = "Só letras. Não pode haver dois iguais."; c.appendChild(n);
+    z.id = "nuApe"; z.appendChild(el("div", "aviso", "")); var l2 = el("label", "", "Quem chama você assim?"); l2.htmlFor = tx.id = "nuObs"; tx.maxLength = 200; tx.placeholder = "Por exemplo: a família e os amigos da paróquia"; z.appendChild(l2); z.appendChild(tx); c.appendChild(z);
+    bt = ppBotao(c, "main", "", function(){ var a = sel || nuLimpo(i.value); nuManda({ver: "salvar", a: a, obs: sel ? "" : tx.value}, bt, function(r){ return r.feito === "pedido" ? "Pedido enviado: @" + r.a + ". A resposta aparece aqui." : "Pronto: agora você é @" + r.a + "."; }).then(function(r){ if(r && r.apelido){ z.firstChild.textContent = r.erro; z.classList.remove("hide"); marca(); z.scrollIntoView({block: "nearest"}); } }); }); bt.id = "nuOk";
+    if(d.atual) ppBotao(c, "link", "Ficar com @" + d.atual, function(){ NU.quer = false; limpa($("nuMsg")); semPular(nuDesenha); });
+    i.addEventListener("input", function(){ sel = ""; z.classList.add("hide"); marca(); }); marca();
+  }
+
+  // ---- quem decide: a aba "Nomes de usuário". Os padres, todos; cada coordenador, a sua pastoral ("Coordenador também") ----
+  var tArr = el("button", "hide", "Nomes de usuário"), kArr = el("div", "hide gtk"); tArr.type = "button"; tArr.id = "tArr"; tArr.setAttribute("role", "tab"); tArr.setAttribute("aria-selected", "false"); tGrat.insertAdjacentElement("afterend", tArr); tArr.addEventListener("click", function(){ aba("arr"); });
+  kArr.id = "kBoxArr"; (function(){ var m = el("div", "msg"), l = el("div"); m.id = "nukMsg"; m.setAttribute("role", "alert"); l.id = "nukLista"; kArr.appendChild(el("div", "priv", "O nome com @ de cada Servo do Altar. Recusado, some na hora, e a pessoa escolhe outro.")).style.marginTop = "0"; kArr.appendChild(m); kArr.appendChild(l); ppBotao(kArr, "sec", "Atualizar", function(b){ nukPede({ver: "coord"}, b); }); })(); kGrat.insertAdjacentElement("afterend", kArr);
+  PV_AREA.nomes = {aba: "tArr", alvo: "#nukLista .nuq,#kBoxArr", t: ["Nome de usuário para decidir", "Nomes de usuário para decidir"], onde: ""};
+  gtPainel = (function(antes){ return function(r){ antes(r); var s = coord.senha, pode = r.modo !== "Modo responsável do horário"; if(NU.kSen !== s){ NU.kSen = s; NU.k = null; $("nukLista").textContent = ""; } tArr.classList.toggle("hide", !pode); if(!pode && tArr.getAttribute("aria-selected") === "true") aba("pres"); }; })(gtPainel);
+  gtAba = (function(antes){ return function(q){ antes(q); tArr.setAttribute("aria-selected", q === "arr" ? "true" : "false"); kArr.classList.toggle("hide", q !== "arr"); if(q !== "arr") return; if(!NU.k) carregando($("nukLista"), "Abrindo os nomes…"); nukPede({ver: "coord"}); }; })(gtAba);
+  pvAbre = (function(antes){ return function(q, alvo){ if(q !== "tArr"){ antes(q, alvo); return; } aba("arr"); pvMira(alvo); }; })(pvAbre);
+  function nukPede(o, bt, ok){ var s = coord.senha, m = $("nukMsg"), v = ++NU.kVez; limpa(m); nuPede(o, s, bt ? {bt: bt} : {quieto: !!NU.k}).then(function(r){ if(coord.senha !== s || v !== NU.kVez) return; if(!r.ok){ if(!NU.k) $("nukLista").textContent = ""; erro(m, nuErro(r)); if(NU.k && o.ver !== "coord") nuPede({ver: "coord"}, s).then(function(z){ if(z.ok && v === NU.kVez){ NU.k = z; semPular(nukDesenha); } }).catch(function(){}); return; } NU.k = r; semPular(nukDesenha); if(ok){ vsOk(m, ok); m.scrollIntoView({block: "nearest"}); } }).catch(function(){ if(coord.senha === s){ if(!NU.k) $("nukLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); } }); }
+  function nukMotivo(tit, sub, fn){ // o motivo que a pessoa lê; nunca diz que houve denúncia
+    var j = fsJanela(tit), b = j.corpo, i = el("textarea"), lb = el("label", "", "Ou escreva com as suas palavras"), m = el("div", "msg"), l = {nome: "Use o seu primeiro nome ou sobrenome, como todos conhecem você", respeito: "Este nome não é respeitoso", outra: "Este nome confunde com outra pessoa"}; b.appendChild(el("p", "", sub)); m.setAttribute("role", "alert"); lb.htmlFor = i.id = "nukTx"; i.maxLength = 200;
+    Object.keys(l).forEach(function(k){ ppBotao(b, "sec", l[k], function(){ if(j.cedo()) return; j.fecha(); fn(l[k]); }).id = "nukM_" + k; }); b.appendChild(lb); b.appendChild(i); b.appendChild(m); ppBotao(b, "main", "Recusar com este motivo", function(){ var t = i.value.trim(); if(t.length < 5){ erro(m, "Escreva o motivo, ou toque em um dos três."); return; } j.fecha(); fn(t); }); ppBotao(b, "link", "Voltar", function(){ if(!j.cedo()) j.fecha(); });
+  }
+  function nukRecusa(x, b){ nukMotivo("Recusar @" + x.a + "?", x.nome + " lê o motivo e escolhe outro. O nome some na hora.", function(t){ nukPede({ver: "recusar", id: x.id, motivo: t}, b, "@" + x.a + " recusado. " + qvPrim(x.nome) + " vai escolher outro."); }); }
+  function nukDesenha(){
+    var r = NU.k, b = $("nukLista"), n = r.pedidos.length + r.denuncias.length; b.textContent = ""; pvPoe("nomes", n); function linha(x){ var q = el("div", "nuq"); q.appendChild(el("b", "", x.nome)); q.appendChild(el("small", "", x.grupo)); return q; }
+    if(r.denuncias.length){ b.appendChild(el("div", "kmissa", "Denúncias · " + r.denuncias.length)); r.denuncias.forEach(function(x){
+      var q = linha(x), d = el("div", "nude"), w = el("div", "nubt"); d.appendChild(el("b", "", "@" + x.a)); d.appendChild(document.createTextNode(" · " + x.motivos.join("; ") + ".")); q.appendChild(d); q.appendChild(el("small", "", (x.n > 1 ? x.n + " denúncias, a primeira em " : "Denunciado em ") + x.em + (x.quem ? ", por " + pnLista(x.quem) : "") + ".")); ppBotao(w, "sec", "Fica como está", function(y){ nukPede({ver: "fica", id: x.id}, y, "@" + x.a + " fica como está."); }); ppBotao(w, "sec", "Recusar", function(y){ nukRecusa(x, y); }); q.appendChild(w); b.appendChild(q); }); }
+    if(r.pedidos.length){ b.appendChild(el("div", "kmissa", "Pedidos de troca · " + r.pedidos.length)); r.pedidos.forEach(function(x){
+      var q = linha(x), d = el("div", "nude"), w = el("div", "nubt"); if(x.de) d.appendChild(document.createTextNode("De @" + x.de + " para ")); d.appendChild(el("b", "", "@" + x.a)); q.appendChild(d); if(x.apelido) q.appendChild(el("small", "", "Não está no nome do cadastro. A pessoa diz: “" + x.obs + "”")); q.appendChild(el("small", "", "Pedido em " + x.em + ".")); ppBotao(w, "sec", "Aceitar", function(y){ nukPede({ver: "aceitar", id: x.id}, y, qvPrim(x.nome) + " agora é @" + x.a + "."); }); ppBotao(w, "sec", "Recusar", function(y){ nukMotivo("Recusar @" + x.a + "?", x.nome + " lê o motivo." + (x.de ? " O atual, @" + x.de + ", continua." : ""), function(t){ nukPede({ver: "negar", id: x.id, motivo: t}, y, "Pedido recusado."); }); }); q.appendChild(w); b.appendChild(q); }); }
+    if(!n) b.appendChild(el("div", "kvazio", "Nada esperando resposta."));
+    b.appendChild(el("div", "kmissa", "Todos · " + r.lista.length)); var i = el("input"), l = el("div"); i.type = "text"; i.id = "nukBusca"; i.placeholder = "Procurar pelo nome"; i.setAttribute("aria-label", "Procurar pelo nome"); i.autocomplete = "off"; b.appendChild(i); l.id = "nukTodos"; b.appendChild(l);
+    function pinta(){ var f = pnChave(i.value); l.textContent = ""; r.lista.filter(function(x){ return !f || pnChave(x.nome).indexOf(f) >= 0; }).forEach(function(x){ var q = el("div", "nuq nul"), d = el("div"); d.appendChild(el("b", "", x.nome)); d.appendChild(el("small", "", "@" + x.a + " · " + x.grupo)); q.appendChild(d); if(x.id) ppBotao(q, "link", "Recusar", function(y){ nukRecusa(x, y); }).setAttribute("aria-label", "Recusar @" + x.a); l.appendChild(q); }); if(!l.children.length) l.appendChild(el("div", "kvazio", r.lista.length ? "Ninguém com esse nome." : "Ninguém tem nome de usuário ainda.")); }
+    i.addEventListener("input", pinta); pinta(); if(r.sem.length){ b.appendChild(el("div", "kmissa", "Ainda sem nome de usuário · " + r.sem.length)); b.appendChild(el("div", "priv", pnLista(r.sem.map(function(x){ return x.nome; })) + ".")); }
+  }
+  // ---- modo guiado ----
+  GD_TX.mArroba = {m: "O seu nome de usuário, com @: como todos conhecem você.", u: [["#nuCorpo", "Este é o nome que aparece ao lado do seu. Se quiser outro, faça o pedido aqui. A sua senha continua a mesma."]]};
+  GD_TX.tArr = {m: "Os nomes de usuário: as denúncias, os pedidos de troca e a lista.", u: [["#nukLista", "Primeiro vem o que espera resposta. Na lista, toque em Recusar se um nome não estiver certo: a pessoa escolhe outro."]]};
+
   // ==== POSTAR NO INSTAGRAM: a coleção de distintivos e a colocação (pedido do Pe. Rodrigo em 23/12/2026) ====
   // "Criar postar no Instagram a coleção de distintivos e tb a posição do ranking". A imagem é desenhada no próprio aparelho, na cor do dia; nada é enviado ao servidor e o site não posta sozinho: abre o compartilhar do celular.
   // Só o primeiro nome, sem foto, sem pontos, sem horário; só o que é da própria pessoa.
