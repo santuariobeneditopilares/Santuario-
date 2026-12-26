@@ -3253,7 +3253,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!estado.semEscolha) clearInterval(BC.t); // nas trocas dentro do menu, o convite que espera continua esperando
     var b = $("bqLk"), u = null; if(b) b.remove();
     try { u = r && r.ok && (!r.coordenacao || r.presLivre) && r.quiz ? new URL(String(r.quiz)) : null; } catch(x){}
-    if(!u || u.protocol !== "https:" || u.host !== "perodrigodias-alt.github.io" || u.pathname.indexOf("/Quiz/") !== 0 || u.username) return;
+    if(!u || u.protocol !== "https:" || (u.host !== "padredoquiz.com.br" && (u.host !== "perodrigodias-alt.github.io" || u.pathname.indexOf("/Quiz/") !== 0)) || u.username || u.password) return;
     b = document.createElement("a"); b.id = "bqLk"; b.href = u.href; b.target = "_blank"; b.rel = "noopener"; b.textContent = "Jogar o Quiz do Padre Rodrigo";
     b.setAttribute("style", "display:block;margin:14px 0;padding:14px;border-radius:12px;background:#1f3a5f;color:#fff;text-align:center;font-weight:700;text-decoration:none");
     $("msgVez").insertAdjacentElement("afterend", b); if(!estado.semEscolha) bcEntra(r.nome, u.href);
