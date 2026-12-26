@@ -101,6 +101,9 @@ body[data-natal=dia]{--red:#a3121e;--red2:#c8202c;--dark:#6e0c14;--h1:#fffdf6;--
 header{background:radial-gradient(120% 140% at 80% 0%,var(--h1) 0%,var(--h2) 45%,var(--h3) 100%);color:var(--ht);border-bottom:4px solid var(--gold);padding:20px 0 26px;position:relative;overflow:hidden}
 .lit{display:inline-flex;align-items:center;gap:8px;margin-top:12px;position:relative;font:500 13px var(--label);color:var(--ht);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px}
 body[data-cor=branco] .lit{background:rgba(255,255,255,.7);border-color:#d9c38b}
+/* dia litúrgico (Pe. Rodrigo, 26/12/2026): a bolinha tem a cor do dia; a linha de baixo diz o que muda a partir da tarde e as memórias facultativas */
+.lit{border-radius:16px}.lit i{flex:none}.lit i[data-c=vermelho]{background:#b3262b}.lit i[data-c=verde]{background:#2f8a4f}.lit i[data-c=roxo]{background:#7a3fae}.lit i[data-c=rosa]{background:#e58fb0}.lit i[data-c=branco]{background:#fff;box-shadow:0 0 0 2px #b98f2e}
+.litmais{position:relative;font:13px/1.45 var(--label);color:var(--hs);margin-top:7px}.litmais div+div{margin-top:3px}body[data-natal] .litmais{display:none}body[data-natal] .lit i{background:var(--red2);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
 .lit i{width:10px;height:10px;border-radius:50%;background:var(--red2);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
 body[data-natal=dia] .lit{background:rgba(255,255,255,.75);border-color:#d9c38b}
 body[data-natal=noite] header{background:linear-gradient(180deg,#01040f 0%,#050f2b 45%,#0b1f4a 100%)}
@@ -1224,6 +1227,7 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
   <h1>Servos do Altar</h1>
   <p>Cerimoniários, Coroinhas Tarcisinhos, Coroinhas Teresinhas, MESC, Pastoral dos Sacristão e Ministério do Acolhimento</p>
   <div class="lit" id="lit"><i></i><span id="litTxt"></span></div>
+  <div class="litmais" id="litMais"></div>
 </div></header>
 
 <main class="wrap">
@@ -2480,6 +2484,90 @@ function corLiturgica(iso) {
   if (fixas[md]) return R(fixas[md][0], fixas[md][1]);
   return R('verde', 'Tempo Comum');
 }
+// ---- Dia litúrgico: nome, grau e cor (Pe. Rodrigo, 26/12/2026: "informar o dia liturgico. Por ex: hj é Santo Estêvão, Festa, Cor Vermelha") ----
+// diaLiturgico("aaaa-mm-dd") -> {nome, grau, cor, peso, fac}. Vale para qualquer ano: as datas que mudam são calculadas pela Páscoa e pelo Advento.
+// Calendário do Brasil, mais o próprio do Santuário: São Benedito (titular) e São Sebastião (padroeiro do Rio) como solenidades e a Dedicação da Catedral, 15/8, como festa.
+// grau: S solenidade, F festa, M memória, "" sem grau. peso: lugar na tabela de precedência (quanto menor, mais importante). fac: memórias facultativas [nome, cor].
+// "|v" = vermelho (mártires e apóstolos); sem nada = branco. Para mudar um santo, é só mexer nas três listas.
+var DL_FESTAS = {"0125":"Conversão de São Paulo","0222":"Cátedra de São Pedro","0425":"São Marcos|v","0503":"Santos Filipe e Tiago|v","0514":"São Matias|v","0531":"Visitação de Nossa Senhora","0703":"São Tomé|v","0716":"Nossa Senhora do Carmo","0722":"Santa Maria Madalena","0725":"São Tiago|v","0810":"São Lourenço|v","0815":"Dedicação da Catedral de São Sebastião","0823":"Santa Rosa de Lima","0824":"São Bartolomeu|v","0908":"Natividade de Nossa Senhora","0921":"São Mateus|v","0929":"São Miguel, São Gabriel e São Rafael","1018":"São Lucas|v","1028":"São Simão e São Judas|v","1130":"Santo André|v","1212":"Nossa Senhora de Guadalupe","1226":"Santo Estêvão|v","1227":"São João Evangelista","1228":"Santos Inocentes|v"};
+var DL_MEMORIAS = {"0102":"São Basílio e São Gregório","0117":"Santo Antão","0121":"Santa Inês|v","0124":"São Francisco de Sales","0126":"São Timóteo e São Tito","0128":"Santo Tomás de Aquino","0131":"São João Bosco","0205":"Santa Águeda|v","0206":"São Paulo Miki e companheiros|v","0210":"Santa Escolástica","0214":"São Cirilo e São Metódio","0223":"São Policarpo|v","0307":"Santas Perpétua e Felicidade|v","0407":"São João Batista de La Salle","0411":"Santo Estanislau|v","0429":"Santa Catarina de Sena","0502":"Santo Atanásio","0526":"São Filipe Néri","0601":"São Justino|v","0603":"São Carlos Lwanga e companheiros|v","0605":"São Bonifácio|v","0609":"São José de Anchieta","0611":"São Barnabé|v","0613":"Santo Antônio","0621":"São Luís Gonzaga","0628":"Santo Irineu|v","0709":"Santa Paulina","0711":"São Bento","0715":"São Boaventura","0717":"Bem-aventurado Inácio de Azevedo e companheiros|v","0726":"São Joaquim e Sant’Ana","0729":"Santos Marta, Maria e Lázaro","0731":"Santo Inácio de Loyola","0801":"Santo Afonso de Ligório","0804":"São João Maria Vianney","0808":"São Domingos","0811":"Santa Clara","0813":"Santa Dulce dos Pobres","0814":"São Maximiliano Kolbe|v","0820":"São Bernardo","0821":"São Pio X","0822":"Nossa Senhora Rainha","0827":"Santa Mônica","0828":"Santo Agostinho","0829":"Martírio de São João Batista|v","0903":"São Gregório Magno","0913":"São João Crisóstomo","0915":"Nossa Senhora das Dores","0916":"São Cornélio e São Cipriano|v","0920":"Santo André Kim e companheiros|v","0923":"São Pio de Pietrelcina","0927":"São Vicente de Paulo","0930":"São Jerônimo","1001":"Santa Teresinha do Menino Jesus","1002":"Santos Anjos da Guarda","1003":"Mártires de Cunhaú e Uruaçu|v","1004":"São Francisco de Assis","1007":"Nossa Senhora do Rosário","1015":"Santa Teresa de Jesus","1017":"Santo Inácio de Antioquia|v","1025":"Santo Antônio de Sant’Ana Galvão","1104":"São Carlos Borromeu","1110":"São Leão Magno","1111":"São Martinho de Tours","1112":"São Josafá|v","1117":"Santa Isabel da Hungria","1119":"São Roque González e companheiros|v","1121":"Apresentação de Nossa Senhora","1122":"Santa Cecília|v","1124":"Santo André Dung-Lac e companheiros|v","1203":"São Francisco Xavier","1207":"Santo Ambrósio","1213":"Santa Luzia|v","1214":"São João da Cruz"};
+var DL_FACULTATIVAS = {"0103":"Santíssimo Nome de Jesus","0107":"São Raimundo de Peñafort","0113":"Santo Hilário","0122":"São Vicente|v","0127":"Santa Ângela Mérici","0203":"São Brás|v;Santo Anscário","0208":"Santa Josefina Bakhita;São Jerônimo Emiliano","0211":"Nossa Senhora de Lourdes","0217":"Sete Santos Fundadores dos Servitas","0221":"São Pedro Damião","0402":"São Francisco de Paula","0404":"Santo Isidoro","0405":"São Vicente Ferrer","0413":"São Martinho I|v","0421":"Santo Anselmo","0423":"São Jorge|v;Santo Adalberto|v","0424":"São Fiel de Sigmaringa|v","0428":"São Luís Maria Grignion de Montfort;São Pedro Chanel|v","0430":"São Pio V","0501":"São José Operário","0510":"São João de Ávila","0512":"São Nereu e Santo Aquiles|v;São Pancrácio|v","0513":"Nossa Senhora de Fátima","0518":"São João I|v","0520":"São Bernardino de Sena","0521":"São Cristóvão Magalhães e companheiros|v","0522":"Santa Rita de Cássia","0525":"São Beda Venerável;São Gregório VII;Santa Maria Madalena de Pazzi","0527":"Santo Agostinho de Cantuária","0529":"São Paulo VI","0602":"São Marcelino e São Pedro|v","0606":"São Norberto","0608":"Santo Efrém","0619":"São Romualdo","0622":"São Paulino de Nola;São João Fisher e São Tomás More|v","0627":"São Cirilo de Alexandria","0630":"Primeiros Santos Mártires da Igreja de Roma|v","0704":"Santa Isabel de Portugal","0705":"Santo Antônio Maria Zaccaria","0706":"Santa Maria Goretti|v","0708":"Santo Agostinho Zhao Rong e companheiros|v","0713":"Santo Henrique","0714":"São Camilo de Lellis","0720":"Santo Apolinário|v","0721":"São Lourenço de Bríndisi","0723":"Santa Brígida","0724":"São Charbel Makhluf","0730":"São Pedro Crisólogo","0802":"Santo Eusébio de Vercelli;São Pedro Julião Eymard","0805":"Dedicação da Basílica de Santa Maria Maior","0807":"São Sisto II e companheiros|v;São Caetano","0809":"Santa Teresa Benedita da Cruz|v","0812":"Santa Joana Francisca de Chantal;São Ponciano e Santo Hipólito|v","0816":"Santo Estêvão da Hungria","0819":"São João Eudes","0825":"São Luís de França;São José de Calasanz","0905":"Santa Teresa de Calcutá","0909":"São Pedro Claver","0912":"Santíssimo Nome de Maria","0917":"São Roberto Belarmino;Santa Hildegarda de Bingen","0919":"São Januário|v","0926":"São Cosme e São Damião|v","0928":"São Venceslau|v;São Lourenço Ruiz e companheiros|v","1006":"São Bruno;Santa Faustina","1009":"São Dionísio e companheiros|v;São João Leonardo;São João Henrique Newman","1011":"São João XXIII","1014":"São Calisto I|v","1016":"Santa Edwiges;Santa Margarida Maria Alacoque","1019":"São Pedro de Alcântara;São João de Brébeuf e companheiros|v;São Paulo da Cruz","1022":"São João Paulo II","1023":"São João de Capistrano","1024":"Santo Antônio Maria Claret","1103":"São Martinho de Lima","1115":"Santo Alberto Magno","1116":"Santa Margarida da Escócia;Santa Gertrudes","1118":"Dedicação das Basílicas de São Pedro e São Paulo","1123":"São Clemente I|v;São Columbano","1125":"Santa Catarina de Alexandria|v","1204":"São João Damasceno","1206":"São Nicolau","1209":"São João Diego","1210":"Nossa Senhora de Loreto","1211":"São Dâmaso I"};
+function dlPascoa(a){ var A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25), G = Math.floor((B - F + 1) / 3), H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4, L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451), n = H + L - 7 * M + 114; return Date.UTC(a, Math.floor(n / 31) - 1, n % 31 + 1); }
+function diaLiturgico(iso){
+  var DIA = 86400000, a = +iso.slice(0, 4), md = iso.slice(5, 7) + iso.slice(8, 10), t = Date.UTC(a, +iso.slice(5, 7) - 1, +iso.slice(8, 10)), dow = new Date(t).getUTCDay(), dom = dow === 0;
+  var P = dlPascoa(a), k = Math.round((t - P) / DIA), nat = Date.UTC(a, 11, 25), wn = new Date(nat).getUTCDay(), adv = nat - ((wn || 7) + 21) * DIA, n;
+  function R(nome, grau, cor, peso, fac){ return {nome: nome, grau: grau, cor: cor, peso: peso, fac: fac || []}; }
+  function cor(x){ return x[1] ? "vermelho" : "branco"; }
+  function utc(m, d){ return Date.UTC(a, m - 1, d); }
+  var B = "branco", V = "vermelho", X = "roxo";
+  // 1. a Páscoa e o que gira em torno dela
+  if(k === -46) return R("Quarta-feira de Cinzas", "", X, 2);
+  if(k === -7) return R("Domingo de Ramos", "", V, 2);
+  if(k > -7 && k < -3) return R("Semana Santa", "", X, 2);
+  if(k === -3) return R("Quinta-feira Santa", "", B, 1);
+  if(k === -2) return R("Sexta-feira da Paixão", "", V, 1);
+  if(k === -1) return R("Vigília Pascal", "", B, 1);
+  if(k === 0) return R("Páscoa do Senhor", "S", B, 1);
+  if(k > 0 && k < 7) return R("Oitava da Páscoa", "S", B, 2);
+  if(k === 42) return R("Ascensão do Senhor", "S", B, 2);
+  if(k === 49) return R("Pentecostes", "S", V, 2);
+  // 2. Natal e Epifania (no Brasil, no domingo de 2 a 8 de janeiro)
+  if(md === "1225") return R("Natal do Senhor", "S", B, 2);
+  var epi = utc(1, 2); while(new Date(epi).getUTCDay()) epi += DIA;
+  if(t === epi) return R("Epifania do Senhor", "S", B, 2);
+  var bat = new Date(epi).getUTCDate() >= 7 ? epi + DIA : epi + 7 * DIA;
+  // 3. solenidades. São José e Anunciação mudam de dia quando caem em domingo da Quaresma, na Semana Santa ou na oitava da Páscoa
+  if(md === "1208") return R("Imaculada Conceição", "S", B, 2); // no Brasil, também quando cai no 2º Domingo do Advento
+  var jose = utc(3, 19), kj = Math.round((jose - P) / DIA), anu = utc(3, 25), ka = Math.round((anu - P) / DIA);
+  if(kj >= -7) jose = P - 8 * DIA; else if(new Date(jose).getUTCDay() === 0) jose += DIA;
+  if(ka >= -7) anu = P + 8 * DIA; else if(new Date(anu).getUTCDay() === 0) anu += DIA;
+  if(t === jose) return R("São José", "S", B, 3);
+  if(t === anu) return R("Anunciação do Senhor", "S", B, 3);
+  if(md === "0101") return R("Santa Maria, Mãe de Deus", "S", B, 3);
+  if(k === 56) return R("Santíssima Trindade", "S", B, 3);
+  if(k === 60) return R("Corpus Christi", "S", B, 3);
+  if(k === 68) return R("Sagrado Coração de Jesus", "S", B, 3);
+  var joao = utc(6, 24); if(P + 68 * DIA === joao) joao -= DIA; else if(P + 60 * DIA === joao) joao += DIA; // quando cai junto com o Sagrado Coração (2033) ou com Corpus Christi (2038)
+  if(t === joao) return R("Nascimento de São João Batista", "S", B, 3);
+  // três solenidades que, no Brasil, passam para o domingo
+  if(dom && md >= "0628" && md <= "0704") return R("São Pedro e São Paulo", "S", V, 3);
+  if(dom && md >= "0815" && md <= "0821") return R("Assunção de Nossa Senhora", "S", B, 3);
+  if(md >= "1101" && md <= "1107" && md !== "1102" && (dom || (md === "1101" && dow === 6))) return R("Todos os Santos", "S", B, 3);
+  if(md === "1012") return R("Nossa Senhora Aparecida", "S", B, 3);
+  if(md === "1102") return R("Fiéis Defuntos", "", X, 3.5);
+  if(t === adv - 7 * DIA) return R("Nosso Senhor Jesus Cristo, Rei do Universo", "S", B, 3);
+  if(md === "0120") return R("São Sebastião", "S", V, 4);
+  if(md === "1005") return R("São Benedito", "S", B, 4);
+  // 4. festas do Senhor, que valem também no domingo
+  if(t === bat) return R("Batismo do Senhor", "F", B, 5);
+  if(md === "0202") return R("Apresentação do Senhor", "F", B, 5);
+  if(md === "0806") return R("Transfiguração do Senhor", "F", B, 5);
+  if(md === "0914") return R("Exaltação da Santa Cruz", "F", V, 5);
+  if(md === "1109") return R("Dedicação da Basílica do Latrão", "F", B, 5);
+  if(md > "1225" && (dom || (wn === 0 && md === "1230"))) return R("Sagrada Família", "F", B, 5);
+  // 5. domingos e semanas de cada tempo
+  var sem, c, tempo, ord = function(x){ return x + "ª semana "; };
+  if(t >= adv && t < nat){ n = Math.floor((t - adv) / DIA / 7) + 1; tempo = "do Advento"; c = X; if(dom) return R(n + "º Domingo do Advento", "", n === 3 ? "rosa" : X, 2); sem = ord(n) + tempo; }
+  else if(k > -46 && k < 0){ n = Math.floor((k + 49) / 7); c = X; if(dom) return R(n + "º Domingo da Quaresma", "", n === 4 ? "rosa" : X, 2); sem = n ? ord(n) + "da Quaresma" : "Tempo da Quaresma"; }
+  else if(k > 0 && k < 49){ n = Math.floor(k / 7) + 1; c = B; if(dom) return R(n + "º Domingo da Páscoa" + (n === 2 ? ", da Divina Misericórdia" : ""), "", B, 2); sem = ord(n) + "da Páscoa"; }
+  else if(t > nat){ c = B; sem = "Oitava do Natal"; }
+  else if(t < bat){ c = B; sem = "Tempo do Natal"; }
+  else { c = "verde"; var dbat = bat - new Date(bat).getUTCDay() * DIA; n = k < 0 ? Math.floor((t - dbat) / DIA / 7) + 1 : 34 - Math.ceil((adv - 7 * DIA - t) / DIA / 7); if(dom) return R(n + "º Domingo do Tempo Comum", "", c, 6); sem = ord(n) + "do Tempo Comum"; }
+  // 6. festas e memórias dos santos
+  var ferial = (k > -46 && k < 0) || (md >= "1217" && md <= "1224") || t > nat, x, fac = [], lista = function(s){ (s ? s.split(";") : []).forEach(function(v){ v = v.split("|"); fac.push([v[0], cor(v)]); }); };
+  if(DL_FESTAS[md]){ x = DL_FESTAS[md].split("|"); return R(x[0], "F", cor(x), 7); }
+  if(ferial) return R(sem, "", c, 9); // Quaresma, 17 a 24/12 e oitava do Natal: a memória do santo não toma o lugar do dia
+  if(k === 50 || k === 69){ lista(DL_MEMORIAS[md]); return R(k === 50 ? "Maria, Mãe da Igreja" : "Imaculado Coração de Maria", "M", B, 10, k === 69 ? fac : []); }
+  if(DL_MEMORIAS[md]){ x = DL_MEMORIAS[md].split("|"); return R(x[0], "M", cor(x), 10); }
+  lista(DL_FACULTATIVAS[md]); return R(sem, "", c, 13, fac);
+}
+// O dia seguinte, quando a Santa Missa da tarde e da noite já é a dele: véspera de domingo ou de solenidade mais importante que o dia de hoje. Senão, null.
+function dlVespera(iso){
+  var am = new Date(Date.parse(iso + "T12:00:00Z") + 86400000).toISOString().slice(0, 10), h = diaLiturgico(iso), x = diaLiturgico(am), dom = new Date(am + "T12:00:00Z").getUTCDay() === 0;
+  return x.peso > 1 && (x.peso <= h.peso || (dom && h.peso >= 5)) && (dom || (x.grau === "S" && x.nome !== "Oitava da Páscoa")) ? x : null;
+}
+var DL_GRAU = {S: "Solenidade", F: "Festa", M: "Memória"}, DL_COR = {branco: "branca", vermelho: "vermelha", verde: "verde", roxo: "roxa", rosa: "rosa"};
+function dlTexto(x){ return x.nome + (x.grau ? " · " + DL_GRAU[x.grau] : "") + " · cor " + DL_COR[x.cor]; }
 if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica};
 
 (function(){
@@ -2682,11 +2770,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mascara(el){ el.addEventListener("input", function(){ var d = el.value.replace(/\D/g,"").slice(0,11); var s = d; if(d.length>2) s = "("+d.slice(0,2)+") "+d.slice(2); if(d.length>7) s = "("+d.slice(0,2)+") "+d.slice(2,d.length-4)+"-"+d.slice(-4); el.value = s; }); }
 
   // ---- cor litúrgica do dia (calculada pela data) ----
-  var NOMECOR = {roxo:"roxo", rosa:"rosa", branco:"branco", verde:"verde", vermelho:"vermelho"};
-  function aplicaCor(iso){ try { var r = corLiturgica(iso); document.body.setAttribute("data-cor", r.cor); $("litTxt").textContent = r.tempo + " · " + NOMECOR[r.cor];
+  // DL_PALETA: "dia" = o site inteiro na cor da celebração do dia; "tempo" = na cor do tempo litúrgico, como era antes de 26/12/2026.
+  var DL_PALETA = "dia";
+  function aplicaCor(iso){ try { var r = corLiturgica(iso), x = diaLiturgico(iso), v = dlVespera(iso), m = $("litMais"); document.body.setAttribute("data-cor", DL_PALETA === "dia" ? x.cor : r.cor);
+    $("litTxt").textContent = dlTexto(x); document.querySelector("#lit i").setAttribute("data-c", x.cor); m.textContent = "";
+    if(v) m.appendChild(document.createElement("div")).textContent = "A partir da tarde: " + dlTexto(v);
+    if(x.fac.length) m.appendChild(document.createElement("div")).textContent = (x.fac.length > 1 ? "Memórias facultativas: " : "Memória facultativa: ") + x.fac.map(function(f){ return f[0]; }).join(" ou ");
     var md = String(iso).slice(5,10), b = document.body;
     if(md === "12-24"){ b.setAttribute("data-natal", "noite"); $("litTxt").textContent = "Noite de Natal · Vigília do Natal do Senhor"; }
-    else if(md === "12-25"){ b.setAttribute("data-natal", "dia"); $("litTxt").textContent = "Natal do Senhor · branco"; }
+    else if(md === "12-25"){ b.setAttribute("data-natal", "dia"); }
     else b.removeAttribute("data-natal");
   } catch(e){} }
   // Mensagens de Natal: uma para cada pessoa (24/12 Noite de Natal, 25/12 Dia de Natal)
@@ -4163,50 +4255,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function epTags(x, box){ (x.padres || []).forEach(function(n){ box.appendChild(epTag(n)); }); if(x.aConfirmar) box.appendChild(el("span", "eptag conf", "a confirmar")); return box; }
   function epErro(r, padrao){ return /desconhecido/i.test(r.erro || "") ? "A escala dos padres ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
 
-  // Nome litúrgico e cor de cada dia. Parte de corLiturgica (a mesma da página) e acrescenta domingos, festas e memórias do calendário do Brasil.
-  // Grau: S solenidade, F festa, D domingo, M memória. São Sebastião (padroeiro do Rio) e São Benedito (titular do Santuário) como solenidades.
-  var EP_FESTAS = {"0125":"Conversão de São Paulo","0222":"Cátedra de São Pedro","0425":"São Marcos|v","0503":"Santos Filipe e Tiago|v","0514":"São Matias|v","0531":"Visitação de Nossa Senhora","0703":"São Tomé|v","0716":"Nossa Senhora do Carmo","0722":"Santa Maria Madalena","0725":"São Tiago|v","0810":"São Lourenço|v","0823":"Santa Rosa de Lima","0824":"São Bartolomeu|v","0908":"Natividade de Nossa Senhora","0921":"São Mateus|v","0929":"Santos Arcanjos","1018":"São Lucas|v","1028":"São Simão e São Judas|v","1130":"Santo André|v","1212":"Nossa Senhora de Guadalupe","1226":"Santo Estêvão|v","1227":"São João Evangelista","1228":"Santos Inocentes|v"};
-  var EP_MEMORIAS = {"0102":"São Basílio e São Gregório","0117":"Santo Antão","0121":"Santa Inês|v","0124":"São Francisco de Sales","0126":"São Timóteo e São Tito","0128":"Santo Tomás de Aquino","0131":"São João Bosco","0205":"Santa Águeda|v","0206":"São Paulo Miki|v","0210":"Santa Escolástica","0214":"São Cirilo e São Metódio","0223":"São Policarpo|v","0307":"Santas Perpétua e Felicidade|v","0407":"São João Batista de La Salle","0411":"Santo Estanislau|v","0429":"Santa Catarina de Sena","0502":"Santo Atanásio","0526":"São Filipe Néri","0601":"São Justino|v","0603":"São Carlos Lwanga|v","0605":"São Bonifácio|v","0609":"São José de Anchieta","0611":"São Barnabé|v","0613":"Santo Antônio","0621":"São Luís Gonzaga","0628":"Santo Irineu|v","0709":"Santa Paulina","0711":"São Bento","0715":"São Boaventura","0717":"Beato Inácio de Azevedo|v","0726":"São Joaquim e Sant’Ana","0729":"Santos Marta, Maria e Lázaro","0731":"Santo Inácio de Loyola","0801":"Santo Afonso de Ligório","0804":"São João Maria Vianney","0808":"São Domingos","0811":"Santa Clara","0813":"Santa Dulce dos Pobres","0814":"São Maximiliano Kolbe|v","0820":"São Bernardo","0821":"São Pio X","0822":"Nossa Senhora Rainha","0827":"Santa Mônica","0828":"Santo Agostinho","0829":"Martírio de São João Batista|v","0903":"São Gregório Magno","0913":"São João Crisóstomo","0915":"Nossa Senhora das Dores","0916":"São Cornélio e São Cipriano|v","0920":"Santo André Kim|v","0923":"São Pio de Pietrelcina","0927":"São Vicente de Paulo","0930":"São Jerônimo","1001":"Santa Teresinha","1002":"Santos Anjos da Guarda","1003":"Mártires de Cunhaú e Uruaçu|v","1004":"São Francisco de Assis","1007":"Nossa Senhora do Rosário","1015":"Santa Teresa de Jesus","1017":"Santo Inácio de Antioquia|v","1025":"Santo Antônio de Sant’Ana Galvão","1104":"São Carlos Borromeu","1110":"São Leão Magno","1111":"São Martinho de Tours","1112":"São Josafá|v","1117":"Santa Isabel da Hungria","1119":"São Roque González|v","1121":"Apresentação de Nossa Senhora","1122":"Santa Cecília|v","1124":"Santo André Dung-Lac|v","1203":"São Francisco Xavier","1207":"Santo Ambrósio","1213":"Santa Luzia|v","1214":"São João da Cruz"};
-  function epPascoa(a){ var A = a % 19, B = Math.floor(a / 100), C = a % 100, D = Math.floor(B / 4), E = B % 4, F = Math.floor((B + 8) / 25), G = Math.floor((B - F + 1) / 3), H = (19 * A + B - D - G + 15) % 30, I = Math.floor(C / 4), K = C % 4, L = (32 + 2 * E + 2 * I - H - K) % 7, M = Math.floor((A + 11 * H + 22 * L) / 451), n = H + L - 7 * M + 114; return Date.UTC(a, Math.floor(n / 31) - 1, n % 31 + 1); }
-  function epLit(iso){
-    var DIA = 86400000, a = +iso.slice(0,4), md = iso.slice(5,7) + iso.slice(8,10), t = Date.UTC(a, +iso.slice(5,7) - 1, +iso.slice(8,10)), dow = new Date(t).getUTCDay(), c = corLiturgica(iso), dom = dow === 0;
-    var P = epPascoa(a), nat = Date.UTC(a, 11, 25), wn = new Date(nat).getUTCDay(), adv = nat - ((wn || 7) + 21) * DIA, k = Math.round((t - P) / DIA);
-    var R = function(cor, nome, grau){ return {cor: cor, nome: nome, grau: grau || ""}; }, dia = function(v, grau){ var x = v.split("|"); return R(x[1] ? "vermelho" : "branco", x[0], grau); };
-    if(k > -7 && k < -3) return R("roxo", "Semana Santa");
-    // no Brasil, três solenidades passam para o domingo
-    if(md >= "0628" && md <= "0704"){ if(dom) return R("vermelho", "São Pedro e São Paulo", "S"); }
-    if(md >= "0815" && md <= "0821"){ if(dom) return R("branco", "Assunção de Nossa Senhora", "S"); }
-    if(md >= "1101" && md <= "1107" && md !== "1102" && (dom ? true : md === "1101" && dow === 6)) return R("branco", "Todos os Santos", "S");
-    var fim = c.tempo, comum = /^Tempo |^Semana Santa|^São Pedro e|^Assunção|^Todos os Santos/.test(fim);
-    if(!comum) return R(c.cor, fim, /^(Santa Maria, Mãe|Epifania|Imaculada|São José|Anunciação|Ascensão|Pentecostes|Santíssima|Corpus|Sagrado|Nosso Senhor Jesus|Nascimento de São João|Nossa Senhora Aparecida)/.test(fim) ? "S" : dom ? "D" : "F");
-    if(md === "1225") return R("branco", "Natal do Senhor", "S");
-    if(k === 0) return R("branco", "Páscoa do Senhor", "S");
-    if(k > 0 && k < 7) return R("branco", "Oitava da Páscoa");
-    if(k === 8 && Math.abs((Date.UTC(a, 2, 25) - P) / DIA) <= 7) return R("branco", "Anunciação do Senhor", "S");
-    if(md >= "1226" && (dom || (wn === 0 && md === "1230"))) return R("branco", "Sagrada Família", dom ? "D" : "F");
-    if(md === "0120") return R("vermelho", "São Sebastião", "S");
-    if(md === "1005") return R("branco", "São Benedito", "S");
-    if(dom){
-      if(t >= adv && t < nat) return R(c.cor, (Math.round((t - adv) / DIA / 7) + 1) + "º Domingo do Advento", "D");
-      if(k <= -14 && k >= -42) return R(c.cor, ((k + 49) / 7) + "º Domingo da Quaresma", "D");
-      if(k > 0 && k < 49) return R("branco", (k / 7 + 1) + "º Domingo da Páscoa", "D");
-      var ep = Date.UTC(a, 0, 2); while(new Date(ep).getUTCDay()) ep += DIA; // Epifania; o 2º Domingo do Tempo Comum vem depois do Batismo do Senhor
-      var bat = ep + 7 * DIA; if(new Date(ep).getUTCDate() >= 7) bat = ep;
-      return R("verde", (k < 0 ? Math.round((t - bat) / DIA / 7) + 1 : 34 - Math.round((adv - 7 * DIA - t) / DIA / 7)) + "º Domingo do Tempo Comum", "D");
-    }
-    if(k === 50) return R("branco", "Maria, Mãe da Igreja", "M");
-    if(k === 69) return R("branco", "Imaculado Coração de Maria", "M");
-    if(EP_FESTAS[md]) return dia(EP_FESTAS[md], "F");
-    if(EP_MEMORIAS[md] && !(k >= -46 && k < 0)) return dia(EP_MEMORIAS[md], "M");
-    if(md === "1224") return R(c.cor, "Véspera do Natal");
-    return R(c.cor, fim.replace(/^Tempo d[oa] (Advento|Quaresma)/, "$1"));
-  }
+  // Nome litúrgico e cor de cada dia nas escalas: a mesma conta do alto da página (diaLiturgico). grau: S solenidade, F festa, D domingo, M memória. A oitava da Páscoa segue como dia de semana para as orientações.
+  function epLit(iso){ var x = diaLiturgico(iso), dom = new Date(iso + "T12:00:00Z").getUTCDay() === 0; return {cor: x.cor, nome: x.nome, grau: x.nome === "Oitava da Páscoa" ? "" : x.grau === "S" ? "S" : dom ? "D" : x.grau}; }
   // Santa Missa vespertina: à tarde ou à noite, quando o dia seguinte é domingo ou solenidade de grau maior. Devolve o nome desse dia seguinte.
-  function epVespera(iso){
-    var am = isoMais(iso, 1), h = epLit(iso), x = epLit(am);
-    function peso(l){ return /^(Natal|Páscoa do|Epifania|Ascensão|Pentecostes)/.test(l.nome) ? 1 : l.grau === "D" ? (/(Advento|Quaresma|Páscoa|Ramos)$/.test(l.nome) ? 2 : 4) : l.grau === "S" ? 3 : 9; }
-    return !/^Páscoa do/.test(x.nome) && peso(x) < 9 && peso(x) < peso(h) ? x.nome : "";
-  }
+  function epVespera(iso){ var x = dlVespera(iso); return x ? x.nome : ""; }
 
   // ---- escala de toda semana (Pastoral dos Sacristão; acao "escalaSemanal", EscalaSemanal.gs) ----
   // O servidor junta a lista que se repete com a agenda, na hora. Quem usa fica só em ESM_GRUPOS (aqui) e em ESM_GRUPOS_ (lá).
