@@ -2438,6 +2438,8 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
         <div class="msg" id="msgSemK" role="alert"></div>
       </div>
       <button class="sec" type="button" id="kSair">Sair</button>
+      <button class="link hide" type="button" id="tdAbre" aria-expanded="false" aria-controls="tdBox">Onde o site demora</button>
+      <div class="hide" id="tdBox"></div>
     </div>
 
     <form class="card hide" id="fPedido" autocomplete="off" novalidate>
@@ -2795,7 +2797,36 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mvAcaso(a, b){ return (a + Math.random() * (b - a)) * 1000; }
   function mvNome(o){ return o.acao + (o.ver ? "/" + o.ver : ""); }
   function mvCheio(){ return MV_LIGADO && (Date.now() < MV.ate || qmAbertas().length > 0); }
-  function mvPede(o){ var ea = eaUsa(o); return ea || fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify(o)}).then(function(r){return r.json()}); }
+  function mvPede(o){ var ea = eaUsa(o); return ea || tdMede(o, function(q){ return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: q}).then(function(r){return r.json()}); }); }
+  // ---- onde o site demora (26/12/2026) ----
+  // Guarda só na memória desta tela, e só dos últimos 20 pedidos: o que foi pedido, a que horas, o tempo total e o tempo do programa. Nenhum nome, nenhuma senha. Some ao sair ou atualizar.
+  // Só o Modo pároco vê, no fim do painel. TD_LIGADO = false desliga tudo.
+  var TD_LIGADO = true, TD = {l: [], indo: 0, pai: null};
+  try { if(window.name === "vcComo" && window.parent !== window && window.parent.TD_PAI) TD.pai = window.parent.TD_PAI; else window.TD_PAI = {poe: function(x){ x.conta = true; tdPoe(x); }}; } catch(e){}
+  var TD_NOME = {"historico/entrar": "Entrar", "historico/distintivos": "Distintivos", "historico/proximaEscala": "Próxima escala", "historico/painel": "Presenças da Santa Missa", "historico/meusAvisos": "Avisos", coordEntrar: "Painel da coordenação", ficha: "Ficha da pessoa", selos: "Selos ao lado dos nomes", painelServos: "Painel do mês", rankingServos: "Colocação", colocacao: "Colocação", pontos: "Pontos", escala: "Escala", escalaMes: "Escala do mês", escalaSemanal: "Escala da semana", escalaPadres: "Escala dos padres", presenca: "Marcar presença", desmarcar: "Desmarcar presença", funcaoAltar: "Função no altar", distribuir: "Distribuir as funções", veste: "Vestes", carteirinha: "Carteirinha", servosFotos: "Fotos", gratidao: "Mensagens", aniversario: "Aniversários", padrinho: "Padrinhos e afilhados", ofertorio: "Ofertório", assistidos: "Fichas do MESC", visitas: "Visitas do MESC", preparo: "Preparação", inscricao: "Inscrições", jaServi: "Quem já serviu", regras: "Regras", livro: "Livro", pendencias: "Pendências", arroba: "Nome de usuário", guia: "Modo guiado", quemVe: "Quem pode ver", disponibilidade: "Disponibilidade", compromisso: "Compromisso", cuidado: "Cuidado", dica: "Dicas", santo: "Santo de devoção", meuCadastro: "Meu cadastro"};
+  function tdMede(o, vai){
+    if(!TD_LIGADO) return vai(JSON.stringify(o)); // a marca vai só no que sai daqui: o pedido da página não muda
+    var t0 = performance.now(), junto = TD.indo++, h = new Date(), q = {}, k; for(k in o) q[k] = o[k]; q.tm = 1;
+    function fim(r, caiu){ TD.indo--; var p = r && typeof r.tms === "number" ? r.tms : null; if(r) delete r.tms; var x = {q: TD_NOME[mvNome(o)] || TD_NOME[o.acao] || "Outro pedido", h: ("0" + h.getHours()).slice(-2) + ":" + ("0" + h.getMinutes()).slice(-2), t: performance.now() - t0, p: p, j: junto, caiu: caiu}; try { (TD.pai || {poe: tdPoe}).poe(x); } catch(e){} }
+    return vai(JSON.stringify(q)).then(function(r){ fim(r, false); return r; }, function(e){ fim(null, true); throw e; });
+  }
+  function tdPoe(x){ TD.l.unshift(x); if(TD.l.length > 20) TD.l.length = 20; }
+  function tdSeg(ms){ return (Math.max(0, ms) / 1000).toFixed(1).replace(".", ",") + " s"; }
+  function tdDesenha(){
+    var b = $("tdBox"), so = TD.l.filter(function(x){ return !x.caiu && x.p !== null; }), T = 0, P = 0; b.textContent = ""; pnTitulo(b, "Onde o site demora");
+    b.appendChild(el("div", "priv", "O que esta tela pediu ao site por último. Some quando o senhor sai ou atualiza a página, e não guarda nenhum nome."));
+    if(!TD.l.length){ b.appendChild(el("div", "kvazio", "Nada para mostrar ainda.")); return; }
+    if(so.length){ so.forEach(function(x){ T += x.t; P += Math.min(x.p, x.t); }); var m = P / T >= .5; b.appendChild(el("div", "apnota novo", "A maior parte da espera é " + (m ? "do programa, lendo as planilhas" : "do Google e da internet") + ": " + Math.round((m ? P : T - P) / T * 100) + "%.")); }
+    TD.l.forEach(function(x){
+      var l = el("div", "rk"), e = el("div", "", x.q + (x.conta ? " (Usar esta conta)" : "")); e.appendChild(el("small", "pnsub", x.h + (x.caiu ? " · sem resposta" : x.p === null ? "" : " · programa " + tdSeg(x.p) + " · Google e internet " + tdSeg(x.t - x.p)) + (x.j ? " · junto com " + (x.j === 1 ? "outro" : "outros " + x.j) : "")));
+      l.appendChild(e); l.appendChild(el("b", "", tdSeg(x.t))); b.appendChild(l);
+    });
+    var a = el("button", "sec", "Atualizar a lista"); a.type = "button"; a.addEventListener("click", tdDesenha); b.appendChild(a);
+  }
+  function tdPainel(r){ var pode = TD_LIGADO && !!r && r.modo === "Modo pároco"; $("tdAbre").classList.toggle("hide", !pode); if(!pode) tdFecha(); }
+  function tdFecha(){ $("tdBox").classList.add("hide"); $("tdBox").textContent = ""; $("tdAbre").setAttribute("aria-expanded", "false"); }
+  $("tdAbre").addEventListener("click", function(){ if(!$("tdBox").classList.contains("hide")){ tdFecha(); return; } tdDesenha(); $("tdBox").classList.remove("hide"); this.setAttribute("aria-expanded", "true"); });
+  ["menuSair", "modoSair", "agSair", "kSair"].forEach(function(id){ $(id).addEventListener("click", function(){ TD.l = []; tdFecha(); }); });
   function mvLotado(r){ return MV_LIGADO && !!r && r.ok === false && /^Muita gente usando agora/.test(r.erro || ""); }
   // o texto do aviso de espera: o de muita gente quando já houve recusa, ou quando a presença demora durante uma celebração
   function mvNota(t){ return MV_LIGADO && (MV.avisa > 0 || MV.marcando > 0 && qmAbertas().length > 0) ? MV_ESPERE : t; }
@@ -6403,7 +6434,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function desenhaPainel(){
     var r = coord.dados; if(r.pend) pvRecebe(r.pend, coord.senha); else pvDesenha();
     $("kModo").textContent = lsRot(r); $("kNome").textContent = r.nome; $("kGuiaCoord").classList.toggle("hide", !/^Modo (coordenador|administrativo|pároco)/.test(r.modo || ""));
-    epAbaPode(r); vpPainel(r);
+    epAbaPode(r); vpPainel(r); tdPainel(r);
     $("tEsc").textContent = (r.gruposIds || []).some(function(k){ return ESM_GRUPOS.indexOf(k) >= 0; }) ? "Escala" : "Escala do mês";
     $("kAlcance").textContent = mdAlcance(r) + (r.rotulo ? " As fichas dos doentes do MESC não aparecem aqui, e os novos coroinhas são aprovados só pelos padres." : ""); mdDesenha(r.acessos); smPainel(r.seminaristas);
     var ehPar = r.pode ? !!r.pode.aprovacoes : r.modo === "Modo pároco"; $("tAprov").classList.toggle("hide", !ehPar); if(!ehPar){ aprov.dados = null; if($("tAprov").getAttribute("aria-selected") === "true") aba("pres"); }
