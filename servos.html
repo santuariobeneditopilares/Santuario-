@@ -86,8 +86,18 @@ html.bvflu{--bvg:0px}html.bvflu.bvtem{--bvh:98px}html.bvflu.bvtem.bvios{--bvh:10
 html.bvflu #bvBar{display:flex;gap:12px;padding:20px max(14px,calc(50% - 266px)) calc(12px + var(--bvb));background:linear-gradient(to bottom,rgba(251,246,238,0),var(--paper) 20px);border:0;box-shadow:none}html.bvflu.bvios #bvBar{padding-bottom:calc(20px + var(--bvb))}html.bvflu #bvBar.hide{display:none}
 html.bvflu #bvBar button{flex:none;flex-direction:column;gap:5px;width:66px;height:66px;padding:0;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--dark);font-size:14.5px;box-shadow:0 5px 14px rgba(42,23,20,.2)}html.bvflu #bvBar button svg{width:28px;height:28px;stroke:var(--red);stroke-width:2.1}
 html.bvflu #bvBar button[aria-disabled=true]{background:#fff;border-color:var(--line);color:#786a5e;box-shadow:0 2px 6px rgba(42,23,20,.1)}html.bvflu #bvBar button[aria-disabled=true] svg{stroke:#a89b8d}
-html.bvflu #bvIg{z-index:851;right:max(14px,calc(50% - 266px));bottom:calc(14px + var(--bvb))}html.bvflu.bvios #bvIg{bottom:calc(22px + var(--bvb))}html.bvflu #bvIgAba,html.bvflu #bvIgFecha{display:none}
+html.bvflu #bvIg{z-index:851;right:max(14px,calc(50% - 266px));bottom:calc(14px + var(--bvb))}html.bvflu.bvios #bvIg{bottom:calc(22px + var(--bvb))}html.bvflu #bvIg.sai{visibility:hidden}html.bvflu #bvIgAba,html.bvflu #bvIgFecha{display:none}
 html.bvflu #bvIgBox{display:block;width:62px;height:62px;margin:0;border-radius:50%;background:#d1286b;box-shadow:0 5px 14px rgba(42,23,20,.28)}html.bvflu #bvIgBox a{justify-content:center;width:62px;height:62px;padding:0}html.bvflu #bvIgBox a svg{width:32px;height:32px}html.bvflu #bvIgBox a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* sempre inteiros (vídeo do Pe. Rodrigo, 26/12/2026): há Chrome no Android que, ao rolar, trata a barra do endereço como recolhida sem tirá-la da tela, e o que é preso embaixo desce atrás da faixa do celular. Por isso os botões se prendem ao alto, na medida da tela com a barra à vista (svh), que não muda ao rolar; o que sobra embaixo (lvh - svh) é fundo da página */
+@supports (height:100svh){
+html.bvflu{--bvx:calc(100lvh - 100svh)}html.bvflu.bvtem{scroll-padding-bottom:calc(var(--bvh) + var(--bvb) + var(--bvx) + 14px)}
+html.bvflu.bvtem body,html.bvflu.bvig body{padding-bottom:calc(var(--bvh) + var(--bvg) + var(--bvb) + var(--bvx))}
+html.bvflu #bvBar{box-sizing:border-box;align-items:flex-start;top:calc(100svh - var(--bvh) - var(--bvb));bottom:auto;height:calc(var(--bvh) + var(--bvb) + var(--bvx))}
+html.bvflu #bvIg{top:calc(100svh - 76px - var(--bvb));bottom:auto}html.bvflu.bvios #bvIg{top:calc(100svh - 84px - var(--bvb));bottom:auto}
+html.bvflu.bvtem .cgnota{bottom:calc(var(--bvh) + var(--bvb) + var(--bvx) + 14px)}
+html.bvflu #vcJan{box-sizing:border-box;bottom:auto;height:100lvh;padding-bottom:var(--bvx)}
+}
+html.bvflu #bvBar,html.bvflu #bvIg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (max-width:350px){html:not(.bvflu) #bvBar button{font-size:18px}}
 @media print{#bvBar,#bvIg{display:none!important}html.bvtem body,html.bvig body{padding-bottom:0}}
 </style>
@@ -12378,8 +12388,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var mo = function(){ if(BV.rel) return; BV.rel = setTimeout(function(){ BV.rel = 0; bvVeja(); }, 60); };
     if(window.MutationObserver){ new MutationObserver(mo).observe(document.querySelector("main"), {subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "aria-selected"]}); new MutationObserver(mo).observe(document.body, {childList: true}); new MutationObserver(mo).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]}); }
     ["focusin", "focusout"].forEach(function(q){ document.addEventListener(q, function(){ setTimeout(bvVeja, 80); }); }); window.addEventListener("resize", mo); if(window.visualViewport) window.visualViewport.addEventListener("resize", mo);
-    var rt = 0; window.addEventListener("scroll", function(){ if(BV.ig && Date.now() - BV.toque > 600){ BV.ig = false; } clearTimeout(rt); rt = setTimeout(bvAjusta, 140); }, {passive: true});
+    var rt = 0; window.addEventListener("scroll", function(){ if(BV_JEITO === "flutua" && !bvG.classList.contains("sai") && !bvG.classList.contains("hide") && bvCobre()) bvSaiDaFrente(); if(BV.ig && Date.now() - BV.toque > 600){ BV.ig = false; } clearTimeout(rt); rt = setTimeout(bvAjusta, 140); }, {passive: true});
     setInterval(mo, 5000); // a Santa Missa abre e fecha com a hora
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(mo); window.addEventListener("load", mo); // as letras e as imagens mudam a altura da tela
     bvVeja();
   })();
   function bvRolou(){ if(!TF.pede) TF.y = window.scrollY; } // a pessoa rolou agora mesmo: o acerto da barra não pode parecer, ao "toque firme", que os botões andaram
@@ -12401,8 +12412,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(BV.tela !== o.id){ BV.tela = o.id; BV.ig = false; } bvAjusta(); bvArma(o);
   }
   // a aba estreita cabe na margem e não cobre nenhum botão. Abre sozinha só no fim da página, no espaço vazio; em outro ponto, só com o toque.
+  // Na entrada não há o fundo da barra: o círculo só aparece onde não fica por cima de botão, campo ou link (Pe. Rodrigo, 26/12/2026). No fim da página há sempre lugar para ele.
+  function bvCobre(){
+    if(document.documentElement.classList.contains("bvtem")) return false; var c = bvX.getBoundingClientRect(), f = 8; if(!c.width) return false;
+    return [].some.call(document.querySelectorAll("main button,main a,main input,main select,main textarea,main label,header button,header a"), function(e){ var r = e.getBoundingClientRect(); return r.width > 2 && r.right > c.left - f && r.left < c.right + f && r.bottom > c.top - f && r.top < c.bottom + f; });
+  }
+  function bvSaiDaFrente(){ if(bvG.classList.contains("hide")) return; var s = bvCobre(); if(bvG.classList.contains("sai") !== s){ bvRolou(); bvG.classList.toggle("sai", s); } }
   function bvAjusta(){
-    if(BV_JEITO === "flutua") return; // o círculo abre o Instagram direto
+    if(BV_JEITO === "flutua"){ bvSaiDaFrente(); return; } // o círculo abre o Instagram direto
     if(bvG.classList.contains("hide")) return; bvRolou(); var f = document.querySelector("footer"), livre = !!f && bvVe(f) && f.getBoundingClientRect().bottom <= window.innerHeight - (bvBar.classList.contains("hide") ? 0 : bvBar.offsetHeight) - 72, ab = BV.ig || (livre && !BV.igFora);
     if(bvG.classList.contains("aberto") !== ab){ bvG.classList.toggle("aberto", ab); bvA.setAttribute("aria-expanded", ab ? "true" : "false"); }
   }
