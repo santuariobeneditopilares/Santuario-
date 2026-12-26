@@ -81,7 +81,14 @@ html.bvios #bvBar{padding-bottom:calc(22px + var(--bvb))}
 #bvIgBox button{width:52px;margin:0;border:0;border-left:1px solid rgba(255,255,255,.35);background:none;color:#fff;cursor:pointer}
 #bvIg.aberto #bvIgAba{display:none}#bvIg.aberto #bvIgBox{display:flex}
 html.bvtem .cgnota{bottom:calc(var(--bvh) + var(--bvb) + 14px)}
-@media (max-width:350px){#bvBar button{font-size:18px}}
+/* desenho flutuante, como no Padre do Quiz: quadrados brancos com o desenho em cima do nome, e o Instagram num círculo rosa. O fundo da página cobre o que passa por baixo: nenhum botão fica tapado pela metade */
+html.bvflu{--bvg:0px}html.bvflu.bvtem{--bvh:98px}html.bvflu.bvtem.bvios{--bvh:106px}html.bvflu.bvig:not(.bvtem){--bvg:88px}
+html.bvflu #bvBar{display:flex;gap:12px;padding:20px max(14px,calc(50% - 266px)) calc(12px + var(--bvb));background:linear-gradient(to bottom,rgba(251,246,238,0),var(--paper) 20px);border:0;box-shadow:none}html.bvflu.bvios #bvBar{padding-bottom:calc(20px + var(--bvb))}html.bvflu #bvBar.hide{display:none}
+html.bvflu #bvBar button{flex:none;flex-direction:column;gap:5px;width:66px;height:66px;padding:0;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--dark);font-size:14.5px;box-shadow:0 5px 14px rgba(42,23,20,.2)}html.bvflu #bvBar button svg{width:28px;height:28px;stroke:var(--red);stroke-width:2.1}
+html.bvflu #bvBar button[aria-disabled=true]{background:#fff;border-color:var(--line);color:#786a5e;box-shadow:0 2px 6px rgba(42,23,20,.1)}html.bvflu #bvBar button[aria-disabled=true] svg{stroke:#a89b8d}
+html.bvflu #bvIg{z-index:851;right:max(14px,calc(50% - 266px));bottom:calc(14px + var(--bvb))}html.bvflu.bvios #bvIg{bottom:calc(22px + var(--bvb))}html.bvflu #bvIgAba,html.bvflu #bvIgFecha{display:none}
+html.bvflu #bvIgBox{display:block;width:62px;height:62px;margin:0;border-radius:50%;background:#d1286b;box-shadow:0 5px 14px rgba(42,23,20,.28)}html.bvflu #bvIgBox a{justify-content:center;width:62px;height:62px;padding:0}html.bvflu #bvIgBox a svg{width:32px;height:32px}html.bvflu #bvIgBox a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:350px){html:not(.bvflu) #bvBar button{font-size:18px}}
 @media print{#bvBar,#bvIg{display:none!important}html.bvtem body,html.bvig body{padding-bottom:0}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -12237,8 +12244,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Só página. A barra não conhece o conteúdo das telas: "Voltar" aciona o Voltar que cada tela já tem, um passo por toque; "Início" repete até o menu da pessoa.
   // Nenhum dos dois toca em Sair, nem marca ou desmarca presença. Com algo preenchido e ainda não salvo, pergunta antes.
   // TELA NOVA: basta ser um .card com um botão cujo id termine em "Voltar" (ou escrito "Voltar"). Se o caminho for outro, uma linha em BV_VOLTA.
-  // BV_JEITO: "cheia" = dois botões grandes; "cor" = barra na cor do dia, com o desenho em cima do nome. BV_CELULAR = false: o voltar do próprio celular fica como era.
-  var BV_LIGADO = true, BV_JEITO = "cor", BV_CELULAR = true, BV_INSTA = "https://www.instagram.com/santuario.benedito/";
+  // BV_JEITO: "cheia" = dois botões grandes; "cor" = barra na cor do dia, com o desenho em cima do nome; "flutua" = quadrados brancos soltos e o Instagram num círculo rosa, como no Padre do Quiz. BV_CELULAR = false: o voltar do próprio celular fica como era.
+  var BV_LIGADO = true, BV_JEITO = "flutua", BV_CELULAR = true, BV_INSTA = "https://www.instagram.com/santuario.benedito/";
   var BV = {mex: new Map(), v0: new WeakMap(), salva: null, dir: false, rel: 0, toque: 0, veio: 0, alt: 0, larg: 0, tela: "", ig: false, igFora: false, saindo: 0, janela: null, tinha: false};
   var BV_VOLTA = {okSem: "okSemOk", fCad: "voltar", okCad: "irPres", cardAtrasada: "atVolta"};
   // as telas em que uma escolha com botão (e não com campo) também se perde
@@ -12352,6 +12359,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var bvBar = el("nav", BV_JEITO === "cor" ? "cor hide" : "hide"), bvB = el("button"), bvI = el("button"), bvG = el("div", "hide"), bvA = el("button"), bvX = el("div"), bvL = el("a"), bvF = el("button");
   (function(){
     if(!BV_LIGADO) return; var a = loAparelho(); if(a.ios) document.documentElement.classList.add("bvios"); // no iPhone, a faixa de gestos e a barra do Safari ficam embaixo
+    if(BV_JEITO === "flutua") document.documentElement.classList.add("bvflu");
     bvBar.id = "bvBar"; bvBar.setAttribute("aria-label", "Voltar e Início"); bvB.id = "bvVoltar"; bvI.id = "bvInicio"; bvB.type = bvI.type = bvA.type = bvF.type = "button"; bvB.innerHTML = bvSvg("volta") + "<span>Voltar</span>"; bvI.innerHTML = bvSvg("casa") + "<span>Início</span>"; bvBar.appendChild(bvB); bvBar.appendChild(bvI); document.body.appendChild(bvBar);
     [[bvB, bvVolta], [bvI, bvInicio]].forEach(function(x){ x[0].addEventListener("click", function(){ var h = Date.now(); if(h - BV.toque < 350 || h - BV.veio < 450) return; BV.toque = h; x[1](); }); }); // o toque duplo não anda duas telas, e o toque que já vinha quando a barra apareceu (o teclado fechou) não vale
     bvG.id = "bvIg"; bvA.id = "bvIgAba"; bvX.id = "bvIgBox"; bvL.id = "bvIgVai"; bvF.id = "bvIgFecha"; bvA.innerHTML = bvSvg("foto") + "<span>Instagram</span>"; bvA.setAttribute("aria-label", "Instagram do Santuário"); bvA.setAttribute("aria-expanded", "false");
@@ -12363,7 +12371,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     // "toque firme" e semPular contam os botões que mudam de lugar: os da barra e da aba são fixos e ficam fora da conta
     tfFoto = (function(antes){ return function(){ return antes().filter(function(v){ return !bvBar.contains(v.e) && !bvG.contains(v.e); }); }; })(tfFoto);
     // o modo guiado: um passo para a barra e um para o Instagram, em cada tela inicial
-    GD_ROT.forEach(function(R){ R.itens.push(["bvBar", "#bvBar", "Voltar e Início", "Ficam sempre aqui embaixo. Voltar retorna à tela de antes. Início traz você para esta primeira tela, sem sair da sua conta."], ["bvInsta", "#bvIg", "Instagram do Santuário", "Toque nesta aba para abrir o Instagram do Santuário. No X, ela se recolhe de novo."]); });
+    GD_ROT.forEach(function(R){ R.itens.push(["bvBar", "#bvBar", "Voltar e Início", "Ficam sempre aqui embaixo. Voltar retorna à tela de antes. Início traz você para esta primeira tela, sem sair da sua conta."], ["bvInsta", "#bvIg", "Instagram do Santuário", BV_JEITO === "flutua" ? "Toque aqui para abrir o Instagram do Santuário." : "Toque nesta aba para abrir o Instagram do Santuário. No X, ela se recolhe de novo."]); });
     var mo = function(){ if(BV.rel) return; BV.rel = setTimeout(function(){ BV.rel = 0; bvVeja(); }, 60); };
     if(window.MutationObserver){ new MutationObserver(mo).observe(document.querySelector("main"), {subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "aria-selected"]}); new MutationObserver(mo).observe(document.body, {childList: true}); new MutationObserver(mo).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]}); }
     ["focusin", "focusout"].forEach(function(q){ document.addEventListener(q, function(){ setTimeout(bvVeja, 80); }); }); window.addEventListener("resize", mo); if(window.visualViewport) window.visualViewport.addEventListener("resize", mo);
@@ -12391,6 +12399,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // a aba estreita cabe na margem e não cobre nenhum botão. Abre sozinha só no fim da página, no espaço vazio; em outro ponto, só com o toque.
   function bvAjusta(){
+    if(BV_JEITO === "flutua") return; // o círculo abre o Instagram direto
     if(bvG.classList.contains("hide")) return; bvRolou(); var f = document.querySelector("footer"), livre = !!f && bvVe(f) && f.getBoundingClientRect().bottom <= window.innerHeight - (bvBar.classList.contains("hide") ? 0 : bvBar.offsetHeight) - 72, ab = BV.ig || (livre && !BV.igFora);
     if(bvG.classList.contains("aberto") !== ab){ bvG.classList.toggle("aberto", ab); bvA.setAttribute("aria-expanded", ab ? "true" : "false"); }
   }
