@@ -2482,27 +2482,46 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- toque firme (pedido do Pe. Rodrigo em 22/12/2026: "vou tocar num ícone mas ele clica outro ponto da tela") ----
   // Quando um botão acaba de aparecer ou de mudar de lugar sozinho, o dedo já vinha para o que estava ali antes. Por menos de meio segundo esse toque não vale.
   // Rolar a tela com o dedo não conta. Quem não saiu do lugar aceita o toque na hora.
-  var TF = {t: 450, y: window.scrollY, foto: [], mexeu: new WeakMap(), pede: false, barra: false}, TF_ALVO = "button,select,input,textarea,a,label";
+  var TF = {t: 450, y: window.scrollY, y0: 0, foto: [], mexeu: new WeakMap(), pede: false, barra: false, pe: null, era: null, cli: -1e4}, TF_ALVO = "button,select,input,textarea,a,label";
   function tfFoto(){
     var l = [], y = window.scrollY;
-    [].forEach.call(document.querySelectorAll(TF_ALVO), function(e){ var r = e.getBoundingClientRect(); if(r.width) l.push({e: e, x: r.left, y: r.top + y, s: e.id || e.getAttribute("aria-label") || (e.nodeName === "SELECT" ? "" : e.textContent)}); });
+    [].forEach.call(document.querySelectorAll(TF_ALVO), function(e){ var r = e.getBoundingClientRect(); if(r.width) l.push({e: e, x: r.left, y: r.top + y, w: r.width, h: r.height, s: tfNome(e)}); });
     return l;
   }
+  function tfNome(e){ return e.id || e.getAttribute("aria-label") || (e.nodeName === "SELECT" ? "" : e.textContent); }
   function tfMudou(){
-    if(TF.pede) return; TF.pede = true; var y0 = TF.y;
-    requestAnimationFrame(function(){ setTimeout(function(){
-      TF.pede = false; var antes = new Map(), nova = tfFoto(), y1 = window.scrollY, h = performance.now(); TF.foto.forEach(function(a){ antes.set(a.e, a); });
+    if(TF.pede) return; TF.pede = true; TF.y0 = TF.y; requestAnimationFrame(function(){ setTimeout(tfMede, 0); });
+  }
+  function tfMede(){
+      if(!TF.pede) return; TF.pede = false; var y0 = TF.y0, andou = false, antes = new Map(), nova = tfFoto(), y1 = window.scrollY, h = performance.now(); TF.foto.forEach(function(a){ antes.set(a.e, a); });
       nova.forEach(function(n){
         var a = antes.get(n.e), dy = a ? (n.y - y1) - (a.y - y0) : 0;
         // lista refeita igual, no mesmo lugar: é o mesmo botão
-        if(a ? Math.abs(dy) > 12 || Math.abs(n.x - a.x) > 12 : !TF.foto.some(function(v){ return !v.e.isConnected && v.s === n.s && Math.abs((n.y - y1) - (v.y - y0)) <= 12 && Math.abs(n.x - v.x) <= 12; })) TF.mexeu.set(n.e, h);
+        if(a ? Math.abs(dy) > 12 || Math.abs(n.x - a.x) > 12 : !TF.foto.some(function(v){ return !v.e.isConnected && v.s === n.s && Math.abs((n.y - y1) - (v.y - y0)) <= 12 && Math.abs(n.x - v.x) <= 12; })){ TF.mexeu.set(n.e, h); if(a) andou = true; }
       });
+      if(andou) TF.era = h - TF.cli < 400 ? null : {l: TF.foto, y0: y0, y: y1, h: h}; // o que muda logo depois de um toque foi a pessoa que pediu
       TF.foto = nova; TF.y = y1;
-    }, 0); });
+  }
+  // Os botões trocaram de lugar sozinhos há menos de 1 segundo, e neste ponto havia outro, que ainda está na tela: o toque era para ele, e não para o que veio parar aqui (Pe. Rodrigo, 26/12/2026: "Abre outro botão").
+  function tfTrocou(ev, e){
+    var r = TF.era, v = null; if(!e || !r || performance.now() - r.h > 1000 || Math.abs(window.scrollY - r.y) > 12) return false;
+    r.l.forEach(function(a){ if(ev.clientX >= a.x && ev.clientX <= a.x + a.w && ev.clientY + r.y0 >= a.y && ev.clientY + r.y0 <= a.y + a.h) v = a; });
+    return !!v && v.e !== e && !v.e.contains(e) && !e.contains(v.e) && v.e.getClientRects().length > 0;
+  }
+  // O dedo encostou num botão e, ao soltar, já era outro que estava ali. A lista refeita igual, no mesmo lugar, é o mesmo botão.
+  function tfOutro(alvo){
+    var p = TF.pe, e = alvo && alvo.closest ? alvo.closest(TF_ALVO) : null, r; if(!p || !e || p.e === e || p.e.contains(e) || e.contains(p.e) || p.e.control === e) return false;
+    r = e.getBoundingClientRect(); return p.e.isConnected || p.s !== tfNome(e) || Math.abs(r.top - p.y) > 12 || Math.abs(r.left - p.x) > 12;
   }
   function tfCedo(alvo){ var e = alvo && alvo.closest ? alvo.closest(TF_ALVO) : null, h = e && TF.mexeu.get(e); return !!h && performance.now() - h < TF.t; }
-  document.addEventListener("pointerdown", function(ev){ TF.toque = performance.now(); TF.barra = tfCedo(ev.target); }, true);
-  ["mousedown", "click"].forEach(function(q){ document.addEventListener(q, function(ev){ if(ev.isTrusted && ev.detail && (TF.barra || tfCedo(ev.target))){ ev.preventDefault(); ev.stopImmediatePropagation(); } }, true); });
+  document.addEventListener("pointerdown", function(ev){
+    if(TF.pede) tfMede(); // celular lento: a tela já mudou e a medida ainda não tinha sido feita
+    var e = ev.target && ev.target.closest ? ev.target.closest(TF_ALVO) : null, r = e && e.getBoundingClientRect(); TF.toque = performance.now(); TF.pe = e ? {e: e, s: tfNome(e), x: r.left, y: r.top} : null; TF.barra = tfCedo(ev.target) || tfTrocou(ev, e);
+  }, true);
+  ["mousedown", "click"].forEach(function(q){ document.addEventListener(q, function(ev){
+    if(!ev.isTrusted || !ev.detail) return; if(q === "mousedown" && TF.pede) tfMede();
+    if(TF.barra || tfCedo(ev.target) || tfOutro(ev.target)){ TF.barra = true; ev.preventDefault(); ev.stopImmediatePropagation(); } else if(q === "click") TF.cli = performance.now();
+  }, true); });
   window.addEventListener("scroll", function(){ if(!TF.pede) TF.y = window.scrollY; }, {passive: true});
   if(window.MutationObserver) new MutationObserver(tfMudou).observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style"]});
   if(window.ResizeObserver) new ResizeObserver(tfMudou).observe(document.body);
@@ -2518,6 +2537,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     if(Math.abs(dy) > 1) window.scrollBy(0, dy);
   }
+  // tfTarde(b): ícone do menu que só aparece depois da resposta do servidor. Com o menu já na tela, ele entra no fim da grade: no meio, empurraria os outros para o lado, e semPular não corrige isso.
+  function tfTarde(b){ if(!b.classList.contains("hide")) return; if($("cardMenu").getClientRects().length && b.closest("#cardMenu")) b.parentNode.appendChild(b); b.classList.remove("hide"); }
   // ---- sinal de "carregando" em tudo o que espera o servidor (pedido do Pe. Rodrigo em 22/12/2026) ----
   // O botão tocado gira e não aceita outro toque; uma faixa corre no alto da tela; se demorar, um aviso diz que ainda está carregando.
   // Só aparece depois de CG_ESPERA, para não piscar quando a resposta vem na hora. Sem som e sem vibração.
@@ -8209,9 +8230,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pdTem(nome){ return store.get("temDist") === nome; }
   function pdOlha(r, senha){
     if(!$("mDist").classList.contains("hide")) return;
-    pdPede({ver: "tem"}, senha).then(function(q){ if(!q.ok || $("senha").value.trim() !== senha) return; if(!q.tem){ if(pdTem(r.nome + "|" + r.grupo)) store.del("temDist"); return; } store.set("temDist", r.nome + "|" + r.grupo); semPular(function(){ $("mDist").classList.remove("hide"); }); setTimeout(cqProcura, 700); }).catch(function(){});
+    pdPede({ver: "tem"}, senha).then(function(q){ if(!q.ok || $("senha").value.trim() !== senha) return; if(!q.tem){ if(pdTem(r.nome + "|" + r.grupo)) store.del("temDist"); return; } store.set("temDist", r.nome + "|" + r.grupo); semPular(function(){ tfTarde($("mDist")); }); setTimeout(cqProcura, 700); }).catch(function(){});
   }
-  function pdGanhou(){ $("mDist").classList.remove("hide"); setTimeout(cqProcura, 700); }
+  function pdGanhou(){ tfTarde($("mDist")); setTimeout(cqProcura, 700); }
   // em Meu cadastro e no cadastro novo
   function pdAjusta(cor){ if(!PD) return; var on = !!estado.atualizando; $("pdNovo").classList.toggle("hide", on); $("pdMeu").classList.toggle("hide", !on); $("boxPad").classList.toggle("hide", on ? !PD.d : !cor); }
   function pdCarrega(){
@@ -10687,7 +10708,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // o ícone só existe para quem tem o que ver, com o número das que ainda não leu
   function gtGuarda(d, historia){
     GT.d = d; var b = $(historia ? "jsGrat" : "mGrat"), n = d.meus.filter(function(m){ return !m.lida; }).length, tem = d.meus.length || (!historia && d.lista.length), s = b.querySelector(".apn");
-    if(n){ s = s || b.appendChild(el("span", "apn")); s.textContent = String(n); } else if(s) s.remove(); if(b.classList.contains("hide") !== !tem) semPular(function(){ b.classList.toggle("hide", !tem); });
+    if(n){ s = s || b.appendChild(el("span", "apn")); s.textContent = String(n); } else if(s) s.remove(); if(b.classList.contains("hide") !== !tem) semPular(function(){ if(tem) tfTarde(b); else b.classList.add("hide"); });
   }
   function gtJanChegou(d, senha, n, historia){
     var j = fsJanela(GT_TXT.chegou), b = j.corpo, viu = function(){ store.set("gratViu", GT.quem + "|" + d.meus.length); };
@@ -11675,7 +11696,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var b = el("button", "app hide", NU_NOME), c = el("div", "card hide"), x = el("div"), m = el("div", "msg"), v = el("button", "sec", "Voltar"), q = el("div", "aviso hide"); b.type = v.type = "button"; b.id = "mArroba"; c.id = "cardArr"; x.id = "nuCorpo"; m.id = "nuMsg"; m.setAttribute("role", "alert"); v.id = "nuVoltar"; q.id = "menuArr";
     $("mQuem").insertAdjacentElement("afterend", b); c.appendChild(el("h2", "", NU_NOME)); [m, x, v].forEach(function(e){ c.appendChild(e); }); $("cardQuem").insertAdjacentElement("afterend", c); var ap = $("cardMenu").querySelector(".apps"); ap.parentNode.insertBefore(q, ap);
     b.addEventListener("click", function(){ nuAbre(b); }); v.addEventListener("click", function(){ c.classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
-    new MutationObserver(function(){ var s = $("senha").value.trim(); if($("cardMenu").classList.contains("hide") || !s || NU.viu === s) return; NU.viu = s; NU.d = null; b.classList.add("hide"); q.classList.add("hide"); setTimeout(function(){ if(NU.viu === s) nuPede({}, s).then(function(r){ if(r.ok && NU.viu === s && $("senha").value.trim() === s) semPular(function(){ nuGuarda(r); }); }).catch(function(){}); }, 3000); }).observe($("cardMenu"), {attributes: true, attributeFilter: ["class"]});
+    // Nada disto pode empurrar os ícones (Pe. Rodrigo, 26/12/2026: "Abre outro botão"): o ícone aparece junto com o menu. O que chega depois só põe o número nele; o recado entra na próxima vez em que o menu abrir.
+    new MutationObserver(function(){ var s = $("senha").value.trim(), ve = !$("cardMenu").classList.contains("hide"), abriu = ve && !NU.menu; NU.menu = ve; if(!ve || !s) return; if(NU.viu === s){ if(abriu) nuPoe(); return; } NU.viu = s; NU.d = null; b.classList.remove("hide"); nuPoe(); setTimeout(function(){ if(NU.viu === s) nuPede({}, s).then(function(r){ if(r.ok && NU.viu === s && $("senha").value.trim() === s) semPular(function(){ nuGuarda(r); }); }).catch(function(){}); }, 3000); }).observe($("cardMenu"), {attributes: true, attributeFilter: ["class"]});
     $("menuSair").addEventListener("click", nuSai);
   })();
   function nuAbre(b){ var s = $("senha").value.trim(), m = $("msgMenu"); limpa(m); nuPede({}, s, {bt: b}).then(function(r){ if($("senha").value.trim() !== s || $("cardMenu").classList.contains("hide")) return; if(!r.ok){ erro(m, nuErro(r)); return; } nuGuarda(r); limpa($("nuMsg")); NU.abre = false; nuDesenha(); $("cardMenu").classList.add("hide"); $("cardArr").classList.remove("hide"); window.scrollTo(0,0); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); }
@@ -11684,9 +11706,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(d.novo === "aceito") return ["Troca aceita: agora você é @" + d.atual, "", "", true]; if(d.novo === "designado") return ["Seu nome de usuário é @" + d.atual, "Ele aparece ao lado do seu nome para quem já vê você no site. A sua senha continua a mesma.", "Pedir outro", true];
     if(!d.atual && !d.pedido) return ["Escolha o seu nome de usuário", "Um @ com o seu primeiro nome ou sobrenome, do jeito que todos conhecem você.", "Escolher", false]; return null;
   }
-  function nuGuarda(d){
-    NU.d = d; $("mArroba").classList.remove("hide"); var q = $("menuArr"), t = nuRecado(d); q.textContent = ""; q.classList.toggle("hide", !t); q.classList.toggle("alerta", !!d.recusa && !d.atual); if(!t) return; q.appendChild(el("div", "de", t[0])); if(t[1]) q.appendChild(el("div", "tx", t[1]));
-    if(t[2]) ppBotao(q, t[3] ? "sec" : "main", t[2], function(b){ NU.quer = true; nuAbre(b); }).id = "menuArrBt"; if(t[3]) ppBotao(q, "link", "Está bom", function(){ q.classList.add("hide"); nuPede({ver: "viu"}, NU.viu).then(function(r){ if(r.ok) NU.d = r; }).catch(function(){}); }).id = "menuArrOk";
+  function nuGuarda(d){ NU.d = d; $("mArroba").classList.remove("hide"); fiNum("mArroba", nuRecado(d) ? 1 : 0); if($("cardMenu").classList.contains("hide")) nuPoe(); }
+  function nuPoe(){ // o recado, em cima dos ícones: só com o menu fechado ou acabando de abrir
+    var d = NU.d, q = $("menuArr"), t = d ? nuRecado(d) : null; q.textContent = ""; q.classList.toggle("hide", !t); q.classList.toggle("alerta", !!t && !!d.recusa && !d.atual); if(!d) fiNum("mArroba", 0); if(!t) return; q.appendChild(el("div", "de", t[0])); if(t[1]) q.appendChild(el("div", "tx", t[1]));
+    if(t[2]) ppBotao(q, t[3] ? "sec" : "main", t[2], function(b){ NU.quer = true; nuAbre(b); }).id = "menuArrBt"; if(t[3]) ppBotao(q, "link", "Está bom", function(){ fiNum("mArroba", 0); q.classList.add("hide"); nuPede({ver: "viu"}, NU.viu).then(function(r){ if(r.ok) NU.d = r; }).catch(function(){}); }).id = "menuArrOk";
   }
   function nuManda(o, bt, ok){ var m = $("nuMsg"), s = $("senha").value.trim(), v = ++NU.vez; limpa(m); return nuPede(o, s, {bt: bt}).then(function(r){ if(v !== NU.vez) return r; if(!r.ok){ if(!r.apelido) erro(m, nuErro(r)); m.scrollIntoView({block: "nearest"}); return r; } NU.quer = false; semPular(function(){ nuGuarda(r); nuDesenha(); }); vsOk(m, typeof ok === "function" ? ok(r) : ok); m.scrollIntoView({block: "nearest"}); return r; }).catch(function(){ if(v === NU.vez) erro(m, "Sem conexão. Tente de novo."); }); }
   function nuDesenha(){
