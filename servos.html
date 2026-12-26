@@ -1180,6 +1180,10 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 .pvq{min-width:32px;height:32px;border-radius:16px;font-size:17px;line-height:32px}
 .ktabs button[data-pv]{border-color:#b3261e}.ktabs button[data-pv]:after,#kPedidosBox h2[data-pv]:after{content:attr(data-pv);margin-left:8px;vertical-align:1px}
 button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:26px;height:26px;border:2px solid #fff;border-radius:13px;line-height:22px}
+/* bolinha com o número de itens (Pe. Rodrigo, 26/12/2026). Sempre vermelha, em qualquer cor do dia; o aro branco a separa do ícone. O número vem de data-n: fora do texto do botão */
+button.app .bn{position:absolute;top:-9px;left:50%;margin-left:15px;box-sizing:border-box;min-width:28px;height:28px;padding:0 5px;border:2px solid #fff;border-radius:14px;background:#d0201a;color:#fff;font:700 15px/24px var(--label);text-align:center;font-variant-numeric:lining-nums;pointer-events:none}
+button.app .bn:before{content:attr(data-n)}
+body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;padding:0 5px;border:2px solid #fff;border-radius:14px;background:#d0201a;color:#fff;font-size:15px;line-height:24px}
 .pvalvo{animation:pvalvo 2.4s ease-out;border-radius:12px}@keyframes pvalvo{0%,60%{box-shadow:0 0 0 6px rgba(179,38,30,.28)}100%{box-shadow:0 0 0 6px rgba(179,38,30,0)}}
 @media (prefers-reduced-motion:reduce){.pvalvo{animation:none;outline:3px solid #b3261e;outline-offset:4px}}
 @media print{#pvBox{display:none!important}}
@@ -3261,7 +3265,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       altarLiga(r.ja && !r.fora); dcLiga(r.declara);
       epMenu(r);
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
-      $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); sdMenu(r);
+      $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); sdMenu(r); bnMenu(r);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
       lsMenu(r); if(!r.temCoord || semEscolha || lsSimples(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); }
       qmChegou();
@@ -6131,8 +6135,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var b = document.createElement("button"); b.type = "button"; b.className = "main"; b.textContent = "Eu li";
     b.addEventListener("click", function(){
       // o aviso sai na hora do toque; antes saía só com a resposta, e os ícones subiam debaixo do dedo. Se não salvar, ele volta.
-      var pai = d.parentNode, prox = d.nextSibling; pai.removeChild(d); aoLer();
-      var volta = function(){ semPular(function(){ if(!pai.isConnected) return; pai.insertBefore(d, prox && prox.parentNode === pai ? prox : null); var cx = pai.closest("#cardAvisos,#kAvParaMimBox"); if(cx) cx.classList.remove("hide"); }); };
+      var pai = d.parentNode, prox = d.nextSibling; pai.removeChild(d); aoLer(); bnAviso(a.id, true);
+      var volta = function(){ bnAviso(a.id, false); semPular(function(){ if(!pai.isConnected) return; pai.insertBefore(d, prox && prox.parentNode === pai ? prox : null); var cx = pai.closest("#cardAvisos,#kAvParaMimBox"); if(cx) cx.classList.remove("hide"); }); };
       post({acao:"historico", ver:"lerAviso", senha: senhaFn(), id: a.id}, {quieto: true}).then(function(r){ if(!r.ok) volta(); }).catch(volta);
     });
     d.appendChild(b); return d;
@@ -8042,7 +8046,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function dpDia(m){ return m.dia + ", " + m.data.slice(0,5) + " · " + m.hora; }
   function dpSub(m){ return m.celebracao + (m.local === "Santuário" ? "" : " · " + m.local); }
   function dpErro(r, padrao){ return /Pedido desconhecido/.test(r.erro || "") ? "A disponibilidade ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
-  function dpFalta(l){ DP.faltam = l; $("menuDispo").classList.toggle("hide", !l.length); $("menuDispoTit").textContent = l.join(" · "); }
+  function dpFalta(l){ DP.faltam = l; bnPoe("dispo", l.length); $("menuDispo").classList.toggle("hide", !l.length); $("menuDispoTit").textContent = l.join(" · "); }
   function dpMenu(r, denovo){ var d = r.disponibilidade; $("mDispo").classList.toggle("hide", !d); dpFalta(d ? d.faltam : []); if(!denovo) dpEntra(r); }
   // Aviso ao abrir (pedido do Pe. Rodrigo em 22/12/2026: "Coloca aviso ao abrir"): enquanto faltar resposta, abre a cada entrada, uma vez.
   // Uma janela por vez: espera as outras fecharem, os avisos por ler e, durante uma celebração, a presença marcada e as funções dadas.
@@ -8369,11 +8373,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     setTimeout(function(){
       if(vez !== AN.vez) return;
       anPede({ver: "entrar"}, senha).then(function(d){
-        if(vez !== AN.vez || !d.ok) return; AN.d = d; if(!reler && !d.novos && !d.lista.some(function(a){ return a.novo; })) return;
+        if(vez !== AN.vez || !d.ok) return; AN.d = d; bnAnv(d); if(!reler && !d.novos && !d.lista.some(function(a){ return a.novo; })) return;
         AN.t = setInterval(function(){
           if(vez !== AN.vez || Date.now() > fim || $("senha").value.trim() !== senha || !$("fPres").classList.contains("hide")){ clearInterval(AN.t); return; }
           var livre = r.fora || r.ja || !$("ok").classList.contains("hide"); if(lendo) return;
-          if(reler && livre){ reler = false; lendo = true; anPede({ver: "entrar"}, senha).then(function(x){ lendo = false; if(vez === AN.vez && x.ok){ d = x; if(!AN.d || $("cardAnv").classList.contains("hide")) AN.d = x; } }, function(){ lendo = false; }); return; }
+          if(reler && livre){ reler = false; lendo = true; anPede({ver: "entrar"}, senha).then(function(x){ lendo = false; if(vez === AN.vez && x.ok){ d = x; if(!AN.d || $("cardAnv").classList.contains("hide")) AN.d = x; bnAnv(x); } }, function(){ lendo = false; }); return; }
           calmo = livre && cqCalmo() && !CQ.aberto && !CQ.fila.length && !document.querySelector(".gdv") ? calmo + 1 : 0;
           if(calmo < 3) return; calmo = 0; // as outras janelas passam na frente
           if(d.novos){ anJanPresentes(d, senha); return; } if(d.lista.some(function(a){ return a.novo; })){ anJanAviso(d, senha); return; } if(!reler) clearInterval(AN.t);
@@ -8418,7 +8422,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function anMostra(id){ ["cardMenu", "ok", "cardDist", "cardAnv", "cardPres"].forEach(function(x){ $(x).classList.toggle("hide", x !== id); }); window.scrollTo(0,0); }
   function anAbre(d){
-    AN.d = d; AN.volta = $("ok").classList.contains("hide") ? "cardMenu" : "ok"; anDesenha(); anMostra("cardAnv");
+    AN.d = d; bnAbriu("anv"); AN.volta = $("ok").classList.contains("hide") ? "cardMenu" : "ok"; anDesenha(); anMostra("cardAnv");
   }
   function anDesenha(){
     var d = AN.d, c = $("anCorpo"); c.textContent = "";
@@ -8942,7 +8946,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return novos;
   }
   function cqFesta(r){
-    var novos = cqNovos(r); if(!novos.length) return;
+    var novos = cqNovos(r); bnDist(r, novos); if(!novos.length) return;
     CQ.nome = r.nome; CQ.servidor = Array.isArray(r.vistos);
     novos.forEach(function(n){ if(!CQ.fila.some(function(x){ return x.chaves.join() === n.chaves.join(); })) CQ.fila.push(n); });
     CQ.total = CQ.fila.length + (CQ.aberto ? CQ.feitos || 0 : 0);
@@ -9965,7 +9969,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao: "guia", ver: "viu", senha: GD.senha, chaves: GD.vistos}, {quieto: true}).catch(function(){});
   }
   // a cada entrada: quem é, e recomeça a contar o tempo
-  function gdEntra(nome, senha){ var t = GD.quem !== nome || GD.senha !== senha; GD.quem = nome; GD.senha = senha; GD.uso++; if(t){ GD.vistos = (gdLe()[nome] || []).slice(); GD.soube = false; GD.outro = false; } GD.desde = Date.now(); }
+  function gdEntra(nome, senha){ bnQuem(nome); var t = GD.quem !== nome || GD.senha !== senha; GD.quem = nome; GD.senha = senha; GD.uso++; if(t){ GD.vistos = (gdLe()[nome] || []).slice(); GD.soube = false; GD.outro = false; } GD.desde = Date.now(); }
   // o que já viu em outro aparelho; servidor antigo ou sem internet: vale o que está neste
   function gdSoube(pronto){
     if(GD.soube){ pronto(); return; } if(GD.pedindo) return; GD.pedindo = true; var s = GD.senha, fim = false;
@@ -10707,8 +10711,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   ["menuSair", "modoSair", "agSair", "jsSair"].forEach(function(id){ $(id).addEventListener("click", gtLimpa); }); // nada disso fica para outra pessoa no mesmo aparelho
   // o ícone só existe para quem tem o que ver, com o número das que ainda não leu
   function gtGuarda(d, historia){
-    GT.d = d; var b = $(historia ? "jsGrat" : "mGrat"), n = d.meus.filter(function(m){ return !m.lida; }).length, tem = d.meus.length || (!historia && d.lista.length), s = b.querySelector(".apn");
-    if(n){ s = s || b.appendChild(el("span", "apn")); s.textContent = String(n); } else if(s) s.remove(); if(b.classList.contains("hide") !== !tem) semPular(function(){ if(tem) tfTarde(b); else b.classList.add("hide"); });
+    GT.d = d; bnGrat(d); var b = $(historia ? "jsGrat" : "mGrat"), tem = d.meus.length || (!historia && d.lista.length); if(b.classList.contains("hide") !== !tem) semPular(function(){ if(tem) tfTarde(b); else b.classList.add("hide"); });
   }
   function gtJanChegou(d, senha, n, historia){
     var j = fsJanela(GT_TXT.chegou), b = j.corpo, viu = function(){ store.set("gratViu", GT.quem + "|" + d.meus.length); };
@@ -10748,7 +10751,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       q.appendChild(b); c.appendChild(q);
     });
   }
-  function gtJs(){ var s = JS.senha; jsTela(GT_TXT.nome, function(c){ var pinta = function(){ c.textContent = ""; gtMeus(c, $("msgJsV"), function(){ return s; }, true, pinta); if(!GT.d.meus.length) c.appendChild(el("div", "kvazio", "Nenhuma mensagem por aqui.")); }; pinta(); }); }
+  function gtJs(){ bnAbriu("grat"); var s = JS.senha; jsTela(GT_TXT.nome, function(c){ var pinta = function(){ c.textContent = ""; gtMeus(c, $("msgJsV"), function(){ return s; }, true, pinta); if(!GT.d.meus.length) c.appendChild(el("div", "kvazio", "Nenhuma mensagem por aqui.")); }; pinta(); }); }
   // o formulário serve à pessoa e à aba da coordenação
   function gtForm(a, c, m, bt, senha, limite, mais, pronto){
     var pr = gtPrim(a.nome), lb = el("label", "", "A sua mensagem para " + pr), tx = el("textarea"), n = el("div", "gtn"); c.textContent = ""; limpa(m); tx.id = mais.volta ? "gtkTexto" : "gtTexto"; lb.htmlFor = tx.id; tx.maxLength = limite; tx.placeholder = "Agradeça com as suas palavras";
@@ -11989,6 +11992,67 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var b = $("kBoxPc"); pcJs(false); b.textContent = ""; b.appendChild(fiBt("link", "‹ Voltar", pcVolta)); b.appendChild(el("h2", "", "Visitas ao site")); cvQuadro(b); b.appendChild(fiBt("sec", "Voltar", pcVolta));
   }; })(pcDesenha);
   GD_TX.pcVis = {m: "Quantas visitas o site teve, por dia e por hora. Só o senhor vê.", u: [["#cvQ .cvper", "Escolha hoje, os últimos 7 dias ou os últimos 30."], ["#cvQ .pnsvg", "Cada coluna é uma hora do dia. A mais escura é a de mais movimento."], ["#cvQ .cvd", "Toque num dia para ver as horas dele."]]};
+
+  // ==== BOLINHA COM O NÚMERO NOS ÍCONES (Pe. Rodrigo, 26/12/2026: "colocar aquela bolinha de notificações clássica dos apps com o número de itens no ícone em questao") ====
+  // Só página: conta o que já chega na entrada e logo depois dela; nenhum pedido novo para contar. A bolinha fica por cima do ícone: nada anda na tela.
+  // NOVIDADE (some quando a pessoa abre): avs = avisos por ler; anv = aniversariantes novos, menos os que já receberam o presente dela; dist = distintivos novos; grat = mensagens por ler.
+  // A FAZER (fica até resolver): dispo = consultas sem resposta; cad = linhas de "Complete o seu cadastro".
+  // A janela que abre sozinha (Parabéns, aniversário) não apaga a bolinha: só abrir o ícone apaga. O que foi aberto fica guardado neste celular, por pessoa, sem nome de mais ninguém.
+  // Em "Usar esta conta" a gaveta do celular é de mentira e o servidor não grava: olhar não apaga nada da pessoa.
+  // BN_LIGADO = false tira tudo. BN_IGUAL = true deixa o número de Meus Irmãos de Altar com esta mesma aparência.
+  var BN_LIGADO = true, BN_IGUAL = false, BN_TETO = 9, BN = {quem: "", n: {}, p: {}, o: {}};
+  var BN_AREA = { // os botões, e o que o leitor de tela diz
+    avs: [["mAvs"], "1 aviso novo", "avisos novos"], anv: [["mAnv"], "1 aniversariante novo", "aniversariantes novos"], dist: [["mDist"], "1 distintivo novo", "distintivos novos"], grat: [["mGrat", "jsGrat"], "1 mensagem nova", "mensagens novas"],
+    dispo: [["mDispo"], "falta 1 resposta", "respostas faltando"], cad: [["mAtu"], "falta 1 item no cadastro", "itens faltando no cadastro"]
+  };
+  var BN_TELA = {cardAvs: "avs", cardAnv: "anv", cardDist: "dist", cardGrat: "grat"};
+  function bnLe(){ try { return JSON.parse(store.get("bolinhas") || "{}") || {}; } catch(e){ return {}; } }
+  function bnGuarda(){ if(!BN.quem) return; var t = bnLe(); t[BN.quem] = {p: BN.p, o: BN.o}; store.set("bolinhas", JSON.stringify(t)); }
+  // quem entrou: o que era de outra pessoa sai da tela na hora
+  function bnQuem(nome){
+    if(BN.quem === nome) return; var x = bnLe()[nome] || {}; BN.quem = nome; BN.n = {}; BN.p = x.p || {}; BN.o = x.o || {};
+    ["anv", "dist"].forEach(function(k){ BN.n[k] = (BN.p[k] || []).length; }); bnPinta(); // o que este celular já sabia; o resto chega em seguida
+  }
+  function bnPoe(k, n){ BN.n[k] = n; bnPinta(); }
+  // chegou: novos = o que o servidor diz que é novo; ha = tudo o que existe agora (sem isso, o que esperava continua esperando); fica = o que ainda pode esperar depois de lido na janela
+  function bnChega(k, novos, ha, fica){
+    if(!BN_LIGADO) return;
+    var o = BN.o[k] || [], p = (BN.p[k] || []).filter(function(i){ return !fica || fica.indexOf(i) >= 0; });
+    BN.o[k] = o = ha ? o.filter(function(i){ return ha.indexOf(i) >= 0; }) : o.slice(-80);
+    novos.forEach(function(i){ if(o.indexOf(i) < 0 && p.indexOf(i) < 0) p.push(i); });
+    BN.p[k] = p; BN.n[k] = p.length; Object.keys(BN_TELA).forEach(function(id){ if(BN_TELA[id] === k && gdVe($(id))) bnAbriu(k); }); bnGuarda(); bnPinta();
+  }
+  function bnAbriu(k){
+    if(!BN_LIGADO) return;
+    var p = BN.p[k] || []; BN.o[k] = (BN.o[k] || []).concat(p.filter(function(i){ return (BN.o[k] || []).indexOf(i) < 0; })); BN.p[k] = []; bnGuarda(); bnPoe(k, 0);
+    // quem abriu a lista já viu os nomes: vale também em outro celular, pelo mesmo "Eu li" de sempre
+    if(k === "anv" && AN.d){ var l = AN.d.lista.filter(function(a){ return a.novo; }); if(l.length){ l.forEach(function(a){ a.novo = false; }); anPede({ver: "li", ids: l.map(function(a){ return a.id; })}, $("senha").value.trim()).catch(function(){}); } }
+  }
+  function bnIds(l){ return l.map(function(x){ return String(x.id); }); }
+  function bnMenu(r){
+    var a = r.servindo === "acolhida" ? bnIds(r.avisos || []) : []; bnChega("avs", a, bnIds(r.avisos || []), a); bnPoe("cad", (r.pendencias || []).length); bnPinta();
+  }
+  function bnAnv(d){ bnChega("anv", bnIds(d.lista.filter(function(a){ return a.novo && !a.enviou; })), bnIds(d.lista), bnIds(d.lista.filter(function(a){ return !a.enviou; }))); }
+  function bnDist(r, novos){ if(r && r.ok && r.nome === BN.quem) bnChega("dist", novos.map(function(n){ return n.chaves.join(","); })); }
+  function bnGrat(d){ var n = bnIds(d.meus.filter(function(m){ return !m.lida; })); bnChega("grat", n, bnIds(d.meus), n); }
+  // "Eu li" num aviso do alto da tela: leu, sai da conta; se não salvou, volta
+  function bnAviso(id, leu){ var p = BN.p.avs || [], i = p.indexOf(String(id)); if(leu && i >= 0) p.splice(i, 1); else if(!leu && i < 0 && (BN.o.avs || []).indexOf(String(id)) < 0 && !$("mAvs").classList.contains("hide")) p.push(String(id)); BN.p.avs = p; bnGuarda(); bnPoe("avs", p.length); }
+  function bnPinta(){
+    if(!BN_LIGADO) return; Object.keys(BN_AREA).forEach(function(k){ BN_AREA[k][0].forEach(function(id){
+      var b = $(id), n = BN.n[k] || 0, s, t; if(!b || b.disabled) return; s = b.querySelector(".bn"); // abrindo: espera o texto voltar
+      if(!n){ if(s) s.remove(); if(b.hasAttribute("data-bn")){ b.removeAttribute("data-bn"); b.removeAttribute("aria-label"); } return; }
+      if(!s){ s = el("span", "bn"); s.setAttribute("aria-hidden", "true"); b.appendChild(s); }
+      t = n > BN_TETO ? BN_TETO + "+" : String(n); if(s.getAttribute("data-n") !== t) s.setAttribute("data-n", t);
+      t = gdRotulo(b) + ": " + (n === 1 ? BN_AREA[k][1] : n + " " + BN_AREA[k][2]); if(b.getAttribute("aria-label") !== t) b.setAttribute("aria-label", t); b.setAttribute("data-bn", n);
+    }); });
+  }
+  if(BN_LIGADO && window.MutationObserver){
+    // o botão vira "Abrindo…" e volta: a bolinha volta com ele
+    var bnOlho = new MutationObserver(bnPinta); Object.keys(BN_AREA).forEach(function(k){ BN_AREA[k][0].forEach(function(id){ if($(id)) bnOlho.observe($(id), {childList: true, attributes: true, attributeFilter: ["disabled"]}); }); });
+    Object.keys(BN_TELA).forEach(function(id){ new MutationObserver(function(){ if(gdVe($(id))) bnAbriu(BN_TELA[id]); }).observe($(id), {attributes: true, attributeFilter: ["class"]}); });
+  }
+  if(BN_LIGADO && BN_IGUAL) document.body.classList.add("bnigual");
+  if(BN_LIGADO) GD_ROT[0].itens.splice(GD_ROT[0].itens.indexOf("#cardMenu .apps button.app") + 1, 0, ["bolinha", "#cardMenu .bn", "O número no botão", "A bolinha vermelha diz quantas coisas esperam por você ali. Quando é novidade, ela some assim que você abre. Quando falta alguma resposta sua, ela fica até você responder."]);
 
   // ==== CONTINUAR DENTRO (pedidos do Pe. Rodrigo em 24/12/2026: "Quando eu atualizo a tela, meu login cai. Corrigir"; "Quero sair e voltar e continuar logado"; servidor: FicaDentro.gs) ====
   // A senha nunca é guardada aqui. Na entrada, o servidor devolve um passe sorteado. Sem marcar nada, ele fica só nesta aba do navegador (sessionStorage) e some ao fechar a aba.
