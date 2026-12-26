@@ -1478,7 +1478,7 @@ function corLiturgica(iso) {
     });
     box.appendChild(el("div", "rk", "De quem fui padrinho"));
     d.afilhados.forEach(function(x){ var l = el("div", "pcl"), e = el("div"); e.appendChild(el("b", "", x.nome)); if(x.grupo) e.appendChild(el("small", "", x.grupo)); if(x.sit === "espera") pcBotao(e, "link", "Desfazer", function(b){ pcManda({ver: "desistir", id: x.id}, b, "Pedido desfeito."); }); l.appendChild(e); l.appendChild(el("span", "pcsel " + x.sit, x.sit === "ok" ? "Confirmado" : "Aguardando a confirmação")); box.appendChild(l); });
-    if(d.servo) box.appendChild(el("div", "priv", "Você também é servo do altar: o seu distintivo aparece na página Servos do Altar."));
+    if(d.servo) box.appendChild(el("div", "priv", "Você também é Servo do Altar: o seu distintivo aparece na página Servos do Altar."));
     if(!PCQ.abre){ if(!d.afilhados.length) box.appendChild(el("div", "priv", "Ninguém ainda. Se você foi padrinho, diga quem é. Vale quando ele confirmar.")); pcBotao(box, "sec", d.afilhados.length ? "Incluir outro afilhado" : "Dizer de quem fui padrinho", function(){ msg($("msgPad"), ""); PCQ.abre = true; pcDesenha(); $("pcAfi").focus(); }).id = "pcFui"; return; }
     var lugar = el("div"), lb = el("label", "", "Nome do afilhado de investidura"), i = el("input"), l = el("div", "pcres"), vez = 0, t = 0; i.type = "text"; i.id = "pcAfi"; i.maxLength = 80; i.autocomplete = "off"; i.placeholder = "Escreva o nome"; lb.htmlFor = i.id; l.setAttribute("aria-live", "polite"); [lb, i, l].forEach(function(e){ lugar.appendChild(e); }); box.appendChild(lugar);
     pcBotao(box, "link", "Agora não", function(){ PCQ.abre = false; pcDesenha(); });
