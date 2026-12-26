@@ -329,6 +329,13 @@ button.app:disabled{opacity:.55;cursor:default}
 #mPainel{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='9' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='5' rx='1.5'/%3E%3Crect x='13.5' y='11' width='7.5' height='10' rx='1.5'/%3E%3Crect x='3' y='15' width='7.5' height='6' rx='1.5'/%3E%3C/svg%3E")}
 #cardAgora.hide + #kPainel.emb{display:none!important}
 #kPainel.emb{margin-top:6px}
+/* a coordenação como parte estendida da mesma página (pedido do Pe. Rodrigo em 26/12/2026) */
+body.ex #agCoord,body.exm #agComum,body.exm #agSair,body.exm #agJs{display:none!important}
+.extit{display:none}body.exm .extit:not(.hide){display:flex;align-items:center;gap:12px;margin:26px 2px 14px;font:600 15px/1.3 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--red);text-align:center}
+.extit:before,.extit:after{content:"";flex:1 1 0;height:2px;background:var(--gold);border-radius:2px}
+#exCarrega{display:none}#cardAgora.exvem>#exCarrega{display:block}
+#cardAgora.exvem>:not(#agTit):not(#agSub):not(.st):not(#exCarrega){display:none!important}
+#cardMenu:has(~#kPainel.emb.naficha),.extit:has(~#kPainel.emb.naficha){display:none!important}
 /* Modo pároco: a área aparece logo, com "Abrindo…", enquanto o servidor responde (22/12/2026) */
 #kPainel.carregando > :not(#kModo):not(#kNome):not(#kGrupos):not(#kCarrega):not(#kTentar):not(#msgPainel){display:none!important}
 #kTentar{margin-top:10px}
@@ -1517,10 +1524,12 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
       <button class="sec" type="button" id="gteVoltar">Voltar</button>
     </div>
 
+    <div class="extit hide" id="exTit"><span>Coordenação</span></div>
     <div class="card hide" id="cardAgora">
       <h2 id="agTit">Santa Missa agora</h2>
       <div class="priv" style="margin-top:0" id="agSub"></div>
       <div class="st on" style="margin-top:10px"><span class="dot"></span><div><span id="agMissa"></span><small id="agLocal"></small></div></div>
+      <div id="exCarrega" role="status"></div>
       <!-- só para o seminarista: a presença é um ícone como os outros, sem obrigação -->
       <div id="smBox" class="hide">
         <div class="priv hide" id="pgNota" style="margin-top:14px">Vai servir ou acompanhar? Marque a sua presença, se quiser. Não é obrigatório.</div>
@@ -3439,7 +3448,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!semEscolha){ mostraAvisos(r.avisos); mostraNatal(r.nome, r.nome + "|" + (r.grupo || r.modo || "")); }
       var ehParoco = !!(r.coordenacao && r.modo === "Modo pároco"); if(ehParoco) store.set("presencaParoco", "1"); else store.del("presencaParoco");
       if(ehParoco){ entraParoco(r, senha, adiantado); return; } if(r.seminarista){ smEntra(r, senha); qmChegou(); return; } if(r.presLivre){ pgEntra(r, senha); qmChegou(); return; }
-      if(r.coordenacao || (r.temCoord && !semEscolha && !lsSimples(r))){
+      if(r.coordenacao && EX_LIGADO){ $("cardModo").classList.add("hide"); $("agComum").classList.add("hide"); desenhaAgora(r); $("fPres").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0); exSo(r, senha); qmChegou(); return; }
+      if(exServe(r)) $("mPainel").textContent = r.modoEspecial;
+      if(r.coordenacao || (r.temCoord && !semEscolha && !lsSimples(r) && !exServe(r))){
         var modo = r.coordenacao ? r.modo : r.modoEspecial;
         $("modoTit").textContent = "Olá, " + r.nome;
         $("modoSub").textContent = r.coordenacao ? ("Você tem o " + modo + ". A sua senha não marca presença; ela abre o painel da Santa Missa e a área da coordenação.") : (modo === "Modo responsável do horário" ? ("Você é o responsável do horário nesta celebração. No modo responsável você vê as presenças do " + r.grupo + ", dá presença e corrige.") : ("Você tem o " + modo + ". Escolha como quer entrar agora."));
@@ -3506,7 +3517,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
       $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); sdMenu(r); bnMenu(r);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
-      clgEntra(r); lsMenu(r); if(!r.temCoord || semEscolha || lsSimples(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); }
+      clgEntra(r); lsMenu(r); if(!r.temCoord || semEscolha || lsSimples(r) || exServe(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); } exEntra(r, senha);
       qmChegou();
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); qmVoltou("Sem conexão."); });
   });
@@ -3989,7 +4000,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ bt.disabled = false; bt.textContent = "Tirar"; erro(m, "Sem conexão. Tente de novo."); });
   }
   function abreAgora(bt){
-    var m = $("cardMenu").classList.contains("hide") ? $("msgAgora") : $("msgMenu"); limpa(m);
+    var m = exOn() || $("cardMenu").classList.contains("hide") ? $("msgAgora") : $("msgMenu"); limpa(m);
     var txt = pvSem(bt); bt.disabled = true; bt.textContent = "Abrindo…";
     return post({acao:"historico", ver:"missaAgora", senha: $("senha").value.trim(), local: estado.local}, {bt: bt}).then(function(r){
       bt.disabled = false; bt.textContent = txt;
@@ -3999,7 +4010,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("cardMenu").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = txt; erro(m, "Sem conexão. Tente de novo."); });
   }
-  $("mPainel").addEventListener("click", function(){ abreAgora(this); });
+  $("mPainel").addEventListener("click", function(){ if(exOn()) exVai("cardAgora"); else abreAgora(this); });
   $("modoSim").addEventListener("click", function(){
     var r = estado.entrada;
     if(r && r.coordenacao){ desenhaAgora(r); $("cardModo").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0); return; }
@@ -4528,7 +4539,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
   }
   $("kSair").addEventListener("click", function(){ if(!LS.dentro) return; LS.dentro = false; $("kSair").textContent = "Sair"; mostra("vPresenca"); setTimeout(function(){ if(estado.entrada && !$("cardMenu").classList.contains("hide")) epMenu(estado.entrada); }, 0); });
-  $("mCoPres").addEventListener("click", function(){ abreAgora(this); }); $("mCoEsc").addEventListener("click", function(){ lsCoord("esc", this); }); $("mCoTudo").addEventListener("click", function(){ lsCoord("cad", this); });
+  $("mCoPres").addEventListener("click", function(){ if(exOn()) exVai("cardAgora"); else abreAgora(this); }); $("mCoEsc").addEventListener("click", function(){ lsCoord("esc", this); }); $("mCoTudo").addEventListener("click", function(){ lsCoord("cad", this); });
   $("acoMais").addEventListener("click", function(){ var s = $("cardMenu").classList.toggle("mais"); this.textContent = s ? "Menos opções" : "Mais opções"; this.setAttribute("aria-expanded", s ? "true" : "false"); });
   $("mEquipe").addEventListener("click", function(){
     var m = $("msgMenu"), volta = ptTexto(this, "Abrindo…"); limpa(m);
@@ -6411,7 +6422,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     // outro dia: a lista que está na tela fica apagada, com o brasão por cima, até a nova chegar
     var linha = null; if(coord.dados && !abrindo){ linha = document.createElement("div"); linha.className = "cgsobre"; carregando(linha, "Abrindo as presenças deste dia…", 0); $("kLista").parentNode.insertBefore(linha, $("kLista")); $("kLista").classList.add("cgapaga"); }
     function acende(){ if(linha){ linha.remove(); $("kLista").classList.remove("cgapaga"); } }
-    function pede(){ return post({acao:"coordEntrar", senha: sen, data: data || "", pend: pvTem(sen) ? undefined : 1}, {bt: bt, solto: abrindo, nota: abrindo ? "Abrindo o Modo pároco…" : ""}); }
+    function pede(){ return post({acao:"coordEntrar", senha: sen, data: data || "", pend: pvTem(sen) ? undefined : 1}, {bt: bt, solto: abrindo, quieto: abrindo && !!EX.tipo, nota: abrindo ? "Abrindo o Modo pároco…" : ""}); }
     // adiantado: o pedido já feito junto com a entrada (Modo pároco); se não deu certo, pede de novo
     var pedido = adiantado ? espera(adiantado, {solto: true, nota: "Abrindo o Modo pároco…"}).then(function(r){ return r && r.ok ? r : pede(); }) : pede();
     function falha(t){ if(abrindo){ $("kCarrega").textContent = t; $("kTentar").classList.remove("hide"); } else erro(m, t); }
@@ -6424,7 +6435,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       coord.dados = r; desenhaPainel(); kTela("kPainel");
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; acende(); if(coord.senha === sen) falha(abrindo ? "Sem conexão. Toque em Tentar de novo." : "Sem conexão. Tente de novo."); });
   }
-  $("kTentar").addEventListener("click", function(){ this.classList.add("hide"); carregandoGrande($("kCarrega"), "Abrindo o Modo pároco…", "Tentando de novo. Aguarde um instante."); kEntrar(""); });
+  $("kTentar").addEventListener("click", function(){ this.classList.add("hide"); carregandoGrande($("kCarrega"), exNota(), "Tentando de novo. Aguarde um instante."); kEntrar(""); });
   $("fCoord").addEventListener("submit", function(ev){
     ev.preventDefault(); var m = $("msgK"); limpa(m);
     coord.senha = $("kSenha").value.trim(); coord.cadastros = null;
@@ -10172,7 +10183,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("kData").addEventListener("change", function(){ if(/^\d{4}-\d{2}-\d{2}$/.test(this.value)) kEntrar(this.value); });
   $("kAnt").addEventListener("click", function(){ kEntrar(isoMais(coord.dados.data, -1)); });
   $("kProx").addEventListener("click", function(){ kEntrar(isoMais(coord.dados.data, 1)); });
-  $("kSair").addEventListener("click", function(){ if($("kPainel").classList.contains("emb")){ $("agSair").click(); return; } coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("kBusca").value = ""; aba("pres"); kTela("fCoord"); });
+  $("kSair").addEventListener("click", function(){ if($("kPainel").classList.contains("emb")){ $(exOn() ? "menuSair" : "agSair").click(); return; } coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("kBusca").value = ""; aba("pres"); kTela("fCoord"); });
   // pedido de acesso
   var pg = $("pGrupo"); GRUPOS.forEach(function(g){ var o = document.createElement("option"); o.value = g.id; o.textContent = g.nome; pg.appendChild(o); });
   mascara($("pTel"));
@@ -11114,7 +11125,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mRegras: {m: "As regras da sua pastoral.", u: [["#rgLista", "Leia com calma. Quando uma regra muda, a data aparece aqui."]]},
     mVeste: {m: "Trocou, consertou ou devolveu a veste? Registre aqui.", u: [["#mvTipo", "Diga o que aconteceu com a sua veste."], ["#mvAtend", "Escolha quem da coordenação resolveu com você."], ["#mvEnviar", "Toque aqui para enviar. O registro vale quando essa pessoa confirmar."]]},
     mAtu: {m: "Mudou o celular ou outro dado? Corrija aqui.", u: [["#cTel", "Confira os seus dados e corrija o que mudou."], ["#boxDatas", "Se você lembrar, guarde aqui as datas dos seus sacramentos. Não é obrigatório."], ["#boxSanto", "Busque o seu Santo de Devoção: comece a digitar o nome e toque nele quando aparecer. Não é obrigatório."], ["#boxPad", "Aqui fica o seu Padrinho de investidura e de quem você foi padrinho. Um informa e o outro confirma."], ["#btCad", "No fim, toque em Salvar alterações. A sua senha continua a mesma."]]},
-    mPainel: {m: "A sua área de coordenação: quem já chegou, cadastros, escala e avisos.", u: 0},
+    mPainel: {m: "Leva à sua parte de coordenação, mais abaixo nesta mesma página: quem já chegou, cadastros, escala e avisos.", u: 0},
     mGuia: {m: "Para ver estas explicações de novo, toque aqui.", u: 0},
     // área da coordenação
     tPres: {m: "Quem serviu em cada dia.", u: [["#kBoxPres .kdata", "Escolha o dia pela data ou pelas setas."], ["#kLista", "Quem marcou presença, separado por Santa Missa."]]},
@@ -11147,7 +11158,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       ["mEquipe", "#mEquipe", "Presença da minha equipe", "Você é líder. Na hora da Santa Missa, veja quem da equipe já chegou e dê presença a quem não conseguiu marcar."],
       ["acoProx", "#acoProx", "A sua próxima Santa Missa", "O dia e a hora em que você está na escala."],
       "#cardMenu .apps button.app", ["acoMais", "#acoMais", "Mais opções", "Aqui ficam a escala, o aviso de ausência, o histórico, a carteirinha e as regras."]]},
-    {telas: ["cardAgora", "kPainel"], pode: function(){ return !!(estado.entrada || {}).fora && !gdVe($("cardAvisos")); }, oi: ["Coordenação", "Vou mostrar o que há nesta área, {n}. Se não quiser ver agora, toque em Pular."], itens: [
+    {telas: ["cardAgora", "kPainel"], pode: function(){ return !!(estado.entrada || {}).fora && !gdVe($("cardAvisos")) && (!exOn() || (exAli("cardAgora") && !!coord.dados)); }, oi: ["Coordenação", "Vou mostrar o que há nesta área, {n}. Se não quiser ver agora, toque em Pular."], itens: [
       ["agora", "#cardAgora .hnum", "Quem já chegou", "Quantos marcaram presença nesta Santa Missa e quantos estão sem função. Os nomes aparecem logo abaixo."],
       ["agHora", "", "Na hora da Santa Missa", "Aparecem aqui dois botões: um para dar presença a quem não conseguiu marcar e outro para mudar as funções.", "cardAgora"],
       ["agCoord", "#agCoord", "Área da coordenação", "Cadastros, escala, painel do mês e avisos ficam aqui dentro."],
@@ -11222,7 +11233,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     SM.on = true; SM.senha = senha; SM.vez = r.seminarista;
     desenhaAgora(r); $("fPres").classList.add("hide"); $("cardAgora").classList.remove("hide"); limpa($("msgSmMenu"));
     $("agCoord").classList.add("hide"); $("agComum").classList.add("hide"); $("agGuia").classList.add("hide"); $("smBox").classList.remove("hide"); $("kSair").textContent = "Voltar ao início";
-    smDesenha(); window.scrollTo(0,0);
+    smDesenha(); window.scrollTo(0,0); exSo(r, senha);
   }
   function smSai(){
     if(!SM.on) return; SM.on = false; SM.vez = null; SM.senha = "";
@@ -11274,7 +11285,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("smHVoltar").addEventListener("click", function(){ smTela("cardAgora"); }); $("smCVoltar").addEventListener("click", function(){ smTela("cardAgora"); });
   $("smPadres").addEventListener("click", function(){ smTela("cardPadres"); epBusca($("epCorpo"), $("msgPadres"), SM.senha); });
   $("epVoltar").addEventListener("click", function(){ if(SM.on){ $("cardMenu").classList.add("hide"); smTela("cardAgora"); } });
-  $("smCoord").addEventListener("click", function(){ $("agCoord").click(); });
+  $("smCoord").addEventListener("click", function(){ if(EX.tipo) exVai("kPainel"); else $("agCoord").click(); });
   $("kSair").addEventListener("click", function(){ if(!SM.on) return; abrePres(); $("fPres").classList.add("hide"); smTela("cardAgora"); });
   $("agSair").addEventListener("click", smSai);
   // ---- Modo pároco: quem tem acesso e quem pode se cadastrar ----
@@ -11328,7 +11339,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     desenhaAgora(r); $("fPres").classList.add("hide"); $("cardModo").classList.add("hide"); $("cardAgora").classList.remove("hide"); limpa($("msgSmMenu"));
     $("agComum").classList.add("hide"); $("smBox").classList.remove("hide"); $("kSair").textContent = "Voltar ao início";
     var q = $("bqLk"); if(q) $("msgSmMenu").insertAdjacentElement("afterend", q); // o botão do Quiz, logo abaixo
-    smDesenha(); window.scrollTo(0,0);
+    smDesenha(); window.scrollTo(0,0); exSo(r, senha);
   }
   // o convite do Quiz: aqui o menu dos servos não existe; vale a mesma calma, com o painel à vista
   function pgPode(){ return gdVe($("cardAgora")) && !!((estado.entrada || {}).fora || (SM.vez || {}).ja) && !FS.aberto && !CG.n && !(performance.now() - TF.toque < 1200) && !CQ.aberto && !CQ.fila.length && !GD.aberto && !gdVe($("cardAvisos")); }
@@ -11932,7 +11943,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pvSem(b){ var v = b.querySelector(".pvn"); if(v) v.remove(); return b.textContent; }
   // o quadro é o primeiro cartão da tela, junto com o painel da Santa Missa (Modo pároco e coordenadores); na coordenação aberta sozinha, fica no alto dela
   function pvLugar(){
-    var b = $("pvBox"), kp = $("kPainel"), prim = $("prx").parentNode, agora = !$("cardAgora").classList.contains("hide"); if(!b) return;
+    var b = $("pvBox"), kp = $("kPainel"), prim = $("prx").parentNode, agora = !$("cardAgora").classList.contains("hide"); if(!b) return; if(exOn()) prim = $("cardAgora");
     if(agora || kp.classList.contains("emb")){ if(b.nextElementSibling !== prim) prim.parentNode.insertBefore(b, prim); b.classList.toggle("hide", !agora || kp.classList.contains("naficha")); }
     else { if(b.previousElementSibling !== $("kGrupos")) $("kGrupos").insertAdjacentElement("afterend", b); b.classList.remove("hide"); }
   }
@@ -12479,8 +12490,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fcVe(id){ var e = $(id); return !!e && e.offsetParent !== null; }
   function fcOnde(){ // onde a pessoa está agora
     var o = {}, t = document.querySelector("#kPainel .ktabs [aria-selected=true]");
-    if(fcVe("kPainel")){ o.k = 1; o.t = t ? t.id : ""; o.v = PC.v || ""; o.g = PC.g || ""; if(LS.dentro) o.ls = o.t === "tEsc" ? "mCoEsc" : "mCoTudo"; }
-    else if(fcVe("cardModo")) o.q = 1; else if(fcVe("cardAgora")) o.a = 1; else if(!fcVe("cardMenu") && FC.b && !$("vPresenca").classList.contains("hide")) o.b = FC.b;
+    if(fcVe("kPainel") && (!exOn() || exAli("kPainel"))){ o.k = 1; o.t = t ? t.id : ""; o.v = PC.v || ""; o.g = PC.g || ""; if(LS.dentro) o.ls = o.t === "tEsc" ? "mCoEsc" : "mCoTudo"; }
+    else if(fcVe("cardModo")) o.q = 1; else if(fcVe("cardAgora") && (!exOn() || exAli("cardAgora"))) o.a = 1; else if(!fcVe("cardMenu") && FC.b && !$("vPresenca").classList.contains("hide")) o.b = FC.b;
     return o;
   }
   function fcGrava(){
@@ -12551,6 +12562,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fcDepois(r){
     var o = (FC.x || {}).o || {}; fcAcaba();
     if(!r.ok) return; // pedido esperando, pré-inscrição ou Memorial: já está na tela certa
+    if(exOn()){ if(!(FC.x && FC.x.volta)) exVolta(o); return; } if(EX.tipo && (o.v || (o.t && o.t !== "tPres"))) exCarrega();
     if($("kPainel").classList.contains("emb")){ if(o.v || (o.t && o.t !== "tPres")) fcAba(o); return; }
     if(o.k && !o.ls && (r.coordenacao || r.temCoord || r.seminarista || r.presLivre)){ $("cardModo").classList.add("hide"); $("cardMenu").classList.add("hide"); $("agCoord").click(); fcAba(o); return; }
     if(o.q || (FC.x && FC.x.volta)) return; if(fcVe("cardModo")){ if(o.a) $("modoSim").click(); else if(!$("modoNao").classList.contains("hide")) $("modoNao").click(); }
@@ -12581,7 +12593,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function bvOnde(){
     var c, b, t;
     if(!$("vCoord").classList.contains("hide") || ($("kPainel").classList.contains("emb") && bvVe("kPainel"))){
-      c = bvCartao(); if(c && c.id !== "cardAgora") return bvDaTela(c); // no Modo pároco, a tela das funções fica por cima do painel
+      c = bvCartao(); if(c && c.id !== "cardAgora" && !(exOn() && c.id === "cardMenu")) return bvDaTela(c); if(exOn() && bvVe("agDarBox")) return bvDaTela($("cardAgora")); // no Modo pároco, a tela das funções fica por cima do painel
       if(bvVe("kPainel")){
         if(bvVe("pnPessoa")){ b = $("pnPessoa").querySelector("button"); if(b && /^‹/.test(b.textContent)) return {id: "pnPessoa", volta: bvToca(b)}; }
         if(PC.v) return {id: "kBoxPc." + PC.v, volta: pcVolta};
@@ -12741,6 +12753,88 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var o = bvOnde(); if(o.volta){ bvVolta(); setTimeout(bvVeja, 0); return; }
     if(BV.saindo) return; BV.saindo = 1; setTimeout(function(){ BV.saindo = 0; }, 500); try { history.back(); } catch(e){} // já na primeira tela: um toque só basta para sair
   });
+
+  // ==== A COORDENAÇÃO NA MESMA PÁGINA (Pe. Rodrigo, 26/12/2026: "Não entra numa outra aba, apenas faz uma extensão para que na mesma página ele tenha acesso à parte do comum e a parte
+  // estendida de coordenador. Tratar o modo coordenador como uma parte estendida." / "O mesmo vale para leandros, coordenadores gerais, etc.") ====
+  // Só muda onde as coisas aparecem. Quem pode o quê continua vindo do servidor, em cada pedido. EX_LIGADO = false: a página é como antes.
+  // tipo "menu": quem serve e coordena. O menu de sempre em cima; embaixo dele, "Santa Missa agora" e a área da coordenação.
+  // tipo "so": padres, coordenação geral e seminarista, que não têm menu. A área vem logo abaixo do painel deles, como no Modo pároco.
+  // A entrada não fica mais pesada: a coordenação só é pedida ao servidor quando a pessoa chega perto dela ou toca no botão.
+  var EX_LIGADO = true, EX = {tipo: "", sen: "", pediu: false, lido: 0, indo: false, perto: [], olho: null, ve: false, depois: null, alvo: ""};
+  function exOn(){ return EX.tipo === "menu"; }
+  function exServe(r){ return EX_LIGADO && !!r && !!r.temCoord && !r.coordenacao && r.modoEspecial !== LS_M; } // o líder do Acolhimento não é coordenação: continua com o botão dele
+  function exRot(r){ return lsSimples(r) ? "Coordenação" : r.modoEspecial; } // no Acolhimento não se fala em "modo"
+  function exNota(){ return EX.tipo ? "Abrindo a área da coordenação…" : "Abrindo o Modo pároco…"; }
+  function exEntra(r, senha){ // chamada no fim da entrada de quem tem menu
+    if(!exServe(r)){ exSai(); return; } var volta = exOn() && EX.sen === senha;
+    if(!volta){ exSai(); exComeca("menu", r, senha); $("agTit").textContent = "Santa Missa agora"; $("agSub").textContent = exRot(r); $("agMissa").textContent = r.fora ? "Agora não há Santa Missa neste horário" : "Agora: " + r.celebracao + " das " + r.hora; $("agLocal").textContent = r.local; $("cardAgora").classList.add("exvem"); exGira(); }
+    EX.ve = true; $("cardAgora").classList.remove("hide"); $("exTit").classList.remove("hide"); exOlha(); if(volta && EX.lido) exAgora();
+  }
+  function exSo(r, senha){ // depois que o painel da pessoa já foi desenhado
+    if(!EX_LIGADO || (EX.tipo === "so" && EX.sen === senha)){ if(EX.tipo) $("kSair").textContent = "Sair"; return; }
+    exSai(); exComeca("so", r, senha); $("agCoord").classList.add("hide"); $("kSair").textContent = "Sair"; exOlha();
+  }
+  function exComeca(tipo, r, senha){
+    EX.tipo = tipo; EX.sen = senha; EX.pediu = EX.indo = false; EX.lido = 0; EX.depois = null; EX.alvo = ""; document.body.classList.add("ex"); document.body.classList.toggle("exm", tipo === "menu");
+    var kp = $("kPainel"); $("cardAgora").parentNode.insertBefore(kp, $("cardAgora").nextSibling); kp.classList.add("emb", "carregando"); kp.classList.remove("hide"); limpa($("msgPainel"));
+    $("kModo").textContent = tipo === "menu" ? exRot(r) : lsRot(r); $("kNome").textContent = tipo === "menu" ? "Área da coordenação" : r.nome; $("kGrupos").textContent = "";
+    carregandoGrande($("kCarrega"), exNota(), "Presenças, cadastros, escala e avisos."); $("kCarrega").classList.remove("hide"); $("kTentar").classList.add("hide");
+  }
+  function exSai(){
+    if(!EX.tipo) return; var menu = exOn(), kp = $("kPainel"); EX.tipo = EX.sen = EX.alvo = ""; EX.depois = null; EX.ve = false; if(EX.olho){ EX.olho.disconnect(); EX.olho = null; }
+    if(kp.classList.contains("emb")){ if(FI.on) fiFecha(); aba("pres"); saiParoco(); $("kBusca").value = ""; }
+    document.body.classList.remove("ex", "exm"); $("exTit").classList.add("hide"); $("cardAgora").classList.remove("exvem"); $("exCarrega").textContent = ""; if(menu){ $("cardAgora").classList.add("hide"); $("agOf").textContent = ""; $("agLista").textContent = ""; }
+  }
+  // ---- quando pedir ao servidor ----
+  function exOlha(){
+    if(EX.olho) EX.olho.disconnect(); EX.olho = null; EX.perto = []; if(!window.IntersectionObserver){ exCarrega(); return; }
+    EX.olho = new IntersectionObserver(function(l){
+      var antes = EX.perto.length; l.forEach(function(e){ EX.perto = EX.perto.filter(function(x){ return x !== e.target; }); if(e.isIntersecting) EX.perto.push(e.target); }); if(!EX.tipo || antes || !EX.perto.length) return;
+      if(!EX.pediu) exCarrega(); else if(exOn() && Date.now() - EX.lido > 60000) exAgora(); // voltou à coordenação depois de um tempo: quem chegou nesse meio tempo aparece
+    }, {rootMargin: "0px 0px 300px 0px"}); (exOn() ? ["exTit", "cardAgora", "kPainel"] : ["kPainel"]).forEach(function(id){ EX.olho.observe($(id)); });
+  }
+  function exCarrega(){
+    if(!EX.tipo || EX.pediu) return; EX.pediu = true; if(exOn()) exAgora();
+    coord.senha = EX.sen; coord.cadastros = null; coord.dados = null; $("kSenha").value = EX.sen; kEntrar("");
+  }
+  function exGira(){ carregando($("exCarrega"), "Vendo quem já chegou…"); }
+  function exAgora(){
+    var s = EX.sen; if(EX.indo || !exOn() || bvVe("agDarBox")) return; EX.indo = true;
+    post({acao: "historico", ver: "missaAgora", senha: s, local: estado.local}, {quieto: true}).then(function(r){ if(EX.sen !== s || !exOn()) return; EX.indo = false; if(!r.ok){ exFalha(r.erro || "Não foi possível abrir o painel."); return; } if(!bvVe("agDarBox")) semPular(function(){ desenhaAgora(r); }); })
+      .catch(function(){ if(EX.sen !== s) return; EX.indo = false; exFalha("Sem conexão."); });
+  }
+  function exFalha(t){ // já aberto: fica o que estava, e o botão Atualizar continua ali
+    if(!$("cardAgora").classList.contains("exvem")) return; var c = $("exCarrega"), b = el("button", "sec", "Tentar de novo"); c.textContent = ""; c.appendChild(el("div", "priv", t)); b.type = "button"; b.id = "exDenovo"; b.addEventListener("click", function(){ exGira(); exAgora(); }); c.appendChild(b);
+  }
+  desenhaAgora = (function(antes){ return function(r){
+    antes(r); if(!exOn()) return; EX.lido = Date.now(); $("cardAgora").classList.remove("exvem"); $("exCarrega").textContent = "";
+    $("agTit").textContent = "Santa Missa agora"; $("agSub").textContent = lsRot(r) + " · " + (r.grupos.length === GRUPOS.length ? "Todas as pastorais" : r.grupos.join(", ")); exSegue();
+  }; })(desenhaAgora);
+  desenhaPainel = (function(antes){ return function(){
+    antes(); if(!EX.tipo) return; if(exOn()) $("kNome").textContent = "Área da coordenação"; var f = EX.depois; EX.depois = null; setTimeout(function(){ if(f && EX.tipo && coord.dados) f(); exSegue(); }, 0);
+  }; })(desenhaPainel);
+  // ---- os atalhos: rolam até a parte certa e esperam ela chegar ----
+  function exVai(id, fn){
+    var pronto = coord.dados && !$("kPainel").classList.contains("carregando"); EX.alvo = id; exCarrega(); if(exOn() && EX.lido && Date.now() - EX.lido > 10000) exAgora();
+    if(fn){ if(pronto && EX.pediu) fn(); else EX.depois = fn; } exSobe(); exSegue();
+  }
+  function exSobe(){ var e = $(EX.alvo === "cardAgora" ? ($("pvBox") && bvVe("pvBox") ? "pvBox" : "exTit") : "kPainel"); if(bvVe(e)) ptSobe(e.id); }
+  function exSegue(){ if(!EX.alvo) return; exSobe(); if((!exOn() || EX.lido) && coord.dados) EX.alvo = ""; } // o que chega em cima não tira a pessoa do lugar que ela pediu
+  ["touchstart", "wheel", "keydown", "mousedown"].forEach(function(q){ window.addEventListener(q, function(){ EX.alvo = ""; }, {capture: true, passive: true}); }); // mexeu na tela: para de acompanhar
+  function exAli(id){ var e = $(id); return bvVe(e) && e.getBoundingClientRect().top < window.innerHeight * .5; } // a pessoa está nesta parte da página
+  pvIr = (function(antes){ return function(k){ if(EX.tipo) exCarrega(); antes(k); }; })(pvIr);
+  lsCoord = (function(antes){ return function(qual, b){ if(exOn()) exVai("kPainel", function(){ aba(qual); }); else antes(qual, b); }; })(lsCoord);
+  function exVolta(o){ // atualizou a tela: volta à parte da página em que estava
+    if(o.k) exVai("kPainel", function(){ fcAba(o); }); else if(o.a) exVai("cardAgora"); else if(o.b && FC_ICONES.indexOf(o.b) >= 0 && !mvCheio()) fcToca(o.b);
+  }
+  // ---- as duas partes andam juntas: quando uma tela de dentro abre, as duas saem; na volta, as duas voltam ----
+  function exJunto(){
+    if(!exOn()) return; if(bvVe("fPres")){ exSai(); return; } var m = $("cardMenu").classList, a = $("cardAgora").classList, mv = !m.contains("hide"), av = !a.contains("hide"); if(mv === EX.ve && av === EX.ve) return;
+    EX.ve = !EX.ve; m.toggle("hide", !EX.ve); a.toggle("hide", !EX.ve); $("exTit").classList.toggle("hide", !EX.ve); if(EX.ve && !mv) ptSobe("exTit"); // veio de um botão da coordenação: volta para ela
+  }
+  if(window.MutationObserver) ["cardMenu", "cardAgora", "fPres"].forEach(function(id){ new MutationObserver(exJunto).observe($(id), {attributes: true, attributeFilter: ["class"]}); });
+  ["menuSair", "agSair", "modoSair"].forEach(function(id){ $(id).addEventListener("click", exSai); });
+  GD_ROT[0].itens.splice(GD_ROT[0].itens.length - 2, 0, ["exCoord", "#mPainel,#mCoPres", "A coordenação, nesta mesma página", "Ela não abre mais outra tela. Role a página depois do seu menu, ou toque aqui para ir direto.", "exTit"]);
 
   // ---- celular perdido: sair de todos os aparelhos ----
   $("fcTodos").addEventListener("click", function(){ $("fcTb").classList.toggle("hide"); limpa($("msgPres")); if(!$("fcTb").classList.contains("hide")) $("senha").focus(); });
