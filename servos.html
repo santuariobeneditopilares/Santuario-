@@ -1662,7 +1662,7 @@ button.app .pvn{position:absolute;top:-7px;left:50%;margin-left:16px;min-width:2
       </div>
       <div class="priv hide" style="margin-top:0" id="dfNotaD"></div>
       <div class="priv" style="margin-top:0" id="dfNotaC">O que você já viveu no serviço: a primeira vez em cada função, as grandes celebrações, o tempo de casa. Quem serve mais de 10 vezes na mesma função, em Batismos, Casamentos ou Adorações, ganha a estrela azul de Especialista. Quem ganha de novo o mesmo distintivo recebe estrelas pequenas embaixo: 2 na segunda vez e mais uma a cada nova vez.</div>
-      <div class="priv hide" style="margin-top:0" id="dfNotaR">Quem tem cada recorde da sua pastoral hoje. Estrela dourada: o recorde geral. Estrela prata: o recorde do mês. Bronze: quem já teve o recorde, e por quanto tempo. Toque num deles para ver a regra e o seu número.</div>
+      <div class="priv hide" style="margin-top:0" id="dfNotaR">Quem tem cada recorde da sua pastoral hoje. Estrela dourada: o recorde geral. Estrela prata: o recorde do mês. Lamparina no Servo Bom e hóstia no Servo Fiel: os dois no mesmo mês. Bronze: quem já teve o recorde, e por quanto tempo. Toque num deles para ver a regra e o seu número.</div>
       <div id="distExp" class="dexp hide"></div>
       <div class="dgrid" id="distGrade"></div>
       <div class="msg" id="msgDist" role="alert"></div>
@@ -6934,7 +6934,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return d;
   }
   // ---- distintivos ----
-  var PIN = {horarios:["#1f4e5f","relogio"],espsolenidade:["#9a6e1f","coroa","","#e3bf4a"],espfesta:["#7a2f52","sol"],variado:["#2c5d4a","quatro"],todasfuncoes:["#24406e","roda","","#e3bf4a"],
+  var SV_HOSTIA = '<circle cx="50" cy="45" r="15" fill="#f1cf6b" stroke="#fff3cf" stroke-width="1.6"/><circle cx="50" cy="45" r="11.6" fill="none" stroke="#a87a17" stroke-width="1.1"/><path d="M50 37.5V52.500M44.200 42.800H55.800" stroke="#7a5410" stroke-width="3.200" stroke-linecap="round"/>', SV_MAO = '<path d="M25 60Q32 58 37 62L45 66Q50 67.500 55 66L70 58.500Q75 57 75.500 60.500Q75 63 71 65.500L56 74.500Q50 77 43 75L33 71.500H25Z" fill="#fbf1d9" stroke="#1d4033" stroke-width="1.300" stroke-linejoin="round"/><path d="M45 66Q51 68 57 65.500" stroke="#1d4033" stroke-width="1.300" fill="none" stroke-linecap="round"/>', SV_LAMP = '<path d="M70 33Q77.500 42 70 48.500Q62.500 42 70 33Z" fill="#ffc928" stroke="#fff3cf" stroke-width="1"/><path d="M70 40Q73 44 70 47.300Q67 44 70 40Z" fill="#fff6da"/><path d="M33 52Q24 47 23.500 54Q24 61.500 34 60" fill="none" stroke="#f1cf6b" stroke-width="3.200" stroke-linecap="round"/><path d="M31 51H55Q64 51 67 48.800H73.500Q73 57 63 63Q56 67.500 47 67.500Q34 66.500 31 51Z" fill="#f1cf6b" stroke="#fff3cf" stroke-width="1.300" stroke-linejoin="round"/><path d="M38.500 51Q46 43.500 53.500 51Z" fill="#e0b545" stroke="#fff3cf" stroke-width="1.200"/><circle cx="46" cy="45.500" r="2" fill="#fff3cf"/><path d="M47 54.500V62.500M43.500 57.500H50.500" stroke="#7a5410" stroke-width="2.200" stroke-linecap="round"/><path d="M41.500 67H53L57 73.500H37.500Z" fill="#e0b545" stroke="#fff3cf" stroke-width="1.200" stroke-linejoin="round"/>'; // Servo Bom e Servo Fiel (desenhos aprovados em 25/12/2026)
+  var PIN = {servobom:["#1f5a45","talento","","#e3bf4a"],servofiel:["#5b1f3a","lamparina","","#e3bf4a"],servofiel_cer:["#5b1f3a","lamparina","","#e3bf4a"],horarios:["#1f4e5f","relogio"],espsolenidade:["#9a6e1f","coroa","","#e3bf4a"],espfesta:["#7a2f52","sol"],variado:["#2c5d4a","quatro"],todasfuncoes:["#24406e","roda","","#e3bf4a"],
     rf_01:["#4a1f2b","num","01","#f1cf6b"],rf_02:["#4a1f2b","num","02","#f1cf6b"],rf_03:["#4a1f2b","num","03","#f1cf6b"],rf_turibulo:["#4a1f2b","turibulo","","#f1cf6b"],rf_ambao:["#4a1f2b","ambao","","#f1cf6b"],rf_06:["#4a1f2b","num","06","#f1cf6b"],rf_baculo:["#1f3d4a","cajado","","#f1cf6b"],rf_mitra:["#1f3d4a","mitra","","#f1cf6b"],rf_seguidas:["#3b2f7a","seguidas","","#f1cf6b"],rf_batismo:["#1f5f8b","gota"],rf_casamento:["#93365a","aliancas"],rf_adoracao:["#8a6214","sol"],rf_acolito:["#1f3d4a","galhetas","","#f1cf6b"],rf_cruz:["#1f3d4a","cruz","","#f1cf6b"],rf_vela:["#5b2a4a","vela","","#f1cf6b"],
     rf_naveta:["#1f3d4a","naveta","","#f1cf6b"],rf_lavabo:["#1f3d4a","gota","","#f1cf6b"],rf_cesta:["#1f3d4a","cesta","","#f1cf6b"],rf_patena:["#1f3d4a","patena","","#f1cf6b"],rf_carrilhao:["#1f3d4a","carrilhao","","#f1cf6b"],rf_sino:["#1f3d4a","sino","","#f1cf6b"],
     aco_primeiro:["#2e7d4f","star"],aco_porta:["#5a6b2e","porta"],aco_maos:["#3b6d8f","maos"],aco_tenda:["#8a5a1c","tenda"],aco_betania:["#7a1f2b","casa"],aco_coracao:["#8a6214","coracao","","#e3bf4a"],aco_bat1:["#2a7fb8","gota"],aco_bat5:["#1f5f8b","gota"],aco_bat15:["#17496b","gota"],aco_cas1:["#b5476b","aliancas"],aco_cas5:["#93365a","aliancas"],aco_cas15:["#702646","aliancas"],aco_fiel:["#2a6f6a","star"],
@@ -6991,7 +6992,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else if(ic==="livro") g = '<path d="M50 38 C43 32 34 31 27 33 V64 C34 62 43 63 50 69 C57 63 66 62 73 64 V33 C66 31 57 32 50 38 Z" fill="'+w+'"/><path d="M50 38 V69" stroke="'+c+'" stroke-width="2.500"/><path d="M61.500 40 V54 M56.500 45 H66.500" stroke="'+c+'" stroke-width="3"/>';
     else if(ic==="baculo") g = '<circle cx="50" cy="33" r="7.500" fill="'+w+'"/><path d="M38 70 C38 52 42 44 50 44 C58 44 62 52 62 70 Z" fill="'+w+'"/><circle cx="30" cy="45" r="5.500" fill="'+w+'" opacity=".75"/><path d="M22 70 C22 58 25 53 30 53 C33 53 35 55 36 58 L35 70 Z" fill="'+w+'" opacity=".75"/><circle cx="70" cy="45" r="5.500" fill="'+w+'" opacity=".75"/><path d="M78 70 C78 58 75 53 70 53 C67 53 65 55 64 58 L65 70 Z" fill="'+w+'" opacity=".75"/>';
     if(ic==="seguidas") g = '<rect x="29" y="31" width="42" height="40" rx="4" fill="'+w+'"/><path d="M29 41 V35 A4 4 0 0 1 33 31 H67 A4 4 0 0 1 71 35 V41 Z" fill="#f2b632"/><path d="M39 27 V35 M61 27 V35" stroke="'+w+'" stroke-width="4" stroke-linecap="round"/><path d="M37 49 H63 M37 62 H63" stroke="'+c+'" stroke-width="2"/><g fill="'+c+'"><circle cx="37" cy="49" r="4"/><circle cx="50" cy="49" r="4"/><circle cx="63" cy="49" r="4"/><circle cx="37" cy="62" r="4"/><circle cx="50" cy="62" r="4"/></g>' + star(63,62,7,"#d79a12"); // Santas Missas seguidas: o calendário sem nenhuma pulada
-    if(ic==="relogio") g = '<circle cx="50" cy="50" r="21" fill="'+w+'"/><circle cx="50" cy="50" r="17" fill="none" stroke="'+c+'" stroke-width="1.5"/><path d="M50 38 V51 L59 57" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round"/>';
+    if(ic==="talento") g = SV_HOSTIA + SV_MAO; else if(ic==="lamparina") g = SV_LAMP;
+    else if(ic==="relogio") g = '<circle cx="50" cy="50" r="21" fill="'+w+'"/><circle cx="50" cy="50" r="17" fill="none" stroke="'+c+'" stroke-width="1.5"/><path d="M50 38 V51 L59 57" fill="none" stroke="'+c+'" stroke-width="3.5" stroke-linecap="round"/>';
     else if(ic==="sino") g = '<path d="M50 28 C39 28 38 41 37 50 C36.500 56 34 58 31 62 H69 C66 58 63.500 56 63 50 C62 41 61 28 50 28 Z" fill="'+w+'"/><circle cx="50" cy="67" r="5" fill="#f2b632"/>';
     else if(ic==="carrilhao") g = '<rect x="28" y="31" width="44" height="4.500" rx="2" fill="'+w+'"/><path d="M33 40 h8 l3 14 h-14 z M46 40 h8 l3 18 h-14 z M59 40 h8 l3 14 h-14 z" fill="'+w+'"/><circle cx="37" cy="58" r="2.500" fill="#f2b632"/><circle cx="50" cy="62" r="2.500" fill="#f2b632"/><circle cx="63" cy="58" r="2.500" fill="#f2b632"/>';
     else if(ic==="cesta") g = '<path d="M34 46 A16 16 0 0 1 66 46" fill="none" stroke="'+w+'" stroke-width="4"/><path d="M28 47 H72 L66 68 H34 Z" fill="'+w+'"/><path d="M40 51 L42 64 M50 51 V64 M60 51 L58 64" stroke="'+c+'" stroke-width="2.500"/>';
@@ -7059,7 +7061,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Recorde: "Quem mais fica em uma função, batismo casamento é Recordista". Estrela dourada: recordista geral. Estrela prata: recordista do mês.
   // Menção honrosa (os ramos em volta): quem ficou mais tempo com o recorde. As estrelas grandes ficam no alto; as pequenas, embaixo, continuam contando quantas vezes a pessoa ganhou o mesmo distintivo.
   // O servidor novo manda esp, prata e mencao nos recordes, e azul (o dia), vezes e azulMin nas conquistas que têm Especialista. Com o antigo, a divisão já aparece e o resto fica como era.
-  var DF = {v: "c", r: null}, DF_REC = /^(destaque(_prata|_bronze)?|fidelidade|segunda|espbatismo|espadoracao|espcomunhao|espsolenidade|espfesta|recorde|cap_.+|rf_.+|rec_.+|sac_espbc|sac_fiel|aco_fiel|anv_.+)$/, DF_MES = /^(fidelidade|segunda|sac_fiel|aco_fiel)$/;
+  var DF = {v: "c", r: null}, DF_REC = /^(servofiel(_cer)?|destaque(_prata|_bronze)?|fidelidade|segunda|espbatismo|espadoracao|espcomunhao|espsolenidade|espfesta|recorde|cap_.+|rf_.+|rec_.+|sac_espbc|sac_fiel|aco_fiel|anv_.+)$/, DF_MES = /^(servofiel(_cer)?|fidelidade|segunda|sac_fiel|aco_fiel)$/;
   // Dourados: os especiais do pároco (16:11 UTC: "divididos entre Dourados / Conquitas e recordes"); são reconhecidos pelo desenho. Os especiais roxos continuam em Conquistas.
   var DF_PT = [["d", "Dourados", "dfADou"], ["c", "Conquistas", "dfAConq"], ["r", "Recordes", "dfARec"]];
   function dfParte(id){ return /^esp_/.test(id) && PIN[id] && /^(turma1|turmater|zelo|pioneiros|pioaco|lastdance)$/.test(PIN[id][1]) ? "d" : DF_REC.test(id) ? "r" : "c"; }
@@ -7068,13 +7070,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function rpFaixa(t){ return !t ? "" : '<path d="M12 74 L21 83 L12 92 H88 L79 83 L88 74 Z" fill="#4a2410" stroke="#e8b48a" stroke-width="1.800"/><text x="50" y="83.800" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="' + (t.length > 5 ? 13 : 15) + '" fill="#ffe3cb">' + t + '</text>'; }
   function rpTexto(d){ return d.foi.tempo + " como recordista, até " + d.foi.ate + "."; }
   // o que vai no desenho: o = estrela dourada, p = estrela prata, a = estrela azul, l = ramos da menção honrosa
-  function dfMarca(d){ return !d || !d.ganho ? null : dfTem(d) ? {o: d.esp, p: !!(d.prata && d.prata.length), l: !!d.mencao, b: !!d.foi, t: d.foi && d.foi.curto} : d.foi ? {b: true, t: d.foi.curto} : {o: /^(recorde$|cap_|rf_|rec_)/.test(d.id), p: DF_MES.test(d.id), a: !!d.azul}; }
+  function dfMarca(d){ return !d || !d.ganho ? null : dfTem(d) ? {o: d.esp, p: !!(d.prata && d.prata.length), l: !!d.mencao, b: !!d.foi, t: d.foi && d.foi.curto} : d.foi ? {b: true, t: d.foi.curto} : {o: /^(recorde$|cap_|rf_|rec_)/.test(d.id), p: DF_MES.test(d.id), a: !!d.azul, f: bfSinal(d)}; }
+  function bfSinal(d){ return d.bf && d.bf.length ? (d.id === "servobom" ? "L" : "H") : ""; }
   var DF_COR = {o: ["#f1cf6b", "#ffc928"], p: ["#dfe5ea", "#eef2f6"], a: ["#a9cdf7", "#4a9bf5"], b: ["#e8b48a", "#cd8a55"]};
-  function dfEstrela(x, y, r, t, star){ return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#2a1714" stroke="'+DF_COR[t][0]+'" stroke-width="2"/>' + star(x, y + r * .06, r * .84, DF_COR[t][1]); }
+  function dfSelo(x, y, r, t){ var L = t === "L"; return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(L ? "#5b1f3a" : "#1f5a45")+'" stroke="#f1cf6b" stroke-width="2"/><g transform="translate('+x+','+y+') scale('+((L ? .42 : .66) * r / 14).toFixed(3)+') translate('+(L ? "-49.5,-54" : "-50,-45")+')">'+(L ? SV_LAMP : SV_HOSTIA)+'</g>'; } // Servo Bom e Fiel: L = a lamparina, H = a hóstia
+  function dfEstrela(x, y, r, t, star){ return t === "L" || t === "H" ? dfSelo(x, y, r, t) : '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#2a1714" stroke="'+DF_COR[t][0]+'" stroke-width="2"/>' + star(x, y + r * .06, r * .84, DF_COR[t][1]); }
   function dfRamos(){ // dois ramos de louro abraçando o distintivo
     var s = ""; [-1, 1].forEach(function(l){ for(var i = 0; i < 6; i++){ var t = 20 + i * 19, x = (50 + l * 44 * Math.sin(t * Math.PI / 180)).toFixed(1), y = (50 + 44 * Math.cos(t * Math.PI / 180)).toFixed(1); s += '<ellipse cx="'+x+'" cy="'+y+'" rx="8.600" ry="4" transform="rotate('+(-l * (t - 28))+' '+x+' '+y+')" fill="#3f8f4f" stroke="#f3e7c2" stroke-width="1.300"/>'; } }); return s;
   }
-  function dfExtra(m, star){ if(!m) return ""; var s = m.l ? dfRamos() : ""; return s + (m.o && m.p ? dfEstrela(33, 15, 11.5, "p", star) + dfEstrela(62, 15, 14, "o", star) : m.o || m.p || m.a ? dfEstrela(50, 15, 14, m.o ? "o" : m.p ? "p" : "a", star) : ""); }
+  function dfExtra(m, star){ if(!m) return ""; var s = m.l ? dfRamos() : ""; return s + (m.f === "L" ? dfEstrela(50, 15, 14, "L", star) : m.f ? dfEstrela(33, 15, 11.5, "p", star) + dfEstrela(62, 15, 14, "H", star) : m.o && m.p ? dfEstrela(33, 15, 11.5, "p", star) + dfEstrela(62, 15, 14, "o", star) : m.o || m.p || m.a ? dfEstrela(50, 15, 14, m.o ? "o" : m.p ? "p" : "a", star) : ""); }
   function dfMini(t){ // o sinal na frente de cada linha
     var star = function(cx, cy, r, col){ var p = []; for(var i = 0; i < 10; i++){ var q = i % 2 ? r * .45 : r, a = (-90 + i * 36) * Math.PI / 180; p.push((cx + q * Math.cos(a)).toFixed(1) + "," + (cy + q * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(" ") + '" fill="' + col + '"/>'; };
     return '<svg viewBox="0 0 32 32" aria-hidden="true">' + (t === "l" ? '<path d="M15 28 C5 25 3 15 7 5 M17 28 C27 25 29 15 25 5" fill="none" stroke="#3f8f4f" stroke-width="2.500" stroke-linecap="round"/><path d="M4 9 l6 2 M3 15 l7 1 M5 21 l7 -1 M28 9 l-6 2 M29 15 l-7 1 M27 21 l-7 -1" stroke="#3f8f4f" stroke-width="4" stroke-linecap="round"/>' : dfEstrela(16, 16, 14, t, star)) + '</svg>';
@@ -7096,7 +7100,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(d.mencao) ex.appendChild(dfLinha("l", "Menção honrosa: " + dfDias(d.mencao.dias) + " com este recorde. Ninguém ficou mais tempo" + dfCom(d.mencao.com) + "."));
   }
   // a conquista que pode virar Especialista: a estrela azul e desde quando, ou quanto falta
-  function dfAzul(ex, d, outro){
+  function bfLinha(ex, d){ if(d.agora) ex.appendChild(el("div", "priv", d.agora)); if(d.bf && d.bf.length) ex.appendChild(dfLinha(bfSinal(d), "Servo Bom e Fiel: os dois distintivos em " + pnLista(d.bf.slice(-12)) + (d.bf.length > (d.bfJa || []).length ? ", por enquanto." : "."))); }
+  function dfAzul(ex, d, outro){ bfLinha(ex, d);
     if(!d.azulMin) return; if(d.azul) ex.appendChild(dfLinha("a", "Especialista: mais de " + (d.azulMin - 1) + " vezes, desde " + d.azul + ". " + (outro ? "Já são " : "Você já serviu ") + dfQtd(d, d.vezes) + "."));
     else ex.appendChild(el("div", "priv", (d.vezes ? (outro ? "Serviu " : "Você serviu ") + dfQtd(d, d.vezes) + ". " : "") + "Com " + d.azulMin + ", ganha a estrela azul de Especialista."));
   }
@@ -7109,14 +7114,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var bx = el("div", "dflst"); gr.appendChild(bx); // os seus primeiro, depois os que têm dono, depois os que ainda não têm
     lista.map(function(d, i){ return {d: d, o: (d.ganho ? 0 : (d.quem && d.quem.length) || d.de ? 1000 : 2000) + i}; }).sort(function(a, b){ return a.o - b.o; }).map(function(x){ return x.d; }).forEach(function(d){
       var w = el("div", "pnmissa"), bt = el("button"), tx = el("div"), det = el("div", "pndet hide"), geral = !!d.quem, tem = geral ? d.quem.length > 0 : !!d.de || d.ganho, meu = d.rec ? d.meuTxt : dfTem(d) && d.meuRecorde ? dfQtd(d, d.meuRecorde) : ""; bt.type = "button"; bt.setAttribute("aria-expanded", "false"); if(!tem) w.classList.add("dfsem");
-      bt.insertAdjacentHTML("beforeend", pinSvg(d.id, d.ganho && !dfTem(d) ? dVezes(d) : 0, d.id === "recorde" && d.recorde >= 2 ? d.recorde : 0, d.foi ? dfMarca(d) : geral && tem ? {o: true} : d.de && DF_MES.test(d.id) ? {p: true} : dfMarca(d)));
+      bt.insertAdjacentHTML("beforeend", pinSvg(d.id, d.ganho && !dfTem(d) ? dVezes(d) : 0, d.id === "recorde" && d.recorde >= 2 ? d.recorde : 0, d.foi ? dfMarca(d) : geral && tem ? {o: true} : d.de && DF_MES.test(d.id) ? {p: true, f: d.ganho ? bfSinal(d) : ""} : dfMarca(d)));
       tx.appendChild(el("b", "", d.geral || d.nome));
       if(geral) tx.appendChild(tem ? el("div", "dfdono", dfNoms(d.quem)) : el("small", "", "Ainda sem recordista"));
       if(geral && tem) tx.appendChild(el("small", "", (d.rec ? d.recTxt : dfQtd(d, d.recorde)) + (d.quem.length > 1 ? ", empatados" : "")));
       if(d.de) tx.appendChild(geral ? dfLinha("p", "Em " + d.de.per + ": " + dfNoms(d.de.quem)) : el("div", "dfdono", dfNoms(d.de.quem))); if(d.de && !geral) tx.appendChild(el("small", "", "em " + d.de.per)); if(d.de === null && !geral) tx.appendChild(el("small", "", /^(espbatismo|espadoracao|sac_espbc)$/.test(d.id) ? "Ninguém no semestre passado" : /^esp/.test(d.id) ? "Ninguém no ano passado" : "Ninguém no mês passado"));
       if(d.foi) tx.appendChild(dfLinha("b", "Você: " + d.foi.tempo + " como recordista")); else if(d.esp || (d.rec && d.ganho)) tx.appendChild(el("small", "dfeu", d.quem && d.quem.length > 1 ? "Você também tem!" : "É seu!"));
       else if(geral){ if(meu || tem) tx.appendChild(el("small", "", "Você: " + (meu || "ainda não"))); } else tx.appendChild(el("small", d.ganho ? "dfeu" : "", d.ganho ? "Você ganhou: " + (dDatas(d).length > 1 ? dDatas(d).length + " vezes" : dDatas(d)[0] || dQd(d)) : "Você: ainda não"));
-      det.appendChild(el("div", "", d.explic)); [d.quem || [], (d.de || {quem: []}).quem].forEach(function(l, i){ if(l.length > 3) det.appendChild(el("div", "priv", (i ? "Em " + d.de.per + ": " : "Quem tem: ") + pnLista(l) + ".")); }); if(dfTem(d)) dfDetalhe(det, d); else if(d.rec) det.appendChild(el("div", "priv", recLongo(d))); else { if(dDatas(d).length) det.appendChild(el("div", "priv", dQuando(dDatas(d)))); (d.empates || []).forEach(function(e){ det.appendChild(el("div", "pnemp", "Em " + e.periodo + ", empatado com " + pnLista(e.com) + ".")); }); }
+      det.appendChild(el("div", "", d.explic)); [d.quem || [], (d.de || {quem: []}).quem].forEach(function(l, i){ if(l.length > 3) det.appendChild(el("div", "priv", (i ? "Em " + d.de.per + ": " : "Quem tem: ") + pnLista(l) + ".")); }); if(dfTem(d)) dfDetalhe(det, d); else if(d.rec) det.appendChild(el("div", "priv", recLongo(d))); else { if(dDatas(d).length) det.appendChild(el("div", "priv", dQuando(dDatas(d)))); bfLinha(det, d); (d.empates || []).forEach(function(e){ det.appendChild(el("div", "pnemp", "Em " + e.periodo + ", empatado com " + pnLista(e.com) + ".")); }); }
       bt.appendChild(tx); bt.addEventListener("click", function(){ bt.setAttribute("aria-expanded", det.classList.toggle("hide") ? "false" : "true"); }); w.appendChild(bt); w.appendChild(det); bx.appendChild(w);
     });
   }
@@ -7144,7 +7149,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(b.firstChild) tx.appendChild(b);
   }
   // Parabéns: uma festa para cada coisa nova no mesmo recorde
-  var DF_FT = {o: ["Você agora tem o recorde geral", "Estrela dourada"], p: ["Você ganhou uma estrela prata", "Estrela prata"], l: ["Você recebeu uma menção honrosa", "Menção honrosa"], a: ["Você ganhou a estrela azul", "Estrela azul"]};
+  var DF_FT = {o: ["Você agora tem o recorde geral", "Estrela dourada"], p: ["Você ganhou uma estrela prata", "Estrela prata"], l: ["Você recebeu uma menção honrosa", "Menção honrosa"], a: ["Você ganhou a estrela azul", "Estrela azul"], f: ["Você terminou o mês com os dois", "Servo Bom e Fiel"]};
+  function bfFesta(d, pre, vistos){ // os dois no mesmo mês, já fechado: uma festa para cada mês
+    return (d.bfJa || []).map(function(m){ return {d: Object.assign({}, d, {nome: "Servo Bom e Fiel", explic: "É quem termina o mês como Servo Bom e Servo Fiel. Cada distintivo leva no alto o símbolo do outro."}), chaves: [pre + d.id + "|b " + m], df: {t: "f", x: "Em " + m + "."}}; }).filter(function(f){ return vistos.indexOf(f.chaves[0]) < 0; });
+  }
   function dfFestas(d, pre, vistos){
     var p = pre + d.id + "|", l = [], na = String(d.geral || d.nome).replace(/^Recordista /, ""), rec = d.id === "recorde";
     if(d.esp) l.push({c: p + "r", t: "o", nome: d.geral || d.nome, x: dfQtd(d, d.recorde) + dfCom(d.empate) + "!", como: rec ? "Quem tem a maior sequência de dias servindo na Santa Missa. Passa para outra pessoa quando alguém supera." : d.id === "rf_seguidas" ? "Quem serviu em mais Santas Missas em sequência, sem pular nenhuma do calendário. Passa para outra pessoa quando alguém supera." : "Quem mais serviu " + na.replace(/^da? /, function(q){ return q === "da " ? "na " : "em "; }).replace(/^do /, "no ") + " até hoje. Passa para outra pessoa quando alguém supera."});
@@ -7634,7 +7642,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function diMeta(pai, r, cls){
     var m = el("div", cls || ""), f = r.meta - r.feitas, b = el("div", "dibar"), i = el("i"); i.style.width = Math.round(100 * r.feitas / r.funcoes.length) + "%"; b.appendChild(i);
     m.appendChild(document.createTextNode("Em " + r.mes + ", você já fez " + r.feitas + " de " + r.funcoes.length + " funções.")); m.appendChild(b);
-    m.appendChild(document.createTextNode(f > 0 ? "Com mais " + f + (f > 1 ? " funções diferentes" : " função diferente") + ", você ganha o distintivo Mês variado." : r.feitas < r.funcoes.length ? "O distintivo Mês variado já é seu!" : "Todas! O distintivo Mês variado é seu.")); pai.appendChild(m);
+    m.appendChild(document.createTextNode(typeof r.sb === "string" ? r.sb : f > 0 ? "Com mais " + f + (f > 1 ? " funções diferentes" : " função diferente") + ", você ganha o distintivo Mês variado." : r.feitas < r.funcoes.length ? "O distintivo Mês variado já é seu!" : "Todas! O distintivo Mês variado é seu.")); pai.appendChild(m);
   }
   // na Colocação: as funções do mês, as que já fez e as que faltam
   function diCartela(){
@@ -8888,6 +8896,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var deNovo = dDatas(d).length > 1 && falta.length < ch.length;
       novos.push({d: d, chaves: falta, deNovo: deNovo, periodo: deNovo ? falta[falta.length - 1].split("|").slice(1).join("|") : ""});
     });
+    r.distintivos.forEach(function(d){ if(d.ganho && /^servofiel/.test(d.id)) novos = novos.concat(bfFesta(d, sac || (aco ? "a:" : ""), vistos)); });
     return novos;
   }
   function cqFesta(r){
