@@ -7400,11 +7400,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }, function(e){ if(v === DR.vez) DR.p = null; throw e; });
     DR.p = naFila ? null : p; DR.pch = ch; return p; // o que ficou na fila (Santa Missa aberta) pode demorar: o toque não espera por ele
   }
+  function drUso(){ if(US.vai) post({acao: "uso", uso: US.vai, senha: $("senha").value.trim()}, {quieto: true}).catch(function(){}); } // aproveitou o pedido do Parabéns, que não leva o toque: o dia de uso vai num recado próprio, sem ninguém esperar
   function drAbre(r){ mostraDist(r); pmPoe("distMeta", r, r.metaEq); $("cardMenu").classList.add("hide"); $("cardDist").classList.remove("hide"); window.scrollTo(0,0); }
   $("mDist").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var bt = this, t = bt.textContent, ch = drCh();
     if(DR_LIGADO && DR.r && DR.ch === ch && Date.now() - DR.em < DR_VALE){
       var tx = DR.tx, outro = DR.p && DR.pch === ch; drAbre(DR.r);
+      if(outro) drUso();
       (outro ? DR.p : drPede({quieto: true})).then(function(r){ // conferido: só redesenha se mudou, e se a pessoa não está lendo um distintivo
         if(!r || !r.ok || drCh() !== ch || $("cardDist").classList.contains("hide")) return;
         if(DR.tx !== tx && $("distExp").classList.contains("hide")){ var parte = DF.v; semPular(function(){ DF.r = r; DF.v = parte; mostraDist(r); pmPoe("distMeta", r, r.metaEq); }); }
@@ -7412,7 +7414,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       }).catch(function(){});
       return;
     }
-    bt.disabled = true; bt.textContent = "Abrindo…"; var junto = DR_LIGADO && DR.p && DR.pch === ch;
+    bt.disabled = true; bt.textContent = "Abrindo…"; var junto = DR_LIGADO && DR.p && DR.pch === ch; if(junto) drUso();
     (junto ? espera(DR.p) : drPede()).then(function(r){
       bt.disabled = false; bt.textContent = t;
       if(!r.ok){ erro(m, /Coroinhas e Cerimoniários/.test(r.erro || "") ? "Os distintivos da Pastoral dos Sacristão ainda estão sendo ligados. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir os distintivos.")); return; }
