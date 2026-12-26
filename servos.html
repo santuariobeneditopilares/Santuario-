@@ -7672,7 +7672,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pmDeOnde(x){
     return diLista(x.partes.map(function(a){
       return a.p + " " + (a.d ? "pelo distintivo " + a.t : {dia: "por mais um dia de serviço", tipo: "pelo primeiro serviço deste tipo no mês", extra: "por ajudar onde faltam Servos do Altar", grupo: "porque a sua pastoral tem a preferência", escala: "por estar na sua escala",
-        compromisso: "por ser o dia do seu compromisso da semana", aniversario: "pelo seu aniversário", santo: "por ser o dia do seu Santo de Devoção", funcao: "pela função nova no mês"}[a.q]);
+        compromisso: "por ser o dia do seu compromisso da semana", aniversario: "pelo seu aniversário", santo: "por ser o dia do seu Santo de Devoção", festa: "por ser Festa ou Solenidade", funcao: "pela função nova no mês"}[a.q]);
     }));
   }
   // uma meta: {h: título, v: o que vale, l: [linhas]}
