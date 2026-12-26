@@ -257,6 +257,13 @@ button:not(:disabled):active,a:active,[role=button]:active{opacity:.6}
 /* a parte de cima da barra de baixo é transparente: o que se vê ali pode ser tocado. Do fundo para baixo ela continua segurando o toque, para ninguém abrir um botão escondido */
 html.bvflu #bvBar{pointer-events:none}html.bvflu #bvBar:before{content:"";position:absolute;top:20px;left:0;right:0;bottom:0;pointer-events:auto}html.bvflu #bvBar button{position:relative;pointer-events:auto}
 .tfnota{z-index:10060;justify-content:center;text-align:center}
+/* botões pequenos: o desenho é o mesmo, mas o toque vale também em volta, até a metade do espaço para o vizinho (revisão do toque pedida pelo Pe. Rodrigo em 26/12/2026) */
+.chip button,.vsbt button,.vsprova button,.vsaviso button,.vcnt button,.rk>button.pnnome,.rk>div>button.pnnome,.pnrk>div>button.pnnome,.fili>div>button.finome,.kcad b>button.finome{position:relative}
+.chip button:after,.vsbt button:after,.vsprova button:after,.vsaviso button:after,.vcnt button:after,.rk>button.pnnome:after,.rk>div>button.pnnome:after,.pnrk>div>button.pnnome:after,.fili>div>button.finome:after,.kcad b>button.finome:after{content:"";position:absolute;inset:-4px}
+.chip button:after{inset:-7px -9px -7px -6px}.zeq .chip button:after{inset:-8px -10px -8px -6px}.vsprova button:after{inset:-8px -6px}.vcnt button:after{inset:-8px -4px}
+.rk>button.pnnome:after,.rk>div>button.pnnome:after,.pnrk>div>button.pnnome:after{inset:-8px 0}.fili>div>button.finome:after{inset:-10px 0}.kcad b>button.finome:after{inset:-11px 0 -4px}
+/* o selo e o @ ao lado do nome continuam com o toque deles */
+.pnnome .nua,.pnnome .selos,.pnnome~.selos,.pnnome~.nua,.finome .nua,.finome .selos,.finome~.selos,.finome~.nua{position:relative;z-index:1}
 button.app:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:12px}
 button.app:disabled{opacity:.55;cursor:default}
 /* regras de cada pastoral (pedido do Pe. Rodrigo em 22/12/2026) */
