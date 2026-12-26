@@ -61,6 +61,29 @@ Tudo o que a página guardaria neste celular fica só na memória da janela e so
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Voltar, Início e Instagram (Pe. Rodrigo, 26/12/2026): a barra fixa de baixo e a aba do Instagram. O comando está no script (procurar VOLTAR, INÍCIO E INSTAGRAM). -->
+<style id="bvCss">
+html{--bvb:env(safe-area-inset-bottom,0px);--bvh:0px;--bvg:0px}html.bvtem{--bvh:75px;scroll-padding-bottom:calc(var(--bvh) + var(--bvb) + 14px)}html.bvtem.bvios{--bvh:87px}html.bvig{--bvg:78px}
+html.bvtem body,html.bvig body{padding-bottom:calc(var(--bvh) + var(--bvg) + var(--bvb))}
+#bvBar{position:fixed;z-index:850;left:0;right:0;bottom:0;padding:8px max(12px,calc(50% - 268px)) calc(10px + var(--bvb));display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(42,23,20,.14);-webkit-tap-highlight-color:transparent}
+html.bvios #bvBar{padding-bottom:calc(22px + var(--bvb))}
+#bvBar button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;height:56px;margin:0;padding:0 8px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;font:600 20px/1 var(--label);cursor:pointer;touch-action:manipulation}
+#bvBar button svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#bvBar #bvInicio{background:#fff;color:var(--dark)}#bvBar button:active{transform:scale(.98)}#bvBar button:focus-visible,#bvIg a:focus-visible,#bvIg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#bvBar button[aria-disabled=true]{background:#f4efe6;border-color:#ddd2bf;color:#786a5e}
+#bvBar.cor{gap:0;padding-top:5px;padding-bottom:calc(6px + var(--bvb));background:var(--dark);border-top:3px solid var(--gold)}html.bvios #bvBar.cor{padding-bottom:calc(18px + var(--bvb))}
+#bvBar.cor button{flex-direction:column;gap:4px;height:60px;border:0;border-radius:12px;background:none;color:#fff;font-size:17px}#bvBar.cor button svg{width:30px;height:30px}#bvBar.cor button[aria-disabled=true]{background:none;color:rgba(255,255,255,.62)}
+#bvIg{position:fixed;z-index:849;right:0;bottom:calc(var(--bvh) + var(--bvb) + 12px)}
+#bvIgAba{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:35px;height:122px;margin:0;padding:8px 0;border:1.500px solid var(--red);border-right:0;border-radius:14px 0 0 14px;background:var(--card);color:var(--dark);box-shadow:-2px 2px 10px rgba(42,23,20,.2);font:600 14px/1 var(--label);cursor:pointer}
+#bvIgAba span{writing-mode:vertical-rl;transform:rotate(180deg)}#bvIg svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bvIgBox{display:none;align-items:stretch;margin-right:12px;max-width:calc(100vw - 24px);height:58px;border-radius:18px;overflow:hidden;background:var(--red);color:#fff;box-shadow:0 5px 18px rgba(42,23,20,.32)}
+#bvIgBox a{display:flex;align-items:center;gap:11px;padding:0 14px 0 16px;color:#fff;text-decoration:none;font:600 17px/1.15 var(--label)}#bvIgBox a svg{width:28px;height:28px}#bvIgBox small{display:block;margin-top:2px;font:400 13.500px/1.1 var(--label);opacity:.92}
+#bvIgBox button{width:52px;margin:0;border:0;border-left:1px solid rgba(255,255,255,.35);background:none;color:#fff;cursor:pointer}
+#bvIg.aberto #bvIgAba{display:none}#bvIg.aberto #bvIgBox{display:flex}
+html.bvtem .cgnota{bottom:calc(var(--bvh) + var(--bvb) + 14px)}
+@media (max-width:350px){#bvBar button{font-size:18px}}
+@media print{#bvBar,#bvIg{display:none!important}html.bvtem body,html.bvig body{padding-bottom:0}}
+</style>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#fbf6ee;--card:#fff;--ink:#2a1714;--muted:#6d5450;--red:#8e1b1f;--red2:#b3262b;--green:#1f5c3f;--gold:#b08a2e;--gold-soft:#ecd28a;--line:#eadfcd;--ok:#eef6ef;--err:#fbeaea;
@@ -12154,6 +12177,181 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!fcVe("cardMenu") || o.a) return; // com celebração aberta, fica no menu: a presença passa na frente e nada mais é pedido ao servidor
     if(o.ls){ fcToca(o.ls); fcEspera(function(){ return LS.dentro; }, function(){ fcAba(o); }); } else if(o.b && FC_ICONES.indexOf(o.b) >= 0 && !mvCheio()) fcToca(o.b);
   }
+  // ==== VOLTAR, INÍCIO E INSTAGRAM (Pe. Rodrigo, 26/12/2026: "Criar [botão] fixo e bem visível de voltar e voltar a tela inicial. Criar botao flutuante para o Instagram do santuario"; "Instalem em baixo") ====
+  // Só página. A barra não conhece o conteúdo das telas: "Voltar" aciona o Voltar que cada tela já tem, um passo por toque; "Início" repete até o menu da pessoa.
+  // Nenhum dos dois toca em Sair, nem marca ou desmarca presença. Com algo preenchido e ainda não salvo, pergunta antes.
+  // TELA NOVA: basta ser um .card com um botão cujo id termine em "Voltar" (ou escrito "Voltar"). Se o caminho for outro, uma linha em BV_VOLTA.
+  // BV_JEITO: "cheia" = dois botões grandes; "cor" = barra na cor do dia, com o desenho em cima do nome. BV_CELULAR = false: o voltar do próprio celular fica como era.
+  var BV_LIGADO = true, BV_JEITO = "cor", BV_CELULAR = true, BV_INSTA = "https://www.instagram.com/santuario.benedito/";
+  var BV = {mex: new Map(), v0: new WeakMap(), salva: null, dir: false, rel: 0, toque: 0, veio: 0, alt: 0, larg: 0, tela: "", ig: false, igFora: false, saindo: 0, janela: null, tinha: false};
+  var BV_VOLTA = {okSem: "okSemOk", fCad: "voltar", okCad: "irPres", cardAtrasada: "atVolta"};
+  // as telas em que uma escolha com botão (e não com campo) também se perde
+  var BV_ESCOLHA = "#cardDispo,#cardComp,#cardPres,#cardGratE,#cardAtrasada,#cardVis,#cardAssist,#cardReg,#cardEscala,#fIns,#fCad";
+  var BV_FILTRO = "#senha,#kSenha,#loc,#cel,#kData,#kBusca,#svBusca,#eMes,#eGrupo,#eLocal,#pnMes,#pnGrupo,#agDarGrupo,.hp";
+  var BV_PRES = ["cardEscolhe", "cardReforco", "cardConf", "cardFunc", "cardDesm", "cardEspera", "cardEscala", "ok"]; // da presença até a função: aqui o Instagram não aparece
+  function bvVe(e){ if(typeof e === "string") e = $(e); return !!(e && e.isConnected && e.getClientRects().length); }
+  function bvDentro(){ return window.name === "vcComo"; } // dentro de "Usar esta conta"
+  function bvJanelas(){ return [].filter.call(document.body.children, function(e){ return (/^(gdv|fsv|cqv|ctv|anf)\b/.test(e.className) || e.id === "vcJan") && bvVe(e); }); }
+  function bvBotao(raiz){ // o Voltar da própria tela: o último à vista
+    var l = [].filter.call(raiz.querySelectorAll("button"), function(b){ return bvVe(b) && (/Voltar$/.test(b.id) || /^(‹\s*.*|Voltar( ao (menu|início|painel))?|Voltar sem salvar)$/.test(b.textContent.trim())) && !/^(kAnt|kProx)$/.test(b.id); }); return l[l.length - 1] || null;
+  }
+  function bvToca(b){ return function(){ (typeof b === "string" ? $(b) : b).click(); }; }
+  // Onde a pessoa está: {id, casa: é a primeira tela dela, volta: o que o Voltar faz}. Só olha; não muda nada.
+  function bvOnde(){
+    var c, b, t;
+    if(!$("vCoord").classList.contains("hide") || ($("kPainel").classList.contains("emb") && bvVe("kPainel"))){
+      c = bvCartao(); if(c && c.id !== "cardAgora") return bvDaTela(c); // no Modo pároco, a tela das funções fica por cima do painel
+      if(bvVe("kPainel")){
+        if(bvVe("pnPessoa")){ b = $("pnPessoa").querySelector("button"); if(b && /^‹/.test(b.textContent)) return {id: "pnPessoa", volta: bvToca(b)}; }
+        if(PC.v) return {id: "kBoxPc." + PC.v, volta: pcVolta};
+        t = document.querySelector("#kPainel .ktabs [aria-selected=true]"); if(t && t.id !== "tPres" && !LS.dentro) return {id: t.id, volta: function(){ aba("pres"); window.scrollTo(0, $("kPainel").classList.contains("emb") ? $("kPainel").offsetTop || 0 : 0); }};
+        if(!$("kPainel").classList.contains("emb")) return {id: "kPainel", volta: bvSaiCoord, sai: true};
+      } else if(bvVe("fPedido")) return {id: "fPedido", volta: bvToca("pVoltar")};
+      else if(bvVe("okPedido")) return {id: "okPedido", volta: bvToca("okPedVoltar")};
+      else return {id: "fCoord", volta: FC.on && estado.entrada ? bvSaiCoord : bvToca("kVoltar")};
+    }
+    c = bvCartao(); return c ? bvDaTela(c) : {id: "", fora: true};
+  }
+  function bvCartao(){ // o cartão que está sendo usado: uma tela por dentro vem antes das primeiras telas
+    var l = [].filter.call(document.querySelectorAll("#vPresenca > .card[id],#vInscricao > .card[id],#vCadastro > .card[id]"), function(e){ return !/^(fcCard|cardNatal|cardInBv|cardAvisos|cardAtr|kPainel)$/.test(e.id) && bvVe(e); });
+    return l.filter(function(e){ return !/^(fPres|cardMenu|cardAgora|cardModo)$/.test(e.id); })[0] || l[0] || null;
+  }
+  function bvDaTela(c){
+    var i = c.id, b;
+    if(i === "fPres") return {id: i, fora: true};
+    if(/^(cardMenu|cardModo|cardEnt|cardIns)$/.test(i)) return {id: i, casa: true};
+    if(i === "cardAgora") return bvVe("agDarBox") ? {id: "agDarBox", volta: bvToca("agDarCancelar")} : bvVe("agComum") ? {id: i, volta: bvToca("agComum")} : {id: i, casa: true};
+    if(i === "cardJs" && !bvVe("jsVoltaMenu")) return {id: i, casa: true};
+    if(i === "cardAus" && c.classList.contains("cdon")) return {id: "cdBox", volta: bvToca("cdFim")};
+    if(i === "cardDesm") return {id: i, volta: bvToca(bvVe("desmInicio") ? "desmInicio" : "desmNao")}; // nunca o "Sim, desmarcar"
+    if(i === "cardAssist" && bvVe("asConf")) return {id: "asConf", volta: bvToca("asConfNao")};
+    if(i === "cardVis" && bvVe("viConf")) return {id: "viConf", volta: bvToca("viConfNao")};
+    if(i === "ok") return {id: i, volta: function(){ ptSo("cardMenu"); window.scrollTo(0, 0); }};
+    b = BV_VOLTA[i] ? $(BV_VOLTA[i]) : bvBotao(c);
+    return b && (bvVe(b) || BV_VOLTA[i]) ? {id: i, volta: bvToca(b)} : {id: i, volta: FC.on ? bvMenu : null};
+  }
+  function bvMenu(){ // tela sem caminho de volta conhecido: fecha o que estiver aberto e mostra a primeira tela
+    var c = bvCartao(); if(c) c.classList.add("hide"); mostra("vPresenca"); $("fPres").classList.add("hide"); $(bvSemMenu() ? "cardAgora" : "cardMenu").classList.remove("hide"); window.scrollTo(0, 0);
+  }
+  function bvSemMenu(){ var r = estado.entrada || {}; return !!(SM.on || r.coordenacao || r.seminarista || r.presLivre); } // padres, coordenação geral e seminaristas não têm o menu de quem serve
+  // da área da coordenação para a tela de antes, sem Sair. Os dados abertos somem, como no Sair dela.
+  function bvSaiCoord(){
+    if(LS.dentro){ LS.dentro = false; $("kSair").textContent = "Sair"; mostra("vPresenca"); setTimeout(function(){ if(estado.entrada && bvVe("cardMenu")) epMenu(estado.entrada); }, 0); return; }
+    if(FI.on) fiFecha(); aba("pres"); coord.senha = ""; coord.dados = null; coord.cadastros = null; $("kSenha").value = ""; $("kBusca").value = ""; kTela("fCoord"); EP.vez++; $("epCorpoK").textContent = "";
+    abrePres(); $("fPres").classList.add("hide"); if(SM.on) smTela("cardAgora"); else { ["cardMenu", "cardModo"].forEach(function(x){ $(x).classList.add("hide"); }); $("cardAgora").classList.remove("hide"); } window.scrollTo(0, 0);
+  }
+  // no caminho até o Início, o painel da Santa Missa não é pedido de novo: a resposta chegaria depois e tiraria a pessoa do menu
+  abreAgora = (function(antes){ return function(bt){ return BV.dir ? Promise.resolve() : antes(bt); }; })(abreAgora);
+
+  // ---- o que foi preenchido e ainda não foi salvo ----
+  function bvCampo(e){ return !!(e && e.matches && e.matches("textarea,select,input") && !/^(hidden|button|submit)$/.test(e.type) && !e.matches(BV_FILTRO) && !/^procurar/i.test(e.placeholder || "") && !e.readOnly && e.closest("main")); }
+  function bvValor(e){ return /^(checkbox|radio)$/.test(e.type) ? String(e.checked) : String(e.value).trim(); }
+  function bvAntes(ev){ var e = ev.target; if(bvCampo(e) && !BV.mex.has(e)) BV.v0.set(e, bvValor(e)); }
+  function bvMexeu(ev){
+    var e = ev.target; if(!bvCampo(e)) return; if(!BV.v0.has(e)) BV.v0.set(e, /^(checkbox|radio)$/.test(e.type) ? String(!e.checked) : String(e.defaultValue || "").trim());
+    BV.mex.set(e, {t: Date.now()});
+  }
+  document.addEventListener("focusin", bvAntes, true); ["input", "change"].forEach(function(q){ document.addEventListener(q, bvMexeu, true); });
+  document.addEventListener("click", function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if(!b || b.closest("#bvBar,#bvIg")) return;
+    var c = b.closest(BV_ESCOLHA); if(c && b.hasAttribute("aria-pressed") && !b.disabled){ if(!BV.mex.has(b)) BV.mex.set(b, {t: Date.now(), p: b.getAttribute("aria-pressed"), c: c}); return; }
+    if(b.matches(".main") || b.type === "submit") BV.salva = {t: Date.now(), c: b.closest("[id^=kBox],#pnPessoa,.card,#kPainel")};
+  }, true);
+  // no Modo pároco, mudar de aba não mexe no que está fora dela (o aviso para o grupo, por exemplo): ali só conta o que a troca fecharia
+  function bvSujo(tudo){
+    var s = false, so = bvVe("kPainel") && ($("kPainel").classList.contains("emb") || !(tudo || bvOnde().sai)); BV.mex.forEach(function(x, e){
+      if(so && !x.c && $("kPainel").contains(e) && !e.closest("[id^=kBox],#pnPessoa")) return;
+      if(x.c ? !bvVe(x.c) : !e.isConnected){ BV.mex.delete(e); return; } // já saiu daquela tela
+      if(x.c ? !e.isConnected || e.getAttribute("aria-pressed") !== x.p : bvVe(e) && bvValor(e) !== BV.v0.get(e)) s = true;
+    }); return s;
+  }
+  function bvLimpa(c, t){ BV.mex.forEach(function(x, e){ if(!c || ((x.c || e) && (!e.isConnected || c.contains(e)) && x.t <= t)){ BV.mex.delete(e); BV.v0.delete(e); } }); }
+  post = (function(antes){ return function(o, op){
+    var p = antes(o, op), s = BV.salva; if(s && !(op && op.quieto) && Date.now() - s.t < 60000){ BV.salva = null; p.then(function(r){ if(r && r.ok) bvLimpa(s.c, s.t); }, function(){}); } return p;
+  }; })(post);
+  function bvPergunta(segue){ // pergunta com dois botões grandes; o que está escrito continua no lugar até a resposta
+    if(BV.janela) return; var j = fsJanela("Sair sem salvar?", ""), v = j.corpo.closest(".fsv"), a = el("button", "main", "Continuar aqui"), b = el("button", "sec", "Sair sem salvar"), fundo = [].slice.call(document.querySelectorAll("header,main")); fundo.forEach(function(e){ e.inert = true; });
+    function fecha(){ if(!BV.janela) return; BV.janela = null; fundo.forEach(function(e){ e.inert = false; }); j.fecha(); bvVeja(); }
+    j.corpo.appendChild(el("p", "", "O que você preencheu nesta tela ainda não foi salvo e vai se perder.")); a.type = b.type = "button"; a.id = "bvFica"; b.id = "bvSai"; j.corpo.appendChild(a); j.corpo.appendChild(b); BV.janela = {fecha: fecha};
+    a.addEventListener("click", function(){ if(!j.cedo()) fecha(); }); b.addEventListener("click", function(){ if(j.cedo()) return; fecha(); bvLimpa(); segue(); });
+    v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fecha(); }); bvVeja(); try { a.focus({preventScroll: true}); } catch(e){}
+  }
+
+  // ---- os dois toques ----
+  function bvSalvando(){ var b = [].filter.call(document.querySelectorAll("main button.main[aria-busy=true],main button.sec[aria-busy=true]"), function(x){ return bvVe(x) && !x.closest("#cardMenu,#cardAgora,#kPainel") && Date.now() - (x.cgDesde || 0) < 10000; })[0]; if(b && !CG.nota) cgNota("Só um instante. Ainda estou terminando."); return !!b; }
+  function bvVai(fn, tudo){ if(bvSalvando()) return; if(bvSujo(tudo)) bvPergunta(fn); else { bvLimpa(); fn(); } }
+  function bvVolta(){ var o = bvOnde(); if(o.volta) bvVai(function(){ o = bvOnde(); if(o.volta) o.volta(); bvVeja(); }); }
+  function bvInicio(){
+    if(bvOnde().casa || !bvOnde().volta){ window.scrollTo(0, 0); return; }
+    bvVai(function(){
+      var n = 0, o, ja = {}; BV.dir = true;
+      try { while((o = bvOnde()).volta && n++ < 9){ var k = o.id + "|" + ((bvCartao() || {}).id || ""); if((ja[k] = (ja[k] || 0) + 1) > 3) break; o.volta(); } } finally { BV.dir = false; }
+      window.scrollTo(0, 0); bvVeja();
+    }, true);
+  }
+
+  // ---- a barra ----
+  var BV_D = {volta: '<path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/>', casa: '<path d="M3.500 11.500L12 4l8.500 7.500M6 9.800V20h12V9.800M10 20v-5.500h4V20"/>', foto: '<path d="M4.500 7.500h3l1.600-2.500h5.800l1.600 2.500h3A1.500 1.500 0 0 1 21 9v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18V9a1.500 1.500 0 0 1 1.500-1.500z"/><circle cx="12" cy="13" r="3.600"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>'};
+  function bvSvg(q){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + BV_D[q] + "</svg>"; }
+  var bvBar = el("nav", BV_JEITO === "cor" ? "cor hide" : "hide"), bvB = el("button"), bvI = el("button"), bvG = el("div", "hide"), bvA = el("button"), bvX = el("div"), bvL = el("a"), bvF = el("button");
+  (function(){
+    if(!BV_LIGADO) return; var a = loAparelho(); if(a.ios) document.documentElement.classList.add("bvios"); // no iPhone, a faixa de gestos e a barra do Safari ficam embaixo
+    bvBar.id = "bvBar"; bvBar.setAttribute("aria-label", "Voltar e Início"); bvB.id = "bvVoltar"; bvI.id = "bvInicio"; bvB.type = bvI.type = bvA.type = bvF.type = "button"; bvB.innerHTML = bvSvg("volta") + "<span>Voltar</span>"; bvI.innerHTML = bvSvg("casa") + "<span>Início</span>"; bvBar.appendChild(bvB); bvBar.appendChild(bvI); document.body.appendChild(bvBar);
+    [[bvB, bvVolta], [bvI, bvInicio]].forEach(function(x){ x[0].addEventListener("click", function(){ var h = Date.now(); if(h - BV.toque < 350 || h - BV.veio < 450) return; BV.toque = h; x[1](); }); }); // o toque duplo não anda duas telas, e o toque que já vinha quando a barra apareceu (o teclado fechou) não vale
+    bvG.id = "bvIg"; bvA.id = "bvIgAba"; bvX.id = "bvIgBox"; bvL.id = "bvIgVai"; bvF.id = "bvIgFecha"; bvA.innerHTML = bvSvg("foto") + "<span>Instagram</span>"; bvA.setAttribute("aria-label", "Instagram do Santuário"); bvA.setAttribute("aria-expanded", "false");
+    bvL.href = BV_INSTA; bvL.target = "_blank"; bvL.rel = "noopener"; bvL.innerHTML = bvSvg("foto") + "<span>Instagram do Santuário<small>@santuario.benedito</small></span>"; bvF.innerHTML = bvSvg("x"); bvF.setAttribute("aria-label", "Recolher o Instagram"); bvX.appendChild(bvL); bvX.appendChild(bvF); bvG.appendChild(bvA); bvG.appendChild(bvX); document.body.appendChild(bvG);
+    BV.igFora = store.get("servosInsta") === "fechado";
+    bvA.addEventListener("click", function(){ BV.ig = true; BV.igFora = false; store.del("servosInsta"); bvAjusta(); try { bvL.focus({preventScroll: true}); } catch(e){} });
+    bvF.addEventListener("click", function(){ BV.ig = false; BV.igFora = true; store.set("servosInsta", "fechado"); bvAjusta(); });
+    document.addEventListener("click", function(ev){ if(BV.ig && !bvG.contains(ev.target)){ BV.ig = false; bvAjusta(); } });
+    // "toque firme" e semPular contam os botões que mudam de lugar: os da barra e da aba são fixos e ficam fora da conta
+    tfFoto = (function(antes){ return function(){ return antes().filter(function(v){ return !bvBar.contains(v.e) && !bvG.contains(v.e); }); }; })(tfFoto);
+    // o modo guiado: um passo para a barra e um para o Instagram, em cada tela inicial
+    GD_ROT.forEach(function(R){ R.itens.push(["bvBar", "#bvBar", "Voltar e Início", "Ficam sempre aqui embaixo. Voltar retorna à tela de antes. Início traz você para esta primeira tela, sem sair da sua conta."], ["bvInsta", "#bvIg", "Instagram do Santuário", "Toque nesta aba para abrir o Instagram do Santuário. No X, ela se recolhe de novo."]); });
+    var mo = function(){ if(BV.rel) return; BV.rel = setTimeout(function(){ BV.rel = 0; bvVeja(); }, 60); };
+    if(window.MutationObserver){ new MutationObserver(mo).observe(document.querySelector("main"), {subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style", "aria-selected"]}); new MutationObserver(mo).observe(document.body, {childList: true}); new MutationObserver(mo).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]}); }
+    ["focusin", "focusout"].forEach(function(q){ document.addEventListener(q, function(){ setTimeout(bvVeja, 80); }); }); window.addEventListener("resize", mo); if(window.visualViewport) window.visualViewport.addEventListener("resize", mo);
+    var rt = 0; window.addEventListener("scroll", function(){ if(BV.ig && Date.now() - BV.toque > 600){ BV.ig = false; } clearTimeout(rt); rt = setTimeout(bvAjusta, 140); }, {passive: true});
+    setInterval(mo, 5000); // a Santa Missa abre e fecha com a hora
+    bvVeja();
+  })();
+  function bvRolou(){ if(!TF.pede) TF.y = window.scrollY; } // a pessoa rolou agora mesmo: o acerto da barra não pode parecer, ao "toque firme", que os botões andaram
+  function bvTeclado(){ // o teclado está na tela: há um campo escolhido e sobra bem menos altura do que antes
+    var a = document.activeElement, w = window.innerWidth, h = window.visualViewport ? window.visualViewport.height * (window.visualViewport.scale || 1) : window.innerHeight; if(w !== BV.larg){ BV.larg = w; BV.alt = 0; } BV.alt = Math.max(BV.alt, h, window.innerHeight);
+    return !!(a && /^(INPUT|TEXTAREA)$/.test(a.nodeName) && !/^(checkbox|radio|file|button|submit)$/.test(a.type) && BV.alt - h > 140);
+  }
+  function bvPodeInsta(o){
+    if(!o.id || BV_PRES.indexOf(o.id) >= 0) return false;
+    if(qmAbertas().length && !(o.id === "cardMenu" && ptJa().length)) return false; // há celebração agora: até marcar a presença, nada por perto
+    if(/^(fSem|fEsq|fIns|fCad|fCoord|fPedido|agDarBox)$/.test(o.id)) return false; var a = document.activeElement; if(a && bvCampo(a)) return false;
+    var c = /^card/.test(o.id) && !o.casa ? $(o.id) : null; return !(c && [].some.call(c.querySelectorAll("textarea,select,input"), function(e){ return bvCampo(e) && bvVe(e); }));
+  }
+  function bvVeja(){ // acerta a barra ao que está na tela; muda só o que é dela
+    if(!BV_LIGADO) return; bvRolou(); var o = bvOnde(), d = document.documentElement.classList, jan = bvJanelas().length > 0, tec = bvTeclado(), barra = !o.fora && !!o.id && !d.contains("voltando") && !document.body.classList.contains("atprim") && !tec, ig = !tec && !d.contains("voltando") && bvPodeInsta(o), nada = !o.volta;
+    if(bvBar.classList.contains("hide") === barra){ bvBar.classList.toggle("hide", !barra); if(barra) BV.veio = Date.now(); } if(d.contains("bvtem") !== barra) d.toggle("bvtem", barra);
+    if((bvB.getAttribute("aria-disabled") === "true") !== nada) bvB.setAttribute("aria-disabled", nada ? "true" : "false"); if(bvBar.inert !== jan) bvBar.inert = bvG.inert = jan;
+    if(bvG.classList.contains("hide") === ig){ bvG.classList.toggle("hide", !ig); if(!ig) BV.ig = false; } if(d.contains("bvig") !== ig) d.toggle("bvig", ig);
+    if(BV.tela !== o.id){ BV.tela = o.id; BV.ig = false; } bvAjusta(); bvArma(o);
+  }
+  // a aba estreita cabe na margem e não cobre nenhum botão. Abre sozinha só no fim da página, no espaço vazio; em outro ponto, só com o toque.
+  function bvAjusta(){
+    if(bvG.classList.contains("hide")) return; bvRolou(); var f = document.querySelector("footer"), livre = !!f && bvVe(f) && f.getBoundingClientRect().bottom <= window.innerHeight - (bvBar.classList.contains("hide") ? 0 : bvBar.offsetHeight) - 72, ab = BV.ig || (livre && !BV.igFora);
+    if(bvG.classList.contains("aberto") !== ab){ bvG.classList.toggle("aberto", ab); bvA.setAttribute("aria-expanded", ab ? "true" : "false"); }
+  }
+
+  // ---- o voltar do próprio celular (e do navegador): faz o mesmo que o Voltar, em vez de sair do site ----
+  // Uma marca no histórico enquanto há para onde voltar. Na primeira tela não há marca: ali ele sai do site, como sempre. "Usar esta conta" e a carteirinha têm a sua própria marca.
+  function bvMarca(){ try { return !!(history.state && history.state.bv); } catch(e){ return false; } }
+  function bvArma(o){ if(!BV_CELULAR || bvDentro() || CT.aberto || VC || bvMarca()) return; if(!(o.volta || BV.janela)) return; try { history.pushState({bv: 1}, ""); } catch(e){} }
+  window.addEventListener("popstate", function(){ BV.tinha = !!CT.aberto || !!VC || Date.now() - CT.saindo < 900 || Date.now() - VC_SAIU < 900; }, true);
+  window.addEventListener("popstate", function(){
+    if(!BV_LIGADO || !BV_CELULAR || bvDentro() || BV.tinha || bvMarca()) return;
+    if(BV.janela){ BV.janela.fecha(); return; } var j = bvJanelas()[0], b;
+    if(j){ b = [].filter.call(j.querySelectorAll("button"), function(x){ return bvVe(x) && /^(Agora não|Fechar|Voltar|Cancelar|Dispensar|Pular|Entendi|Depois|Escolher depois|Deixar como está|Continuar)$/.test(x.textContent.trim()); })[0]; if(b) b.click(); setTimeout(bvVeja, 0); return; } // janela aberta: fecha a janela; sem botão de fechar, ela fica
+    var o = bvOnde(); if(o.volta){ bvVolta(); setTimeout(bvVeja, 0); return; }
+    if(BV.saindo) return; BV.saindo = 1; setTimeout(function(){ BV.saindo = 0; }, 500); try { history.back(); } catch(e){} // já na primeira tela: um toque só basta para sair
+  });
+
   // ---- celular perdido: sair de todos os aparelhos ----
   $("fcTodos").addEventListener("click", function(){ $("fcTb").classList.toggle("hide"); limpa($("msgPres")); if(!$("fcTb").classList.contains("hide")) $("senha").focus(); });
   $("fcTn").addEventListener("click", function(){ $("fcTb").classList.add("hide"); });
