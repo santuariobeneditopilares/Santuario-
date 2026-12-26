@@ -1,23 +1,35 @@
 {
  "name": "Servos do Altar",
  "short_name": "Servos Altar",
+ "description": "Presença, escala e avisos dos Servos do Altar do Santuário de São Benedito.",
  "lang": "pt-BR",
- "display": "browser",
+ "id": "/servos",
+ "start_url": "/servos",
+ "scope": "/servos",
+ "display": "standalone",
+ "background_color": "#fbf6ee",
+ "theme_color": "#fbf6ee",
  "icons": [
   {
-   "src": "servos-mascara-512.png",
+   "src": "servos-logo-mascara-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "servos-mascara-192.png",
+   "src": "servos-logo-mascara-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "servos-192.png",
+   "src": "servos-logo-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "servos-logo-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"

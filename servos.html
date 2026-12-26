@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="icones/servos.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icones/servos-192.png">
-<link rel="apple-touch-icon" href="icones/servos-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/servos-logo-192.png">
+<link rel="apple-touch-icon" href="icones/servos-logo-180.png">
 <meta name="application-name" content="Servos Altar">
 <meta name="apple-mobile-web-app-title" content="Servos Altar">
 <title>Servos do Altar – Santuário de São Benedito</title>
@@ -49,6 +49,16 @@ Tudo o que a página guardaria neste celular fica só na memória da janela e so
 </script>
 <meta name="description" content="Presença de Cerimoniários, Coroinhas, MESC, Pastoral dos Sacristão e Ministério do Acolhimento nas Santas Missas, batismos e casamentos do Santuário de São Benedito.">
 <meta name="robots" content="noindex">
+<!-- App dos Servos do Altar (Pe. Rodrigo, 25/12/2026): o pedido de instalar do Android pode chegar antes do resto da página; fica guardado aqui até a pessoa tocar em Instalar o app. O comando está no fim do script (procurar APP NO CELULAR). -->
+<script>window.addEventListener("beforeinstallprompt", function(ev){ ev.preventDefault(); window.AP_PEDE = ev; if(window.AP_VIU) window.AP_VIU(); });</script>
+<style>
+#apEntra,#mApp{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='2.500' width='12' height='19' rx='2.500'/%3E%3Cpath d='M12 7v7M9 11.300l3 3 3-3M10.500 18.500h3'/%3E%3C/svg%3E")}
+#apEnt .apps{grid-template-columns:1fr;justify-items:center}#apEnt button.app{width:170px}
+#apAtu{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.400-5.700'/%3E%3Cpath d='M20 3v5h-5'/%3E%3C/svg%3E");margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:72px;padding:8px 6px 6px;border:1px solid currentColor;border-radius:14px;background:none;color:var(--ht);font:500 13px/1.1 var(--label);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#apAtu:before{content:"";width:24px;height:24px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}#apAtu:disabled{opacity:.6}
+.apnota{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--err);color:#8e1b1f;font:500 16px/1.35 var(--label)}
+.apios #igSalva{display:none!important}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -11984,6 +11994,90 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   window.addEventListener("popstate", function(){ if(VC && Date.now() - VC_SAIU > 800) vcFecha("", true); }); // o botão Voltar do celular também traz de volta
   GD_TX.fiIComo = {m: "Abre o site como esta pessoa o vê, para o senhor experimentar. A faixa de cima fica sempre à vista, nada é gravado, e o botão Voltar ao Modo pároco traz de volta a esta ficha.", u: 0};
+
+  // ==== APP NO CELULAR (Pe. Rodrigo, 25/12/2026: "Sim, preparar"; só página, o servidor não sabe de nada disto) ====
+  // O mesmo site, com ícone na tela inicial e em tela cheia. Quem manda na tela cheia é icones/servos.webmanifest (start_url e scope em /servos).
+  // Sem service worker de propósito: nada da página nem de pessoa fica guardado no celular além do que o site já guardava, e nunca há página velha presa. Sem internet, o app não abre a presença, como o site.
+  // O scope é só /servos: Catequese, Guia do Coordenador, Central e Quiz abrem por cima, com o botão de fechar do próprio celular.
+  // AP_OFERECE = false tira os botões de instalar; quem já instalou continua usando. Mesmo assim, /servos?app=1 mostra o botão no alto, para o Padre testar antes de todos.
+  var AP_OFERECE = false, AP = {tela: false, saiu: 0, vendo: false, ja: false, feito: false, disse: false};
+  function apModo(){ try { return navigator.standalone === true || ["standalone", "fullscreen", "minimal-ui"].some(function(m){ return window.matchMedia("(display-mode: " + m + ")").matches; }); } catch(e){ return false; } }
+  (function(){
+    if(window.name === "vcComo") return; // dentro de "Usar esta conta" não há o que instalar
+    var prova = /[?&]app=1(&|$)/.test(location.search), a = loAparelho(), and = /Android/.test(navigator.userAgent), cel = a.ios || and; AP.tela = apModo(); AP.ja = store.get("servosApp") === "1";
+    LO_D.apSobe = '<path d="M8 10H6a1.500 1.500 0 0 0-1.500 1.500v8A1.500 1.500 0 0 0 6 21h12a1.500 1.500 0 0 0 1.500-1.500v-8A1.500 1.500 0 0 0 18 10h-2M12 15V3M8.500 6L12 2.700 15.500 6"/>'; LO_D.apMais = '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'; LO_D.apFeito = '<path d="M4.500 12.500l5 5 10-11"/>'; LO_D.apRisc = '<path d="M4 7h16M4 12h16M4 17h16"/>'; LO_D.apBaixa = '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>';
+
+    // ---- 1. instalar ----
+    var bl = el("div", "inent hide"), ap = el("div", "apps"), be = el("button", "app", "Instalar o app"), bm = el("button", "app hide", "Instalar o app");
+    bl.id = "apEnt"; be.id = "apEntra"; bm.id = "mApp"; be.type = bm.type = "button"; bl.appendChild(el("b", "", "Quer um ícone no celular?")); ap.appendChild(be); bl.appendChild(ap);
+    if(prova){ var pc = el("div", "card hide"); bl.style.cssText = "margin:0;padding:0;border:0"; pc.id = "apProva"; pc.appendChild(bl); $("vPresenca").parentNode.insertBefore(pc, $("vPresenca")); } else $("fPres").insertBefore(bl, $("gdEntrada").parentNode); document.querySelector("#cardMenu .apps").appendChild(bm);
+    GD_TX.mApp = {m: "Põe o site na tela inicial do celular, com ícone próprio. Ele abre em tela cheia, com a mesma senha.", u: 0}; // a tela que abre já explica
+    function mostra(ja){ var v = (AP_OFERECE || prova) && cel && !AP.tela && (!!window.AP_PEDE || !AP.ja || prova); if(bl.classList.contains("hide") === !v) return; var f = function(){ bl.classList.toggle("hide", !v); if(prova) bl.parentNode.classList.toggle("hide", !v); bm.classList.toggle("hide", !v || !AP_OFERECE); }; if(ja === 1) f(); else semPular(f); }
+    function guarda(){ AP.ja = true; store.set("servosApp", "1"); mostra(); }
+    window.AP_VIU = function(){ AP.ja = AP.disse = false; store.del("servosApp"); mostra(); }; // o Android avisou que dá para instalar: não está instalado
+    function passos(){
+      if(a.app) return loPassos("app", a);
+      if(a.ios) return [["apSobe", "Toque em **Compartilhar**.", "Não achou? Toque nos três pontinhos ou nos três risquinhos, ao lado do endereço."], ["apMais", "Desça a lista e toque em **Adicionar à Tela de Início**.", "Se não aparecer, toque antes em Ver Mais."], ["apFeito", "Toque em **Adicionar**, no alto.", "Se houver a opção de abrir como app, deixe ligada."]];
+      if(a.samsung) return [["apRisc", "Toque nos **três risquinhos**, embaixo."], ["apMais", "Toque em **Adicionar à tela inicial**.", "Em alguns celulares: Adicionar página a, e Tela inicial."], ["apFeito", "Toque em **Adicionar** ou **Instalar**."]];
+      return [["pontos", "Toque nos **três pontinhos**, no alto."], ["apMais", "Toque em **Instalar e criar atalho**.", "Em alguns celulares: Adicionar à tela inicial."], ["apBaixa", "Toque em **Instalar**.", "Não escolha Criar atalho: ele não abre em tela cheia."]];
+    }
+    var v = null, fundo = [], fsAntes = false;
+    function fecha(){ if(!v) return; v.remove(); v = null; fundo.forEach(function(e){ e.inert = false; }); gdFs().aberto = fsAntes; }
+    function janela(tit, sub, lista, fim, ja){
+      fecha(); AP.feito = !lista; var c = el("div", "loc"), h = el("h2", "", tit), ol = el("ol", "lops"), b = el("button", "main", lista ? "Entendi" : "Fechar"), j = el("button", "link", "Já instalei");
+      v = el("div", "gdv lov"); v.id = "apJan"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "apTit"); h.id = "apTit"; h.tabIndex = -1; c.appendChild(h); if(sub) c.appendChild(el("p", "", sub));
+      (lista || []).forEach(function(x){
+        var li = el("li"), i = el("i"), s = el("span"); i.setAttribute("aria-hidden", "true"); i.innerHTML = '<svg viewBox="0 0 24 24">' + LO_D[x[0]] + "</svg>";
+        x[1].split("**").forEach(function(t, k){ s.appendChild(k % 2 ? el("b", "", t) : document.createTextNode(t)); }); if(x[2]) s.appendChild(el("small", "", x[2])); li.appendChild(i); li.appendChild(s); ol.appendChild(li);
+      });
+      if(lista) c.appendChild(ol); (fim || []).forEach(function(t){ c.appendChild(el("p", "losai", t)); });
+      b.type = j.type = "button"; b.id = "apFecha"; b.addEventListener("click", fecha); c.appendChild(b); if(ja){ j.id = "apJa"; j.addEventListener("click", function(){ fecha(); guarda(); }); c.appendChild(j); }
+      v.appendChild(c); v.addEventListener("keydown", function(ev){ if(ev.key === "Escape") fecha(); }); document.body.appendChild(v); fundo = [].slice.call(document.querySelectorAll("header,main")); fundo.forEach(function(e){ e.inert = true; }); fsAntes = gdFs().aberto; gdFs().aberto = true;
+      try { h.focus({preventScroll: true}); } catch(e){}
+    }
+    var VELHO = "Já tem o ícone antigo? Depois de instalar, pode apagá-lo.";
+    function pronto(){ if(AP.disse) return; AP.disse = true; guarda(); janela("Pronto!", "O ícone do app vai aparecer na tela inicial do celular. Pode levar um minuto.", null, ["Feche esta página e abra por ele. A senha é a mesma.", VELHO]); }
+    function abre(){
+      var p = window.AP_PEDE; if(p){ window.AP_PEDE = null; try { p.prompt(); p.userChoice.then(function(r){ if(r && r.outcome === "accepted") pronto(); }, function(){}); return; } catch(e){} }
+      if(a.app) janela("Abra no navegador", "Aqui dentro não dá para instalar.", passos());
+      else janela(a.ios ? "Ponha o app no iPhone" : "Instale o app", "São três toques.", passos(), a.ios ? ["Depois, abra pelo ícone. A senha é a mesma. O iPhone pede a senha e a localização outra vez.", VELHO] : [VELHO], true);
+    }
+    be.addEventListener("click", abre); bm.addEventListener("click", abre); window.addEventListener("appinstalled", function(){ window.AP_PEDE = null; pronto(); });
+    mostra(1); if(!AP.tela) return;
+
+    // ---- 2. dentro do app ----
+    store.set("servosApp", "1"); if(a.ios) document.documentElement.classList.add("apios"); // no iPhone, salvar a imagem é pelo Compartilhar: baixar arquivo em tela cheia pode prender a pessoa
+    // a barra do celular, no alto, na cor do dia
+    var mt = document.createElement("meta"); mt.name = "theme-color"; document.head.appendChild(mt);
+    function cor(){ var d = document.body.getAttribute("data-natal"); mt.content = d === "noite" ? "#01040f" : d === "dia" ? "#fffaf1" : (getComputedStyle(document.body).getPropertyValue("--h2") || "#8e1b1f").trim(); }
+    cor(); new MutationObserver(cor).observe(document.body, {attributes: true, attributeFilter: ["data-cor", "data-natal"]});
+    // sem a barra do navegador não há onde atualizar: o botão fica no alto, em todas as telas
+    var at = el("button", "", "Atualizar"), nt = null; at.type = "button"; at.id = "apAtu"; document.querySelector(".brand").appendChild(at);
+    GD_ROT.forEach(function(R){ R.itens.push(["apAtu", "#apAtu", "Atualizar", "Abre esta tela de novo, com o que há de mais recente. Você continua dentro."]); });
+    function nota(t){ if(nt) nt.remove(); nt = el("div", "apnota", t); nt.setAttribute("role", "alert"); var w = document.querySelector("main"); w.insertBefore(nt, w.firstChild); var n = nt; setTimeout(function(){ n.remove(); }, 9000); window.scrollTo(0, 0); }
+    // pergunta só ao site (não ao servidor) de quando é a página de agora; sem internet, não reabre, para não ficar uma tela vazia
+    function cabeca(){ return Promise.race([fetch(location.pathname, {method: "HEAD", cache: "no-store"}).then(function(r){ if(!r.ok) throw 0; return Date.parse(r.headers.get("last-modified") || "") || 0; }), new Promise(function(x, no){ setTimeout(no, 8000); })]); }
+    at.addEventListener("click", function(){ at.disabled = true; at.textContent = "Um instante"; cabeca().then(function(){ location.reload(); }, function(){ at.disabled = false; at.textContent = "Atualizar"; nota("Sem conexão. Confira a internet e toque em Atualizar."); }); });
+    // Atualiza sozinho na volta. Página nova no ar: depois de 5 minutos fora, e só nas telas em que nada se perde. Mais de 3 horas fora: em qualquer tela, porque o dia e as Santas Missas já são outros.
+    // Escolher foto ou permitir a localização também tira o app da frente: por isso os 5 minutos.
+    function calma(){ var s = $("senha"); return !document.querySelector(".gdv,.fsv,.cqv,.ctv,#vcJan") && !CG.n && !at.disabled && (fcVe("cardMenu") ? FC.on && !!FC.p : fcVe("fPres") && !s.value && document.activeElement !== s); }
+    function volta(){
+      var fora = AP.saiu ? Date.now() - AP.saiu : 0; AP.saiu = 0; if(AP.vendo || fora < 300000) return; AP.vendo = true;
+      cabeca().then(function(t){
+        AP.vendo = false; if(document.hidden) return; var de = Date.parse(document.lastModified) || 0, nova = t - de > 2000, ja = ""; try { ja = sessionStorage.getItem("apNova") || ""; } catch(e){}
+        if(fora < 10800000 && !(nova && ja !== String(t) && calma())) return;
+        try { sessionStorage.setItem("apNova", String(t)); } catch(e){ return; } location.reload(); // a mesma página nova só faz reabrir uma vez
+      }, function(){ AP.vendo = false; });
+    }
+    document.addEventListener("visibilitychange", function(){ if(document.hidden) AP.saiu = Date.now(); else volta(); });
+    // a ajuda da localização fala do desenho ao lado do endereço, que em tela cheia não existe
+    loPassos = (function(antes){ return function(tela, x){
+      if(tela !== "site") return antes(tela, x);
+      if(x.ios) return [["roda", "Abra os **Ajustes** do iPhone."], ["mao", "Toque em **Privacidade e Segurança** e em **Serviços de Localização**."], ["pin", "Toque em **Servos Altar** ou em **Sites do Safari** e escolha **Durante o Uso do App**."]];
+      return [["bussola", "Abra este site no **" + (x.samsung ? "Internet" : "Chrome") + "**.", "santuariobenedito.com.br/servos"], [x.samsung ? "cadeado" : "ajuste", "Toque neste desenho, ao lado do endereço."], ["pin", "Em **Permissões**, ligue a **Localização**. Depois, volte aqui."]];
+    }; })(loPassos);
+    if(a.ios) LO_SAIDA = "Abra o site no Safari e marque por lá, ou peça a um coordenador.";
+  })();
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
