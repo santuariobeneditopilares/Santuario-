@@ -4620,7 +4620,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"historico", ver:"minhaEquipe", servir:"acolhida", senha: $("senha").value.trim(), local: estado.local}).then(function(r){
       volta(); if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a equipe."); return; } if($("cardMenu").classList.contains("hide")) return;
       if(r.agora){ desenhaAgora(r); $("cardMenu").classList.add("hide"); $("cardAgora").classList.remove("hide"); window.scrollTo(0,0); return; }
-      $("verEscTit").textContent = "A minha equipe"; $("verEscSub").textContent = "Aqui você dá presença à equipe, de 1 hora antes da Santa Missa até 30 minutos depois do fim. Fora dessa hora, veja quem está na escala."; if($("cpBox")) $("cpBox").classList.add("hide");
+      $("verEscTit").textContent = "A minha equipe"; $("verEscSub").textContent = "Aqui você dá presença à equipe, de 1 hora antes da Santa Missa até 30 minutos depois do fim. Aos sábados, na das 16h, até as 17h50. Fora dessa hora, veja quem está na escala."; if($("cpBox")) $("cpBox").classList.add("hide");
       var box = $("verEscLista"); box.textContent = ""; esmDesenha(box, r); $("cardMenu").classList.add("hide"); $("cardVerEsc").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
   });
