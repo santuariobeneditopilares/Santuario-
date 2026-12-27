@@ -5971,9 +5971,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = function(v){ return document.querySelector('#sacr input[value="' + v + '"]').checked; }, cr = m("Crismado"), co = cr || m("Já fiz primeira comunhão"), sel = selGrupos();
     return {batismo: co || m("Batismo"), comunhao: co, crisma: cr, investidura: sel.some(function(k){ return CATEQ.indexOf(k) >= 0; }) && sel.indexOf("cerimoniarios") < 0 && /^Tenho a veste oficial/.test($("cVeste").value)};
   }
+  // "Aqueles que não pontuam também não precisam apresentar a data dos sacramentos" (Pe. Rodrigo, 27/12/2026). O que já foi escrito fica guardado; false = como antes
+  var DS_SO_TRES = true;
+  function dsTres(){ return selGrupos().some(function(k){ return TRES.indexOf(k) >= 0; }); }
   function dsAjusta(){
     var v = dsVale(), n = 0; DS_L.forEach(function(x){ DS.c[x[0]].d.classList.toggle("hide", !v[x[0]]); if(v[x[0]]) n++; });
-    $("boxDatas").classList.toggle("hide", !estado.atualizando || !estado.datas || !n); $("dsPts").classList.toggle("hide", !selGrupos().some(function(k){ return TRES.indexOf(k) >= 0; })); sdPinta();
+    $("boxDatas").classList.toggle("hide", !estado.atualizando || !estado.datas || !n || (DS_SO_TRES && !dsTres())); $("dsPts").classList.toggle("hide", !selGrupos().some(function(k){ return TRES.indexOf(k) >= 0; })); sdPinta();
   }
   function dsPoe(r){ estado.datas = r && r.datas || null; DS_L.forEach(function(x){ DS.c[x[0]].poe(estado.datas ? estado.datas[x[0]] : ""); }); }
   function dsLe(){ if($("boxDatas").classList.contains("hide")) return []; return DS_L.filter(function(x){ return !DS.c[x[0]].d.classList.contains("hide"); }); }
@@ -5982,7 +5985,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("cVeste").addEventListener("change", dsAjusta);
   // Ao entrar: a última da fila. Espera a presença marcada, o Parabéns e a tela parada; se outra janela aparecer antes, fica para a próxima entrada.
   function dsEntra(r, senha){
-    clearInterval(DS.t); var q = r.perguntaDatas, vez = ++DS.vez, fim = Date.now() + 900000, calmo = 0; if(!q || !q.campos || !q.campos.length) return;
+    clearInterval(DS.t); var q = r.perguntaDatas, vez = ++DS.vez, fim = Date.now() + 900000, calmo = 0; if(!q || !q.campos || !q.campos.length || (DS_SO_TRES && !q.pontos)) return; // q.pontos: o servidor diz se a pessoa é de uma das três
     if(r.perguntaInvestidura || r.perguntaMinisterio || r.perguntaPadrinho || FS.aberto) return;
     DS.t = setInterval(function(){
       if(vez !== DS.vez || Date.now() > fim || FS.aberto || $("senha").value.trim() !== senha){ clearInterval(DS.t); return; }
@@ -8617,6 +8620,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var q = el("div", "pdpede"); q.appendChild(el("div", "", pdFrase(c))); var bs = el("div", "pdbts");
       ppBotao(bs, "sec", "Sim, confirmo", function(b){ manda({ver: "responder", id: c.id, sim: true}, b, "Confirmado!"); }); ppBotao(bs, "sec", c.sou === "padrinho" ? "Não fui eu" : "Não foi essa pessoa", function(b){ manda({ver: "responder", id: c.id, sim: false}, b, "Resposta guardada."); }); q.appendChild(bs); box.appendChild(q);
     });
+    if(pdSoPede()){ if(d.convites.length) box.insertBefore(el("div", "rk", "Padrinho de investidura"), box.firstChild); box.appendChild(m); return; }
     d.investiduras.forEach(function(v){
       box.appendChild(el("div", "rk", v.titulo)); var a = v.atual;
       if(a){ pdLinha(box, a.nome, a.grupo, a.sit); if(a.sit === "espera") box.appendChild(el("div", "priv", a.nome.split(" ")[0] + (a.cat ? " recebe o pedido na página da Catequese." : " recebe o pedido ao entrar nesta página." + (a.grupo === "MESC" && !MESC_DIST ? "" : " Depois de confirmar, ganha o distintivo.")))); else if(a.sit === "nome" && (a.pessoas || []).length) pdEhCateq(box, a.pessoas, function(x, b){ manda({ver: "informar", inv: v.inv, padrinho: x.id}, b, "Enviado. Falta a confirmação."); }, function(b){ manda({ver: "naoCateq", id: a.id}, b, "Resposta guardada."); }); else if(a.sit === "nome") box.appendChild(el("div", "priv", "Está completo. Como ele não é Servo do Altar nem catequista, ninguém precisa confirmar.")); }
@@ -8670,11 +8674,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pdPede({ver: "tem"}, senha).then(function(q){ if(!q.ok || $("senha").value.trim() !== senha) return; if(!q.tem){ if(pdTem(r.nome + "|" + r.grupo)) store.del("temDist"); return; } store.set("temDist", r.nome + "|" + r.grupo); semPular(function(){ tfTarde($("mDist")); }); setTimeout(cqProcura, 700); }).catch(function(){});
   }
   function pdGanhou(){ if(pdSoMesc()) return; tfTarde($("mDist")); setTimeout(cqProcura, 700); }
+  // "Para os ministros, padrinho de investidura, basta aparecer quando for para ele confirmar" (Pe. Rodrigo, 27/12/2026). O registro fica; false = o quadro inteiro volta
+  var PD_SO_PEDE = true;
+  function pdSoPede(){ return PD_SO_PEDE && estado.servindo === "mesc" && !(estado.opcoes || []).some(function(o){ return o.id !== "mesc"; }); }
+  function pdTemQ(){ return !!PD.d && (!pdSoPede() || PD.d.convites.length > 0 || !!PD.resp); }
   // em Meu cadastro e no cadastro novo
-  function pdAjusta(cor){ if(!PD) return; var on = !!estado.atualizando; $("pdNovo").classList.toggle("hide", on); $("pdMeu").classList.toggle("hide", !on); $("boxPad").classList.toggle("hide", on ? !PD.d : !cor); }
+  function pdAjusta(cor){ if(!PD) return; var on = !!estado.atualizando; $("pdNovo").classList.toggle("hide", on); $("pdMeu").classList.toggle("hide", !on); $("boxPad").classList.toggle("hide", on ? !pdTemQ() : !cor); }
   function pdCarrega(){
     var s = $("senha").value.trim(), v = ++PD.vez; PD.d = null; $("pdMeu").textContent = "";
-    pdPede({ver: "minha"}, s).then(function(r){ if(v !== PD.vez || !estado.atualizando || !r.ok) return; semPular(function(){ PD.d = r; $("boxPad").classList.remove("hide"); pdDesenha($("pdMeu"), r, s); }); }).catch(function(){});
+    pdPede({ver: "minha"}, s).then(function(r){ if(v !== PD.vez || !estado.atualizando || !r.ok) return; semPular(function(){ PD.d = r; PD.resp = false; $("boxPad").classList.toggle("hide", !pdTemQ()); pdDesenha($("pdMeu"), r, s); }); }).catch(function(){});
   }
   function pdDoNovo(senha){ var n = $("cPadr").value.trim(), nao = $("cPadrNao").checked; $("cPadr").value = ""; $("cPadrNao").checked = false; if(n.split(/\s+/).length > 1) pdPede({ver: "informar", nome: nomePadrao(n), junta: !nao, certo: nao}, senha).catch(function(){}); }
   // Ao entrar: uma janela por vez, e a presença sempre primeiro. O que ficou para depois volta no outro dia; em Meu cadastro está sempre lá.
@@ -12204,9 +12212,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // "vc ja escolhe os @ e eles poderia mudar. Novos cadastros eles escolhem desde o início. Cadastros ja feitos vc designa e eles podem solicitar alteração".
   // O @ só aparece ao lado de um nome que a tela já mostrava: o servidor junta, em cada resposta, o @ dos nomes que já estão nela (r.ar), e só com a senha. Some ao sair.
   // Não serve para entrar nem para procurar. Servidor antigo: nada disso aparece, e o cadastro segue igual.
-  var NU = {por: {}, re: null, sen: "", d: null, on: false, vez: 0, viu: "", k: null, kSen: "", kVez: 0, tip: null, quem: null, cad: {}};
+  var NU = {por: {}, re: null, sen: "", d: null, on: false, vez: 0, viu: "", k: null, kSen: "", kVez: 0, tip: null, quem: null, cad: {}, cadVez: 0, vai: false, mexeu: false};
   // onde o @ aparece: colocação, recordes, irmãos de altar, avisos, fichas e listas da coordenação. Fora daqui, só o nome, como sempre
   var NU_ONDE = "#cardColoc,#cardDist,#cardQuem,#cardAvisos .de,#cardAvs .de,#cardAnv,#kBoxPainel,#kBoxPc,#pnPessoa,#kBoxAnv", NU_FORA = "script,style,option,select,textarea,input,svg,.nua,.selos,.setip,.gdv,.gtm>p,.tx,#pnPessoa .fitl,.pcm";
+  // "A tela de meu nome de usuário de todos pode vir dentro do cadastro, não precisa ser um ícone à parte" (Pe. Rodrigo, 27/12/2026). false = o ícone volta
+  var AR_CAD = true;
   var NU_NOME = "Meu nome de usuário", NU_MOT = {nome: "Não é como a pessoa é conhecida", respeito: "Não é respeitoso", outra: "Parece ser de outra pessoa"};
   function nuPede(o, sen, op){ o.acao = "arroba"; o.senha = sen; return post(o, op || {quieto: true}); }
   function nuErro(r){ return /desconhecid/i.test(r.erro || "") ? "O nome de usuário ainda está sendo ligado. Tente de novo mais tarde." : r.erro || "Não foi possível agora. Tente de novo."; }
@@ -12250,7 +12260,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function nuTudo(){ if(NU.re) [].forEach.call(document.querySelectorAll(NU_ONDE), nuVe); }
   function nuTira(){ nuTipFecha(); [].forEach.call(document.querySelectorAll(".nua,.nub"), function(e){ e.remove(); }); }
-  function nuSai(){ NU.vez++; NU.por = {}; NU.re = null; NU.sen = NU.viu = NU.kSen = ""; NU.d = NU.k = null; nuTira(); $("menuArr").classList.add("hide"); $("nuCorpo").textContent = ""; $("nukLista").textContent = ""; }
+  function nuSai(){ NU.vez++; NU.por = {}; NU.re = null; NU.sen = NU.viu = NU.kSen = ""; NU.d = NU.k = null; NU.vai = NU.mexeu = false; if(AR_CAD) nuConta(0); nuTira(); $("menuArr").classList.add("hide"); $("nuCorpo").textContent = ""; $("nukLista").textContent = ""; }
   function nuTexto(n){
     var t, m, i = 0, p, a, f, r, q; while(NU.re && n && (p = n.parentNode) && (t = n.nodeValue) && (m = NU.re.exec(t.slice(i)))){
       a = i + m.index; f = a + m[0].length; if(!seInteiro(t, a, f)){ i = f; continue; } if(!p.closest || !p.closest(NU_ONDE) || p.closest(NU_FORA)) return;
@@ -12283,23 +12293,46 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   (function(){
     var b = el("button", "app hide", NU_NOME), c = el("div", "card hide"), x = el("div"), m = el("div", "msg"), v = el("button", "sec", "Voltar"), q = el("div", "aviso hide"); b.type = v.type = "button"; b.id = "mArroba"; c.id = "cardArr"; x.id = "nuCorpo"; m.id = "nuMsg"; m.setAttribute("role", "alert"); v.id = "nuVoltar"; q.id = "menuArr";
     $("mQuem").insertAdjacentElement("afterend", b); c.appendChild(el("h2", "", NU_NOME)); [m, x, v].forEach(function(e){ c.appendChild(e); }); $("cardQuem").insertAdjacentElement("afterend", c); var ap = $("cardMenu").querySelector(".apps"); ap.parentNode.insertBefore(q, ap);
+    if(AR_CAD){ // o mesmo quadro, dentro do formulário
+      var bx = el("div", "resp hide"), rk = el("div", "rk", "Nome de usuário"); bx.id = "boxArr"; rk.id = "arrRot"; bx.setAttribute("role", "group"); bx.setAttribute("aria-labelledby", "arrRot"); [rk, x, m].forEach(function(e){ bx.appendChild(e); }); $("cNomeArr").insertAdjacentElement("afterend", bx);
+      bx.addEventListener("keydown", function(ev){ if(ev.key === "Enter" && ev.target.nodeName === "INPUT") ev.preventDefault(); }); // Enter não salva o cadastro
+      bx.addEventListener("input", function(){ NU.mexeu = true; }); bx.addEventListener("click", function(ev){ if(ev.target.closest("#nuOps button")) NU.mexeu = true; });
+      $("fCad").addEventListener("submit", function(ev){ // escolheu e não tocou em "Usar @…": avisa, para não perder
+        var ok = $("nuOk"); if(!estado.atualizando || !NU.mexeu || !ok || ok.disabled || !gdVe(ok)) return; ev.preventDefault(); ev.stopImmediatePropagation();
+        erro($("nuMsg"), "Toque em “" + ok.textContent + "” para guardar este nome de usuário" + (NU.d && NU.d.atual ? ", ou em “Ficar com @" + NU.d.atual + "”." : ".")); $("nuMsg").scrollIntoView({block: "center"});
+      }, true);
+    }
     b.addEventListener("click", function(){ nuAbre(b); }); v.addEventListener("click", function(){ c.classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
     // Nada disto pode empurrar os ícones (Pe. Rodrigo, 26/12/2026: "Abre outro botão"): o ícone aparece junto com o menu. O que chega depois só põe o número nele; o recado entra na próxima vez em que o menu abrir.
-    new MutationObserver(function(){ var s = $("senha").value.trim(), ve = !$("cardMenu").classList.contains("hide"), abriu = ve && !NU.menu; NU.menu = ve; if(!ve || !s) return; if(NU.viu === s){ if(abriu) nuPoe(); return; } NU.viu = s; NU.d = null; b.classList.remove("hide"); nuPoe(); setTimeout(function(){ if(NU.viu === s) nuPede({}, s).then(function(r){ if(r.ok && NU.viu === s && $("senha").value.trim() === s) semPular(function(){ nuGuarda(r); }); }).catch(function(){}); }, 3000); }).observe($("cardMenu"), {attributes: true, attributeFilter: ["class"]});
+    new MutationObserver(function(){ var s = $("senha").value.trim(), ve = !$("cardMenu").classList.contains("hide"), abriu = ve && !NU.menu; NU.menu = ve; if(!ve || !s) return; if(NU.viu === s){ if(abriu) nuPoe(); return; } NU.viu = s; NU.d = null; if(!AR_CAD) b.classList.remove("hide"); nuPoe(); setTimeout(function(){ if(NU.viu === s) nuPede({}, s).then(function(r){ if(r.ok && NU.viu === s && $("senha").value.trim() === s) semPular(function(){ nuGuarda(r); }); }).catch(function(){}); }, 3000); }).observe($("cardMenu"), {attributes: true, attributeFilter: ["class"]});
     $("menuSair").addEventListener("click", nuSai);
   })();
-  function nuAbre(b){ var s = $("senha").value.trim(), m = $("msgMenu"); limpa(m); nuPede({}, s, {bt: b}).then(function(r){ if($("senha").value.trim() !== s || $("cardMenu").classList.contains("hide")) return; if(!r.ok){ erro(m, nuErro(r)); return; } nuGuarda(r); limpa($("nuMsg")); NU.abre = false; nuDesenha(); $("cardMenu").classList.add("hide"); $("cardArr").classList.remove("hide"); window.scrollTo(0,0); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); }
+  function nuConta(n){ if(!AR_CAD){ fiNum("mArroba", n); return; } BN.arr = n; bnPinta(); } // o número passa para Meu cadastro
+  modoAtualizar = (function(antes){ return function(on){ antes(on); if(!AR_CAD) return; if(!on) NU.cadVez++; $("boxArr").classList.toggle("hide", !on); }; })(modoAtualizar);
+  pdCarrega = (function(antes){ return function(){ antes(); if(AR_CAD) nuCad(); }; })(pdCarrega); // a última coisa que Meu cadastro faz ao abrir
+  function nuCad(){
+    var s = $("senha").value.trim(), v = ++NU.cadVez, vai = NU.vai; NU.vai = false; NU.quer = vai; NU.mexeu = false; limpa($("nuMsg"));
+    if(NU.d && NU.viu === s) nuDesenha(); else { $("nuCorpo").textContent = ""; $("nuCorpo").appendChild(el("div", "priv", "Abrindo o seu nome de usuário…")); }
+    if(vai) $("boxArr").scrollIntoView({block: "start"});
+    var certo = function(){ return v === NU.cadVez && estado.atualizando && $("senha").value.trim() === s; };
+    nuPede({}, s).then(function(r){
+      if(!certo()) return; if(!r.ok){ if(!NU.d) $("nuCorpo").firstChild.textContent = nuErro(r); return; }
+      semPular(function(){ nuGuarda(r); if(!NU.mexeu) nuDesenha(); }); if(vai) $("boxArr").scrollIntoView({block: "start"});
+      var t = nuRecado(r); if(t && t[3]) nuPede({ver: "viu"}, s).then(function(y){ if(y.ok && NU.viu === s){ NU.d = y; nuConta(nuRecado(y) ? 1 : 0); nuPoe(); } }).catch(function(){}); // leu aqui: o recado do menu e o número saem
+    }).catch(function(){ if(certo() && !NU.d) $("nuCorpo").firstChild.textContent = "Sem conexão. Tente de novo."; });
+  }
+  function nuAbre(b){ if(AR_CAD){ NU.vai = true; b.disabled = true; setTimeout(function(){ b.disabled = false; }, 2500); abreAtualizar(); return; } var s = $("senha").value.trim(), m = $("msgMenu"); limpa(m); nuPede({}, s, {bt: b}).then(function(r){ if($("senha").value.trim() !== s || $("cardMenu").classList.contains("hide")) return; if(!r.ok){ erro(m, nuErro(r)); return; } nuGuarda(r); limpa($("nuMsg")); NU.abre = false; nuDesenha(); $("cardMenu").classList.add("hide"); $("cardArr").classList.remove("hide"); window.scrollTo(0,0); }).catch(function(){ erro(m, "Sem conexão. Tente de novo."); }); }
   function nuRecado(d){ // [título, texto, botão, some com "Está bom"]
     if(d.recusa) return ["@" + d.recusa.a + " não foi aceito", "Motivo: " + d.recusa.motivo + (/[.!?]$/.test(d.recusa.motivo) ? "" : ".") + (d.atual ? " O seu continua @" + d.atual + "." : " Escolha outro."), d.fixo ? "" : "Escolher outro", !!d.atual];
     if(d.novo === "aceito") return ["Troca aceita: agora você é @" + d.atual, "", "", true]; if(d.novo === "designado") return ["Seu nome de usuário é @" + d.atual, "Ele aparece ao lado do seu nome para quem já vê você no site. A sua senha continua a mesma.", d.fixo ? "" : "Pedir outro", true];
     if(!d.atual && !d.pedido) return ["Escolha o seu nome de usuário", "Um @ com o seu primeiro nome ou sobrenome, do jeito que todos conhecem você.", "Escolher", false]; return null;
   }
-  function nuGuarda(d){ NU.d = d; GD_TX.mArroba.u[0][1] = "Este é o nome que aparece ao lado do seu. " + (d.fixo ? "" : "Se quiser outro, faça o pedido aqui. ") + "A sua senha continua a mesma."; $("mArroba").classList.remove("hide"); fiNum("mArroba", nuRecado(d) ? 1 : 0); if($("cardMenu").classList.contains("hide")) nuPoe(); }
+  function nuGuarda(d){ NU.d = d; GD_TX.mArroba.u[0][1] = "Este é o nome que aparece ao lado do seu. " + (d.fixo ? "" : "Se quiser outro, faça o pedido aqui. ") + "A sua senha continua a mesma."; if(!AR_CAD) $("mArroba").classList.remove("hide"); nuConta(nuRecado(d) ? 1 : 0); if($("cardMenu").classList.contains("hide")) nuPoe(); }
   function nuPoe(){ // o recado, em cima dos ícones: só com o menu fechado ou acabando de abrir
-    var d = NU.d, q = $("menuArr"), t = d ? nuRecado(d) : null; q.textContent = ""; q.classList.toggle("hide", !t); q.classList.toggle("alerta", !!t && !!d.recusa && !d.atual); if(!d) fiNum("mArroba", 0); if(!t) return; q.appendChild(el("div", "de", t[0])); if(t[1]) q.appendChild(el("div", "tx", t[1]));
-    if(t[2]) ppBotao(q, t[3] ? "sec" : "main", t[2], function(b){ NU.quer = true; nuAbre(b); }).id = "menuArrBt"; if(t[3]) ppBotao(q, "link", "Está bom", function(){ fiNum("mArroba", 0); q.classList.add("hide"); nuPede({ver: "viu"}, NU.viu).then(function(r){ if(r.ok) NU.d = r; }).catch(function(){}); }).id = "menuArrOk";
+    var d = NU.d, q = $("menuArr"), t = d ? nuRecado(d) : null; q.textContent = ""; q.classList.toggle("hide", !t); q.classList.toggle("alerta", !!t && !!d.recusa && !d.atual); if(!d) nuConta(0); if(!t) return; q.appendChild(el("div", "de", t[0])); if(t[1]) q.appendChild(el("div", "tx", t[1]));
+    if(t[2]) ppBotao(q, t[3] ? "sec" : "main", t[2], function(b){ NU.quer = true; nuAbre(b); }).id = "menuArrBt"; if(t[3]) ppBotao(q, "link", "Está bom", function(){ nuConta(0); q.classList.add("hide"); nuPede({ver: "viu"}, NU.viu).then(function(r){ if(r.ok) NU.d = r; }).catch(function(){}); }).id = "menuArrOk";
   }
-  function nuManda(o, bt, ok){ var m = $("nuMsg"), s = $("senha").value.trim(), v = ++NU.vez; limpa(m); return nuPede(o, s, {bt: bt}).then(function(r){ if(v !== NU.vez) return r; if(!r.ok){ if(!r.apelido) erro(m, nuErro(r)); m.scrollIntoView({block: "nearest"}); return r; } NU.quer = false; semPular(function(){ nuGuarda(r); nuDesenha(); }); vsOk(m, typeof ok === "function" ? ok(r) : ok); m.scrollIntoView({block: "nearest"}); return r; }).catch(function(){ if(v === NU.vez) erro(m, "Sem conexão. Tente de novo."); }); }
+  function nuManda(o, bt, ok){ var m = $("nuMsg"), s = $("senha").value.trim(), v = ++NU.vez; limpa(m); return nuPede(o, s, {bt: bt}).then(function(r){ if(v !== NU.vez) return r; if(!r.ok){ if(!r.apelido) erro(m, nuErro(r)); m.scrollIntoView({block: "nearest"}); return r; } NU.quer = NU.mexeu = false; semPular(function(){ nuGuarda(r); nuDesenha(); }); vsOk(m, typeof ok === "function" ? ok(r) : ok); m.scrollIntoView({block: "nearest"}); return r; }).catch(function(){ if(v === NU.vez) erro(m, "Sem conexão. Tente de novo."); }); }
   function nuDesenha(){
     var d = NU.d, b = $("nuCorpo"); b.textContent = ""; if(d.recusa){ var q = el("div", "aviso" + (d.atual ? "" : " alerta")), t = nuRecado(d); q.appendChild(el("div", "de", t[0])); q.appendChild(el("div", "tx", t[1])); b.appendChild(q); }
     if(d.atual){ b.appendChild(el("div", "nugr", d.atual)); b.appendChild(el("div", "priv", "Aparece ao lado do seu nome para quem já vê você no site: na colocação, nos recordes" + (estado.soTres ? "" : ", nos Irmãos de Altar") + " e nos avisos. Para entrar, continua valendo só a senha.")).style.marginTop = "4px"; }
@@ -12315,7 +12348,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     lb = el("label", "", "Ou escreva"); lb.htmlFor = i.id = "nuTx"; i.type = "text"; i.maxLength = 30; i.autocomplete = "off"; i.spellcheck = false; i.setAttribute("autocapitalize", "words"); i.placeholder = d.partes.slice(0, 2).join(""); w.appendChild(i); c.appendChild(lb); c.appendChild(w); n.style.marginTop = "6px"; n.textContent = "Só letras. Não pode haver dois iguais."; c.appendChild(n);
     z.id = "nuApe"; z.appendChild(el("div", "aviso", "")); var l2 = el("label", "", "Quem chama você assim?"); l2.htmlFor = tx.id = "nuObs"; tx.maxLength = 200; tx.placeholder = "Por exemplo: a família e os amigos da paróquia"; z.appendChild(l2); z.appendChild(tx); c.appendChild(z);
     bt = ppBotao(c, "main", "", function(){ var a = sel || nuLimpo(i.value); nuManda({ver: "salvar", a: a, obs: sel ? "" : tx.value}, bt, function(r){ return r.feito === "pedido" ? "Pedido enviado: @" + r.a + ". A resposta aparece aqui." : "Pronto: agora você é @" + r.a + "."; }).then(function(r){ if(r && r.apelido){ z.firstChild.textContent = r.erro; z.classList.remove("hide"); marca(); z.scrollIntoView({block: "nearest"}); } }); }); bt.id = "nuOk";
-    if(d.atual) ppBotao(c, "link", "Ficar com @" + d.atual, function(){ NU.quer = false; limpa($("nuMsg")); semPular(nuDesenha); });
+    if(d.atual) ppBotao(c, "link", "Ficar com @" + d.atual, function(){ NU.quer = NU.mexeu = false; limpa($("nuMsg")); semPular(nuDesenha); });
     i.addEventListener("input", function(){ sel = ""; z.classList.add("hide"); marca(); }); marca();
   }
 
@@ -12345,6 +12378,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // ---- modo guiado ----
   GD_TX.mArroba = {m: "O seu nome de usuário, com @: como todos conhecem você.", u: [["#nuCorpo", "Este é o nome que aparece ao lado do seu. Se quiser outro, faça o pedido aqui. A sua senha continua a mesma."]]};
+  if(AR_CAD) GD_TX.mAtu.u.splice(1, 0, ["#boxArr", GD_TX.mArroba.u[0][1]]), GD_TX.mArroba.u[0] = GD_TX.mAtu.u[1]; // o mesmo passo, com o texto que nuGuarda acerta
   GD_TX.tArr = {m: "Os nomes de usuário: as denúncias, os pedidos de troca e a lista.", u: [["#nukLista", "Primeiro vem o que espera resposta. Na lista, toque em Recusar se um nome não estiver certo: a pessoa escolhe outro."]]};
 
   // ==== POSTAR NO INSTAGRAM: a coleção de distintivos e a colocação (pedido do Pe. Rodrigo em 23/12/2026) ====
@@ -12626,11 +12660,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function bnAviso(id, leu){ var p = BN.p.avs || [], i = p.indexOf(String(id)); if(leu && i >= 0) p.splice(i, 1); else if(!leu && i < 0 && (BN.o.avs || []).indexOf(String(id)) < 0 && !$("mAvs").classList.contains("hide")) p.push(String(id)); BN.p.avs = p; bnGuarda(); bnPoe("avs", p.length); }
   function bnPinta(){
     if(!BN_LIGADO) return; Object.keys(BN_AREA).forEach(function(k){ BN_AREA[k][0].forEach(function(id){
-      var b = $(id), n = BN.n[k] || 0, s, t; if(!b || b.disabled) return; s = b.querySelector(".bn"); // abrindo: espera o texto voltar
+      var b = $(id), f = BN.n[k] || 0, ar = k === "cad" && BN.arr || 0, n = f + ar, s, t; if(!b || b.disabled) return; s = b.querySelector(".bn"); // abrindo: espera o texto voltar
       if(!n){ if(s) s.remove(); if(b.hasAttribute("data-bn")){ b.removeAttribute("data-bn"); b.removeAttribute("aria-label"); } return; }
       if(!s){ s = el("span", "bn"); s.setAttribute("aria-hidden", "true"); b.appendChild(s); }
       t = n > BN_TETO ? BN_TETO + "+" : String(n); if(s.getAttribute("data-n") !== t) s.setAttribute("data-n", t);
-      t = gdRotulo(b) + ": " + (n === 1 ? BN_AREA[k][1] : n + " " + BN_AREA[k][2]); if(b.getAttribute("aria-label") !== t) b.setAttribute("aria-label", t); b.setAttribute("data-bn", n);
+      t = gdRotulo(b) + ": " + [f ? (f === 1 ? BN_AREA[k][1] : f + " " + BN_AREA[k][2]) : "", ar ? "1 recado do nome de usuário" : ""].filter(Boolean).join(", "); if(b.getAttribute("aria-label") !== t) b.setAttribute("aria-label", t); b.setAttribute("data-bn", n);
     }); });
   }
   if(BN_LIGADO && window.MutationObserver){
