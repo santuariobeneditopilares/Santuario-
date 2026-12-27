@@ -1,6 +1,15 @@
 <!doctype html><html><head>
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.cvf label.cv-chk{display:flex;flex-direction:row;gap:10px;align-items:flex-start}.cvf .cv-chk input{width:20px;height:20px;margin:2px 0 0;padding:0;flex:none}.cv-ok{background:rgba(184,145,58,.12);border:1px solid rgba(184,145,58,.5);border-radius:12px;padding:14px 16px;margin-top:10px}.cv-ok p{margin:0 0 8px}#cv-go{justify-self:start}button.btn[disabled]{opacity:.6;cursor:wait}
-</style></head><body>
+</style>
+<!-- App do Guia do Paroquiano (Pe. Rodrigo, 27/12/2026). Ficam aqui, no primeiro head do arquivo, porque o navegador só procura o manifesto no head. O comando está no fim da página (procurar APP DO GUIA). -->
+<link rel="manifest" href="icones/guia.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icones/santuario-192.png">
+<link rel="apple-touch-icon" href="icones/santuario-180.png">
+<meta name="application-name" content="Santuário">
+<meta name="apple-mobile-web-app-title" content="Santuário">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if(/Android/.test(navigator.userAgent))window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();window.GA_PEDE=ev;if(window.GA_VIU)window.GA_VIU()});</script>
+</head><body>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -1306,6 +1315,109 @@ var b=document.querySelector('.fab'),c=document.getElementById('inicio');if(b&&c
 /* Abrir "Falar com o padre" ao chegar por link (#padre) – 29/11/2026 */
 (function(){const d=document.getElementById("padfold");if(!d)return;const ab=()=>{if(location.hash==="#padre")d.open=true};ab();addEventListener("hashchange",ab);
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="#padre"]');if(a)d.open=true},true);})();
+</script>
+<!-- APP DO GUIA (Pe. Rodrigo, 27/12/2026: "Criar um aviso que abre sobre a tela informando para salvar o app") -->
+<style id="gaCss">
+.gaj{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;background:rgba(30,15,6,.72);display:flex;padding:16px;overflow-y:auto;overscroll-behavior:contain}
+.gac{margin:auto;width:100%;max-width:400px;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);text-align:center}
+.gat{background:linear-gradient(160deg,#5a3216 0%,#3e200e 70%);border-bottom:4px solid var(--red);padding:22px 20px 18px;color:#fbf8ef}
+.gat img{display:block;width:88px;height:88px;margin:0 auto 10px;border-radius:20px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.gat b{display:block;font:600 26px/1.15 var(--display)}
+.gat span{display:block;margin-top:4px;font:500 14px/1.3 var(--label);letter-spacing:.06em;color:var(--gold-soft)}
+.gab{padding:20px 20px 16px}
+.gab h2{font-size:31px;font-weight:600;line-height:1.1;margin:0 0 10px;outline:0}
+.gab p{margin:0 0 12px;font-size:18px;line-height:1.4}
+.gab ol{list-style:none;margin:14px 0;padding:0;text-align:left}
+.gab li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-size:18px;line-height:1.35}
+.gab li i{flex:none;width:44px;height:44px;border-radius:12px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green)}
+.gab li svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gab li small{display:block;margin-top:3px;font-size:15px;color:var(--muted)}
+.gab button{display:block;width:100%;margin:10px 0 0;padding:15px 16px;border-radius:14px;border:2px solid var(--red);background:var(--red);color:#fff;font:500 19px/1.2 var(--label);cursor:pointer}
+.gab button.gan{background:none;border-color:var(--line);color:var(--green)}
+.gab button.gal{border:0;background:none;color:var(--muted);font-size:16px;padding:10px;text-decoration:underline;margin-top:4px}
+html.gaon,html.gaon body{overflow:hidden}
+</style>
+<script>
+/* O mesmo site, com ícone na tela inicial e em tela própria. Quem manda nisso é icones/guia.webmanifest (scope só em /pastoral).
+   Sem service worker de propósito: nenhuma página fica guardada no celular, e nunca há horário velho preso. Sem internet, o app não abre, como o site.
+   Só vale no site: dentro da página do Claude (artefato) não dá para instalar, e nada aparece.
+   A janela não aparece no app, no computador nem para quem tocou em "Já salvei". Fechada, só volta depois de 30 dias, e no máximo 3 vezes.
+   pastoral.html?salvar=1 abre a janela na hora, em qualquer aparelho (para testar ou ensinar). O botão do rodapé também abre. */
+(function(){
+ if(window.top!==window.self||!/^https?:$/.test(location.protocol))return;
+ var N=navigator,U=N.userAgent,D=document,H=D.documentElement;
+ function le(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function grava(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ function noApp(){try{return N.standalone===true||["standalone","fullscreen","minimal-ui"].some(function(m){return window.matchMedia("(display-mode: "+m+")").matches})}catch(e){return false}}
+ var ios=/iPhone|iPad|iPod/.test(U)||(/Macintosh/.test(U)&&N.maxTouchPoints>1),and=/Android/.test(U),sam=/SamsungBrowser/.test(U),
+  dentro=/FBAN|FBAV|FB_IAB|Instagram/.test(U)||(and&&/; wv\)/.test(U))||(ios&&!/Safari\//.test(U)&&!N.standalone), /* aberto dentro de outro aplicativo */
+  forca=/[?&]salvar=1(&|$)/.test(location.search),DIA=864e5;
+
+ /* ---- 1. dentro do app: horários e avisos sempre atuais ---- */
+ if(noApp()){
+  grava("gpApp","1");
+  var saiu=0,vendo=false;
+  /* pergunta ao site de quando é a página que está no ar; sem internet, não reabre, para não ficar uma tela vazia */
+  var cabeca=function(){return Promise.race([fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return Date.parse(r.headers.get("last-modified")||"")||0}),new Promise(function(x,no){setTimeout(no,8000)})])};
+  /* quem está escrevendo um pedido de oração ou vendo um vídeo não perde nada */
+  var calma=function(){var f=D.getElementById("cvf"),a=D.activeElement;return !D.querySelector(".lbx.on")&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!(f&&[].some.call(f.querySelectorAll("textarea,input[type=text],input[type=email],input:not([type])"),function(c){return c.value.trim()}))};
+  var hoje=function(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()},aberto=hoje();
+  /* ao voltar para o app: dia novo, ou página nova depois de 5 minutos fora, reabre sozinho */
+  var volta=function(){var fora=saiu?Date.now()-saiu:0,dia=hoje()!==aberto;saiu=0;if(vendo||(!dia&&fora<300000)||!calma())return;vendo=true;
+   cabeca().then(function(t){vendo=false;if(D.hidden||!calma())return;var ja="";try{ja=sessionStorage.getItem("gpNova")||""}catch(e){}
+    if(!dia&&!(t-(Date.parse(D.lastModified)||0)>2000&&ja!==String(t)))return;
+    try{sessionStorage.setItem("gpNova",String(t))}catch(e){return}location.reload()},function(){vendo=false})};
+  D.addEventListener("visibilitychange",function(){if(D.hidden)saiu=Date.now();else volta()});
+  return;
+ }
+ if(!ios&&!and&&!forca)return;
+
+ /* ---- 2. a janela ---- */
+ var DES={pontos:'<path stroke-width="3.6" d="M12 5h.01M12 12h.01M12 19h.01"/>',bussola:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  sobe:'<path d="M8 10H6a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 18 10h-2M12 15V3M8.5 6L12 2.7 15.5 6"/>',
+  mais:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',feito:'<path d="M4.5 12.5l5 5 10-11"/>',riscos:'<path d="M4 7h16M4 12h16M4 17h16"/>',baixa:'<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/>'};
+ function passos(){ /* desenho, texto, letra pequena */
+  if(dentro)return [["pontos","Toque nos <b>três pontinhos</b>, no canto da tela."],["bussola",ios?"Toque em <b>Abrir no Safari</b> ou <b>Abrir no navegador</b>.":"Toque em <b>Abrir no navegador</b> ou <b>Abrir no Chrome</b>."],["baixa","O Guia abre de novo. Ali, toque em <b>Salvar no celular</b>."]];
+  if(ios)return [["sobe","Toque em <b>Compartilhar</b>.","Não achou? Toque antes nos três pontinhos, ao lado do endereço do site."],["mais","Desça a lista e toque em <b>Adicionar à Tela de Início</b>.","Se não aparecer, toque antes em Ver Mais."],["feito","Toque em <b>Adicionar</b>, no alto.","Se houver a opção de abrir como app, deixe ligada."]];
+  if(sam)return [["riscos","Toque nos <b>três risquinhos</b>, embaixo."],["mais","Toque em <b>Adicionar à tela inicial</b>.","Em alguns celulares: Adicionar página a, e Tela inicial."],["feito","Toque em <b>Adicionar</b> ou <b>Instalar</b>."]];
+  return [["pontos","Toque nos <b>três pontinhos</b>, no alto."],["mais","Toque em <b>Instalar e criar atalho</b>.","Em alguns celulares: Adicionar à tela inicial."],["baixa","Toque em <b>Instalar</b>."]];
+ }
+ var J=null,tela="",antes=null,irmaos=[];
+ function fecha(){if(!J)return;J.remove();J=null;tela="";H.classList.remove("gaon");irmaos.forEach(function(e){e.inert=false});irmaos=[];if(antes&&antes.focus)try{antes.focus({preventScroll:true})}catch(e){}}
+ function depois(){grava("gpAppVezes",String((+le("gpAppVezes")||0)+1));grava("gpAppDepois",String(Date.now()+30*DIA));fecha()}
+ function nunca(){grava("gpApp","1");fecha()}
+ function abre(q){
+  if(!J){antes=D.activeElement;J=D.createElement("div");J.className="gaj";J.id="gaJan";J.setAttribute("role","dialog");J.setAttribute("aria-modal","true");J.setAttribute("aria-labelledby","gaTit");
+   J.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();tela==="pronto"?fecha():depois()}});
+   J.addEventListener("click",function(e){var b=e.target.closest("button");if(b)({salvar:salvar,depois:depois,nunca:nunca,fecha:fecha})[b.dataset.g]()});
+   irmaos=[].filter.call(D.body.children,function(e){return !/^(SCRIPT|STYLE)$/.test(e.tagName)&&!e.inert});D.body.appendChild(J);irmaos.forEach(function(e){e.inert=true});H.classList.add("gaon")}
+  tela=q;
+  var topo='<div class="gat"><img src="icones/santuario-180.png" alt=""><b>Guia do Paroquiano</b><span>Aplicativo gratuito do Santuário</span></div>',c;
+  if(q==="convite")c='<h2 id="gaTit" tabindex="-1">Salve o Guia no seu celular</h2><p>Horários das Santas Missas, confissões e avisos com um toque, direto na tela do celular.</p><p>É gratuito e não precisa de loja de aplicativos.</p><button type="button" data-g="salvar">Salvar no celular</button><button type="button" class="gan" data-g="depois">Agora não</button><button type="button" class="gal" data-g="nunca">Já salvei</button>';
+  else if(q==="passos"){topo="";c='<h2 id="gaTit" tabindex="-1">'+(dentro?"Primeiro, abra no navegador":ios?"Salve no iPhone":"Salve no celular")+'</h2><p>'+(dentro?"Por aqui não dá para salvar.":"São três toques.")+'</p><div id="gaJa"></div><ol>'+passos().map(function(x){return '<li><i aria-hidden="true"><svg viewBox="0 0 24 24">'+DES[x[0]]+'</svg></i><span>'+x[1]+(x[2]?"<small>"+x[2]+"</small>":"")+"</span></li>"}).join("")+'</ol><button type="button" data-g="depois">Entendi</button>'+(dentro?"":'<button type="button" class="gal" data-g="nunca">Já salvei</button>')}
+  else c='<h2 id="gaTit" tabindex="-1">Pronto!</h2><p>O ícone <b>Santuário</b> vai aparecer na tela do seu celular. Pode levar um minuto.</p><button type="button" data-g="fecha">Fechar</button>';
+  J.innerHTML='<div class="gac">'+topo+'<div class="gab">'+c+"</div></div>";J.scrollTop=0;
+  try{D.getElementById("gaTit").focus({preventScroll:true})}catch(e){}
+ }
+ function pronto(){grava("gpApp","1");if(tela!=="pronto")abre("pronto")}
+ function salvar(){
+  var p=window.GA_PEDE;if(!p||dentro){abre("passos");return}
+  window.GA_PEDE=null;try{p.prompt();p.userChoice.then(function(r){if(r&&r.outcome==="accepted")pronto();else if(J)depois()},function(){abre("passos")})}catch(e){abre("passos")}
+ }
+ /* o Android pode liberar o botão que instala com a pessoa já lendo os passos: ele aparece ali mesmo */
+ window.GA_VIU=function(){var j=D.getElementById("gaJa");if(j&&!dentro&&!j.firstChild)j.innerHTML='<button type="button" data-g="salvar">Instalar agora</button><p style="margin:14px 0 0">Ou faça assim:</p>'};
+ window.addEventListener("appinstalled",function(){window.GA_PEDE=null;pronto()});
+
+ /* ---- 3. quando aparece ---- */
+ var ct=D.querySelector("#contato .grid3>div:last-child");
+ if(ct){var bt=D.createElement("button");bt.type="button";bt.className="btn";bt.id="gaRod";bt.textContent="Salvar o Guia no celular";bt.style.cssText="border-color:var(--gold-soft);color:var(--gold-soft);background:none";bt.addEventListener("click",function(){abre("convite")});ct.appendChild(bt)}
+ function tenta(){
+  if(J)return;if(!forca&&(le("gpApp")==="1"||(+le("gpAppVezes")||0)>=3||Date.now()<(+le("gpAppDepois")||0)))return;
+  var a=D.activeElement;if(D.hidden||D.querySelector(".lbx.on")||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){setTimeout(tenta,4000);return}
+  abre("convite");
+ }
+ setTimeout(tenta,forca?300:location.hash?12000:2500); /* quem chega por um link direto (ex.: #capela) lê primeiro */
+})();
 </script>
 </body></html>
 </body></html>

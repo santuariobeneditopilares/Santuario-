@@ -1,0 +1,38 @@
+{
+ "name": "Guia do Paroquiano",
+ "short_name": "Santuário",
+ "description": "Horários das Santas Missas, confissões, avisos e pastorais do Santuário de São Benedito, em Pilares.",
+ "lang": "pt-BR",
+ "id": "/pastoral.html",
+ "start_url": "/pastoral.html",
+ "scope": "/pastoral",
+ "display": "standalone",
+ "background_color": "#faf6ee",
+ "theme_color": "#faf6ee",
+ "icons": [
+  {
+   "src": "santuario-mascara-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "santuario-mascara-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "santuario-mascara-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "santuario-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
