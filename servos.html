@@ -432,7 +432,7 @@ body.exr.exf #cardAgora,body.exr.exf #kPainel.emb,body.exr.exf #pvBox{display:no
 .altar button.main{margin-top:12px}
 /* troca de função na hora da Santa Missa (pedido do Pe. Rodrigo em 23/12/2026) */
 #troca .altar,#trocaL .altar{text-align:left}#troca .altar>div,#trocaL .altar>div{overflow-wrap:anywhere}
-#trocaL{text-align:center}#trocaL .link{color:var(--muted);font-size:14px;padding:10px 8px}#thLista .link{display:block;margin:6px auto 0}
+#trocaL{text-align:center}#trocaL.tv{margin-top:12px}#trocaL.tv #mTroca{margin-top:0;font-size:18px}#trocaL.tv .altar b{font:600 19px/1.3 var(--label);color:var(--ink);margin:0}#trocaL.tv .altar span{font-size:14px}#trocaL .link{color:var(--muted);font-size:14px;padding:10px 8px}#thLista .link{display:block;margin:6px auto 0}
 .thde{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff}.thde div{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;font:15px/1.35 var(--label)}.thde div+div{border-top:1px solid var(--line)}.thde b{flex:none;max-width:56%;overflow-wrap:normal;color:var(--red);text-align:right}.thde span{color:var(--muted)}
 .thp{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;margin-top:8px;padding:11px 14px;min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 16px/1.3 var(--label);cursor:pointer}.thp small{flex:none;max-width:45%;text-align:right;font:14px/1.3 var(--label);color:var(--red)}.thp:disabled{opacity:.6;cursor:default}.thp:disabled small{color:var(--muted)}
 .thn{margin-top:10px;font-size:14px;color:var(--muted)}
@@ -5073,6 +5073,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var q = el("div", "thde"); [["Você fica com", eu], [nome.split(" ")[0] + " fica com", dele]].forEach(function(x){ var l = el("div"); l.appendChild(el("span", "", x[0])); l.appendChild(el("b", "", thFn(x[1]))); q.appendChild(l); }); d.appendChild(q);
   }
   function thBt(d, cls, t, fn){ var b = el("button", cls, t); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); d.appendChild(b); return b; }
+  // "Botão de trocar de funcao dos cerimoniarios mais visível" (Pe. Rodrigo, 27/12/2026): só para eles, um botão de verdade logo abaixo da função, no menu e na tela da presença marcada. Quando aparece, e o que faz, não mudou.
+  // Tarcisinhos e Teresinhas continuam como estavam ("deve estar discreta", 23/12/2026). Nada aqui fala de pontos. TV_LIGADO = false: o texto pequeno de antes, para todos.
+  var TV_LIGADO = true;
+  function tvVale(t){ return TV_LIGADO && !!t && !t.soEscala && !/coroinha/.test((ALTAR.r || {}).papel || "") && estado.servindo === "cerimoniarios"; }
+  function tvPausa(onde){ var c = $(onde); c.style.pointerEvents = "none"; setTimeout(function(){ c.style.pointerEvents = ""; }, 500); } // o botão entra e empurra os outros: por meio segundo ninguém acerta outro sem querer
   function thDesenha(){
     var t = TH.r, onde = altarCartao(), box = $("troca"), lk = $("trocaL"); if(!onde) return;
     var pode = !!t && t.aberta && !!t.lugar && t.com.length > 0 && !t.meu && !t.pedidos.length, tem = !!t && (pode || t.pedidos.length || t.meu || t.feita || (t.recusa && t.aberta) || TH.erro);
@@ -5091,8 +5096,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else if(t.recusa && t.aberta) quadro("A troca não foi aceita", t.recusa.nome + " não aceitou. A sua função continua: " + t.lugar + ".");
     if(t.feita && !t.meu && !(t.recusa && t.aberta)){ var f = quadro("Troca feita às " + thHora(t.feita.as), "Você trocou com " + t.feita.nome + "." + (t.feita.vale && !t.feita.fiquei ? " Agora espere quem distribui as funções dar outra a você." : "")); if(t.feita.vale && !t.soEscala) thPar(f, t.feita.fiquei, t.feita.nome, t.feita.ficou); }
     // o texto pequeno: no cartão da presença, no fim de tudo; na página da pessoa, embaixo da função dela. O painel abre no mesmo lugar.
-    if(!lk){ lk = el("div"); lk.id = "trocaL"; } lk.textContent = ""; lk.classList.toggle("hide", !pode); var pe = onde === "cardMenu" ? $("menuServir") : $("msgOk"); if(lk.nextSibling !== pe) pe.parentNode.insertBefore(lk, pe);
-    if(pode && !TH.aberta){ var li = thBt(lk, "link", t.soEscala ? "Passar o meu lugar" : "Trocar de função", function(){ TH.aberta = true; TH.com = null; TH.erro = ""; thDesenha(); altarVe(); }); li.id = "mTroca"; }
+    if(!lk){ lk = el("div"); lk.id = "trocaL"; } var cer = tvVale(t), some = lk.classList.contains("hide") || !lk.isConnected; lk.textContent = ""; lk.classList.toggle("hide", !pode); lk.classList.toggle("tv", cer); var pe = cer ? $(onde === "cardMenu" ? "menuInstr" : "okInstr") : onde === "cardMenu" ? $("menuServir") : $("msgOk"); if(lk.nextSibling !== pe) pe.parentNode.insertBefore(lk, pe); if(cer && pode && some) tvPausa(onde);
+    if(pode && !TH.aberta){ var li = thBt(lk, cer ? "sec" : "link", t.soEscala ? "Passar o meu lugar" : "Trocar de função", function(){ TH.aberta = true; TH.com = null; TH.erro = ""; thDesenha(); altarVe(); }); li.id = "mTroca"; }
     if(TH.aberta){
       var d = el("div", "altar"), c = TH.com; d.id = "thLista"; lk.appendChild(d);
       if(c){
