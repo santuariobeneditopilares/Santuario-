@@ -12056,7 +12056,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function seRecebe(r){
     semPular(function(){
-      seTira(); SE.d = r; SE.por = {}; r.lista.forEach(function(x){ SE.por[pnChave(x.n)] = x; }); SE.nomes = null; if(r.nomes){ SE.nomes = {}; r.nomes.forEach(function(n){ SE.nomes[pnChave(n)] = n; }); }
+      seTira(); r.lista = r.lista.filter(function(x){ x.o = x.o.filter(function(o){ return !/^(zelo|justica|prudencia|fortaleza|temperanca)$/.test(o.i) || o.nv === 3; }); return x.l || x.o.length; }); SE.d = r; SE.por = {}; r.lista.forEach(function(x){ SE.por[pnChave(x.n)] = x; }); SE.nomes = null; if(r.nomes){ SE.nomes = {}; r.nomes.forEach(function(n){ SE.nomes[pnChave(n)] = n; }); }
       var L = {a: "aáàâãä", e: "eéèêë", i: "iíìîï", o: "oóòôõö", u: "uúùûü", c: "cç", n: "nñ"}, l = Object.keys(Object.assign({}, SE.por, SE.nomes)).filter(function(k){ return k.length > 4 && k.indexOf(" ") > 0; }).sort(function(a, b){ return b.length - a.length; });
       SE.re = l.length ? new RegExp("(?:" + l.map(function(k){ return k.split("").map(function(c){ return c === " " ? "\\s+" : L[c] ? "[" + L[c] + "]" : c.replace(/[^a-z0-9]/, "\\$&"); }).join(""); }).join("|") + ")", "i") : null;
       seVe(document.body); seEu();
@@ -12137,8 +12137,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function zePoe(){
     var c = $("zeCaixa"), b = $("pcZelo"); if(!c) return; c.textContent = ""; b.setAttribute("aria-pressed", ZE.on ? "true" : "false"); b.setAttribute("aria-expanded", ZE.on ? "true" : "false"); if(!ZE.on) return;
     var x = el("div", "zebox"), h = el("h3", ""), i = el("i"), v = ++ZE.vez, s = coord.senha; i.style.setProperty("--se", SE_IC.zelo); h.appendChild(i); h.appendChild(document.createTextNode("Zelo por tua Casa")); x.appendChild(h); c.appendChild(x);
-    x.appendChild(el("div", "priv", "Só o senhor dá este selo. Ele fica ao lado do nome até o fim do mês e, depois, guardado nos distintivos da pessoa."));
-    var l1 = el("label", "", "Por que merece"), t = el("textarea"), n1 = el("div", "priv", "Quem entra com a senha lê esta descrição ao tocar no selo."); t.id = "zeTxt"; t.rows = 3; t.maxLength = 200; t.placeholder = "Ex.: Cuidou dos objetos da igreja para o Natal."; t.value = ZE.txt; l1.htmlFor = t.id; t.addEventListener("input", function(){ ZE.txt = t.value; }); x.appendChild(l1); x.appendChild(t); x.appendChild(n1);
+    x.appendChild(el("div", "priv", "Só o senhor dá este selo. Ele fica guardado nos distintivos da pessoa."));
+    var l1 = el("label", "", "Por que merece"), t = el("textarea"), n1 = el("div", "priv", "A pessoa lê esta descrição ao tocar no distintivo."); t.id = "zeTxt"; t.rows = 3; t.maxLength = 200; t.placeholder = "Ex.: Cuidou dos objetos da igreja para o Natal."; t.value = ZE.txt; l1.htmlFor = t.id; t.addEventListener("input", function(){ ZE.txt = t.value; }); x.appendChild(l1); x.appendChild(t); x.appendChild(n1);
     var l2 = el("label", "", "Quem recebe"), q = el("input"), ch = el("div", "zeq"), ac = el("div", "zeach"); q.type = "text"; q.id = "zeNome"; q.autocomplete = "off"; q.placeholder = "Escreva o nome"; l2.htmlFor = q.id; x.appendChild(l2); x.appendChild(ch); x.appendChild(q); x.appendChild(ac);
     var m = el("div", "msg"), bt = fiBt("main", "", dar), li = el("div"); bt.id = "zeDar"; m.id = "zeMsg"; x.appendChild(m); x.appendChild(bt); x.appendChild(li);
     function escolhidos(){
@@ -12169,7 +12169,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     lista(); post({acao: "selos", ver: "zelos", senha: s}, {quieto: true}).then(function(r){ if(v !== ZE.vez || coord.senha !== s) return; if(!r.ok || !r.ligado){ erro(m, zeErro(r)); bt.disabled = true; return; } ZE.d = r; lista(); }).catch(function(){});
   }
   function zeErro(r){ return r.ok || /desconhecid/i.test(r.erro || "") ? "O Zelo por tua Casa ainda está sendo ligado. Tente de novo mais tarde." : r.erro || "Não foi possível dar o selo."; }
-  GD_TX.pcZelo = {m: "Para dar o selo dourado a quem merece.", u: [["#zeTxt", "Escreva por que a pessoa merece. Cada vez é uma descrição nova."], ["#zeNome", "Escreva o nome e toque nele. Pode escolher mais de uma pessoa."], ["#zeDar", "Toque aqui para dar o selo. Ele fica ao lado do nome até o fim do mês."]]};
+  GD_TX.pcZelo = {m: "Para dar o selo dourado a quem merece.", u: [["#zeTxt", "Escreva por que a pessoa merece. Cada vez é uma descrição nova."], ["#zeNome", "Escreva o nome e toque nele. Pode escolher mais de uma pessoa."], ["#zeDar", "Toque aqui para dar o selo."]]};
 
   // ==== MEUS IRMÃOS DE ALTAR, antes "Quem pode ver" (18:52 UTC: "Meus irmãos de Altar (melhor)"; pedidos do Pe. Rodrigo em 23/12/2026; servidor: QuemPodeVer.gs) ====
   // "Quem pode ver meus recordes, pontos e distintivos. Um servo pode permitir que outro veja. Mandando um convite". "Padrinho ja pode ver automaticamente. A qualquer momento o servo pode tirar o acesso (nunca o acesso dos coordenadores)".
