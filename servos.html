@@ -129,6 +129,9 @@ body[data-natal=dia]{--red:#a3121e;--red2:#c8202c;--dark:#6e0c14;--h1:#fffdf6;--
 header{background:radial-gradient(120% 140% at 80% 0%,var(--h1) 0%,var(--h2) 45%,var(--h3) 100%);color:var(--ht);border-bottom:4px solid var(--gold);padding:20px 0 26px;position:relative;overflow:hidden}
 .lit{display:inline-flex;align-items:center;gap:8px;margin-top:12px;position:relative;font:500 13px var(--label);color:var(--ht);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px}
 body[data-cor=branco] .lit{background:rgba(255,255,255,.7);border-color:#d9c38b}
+/* festas de Nossa Senhora: só o visual fica azul celeste; o texto e a bolinha seguem com a cor litúrgica (Pe. Rodrigo, 27/12/2026). --h3 é o mesmo #4aa8de da parte de Santa Maria no anel da Oitava de Natal */
+body[data-cor=azul]{--red:#17628f;--red2:#2478a8;--dark:#0d3c5c;--h1:#f1f9fe;--h2:#aedbf3;--h3:#4aa8de;--ht:#0b2a42;--hs:#10334f;--hk:#0a3a5c}
+body[data-cor=azul] .lit{background:rgba(255,255,255,.78);border-color:#7fbfe3}
 /* dia litúrgico (Pe. Rodrigo, 26/12/2026): a bolinha tem a cor do dia; a linha de baixo diz o que muda a partir da tarde e as memórias facultativas */
 .lit{border-radius:16px}.lit i{flex:none}.lit i[data-c=vermelho]{background:#b3262b}.lit i[data-c=verde]{background:#2f8a4f}.lit i[data-c=roxo]{background:#7a3fae}.lit i[data-c=rosa]{background:#e58fb0}.lit i[data-c=branco]{background:#fff;box-shadow:0 0 0 2px #b98f2e}
 .litmais{position:relative;font:13px/1.45 var(--label);color:var(--hs);margin-top:7px}.litmais div+div{margin-top:3px}body[data-natal] .litmais{display:none}body[data-natal] .lit i{background:var(--red2);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
@@ -3127,6 +3130,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- cor litúrgica do dia (calculada pela data) ----
   // DL_PALETA: "dia" = o site inteiro na cor da celebração do dia; "tempo" = na cor do tempo litúrgico, como era antes de 26/12/2026.
   var DL_PALETA = "dia";
+  // FESTAS DE NOSSA SENHORA (Pe. Rodrigo, 27/12/2026: "Para efeito de layout (e a barra do anel) vamos usar o azul celeste. A indicação da cor liturgica do dia permanece inalterada").
+  // Vale o nome que está no alto da página: se outra celebração toma o lugar da festa, o azul não entra; na véspera de solenidade, entra às 15h, como as outras cores. Para pôr ou tirar uma, é só mexer na lista. AZUL_MARIANO = false desliga tudo.
+  var AZUL_MARIANO = true, DL_MARIANAS = ["Santa Maria, Mãe de Deus", "Assunção de Nossa Senhora", "Nossa Senhora Aparecida", "Imaculada Conceição", "Visitação de Nossa Senhora", "Nossa Senhora do Carmo", "Natividade de Nossa Senhora", "Nossa Senhora de Guadalupe",
+    "Maria, Mãe da Igreja", "Imaculado Coração de Maria", "Nossa Senhora Rainha", "Nossa Senhora das Dores", "Nossa Senhora do Rosário", "Apresentação de Nossa Senhora"];
   // IMAGEM PRÓPRIA NAS SOLENIDADES E FESTAS (Pe. Rodrigo, 27/12/2026). O nome é o de data-dia e o do arquivo: celebracoes/NOME.svg. Para pôr outra: o arquivo na pasta e o nome na lista. IMAGENS_CELEBRACOES = false desliga todas.
   // O Natal e a Sagrada Família têm desenho dentro da própria página e não entram aqui. Se o arquivo não carregar, o alto volta ao de sempre.
   var IMAGENS_CELEBRACOES = true, DL_IMAGENS = ["santos-inocentes", "santa-maria-mae-de-deus", "epifania-do-senhor", "batismo-do-senhor", "sao-sebastiao", "conversao-de-sao-paulo", "apresentacao-do-senhor", "catedra-de-sao-pedro", "sao-jose", "pascoa-do-senhor", "oitava-da-pascoa", "anunciacao-do-senhor", "sao-marcos", "santos-filipe-e-tiago", "ascensao-do-senhor", "sao-matias", "pentecostes", "santissima-trindade", "corpus-christi", "visitacao-de-nossa-senhora", "sagrado-coracao-de-jesus", "nascimento-de-sao-joao-batista", "sao-tome", "sao-pedro-e-sao-paulo", "nossa-senhora-do-carmo", "santa-maria-madalena", "sao-tiago", "transfiguracao-do-senhor", "sao-lourenco", "assuncao-de-nossa-senhora", "dedicacao-da-catedral-de-sao-sebastiao", "santa-rosa-de-lima", "sao-bartolomeu", "natividade-de-nossa-senhora", "exaltacao-da-santa-cruz", "sao-mateus", "sao-miguel-sao-gabriel-e-sao-rafael", "sao-benedito", "nossa-senhora-aparecida", "sao-lucas", "sao-simao-e-sao-judas", "todos-os-santos", "dedicacao-da-basilica-do-latrao", "nosso-senhor-jesus-cristo-rei-do-universo", "santo-andre", "imaculada-conceicao", "nossa-senhora-de-guadalupe", "santo-estevao", "sao-joao-evangelista"];
@@ -3150,7 +3157,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function aplicaCor(iso, tarde){ try { var r = corLiturgica(iso), x = diaLiturgico(iso), v = dlVespera(iso), m = $("litMais"), ja = !!(tarde && v && String(iso).slice(5, 10) !== "12-24"); if(ja){ x = v; r = {cor: v.cor}; }
     document.body.setAttribute("data-dia", x.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")); // a celebração que está valendo, para um desenho se prender a ela: sagrada-familia
-    document.body.setAttribute("data-cor", DL_PALETA === "dia" ? x.cor : r.cor);
+    document.body.setAttribute("data-cor", AZUL_MARIANO && DL_MARIANAS.indexOf(x.nome) >= 0 ? "azul" : DL_PALETA === "dia" ? x.cor : r.cor);
     $("litTxt").textContent = dlTexto(x); document.querySelector("#lit i").setAttribute("data-c", x.cor); m.textContent = "";
     if(v) m.appendChild(document.createElement("div")).textContent = ja ? "Desde a tarde de hoje, já é a celebração de amanhã." : "A partir da tarde: " + dlTexto(v);
     if(x.fac.length) m.appendChild(document.createElement("div")).textContent = (x.fac.length > 1 ? "Memórias facultativas: " : "Memória facultativa: ") + x.fac.map(function(f){ return f[0]; }).join(" ou ");
