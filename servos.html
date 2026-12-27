@@ -474,6 +474,23 @@ body.exr.exf #cardAgora,body.exr.exf #kPainel.emb,body.exr.exf #pvBox{display:no
 .fpc i{flex:none;display:grid;place-items:center;width:26px;height:26px;border:2px solid var(--line);border-radius:50%;font:700 15px/1 var(--label);color:transparent}.fpc span{flex:1;min-width:0;overflow-wrap:anywhere}.fpc small{display:block;font:14px/1.3 var(--label);color:var(--muted)}
 .fpc[aria-pressed=true]{border-color:var(--red);background:#fffaf0}.fpc[aria-pressed=true] i{border-color:var(--red);background:var(--red);color:#fff}.fpc:disabled{opacity:.55;cursor:default}.fpc em{background:var(--gold);color:#fff}
 .fpn{margin-top:12px;font:15px/1.4 var(--label);color:var(--muted)}
+/* ==== TELA SIMPLES DO 02 (27/12/2026) ==== só vale com #cardEscala.e2; na cor do dia. Os avisos (vez do 01, trocas, presença a confirmar) continuam em cima. */
+#e2{display:none}#cardEscala.e2>#e2{display:block}#e2Volta{display:none;text-align:center;margin-top:6px}#cardEscala.e2cheia>#e2Volta{display:block}
+#cardEscala.e2>h2,#cardEscala.e2>#escSub,#cardEscala.e2>#escAuto,#cardEscala.e2>#escPed,#cardEscala.e2>#escD2,#cardEscala.e2>#escPrio,#cardEscala.e2>#escEscalados,#cardEscala.e2>#escFun,#cardEscala.e2>#escLista,#cardEscala.e2>#fpCx,#cardEscala.e2>#escRegra,#cardEscala.e2>#escSalvar,#cardEscala.e2>#escAtualizar{display:none}
+body.e2on header{padding:10px 0 12px}body.e2on header .k,body.e2on header p{display:none}body.e2on header h1{font-size:30px;margin:4px 0 0}body.e2on header .lit{margin-top:6px}body.e2on #vPresenca>.card:not([id]){display:none}
+#e2 h2{margin:0}#e2 .e2s{font:16px/1.35 var(--label);color:var(--muted);margin-top:2px}#e2 .e2c{margin-top:6px;font:15px/1.35 var(--label);color:var(--muted)}#e2 .e2c b{font-weight:600;color:var(--ink)}
+#e2 .e2b{display:flex;gap:8px;margin-top:12px}#e2 .e2b button{flex:1 1 0;min-width:0;min-height:58px;padding:6px 8px;border:2px solid var(--red);border-radius:14px;background:#fff;color:var(--red);font:600 17px/1.15 var(--label);cursor:pointer}
+#e2 .e2b small{display:block;font:500 14px/1.2 var(--label);margin-top:2px}#e2 .e2b button[aria-pressed=true]{background:var(--red);color:#fff}#e2 .e2b button:disabled{opacity:.55;cursor:default}
+#e2 .e2d{margin-top:12px;font:16px/1.3 var(--label);color:var(--ink)}#e2 .e2l{margin-top:6px;border:1.5px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}#e2 .e2x{border-top:1px solid var(--line)}#e2 .e2x:first-child{border-top:0}
+#e2 .e2p{display:flex;width:100%;align-items:center;gap:10px;min-height:60px;padding:7px 10px 7px 13px;border:0;background:none;text-align:left;color:var(--ink);cursor:pointer}#e2 .e2p:disabled{cursor:default}
+#e2 .e2p>span{flex:1 1 auto;width:calc(100% - 124px);min-width:0;overflow-wrap:anywhere}#e2 .e2p b{display:block;font:600 18px/1.2 var(--label)}#e2 .e2p small{display:block;font:15px/1.25 var(--label);color:var(--muted)}#e2 .e2p small.sim{color:#1f5c3f;font-weight:500}#e2 .e2p small.nao{color:#8a4b00}
+#e2 .e2p em{flex:none;display:flex;align-items:center;justify-content:center;width:112px;min-height:44px;padding:4px 8px;border-radius:12px;background:#f4ece0;font:600 17px/1.1 var(--label);color:var(--ink);text-align:center}
+#e2 .e2x.ped em{background:#e3f1e6;color:#1f5c3f}#e2 .e2x.mao em{background:#fff3cf;color:var(--ink)}#e2 .e2x.novo{background:#fffaf0}#e2 .e2x.vazia em{background:#fff;border:1.5px dashed #b3261e;color:#b3261e}#e2 .e2x.ab{background:#fbf6ee}#e2 .e2x.ab em{background:var(--red);color:#fff;border-color:var(--red)}
+#e2 .e2t{padding:0 10px 12px}#e2 .e2t p{margin:2px 3px 8px;font:500 16px/1.3 var(--label);color:var(--ink)}#e2 .e2g{display:flex;flex-wrap:wrap;gap:8px}
+#e2 .e2g button{flex:none;width:calc(50% - 4px);min-height:56px;border:1.5px solid var(--red);border-radius:12px;background:#fff;color:var(--ink);font:600 17px/1.15 var(--label);cursor:pointer;padding:6px}#e2 .e2g small{display:block;font:15px/1.2 var(--label);color:var(--muted);margin-top:2px}
+#e2 .e2f{position:sticky;bottom:calc(var(--bvh,0px) + var(--bvb,0px));z-index:3;margin:12px -4px 0;padding:8px 4px 6px;background:var(--card)}#e2 .e2f .main{margin:0;min-height:62px;font-size:21px}#e2 .e2f .msg{margin:0 0 8px}
+#e2 .e2ok,#e2 .e2av{margin-top:12px;padding:11px 14px;border-radius:12px;background:var(--ok);color:#1f5c3f;font:500 16px/1.35 var(--label)}#e2 .e2av{background:#fff3cf;color:var(--ink)}
+#e2 .e2m{text-align:center;margin-top:4px}#e2 .e2ml{margin-top:6px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}#e2 .e2ml button{display:block;width:100%;min-height:54px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink);font:600 17px/1.2 var(--label);cursor:pointer}#e2 .e2ml button:first-child{border-top:0}#e2 .e2ml small{display:block;font:15px/1.25 var(--label);color:var(--muted)}
 .emissa{padding:10px 0;border-bottom:1px solid var(--line);font:15px/1.35 var(--label)}
 /* a escala feita pelo pároco (pedido do Pe. Rodrigo em 23/12/2026) */
 .trv{display:flex;gap:9px;align-items:flex-start;margin-top:8px;padding:9px 12px;border-left:4px solid var(--gold);border-radius:8px;background:#fff8e6;font:14px/1.4 var(--label);color:var(--ink)}
@@ -5801,6 +5818,132 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     prefSepara(); ajustaOpcoes();
   }
+  // ==== TELA SIMPLES DO 02 (Pe. Rodrigo, 26/12/2026, 22h15: "uma simplificação na distribuição de funções do 02"; 22h16: "com a função de aplicar rodízio, acolher o rodízio sempre
+  // também tendo a ideia de acolher os pedidos"; 27/12: abre "Com os pedidos") ====
+  // CHAVE: E2_LIGADO = false volta à tela de antes, para todos. Nada muda no servidor.
+  // A lista escondida (#escLista) continua guardando as escolhas, e a conta é a de "Distribuir automaticamente" (afPlano). Aqui só muda o que se vê.
+  // NADA É SALVO antes de "Confirmar", que usa o mesmo "Salvar funções". Com 1 ou 2 coroinhas (Acólitos pela regra), fica a tela de antes.
+  var E2_LIGADO = true, E2_SEG = 25;
+  var E2 = {de: null, tem: {}, modo: "", ab: "", mais: false, fora: false, foto: null, mao: {}, novo: {}, ped: {}, nped: 0, ok: "", av: "", notas: [], t: null, n: 0, busca: false, salva: false};
+  function e2Zera(){ E2.de = null; E2.tem = {}; E2.modo = E2.ab = E2.ok = E2.av = ""; E2.mais = E2.fora = E2.salva = false; E2.foto = null; E2.mao = {}; E2.novo = {}; E2.ped = {}; E2.nped = 0; E2.notas = []; }
+  function e2Cor(){ return ((esc && esc.presentes) || []).filter(function(x){ return x.equipe === "coroinhas"; }); }
+  function e2Tem(){ return E2_LIGADO && !!esc && e2Cor().some(function(x){ return !x.fixa && fpSel(x.ref); }); } // há o que distribuir?
+  function e2On(){ return e2Tem() && !E2.fora; }
+  function e2Dois(n){ var p = n.split(" "), c = p.length > 2 ? p[0] + " " + p[p.length - 1] : n; return e2Cor().filter(function(x){ var q = x.nome.split(" "); return q[0] === p[0] && q[q.length - 1] === p[p.length - 1]; }).length > 1 ? n : c; }
+  function e2So(n){ var p = n.split(" ")[0]; return esc.presentes.filter(function(x){ return x.nome.split(" ")[0] === p; }).length > 1 ? e2Dois(n) : p; }
+  function e2Its(){ return (esc.pedidos && esc.pedidos.itens) || []; }
+  function e2Guarda(){ e2Its().forEach(function(p){ E2.ped[p.ref] = p; }); esc.presentes.forEach(function(x){ E2.tem[x.ref] = 1; if(x.soPedido && !E2.ped[x.ref]) E2.ped[x.ref] = {ref: x.ref, funcao: x.funcao, grupo: x.grupo}; }); }
+  function e2Falta(){ return !!esc && (pfMudou().length > 0 || d2Refs().length > 0); } // há o que confirmar?
+  // Acolher: primeiro os pedidos que cabem, na ordem do servidor (a pastoral da vez, o aniversariante, quem fez menos, quem pediu antes); o rodízio completa o resto.
+  function e2Plano(ped){
+    var dou = {}, notas = [], faz = function(its, dono){ var r = afPlano({gente: esc.presentes.filter(function(x){ return fpTem(x) || !E2.mao[x.ref]; }).map(function(x){ return {ref: x.ref, nome: x.nome, grupo: x.grupo, equipe: x.equipe, funcao: dou[x.ref] || fpTem(x), fixa: x.fixa || !fpSel(x.ref)}; }), funcoes: esc.funcoes, escalados: esc.escalados, regras: esc.regras, ordem: esc.ordem, pedidos: its, dono: dono, livre: afLivre()}); notas = r.notas; return r.da; };
+    var its = ped ? e2Its().filter(function(p){ return fpSel(p.ref); }) : [], a = its.length ? faz(its, function(){ return ""; }) : {}, cer = {}; esc.presentes.forEach(function(x){ if(x.equipe !== "coroinhas") cer[x.ref] = 1; });
+    Object.keys(a).forEach(function(k){ if(cer[k]) dou[k] = a[k]; }); its.forEach(function(p){ if(a[p.ref] === p.funcao) dou[p.ref] = p.funcao; });
+    var b = faz([], fpDono); Object.keys(b).forEach(function(k){ dou[k] = b[k]; }); return {da: dou, notas: notas};
+  }
+  function e2Enche(){ var p = e2Plano(E2.modo !== "rod"); Object.keys(p.da).forEach(function(r){ var s = fpSel(r); if(!s) return; [].forEach.call(s.options, function(o){ o.disabled = false; }); s.value = AF.da[r] = p.da[r]; }); E2.notas = p.notas; }
+  function e2Aplica(modo){ afSolta(); E2.modo = modo; E2.nped = 0; E2.ab = E2.ok = E2.av = ""; limpa($("msgFuncoes")); e2Enche(); ajustaOpcoes(); }
+  function e2Vai(modo, b){ // sem as prioridades na mão (a conexão falhou), busca antes; não distribui sem elas
+    var era = esc; if(AF.prio){ e2Aplica(modo); return; } E2.modo = modo; b.disabled = true;
+    post({acao: "historico", ver: "prioridade", local: estado.local}, {bt: b}).catch(function(){ return {}; }).then(function(q){ if(esc !== era) return; if(q.ok){ mostraPrio(q); e2Aplica(modo); return; } E2.modo = ""; E2.av = "As prioridades não carregaram. Tente de novo."; e2Mostra(); });
+  }
+  function e2Motivo(p){ // por que o pedido não coube
+    var com = e2Cor().filter(function(x){ return fpTem(x) === p.funcao; }), d = fpDono(p.funcao), O = esc.ordem || {}, v = function(x){ return ((O[x.ref] || {}).v || {})[p.funcao] || 0; }, eu = v(p);
+    if(p.funcao === "Naveta" && !esc.presentes.some(function(x){ return fpTem(x) === "Turíbulo"; })) return "só com o Turíbulo"; if(!com.length) return p.funcao === "Vela" ? "Vela é em dupla" : "primeiro, Cruz, Velas e Acólitos";
+    if(com.some(function(x){ return E2.mao[x.ref]; })) return "ficou com " + e2So(com[0].nome); if(com.some(function(x){ return x.funcao && !x.soPedido; })) return "já estava dada"; if(d && p.grupo !== d && com.some(function(x){ return x.grupo === d; })) return "a vez é " + pfDas(d);
+    var y = com.sort(function(a, b){ return v(b) - v(a); })[0]; return (O[y.ref] || {}).niver ? e2So(y.nome) + " faz aniversário" : v(y) < eu ? e2So(y.nome) + " fez menos vezes" : e2So(y.nome) + " veio antes";
+  }
+  // Passar para uma função livre nunca quebra a regra: da Cruz e da Vela só se sai trocando com alguém; Vela só para completar a dupla; Naveta só com o Turíbulo.
+  function e2Vaga(x, f, c){
+    var q = (esc.funcoes[x.equipe] || []).filter(function(y){ return y[0] === f; })[0], era = fpTem(x), n = function(z){ return esc.presentes.filter(function(y){ return fpTem(y) === z; }).length; };
+    return !!q && (!q[1] || (c[x.equipe + "|" + f] || 0) < q[1]) && era !== "Cruz" && era !== "Vela" && (f !== "Vela" || n("Vela") === 1) && (f !== "Naveta" || !(esc.regras && esc.regras.naveta) || n("Turíbulo") > 0) && fnAbre(f);
+  }
+  function e2Troca(x, f, y){ var a = fpSel(x.ref), b = y && fpSel(y.ref), era = a.value; [a, b].forEach(function(s){ if(s) [].forEach.call(s.options, function(o){ o.disabled = false; }); }); a.value = f; if(b){ b.value = era; E2.mao[y.ref] = 1; } E2.mao[x.ref] = 1; E2.ab = E2.ok = ""; limpa($("msgFuncoes")); ajustaOpcoes(); }
+  function e2Linha(l, x){
+    var p = E2.ped[x.ref], f = fpTem(x), sim = !!p && p.funcao === f, ab = E2.ab === x.ref && !x.fixa, motivo = E2.modo === "ped" && f && !E2.ok && !E2.nped, O = (esc.ordem && esc.ordem[x.ref]) || {}, novo = E2.novo[x.ref];
+    var d = el("div", "e2x" + (sim ? " ped" : "") + (E2.mao[x.ref] ? " mao" : "") + (novo ? " novo" : "") + (f ? "" : " vazia") + (ab ? " ab" : "")), b = el("button", "e2p"), s = el("span"); b.type = "button"; b.dataset.ref = x.ref; b.setAttribute("aria-expanded", ab ? "true" : "false"); s.appendChild(el("b", "", e2Dois(x.nome)));
+    if(novo) s.appendChild(el("small", "nao", "Chegou agora" + (O.as ? ", às " + pfHora(O.as) : ""))); if(O.niver) s.appendChild(el("small", "", "Faz aniversário hoje"));
+    if(p) s.appendChild(el("small", sim ? "sim" : motivo ? "nao" : "", (sim ? "✓ " : "") + "Pediu " + p.funcao + (!sim && motivo ? ": " + (E2.mao[x.ref] ? "você trocou" : e2Motivo(p)) : ""))); else if(E2.mao[x.ref]) s.appendChild(el("small", "", "Você trocou")); else if(thDe(x.nome)) s.appendChild(el("small", "", "Trocou com " + e2So(thDe(x.nome)))); else if(!novo) s.appendChild(el("small", "", "Não pediu"));
+    b.appendChild(s); b.appendChild(el("em", "", f || "Sem função")); b.disabled = !!x.fixa || E2.salva; b.addEventListener("click", function(){ E2.ab = ab ? "" : x.ref; e2Mostra(); }); d.appendChild(b); l.appendChild(d); if(!ab) return;
+    var t = el("div", "e2t"), g = el("div", "e2g"), o = [], c = contagem(), or = function(z){ return (p && z[0] === p.funcao ? 0 : 100) + (z[2] ? 0 : 50) + FP_ORDEM.indexOf(z[0]); }; t.appendChild(el("p", "", "Que função " + e2So(x.nome) + " vai fazer?"));
+    e2Cor().forEach(function(y){ var h = fpTem(y); if(y.ref !== x.ref && !y.fixa && h && h !== f && f && !e2Vaga(x, h, c)) o.push([h, "troca com " + e2So(y.nome), y]); });
+    (esc.funcoes.coroinhas || []).forEach(function(q){ if(q[0] !== f && e2Vaga(x, q[0], c)) o.push([q[0], "livre", null]); }); o.sort(function(a, b){ return or(a) - or(b); });
+    o.forEach(function(z){ var k = el("button", "", z[0]); k.type = "button"; k.appendChild(el("small", "", z[1])); k.addEventListener("click", function(){ e2Troca(x, z[0], z[2]); }); g.appendChild(k); }); t.appendChild(g); d.appendChild(t);
+  }
+  function e2Lugar(){ // a caixa nova fica depois dos avisos; o recado de erro mora nela enquanto a tela simples está aberta
+    var q = $("e2"), v = $("e2Volta"), c = $("cardEscala"); if(!q){ q = el("div"); q.id = "e2"; v = el("div"); v.id = "e2Volta"; pfBt(v, "link", "‹ Tela simples", e2Entra); c.insertBefore(v, $("escAuto")); c.insertBefore(q, $("escAuto")); }
+    var tr = $("fpTroca"), a = $("escTroca"); if(tr) tr.parentNode.id = "fpCx"; if(a && e2On() && a.nextSibling !== q) c.insertBefore(a, q); return q;
+  }
+  function e2Sai(k){ E2.foto = {}; esc.presentes.forEach(function(x){ E2.foto[x.ref] = fpTem(x); }); E2.fora = true; E2.mais = false; FP.porServo = false; FP.aberta = k || ""; fpMostra(); window.scrollTo(0, 0); }
+  function e2Entra(){ var mudou = false; esc.presentes.forEach(function(x){ if(E2.foto && x.ref in E2.foto && fpTem(x) !== E2.foto[x.ref]){ E2.mao[x.ref] = 1; mudou = true; } }); E2.fora = false; E2.foto = null; if(mudou && E2.modo && AF.prio) e2Aplica(E2.modo); else ajustaOpcoes(); window.scrollTo(0, 0); } // o Turíbulo dado lá traz a Naveta
+  function e2Mostra(){
+    if(!E2_LIGADO) return; if(!esc) e2Zera();
+    var c = $("cardEscala"), q = e2Lugar(), on = e2On(), m = $("msgFuncoes"), foco = q.contains(document.activeElement) ? document.activeElement : null, fk = foco && (foco.id ? "#" + foco.id : foco.dataset.ref ? '.e2p[data-ref="' + foco.dataset.ref + '"]' : "");
+    c.classList.toggle("e2", on); c.classList.toggle("e2cheia", E2.fora && e2Tem()); document.body.classList.toggle("e2on", on && !c.classList.contains("hide")); if(esc) e2Ouve(); if(!on){ $("escSalvar").parentNode.insertBefore(m, $("escSalvar")); q.textContent = ""; return; }
+    if(E2.de !== esc){ // lista nova na tela
+      var nova = !E2.de, vazio = esc.presentes.some(function(x){ return !fpTem(x); }); if(nova && !AF.prio && vazio) e2Guarda(); else {
+      if(!nova) esc.presentes.forEach(function(x){ if(!E2.tem[x.ref]) E2.novo[x.ref] = 1; }); E2.de = esc; e2Guarda();
+      if(nova){ if(vazio){ e2Aplica(e2Its().length ? "ped" : "rod"); return; } }
+      else { var era = esc; setTimeout(function(){ if(esc === era && AF.prio && Object.keys(E2.novo).some(function(r){ var s = fpSel(r); return s && !s.value; })){ e2Enche(); semPular(ajustaOpcoes); } }, 0); } } } // a lista foi trocada por outro caminho (uma troca, uma presença confirmada): só quem chegou recebe sugestão
+    var cor = e2Cor(), cer = esc.presentes.filter(function(x){ return x.equipe !== "coroinhas"; }), O = esc.ordem || {}, its = Object.keys(E2.ped).filter(function(r){ return esc.presentes.some(function(x){ return x.ref === r; }); }), sim = its.filter(function(r){ return fpTem(esc.presentes.filter(function(x){ return x.ref === r; })[0]) === E2.ped[r].funcao; }).length, falta = e2Falta(), mexe = falta && Object.keys(AF.da).length > 0 || cor.some(function(x){ return !fpTem(x); });
+    q.textContent = ""; q.appendChild(el("h2", "", "Distribuir as funções")); q.appendChild(el("div", "e2s", esc.celebracao + ", " + esc.hora + (escEsp.length ? " · preferência por função" : escGeral ? " · vez " + pfDas(escGeral) : "")));
+    if(cer.length){ var r = el("div", "e2c"); cer.forEach(function(x, i){ var f = fpTem(x), h = /\((0\d)\)/.exec(f) || /^(0\d)/.exec(f); r.appendChild(document.createTextNode((i ? " · " : "") + (h ? h[1] : f || "Sem função") + ": ")); r.appendChild(el("b", "", e2So(x.nome))); }); q.appendChild(r); }
+    if(falta) E2.notas.forEach(function(t){ q.appendChild(el("div", "e2c", /^O Turíbulo não está na escala/.test(t) ? "Sem Turíbulo na escala. Se houver, dê em Mais." : t)); });
+    if(E2.av) { var av = el("div", "e2av", E2.av); av.setAttribute("role", "status"); q.appendChild(av); } if(E2.ok){ var ok = el("div", "e2ok", E2.ok); ok.setAttribute("role", "status"); q.appendChild(ok); }
+    if(mexe && !E2.ok){
+      var bs = el("div", "e2b"), rod = E2.modo === "rod", ped = E2.modo === "ped" && !E2.nped, b1 = pfBt(bs, "", ped || !rod ? "Aplicar rodízio" : "✓ Rodízio aplicado", function(b){ e2Vai("rod", b); }), b2 = pfBt(bs, "", ped ? "✓ Pedidos acolhidos" : "Acolher os pedidos", function(b){ e2Vai("ped", b); }); b1.id = "e2Rod"; b2.id = "e2Ped";
+      b1.appendChild(el("small", "", "quem fez menos")); b2.appendChild(el("small", "", !its.length ? "ninguém pediu" : E2.nped ? E2.nped + (E2.nped === 1 ? " pedido novo" : " pedidos novos") : ped ? sim + " de " + its.length : its.length === 1 ? "1 pedido" : its.length + " pedidos")); b1.setAttribute("aria-pressed", rod ? "true" : "false"); b2.setAttribute("aria-pressed", ped ? "true" : "false"); b1.disabled = E2.salva; b2.disabled = !its.length || E2.salva; q.appendChild(bs);
+    }
+    q.appendChild(el("div", "e2d", "Para trocar, toque no nome.")); var l = el("div", "e2l"); cor.slice().sort(function(a, b){ var i = E2.novo[a.ref] || 0, j = E2.novo[b.ref] || 0, p = (O[a.ref] || {}).em || "", s = (O[b.ref] || {}).em || ""; return i - j || (p < s ? -1 : p > s ? 1 : 0); }).forEach(function(x){ e2Linha(l, x); }); q.appendChild(l);
+    var f = el("div", "e2f"), nv = pfMudou().filter(function(a){ return E2.novo[a.ref]; }), so = nv.length === 1 && pfMudou().length === 1 && !d2Refs().length ? esc.presentes.filter(function(x){ return x.ref === nv[0].ref; })[0] : null, vazia = cor.some(function(x){ return !fpTem(x); }); f.appendChild(m);
+    var k = pfBt(f, "main", E2.salva ? "Confirmando…" : falta ? so ? "Confirmar " + e2So(so.nome) : "Confirmar" : vazia ? "Confirmar" : "✓ Confirmado", e2Confirma); k.id = "e2Ok"; k.disabled = !falta || E2.salva; q.appendChild(f);
+    var v = el("div", "e2m"), mb = pfBt(v, "link", E2.mais ? "Fechar" : "Mais", function(){ E2.mais = !E2.mais; e2Mostra(); }); mb.id = "e2Mais"; mb.setAttribute("aria-expanded", E2.mais ? "true" : "false"); q.appendChild(v); if(E2.mais) e2Mais(q, cer);
+    if(fk){ var z = q.querySelector(fk); if(z && !z.disabled) try { z.focus({preventScroll: true}); } catch(e){} }
+  }
+  function e2Mais(q, cer){
+    var ml = el("div", "e2ml"), ha = function(eq, f){ return (esc.funcoes[eq] || []).some(function(y){ return y[0] === f; }); }, it = function(t, s, fn){ var z = pfBt(ml, "", t, fn); if(s) z.appendChild(el("small", "", s)); };
+    if(cer.some(function(x){ return !x.fixa; })){ if(ha("cerimoniarios", "Turíbulo")) it("Turíbulo", "quem não está na escala", function(){ e2Sai("cerimoniarios|Turíbulo"); }); it("Outros Cerimoniários", "Procissão (03), Ambão" + (esc.f06 ? " e 06" : ""), function(){ e2Sai(""); }); }
+    if(ha("coroinhas", FN_BISPO[0])) it("Báculo e Mitra", "Santa Missa com Bispo", function(){ e2Sai("coroinhas|" + FN_BISPO[0]); });
+    it("Distribuir por função ou por pessoa", "a tela completa", function(){ e2Sai(""); }); it("Atualizar a lista", "", function(){ carregaEscala(); }); q.appendChild(ml);
+  }
+  function e2Confirma(){
+    var m = $("msgFuncoes"), fr = faltaRegra(), era = esc; limpa(m); E2.ab = E2.av = ""; if(fr){ erro(m, fr); return; } E2.salva = true; E2.n++; $("escSalvar").click(); e2Mostra();
+    var w = setInterval(function(){
+      if(esc !== era && !$("escSalvar").disabled){ clearInterval(w); E2.salva = false; e2Mostra(); return; } if($("escSalvar").disabled) return; clearInterval(w); E2.salva = false; E2.n++; m.removeAttribute("style");
+      if(!e2Falta()){ limpa(m); E2.novo = {}; E2.mao = {}; E2.nped = 0; AF.da = {}; E2.ok = "Confirmado. Cada um já vê a sua função." + d2Ate(esc.ajustaAte); } else if(/no máximo|lista mudou|está na escala|Falta|é sempre em dupla/.test(m.textContent)) e2Busca(true); e2Mostra();
+    }, 80);
+  }
+  // A lista aberta acompanha o que acontece: quem chegou entra no fim, com sugestão; pedido novo só avisa; o que outra pessoa salvou aparece como está salvo.
+  function e2Ouve(){ if(E2.t) return; E2.t = setTimeout(function(){ E2.t = null; if(!esc || $("cardEscala").classList.contains("hide")) return; if(document.hidden || E2.fora || $("escSalvar").disabled || PL.salva){ e2Ouve(); return; } e2Busca(); }, E2_SEG * 1000); }
+  function e2Busca(){
+    var era = esc, vez = E2.n; if(E2.busca || !esc) return; E2.busca = true; clearTimeout(E2.t); E2.t = null;
+    return post({acao: "escala", senha: estado.senhaEscala, local: estado.local, celebracao: ""}, {quieto: true}).then(function(r){ E2.busca = false; if(r.ok && esc === era && vez === E2.n && !$("escSalvar").disabled && !PL.salva && !E2.fora && !$("cardEscala").classList.contains("hide")) e2Junta(r); e2Ouve(); }).catch(function(){ E2.busca = false; e2Ouve(); });
+  }
+  function e2Junta(r){
+    if((r.trocas || []).length > (esc.trocas || []).length){ thLista(); return; } if(r.hora !== esc.hora || r.celebracao !== esc.celebracao) return; d2Chegou(r);
+    var ch = function(p){ return p.ref + "|" + p.funcao; }, ja = e2Its().map(ch), ped = ((r.pedidos && r.pedidos.itens) || []).filter(function(p){ return ja.indexOf(ch(p)) < 0; }), agora = {}; r.presentes.forEach(function(x){ agora[x.ref] = x; });
+    var outro = esc.presentes.some(function(x){ var y = agora[x.ref]; return !y || (y.funcao !== x.funcao && !y.soPedido); }), nv = r.presentes.filter(function(x){ return !esc.presentes.some(function(y){ return y.ref === x.ref; }); }), fixa = esc.presentes.some(function(x){ return agora[x.ref] && !!agora[x.ref].fixa !== !!x.fixa; });
+    if(!outro && !nv.length && !fixa){ if(r.pedidos){ esc.pedidos = r.pedidos; e2Guarda(); } if(ped.length){ E2.nped += ped.length; E2.ok = ""; semPular(e2Mostra); } return; }
+    var pend = pfMudou().filter(function(a){ return !outro || (E2.mao[a.ref] && agora[a.ref] && !agora[a.ref].funcao); }); if(outro){ AF.da = {}; E2.mao = {}; E2.ok = ""; E2.av = "Outra pessoa também distribuiu. Aqui está o que já foi salvo."; }
+    semPular(function(){
+      fnPrepara(r); nv.forEach(function(x){ E2.novo[x.ref] = 1; }); esc = r; E2.de = r; e2Guarda(); desenhaEscala();
+      pend.forEach(function(a){ var s = fpSel(a.ref), f, c; if(!s) return; f = (esc.funcoes[s.dataset.eq] || []).filter(function(y){ return y[0] === a.funcao; })[0]; c = contagem()[s.dataset.eq + "|" + a.funcao] || 0; if(a.funcao && (!f || (f[1] && c >= f[1]))) return; [].forEach.call(s.options, function(o){ o.disabled = false; }); s.value = a.funcao; if(outro) E2.mao[a.ref] = 1; });
+      if(AF.prio && (E2.modo || nv.length || outro)) e2Enche(); if(ped.length && !outro) E2.nped += ped.filter(function(p){ return !nv.some(function(x){ return x.ref === p.ref; }); }).length; ajustaOpcoes(); $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes";
+    });
+  }
+  // no menu de quem distribui: o botão fica sempre ali (antes, só aparecia quando alguém pedia; sem pedido, o caminho era "Ver a minha presença")
+  function e2Menu(){
+    var k = PF.k, onde = altarCartao(), r = ALTAR.r || {}, b = $("e2Menu"), box = $("pedido"), on = !!k && onde === "cardMenu" && r.coroinhas !== 0 && !(box && box.parentNode === $("cardMenu") && k.quantos) && !(k && d2Tem(k)); if(!on || !E2_LIGADO){ if(b) b.remove(); return; }
+    if(b && b.parentNode === $("cardMenu")) return; b = el("div", "altar"); b.id = "e2Menu"; b.appendChild(el("b", "", "Você distribui as funções")); altarDistribui(b, "cardMenu"); $("cardMenu").insertBefore(b, $("menuServir"));
+  }
+  if(E2_LIGADO){
+    fpMostra = (function(antes){ return function(){ antes(); e2Mostra(); }; })(fpMostra); // a cada mudança na lista
+    pfDesenha = (function(antes){ return function(){ antes(); e2Menu(); }; })(pfDesenha); pfMostra = (function(antes){ return function(r){ antes(r); semPular(e2Menu); }; })(pfMostra); pfTira = (function(antes){ return function(){ antes(); e2Menu(); }; })(pfTira);
+    pfNovos = (function(antes){ return function(){ if(e2On()) e2Busca(); else antes(); }; })(pfNovos); // o sinal de pedido novo, a cada 10 segundos
+    if(typeof bvSujo === "function") bvSujo = (function(antes){ return function(tudo){ return antes(tudo) || (e2On() && !$("cardEscala").classList.contains("hide") && e2Falta()); }; })(bvSujo); // Voltar sem confirmar: pergunta antes
+    if(window.MutationObserver) new MutationObserver(function(){ document.body.classList.toggle("e2on", e2On() && !$("cardEscala").classList.contains("hide")); }).observe($("cardEscala"), {attributes: true, attributeFilter: ["class"]});
+  }
+
   $("irEscala").addEventListener("click", function(){ estado.voltaEsc = ""; $("ok").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   $("escAtualizar").addEventListener("click", carregaEscala);
   // Só vai para o servidor o que mudou nesta tela: assim a função que um coroinha escolheu enquanto a lista estava aberta não se apaga.
