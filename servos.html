@@ -855,6 +855,20 @@ input[type=text].sdi{padding-left:44px;background-image:url("data:image/svg+xml,
 .fstopo h2{margin:0;font:700 28px/1.12 var(--display);color:var(--ht)}
 .fstopo small{display:block;margin-top:6px;font:500 14px/1.3 var(--label);color:var(--hs)}
 .fscorpo{padding:18px 20px 20px}
+.bdv .fscard{max-width:360px;overflow:visible;border-radius:0;background:none;box-shadow:none}
+.bdt{position:relative;overflow:hidden;padding:12px;border-radius:20px;background:linear-gradient(135deg,#a8781c,#f3d983 22%,#fff3c0 38%,#e0b64a 55%,#b98a26 72%,#f6e09a 90%,#a8781c);box-shadow:0 18px 50px rgba(0,0,0,.5);-webkit-mask:radial-gradient(circle 15px at 0 62%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 62%,transparent 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 15px at 0 62%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 62%,transparent 98%,#000) right/51% 100% no-repeat}
+.bdt:after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(14deg);pointer-events:none;animation:bdLuz 4.5s 1s ease-in-out infinite}
+@keyframes bdLuz{0%{left:-60%}45%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.bdt:after{animation:none;display:none}}
+.bdi{position:relative;z-index:1;padding:20px 20px 22px;border:2px solid #8a6112;border-radius:12px;text-align:center;color:#3d2606;background:rgba(255,250,226,.5)}
+.bdi img{display:block;width:70px;height:70px;object-fit:contain;margin:0 auto 8px}
+.bdi h2{margin:0;font:700 37px/1.02 var(--display);color:#5a3706;text-wrap:balance}
+.bdi .bdn{margin:16px 0 0;font:700 28px/1.12 var(--display);color:#7a1216;overflow-wrap:anywhere}
+.bdi p{margin:6px 0 0;font:600 20px/1.35 var(--body);color:#3d2606;text-wrap:balance}
+.bdi .bdp{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#fffbe9;border:1.5px solid #a8781c;font:700 26px/1.15 var(--display);color:#7a1216}
+.bdi .bdp small{display:block;margin:0 0 2px;font:600 14px/1.3 var(--label);color:#5a3706}
+.bdi .bdf{margin:18px 0 0;padding-top:16px;border-top:2px dashed #8a6112;font:600 19px/1.35 var(--body)}
+.bdv button.main{margin-top:16px}.bdv button.link{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:14px;color:#fff6e4;background:rgba(20,8,6,.72)}
 .fscorpo p{margin:0;font:18px/1.5 var(--body);color:var(--ink)}
 body.fhm .fhp{display:none!important}
 .fscorpo .fsconv{margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--gold-soft);background:#fff7e6;font-size:16px;line-height:1.45}
@@ -6625,8 +6639,34 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     d.appendChild(b); return d;
   }
+  // ---- o bilhete dourado ("Bilhete dourado aparece pro vendedor. So ele e diz que ele ganhou. Procurar o padre Rodrigo.", Pe. Rodrigo, 27/12/2026) ----
+  // É um aviso da aba Avisos, só para uma pessoa, com ID começando por BILHETE (servidor: bdDele_). Nenhum nome nem prêmio fica aqui. Texto do aviso: a 1ª linha é a notícia; "Prêmio: ..." vai no quadro; o resto, embaixo.
+  // Uma janela por vez. Com o check-in aberto, espera a presença marcada. "Eu vi" grava a leitura; "Ver de novo depois" deixa para a próxima entrada. BD_LIGADO = false: aparece como um aviso comum.
+  var BD_LIGADO = true, BD = {t: 0};
+  function bdTira(lista){
+    clearInterval(BD.t); var fila = BD_LIGADO ? lista.filter(function(a){ return /^BILHETE/.test(a.id); }) : [], nome = (estado.entrada || {}).nome || "", senha = $("senha").value.trim(), saiu = 0; if(!fila.length) return lista;
+    BD.t = setInterval(function(){
+      saiu = gdVe($("fPres")) ? saiu + 1 : 0; if(!fila.length || saiu > 5 || $("senha").value.trim() !== senha){ clearInterval(BD.t); return; }
+      if(!document.hidden && bdPode()) bdAbre(fila.shift(), nome, senha);
+    }, 300);
+    return lista.filter(function(a){ return fila.indexOf(a) < 0; });
+  }
+  function bdPode(){ return gdMarcada() && !FS.aberto && !CG.n && !CQ.aberto && !GD.aberto && !(performance.now() - TF.toque < 700) && ["cardMenu","ok","cardDist","cardModo","cardAgora"].some(function(i){ return gdVe($(i)); }); }
+  function bdAbre(a, nome, senha){
+    var j = fsJanela("Bilhete dourado"), b = j.corpo, c = b.parentNode, v = c.parentNode, t = el("div", "bdt"), d = el("div", "bdi"), im = el("img"), vi = el("button", "main", "Eu vi"), dep = el("button", "link", "Ver de novo depois"), pe = [];
+    v.classList.add("bdv"); im.src = document.querySelector(".brand img").src; im.alt = ""; c.textContent = "";
+    var h = el("h2", "", "Bilhete dourado"); h.id = "fsTit"; d.appendChild(im); d.appendChild(h); d.appendChild(el("div", "bdn", "Parabéns" + (nome ? ", " + nome : "") + "!"));
+    String(a.texto || "").split("\n").map(function(x){ return x.trim(); }).filter(String).forEach(function(x, i){
+      var m = /^Prêmio:\s*(.+)$/.exec(x), q; if(m){ q = el("div", "bdp"); q.appendChild(el("small", "", "O seu prêmio")); q.appendChild(document.createTextNode(m[1])); d.appendChild(q); } else if(!i) d.appendChild(el("p", "", x)); else pe.push(x);
+    });
+    if(pe.length) d.appendChild(el("p", "bdf", pe.join(" ")));
+    t.appendChild(d); c.appendChild(t); vi.type = dep.type = "button"; vi.id = "bdVi"; dep.id = "bdDepois"; c.appendChild(vi); c.appendChild(dep);
+    vi.addEventListener("click", function(){ if(j.cedo()) return; j.fecha(); bnAviso(a.id, true); post({acao: "historico", ver: "lerAviso", senha: senha, id: a.id}, {quieto: true}).catch(function(){}); }); // sem internet, o bilhete volta na próxima entrada
+    dep.addEventListener("click", function(){ if(!j.cedo()) j.fecha(); });
+    setTimeout(function(){ try { vi.focus({preventScroll: true}); } catch(e){} }, 500);
+  }
   function mostraAvisos(lista){
-    var box = $("avLista"); box.innerHTML = ""; lista = lista || [];
+    var box = $("avLista"); box.innerHTML = ""; lista = bdTira(lista || []);
     $("cardAvisos").classList.toggle("hide", !lista.length);
     lista.forEach(function(a){ box.appendChild(caixaAviso(a, function(){ return $("senha").value.trim(); }, function(){ if(!box.children.length) $("cardAvisos").classList.add("hide"); })); });
   }
