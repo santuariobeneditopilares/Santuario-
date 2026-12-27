@@ -12,6 +12,7 @@
 <script>var TELA_SIMPLES = "todos";</script>
 <!-- CHAVE DA TELA SIMPLES do MESC e do Acolhimento. Para voltar, para todos, à tela de antes: na linha de baixo, trocar todos por desligada. -->
 <script>var TELA_SIMPLES_ADULTOS = "todos";</script>
+<script>var TROCA_DAS_CRIANCAS = "visivel";</script><!-- Trocar de função dos Tarcisinhos e das Teresinhas: visivel ou desligada -->
 <title>Servos do Altar – Santuário de São Benedito</title>
 <!-- Esta é a página inteira dos Servos do Altar: mudar sempre aqui, em servos.html. presenca.html só encaminha para cá, por causa do QR Code impresso e dos endereços antigos. -->
 <meta property="og:title" content="Servos do Altar – Santuário de São Benedito">
@@ -1447,6 +1448,12 @@ body.sg .epbox{font:18px/1.4 var(--label)!important}body.sg .epbox .epn{font-siz
 body.sg #siAgora.ja #acoProx{display:none}body.sg #ok .clgb{min-height:72px;font-size:21px;background:var(--red);border-color:var(--red);color:#fff}body.sg #ok #clgOk:not(.hide)~#siOkIni{background:#fff;color:var(--red);border:1.5px solid var(--red)}body.sg #ok #siOkIni{min-height:60px;font-size:19px}body.sg #ok .ptsq,body.sg #ok .ptsq .link,body.sg #outraPessoa{font-size:17px}body.sg #ok #okGrupo{font-size:17px}body.si.sg #ok #epBox{display:block!important}
 /* a Colocação de quem serve também nas três dos coroinhas fica como sempre foi */
 body.si.sg #cardColoc:not(.hide),body.si.sg #colSub,body.si.sg #cardColoc>.kmissa,body.si.sg #colPins+.priv,body.si.sg #colNota,body.si.sg #colMeus,body.si.sg #colMeta .meta>p{display:block}body.si.sg #cardColoc .lpbt{display:grid}body.si.sg #colPins{display:flex}
+</style>
+<style>
+/* Trocar de função à vista para os Tarcisinhos e as Teresinhas: só com body.sitr */
+body.si.sitr:not(.sg) #siAgora #trocaL:not(.hide),body.si.sitr:not(.sg) #ok #trocaL:not(.hide){display:block!important}body.si.sitr:not(.sg) #trocaL.tv #mTroca{min-height:58px;font-size:19px}
+/* a função ainda é só a da escala: o quadro verde não aparece, e o botão fica no lugar dele */
+body.si.sitr:not(.sg) #siAgora.semf .mfunc:has(>#trocaL:not(.hide)){display:block;background:none;border:0;padding:0}body.si.sitr:not(.sg) #siAgora.semf .mfunc:has(>#trocaL:not(.hide))>:not(#trocaL){display:none}
 </style>
 </head>
 <body>
@@ -14158,6 +14165,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     cdConvida = (function(a){ return function(r, senha){ PJ.conv = null; PJ.cd = r.servindo !== "mesc"; $("menuConv").classList.remove("pjq"); pjEnfBt.classList.add("hide"); a(r, senha); }; })(cdConvida);
     cdDesenhaConv = (function(a){ return function(q){ a(q); var n = q.convites.length, f = $("pjNao"); PJ.cd = true; PJ.conv = q; $("menuConv").classList.toggle("pjq", n > 0 || !!$("menuConv").closest(".fsv")); pjEnfBt.classList.toggle("hide", !n); pjConta(); if(f && $("menuConv").closest(".fsv")){ f.textContent = n ? "Responder depois" : "Fechar"; f.className = n ? "link" : "main"; } }; })(cdDesenhaConv);
     setInterval(pjOlha, 500);
+  }
+
+  // ==== TROCAR DE FUNÇÃO À VISTA para os Tarcisinhos e as Teresinhas (Pe. Rodrigo, 27/12/2026, 15h04 de Brasília: "Deixar visivel") ====
+  // É o botão de sempre, que a tela simples deles escondia. Fica como o dos Cerimoniários: logo abaixo da função, no início e na tela da presença marcada. Quando aparece, o que faz e quem aceita não mudam.
+  // TROCA_DAS_CRIANCAS = "desligada", no alto da página: some de novo.
+  var STR_ON = window.TROCA_DAS_CRIANCAS === "visivel";
+  if(STR_ON){
+    document.body.classList.add("sitr");
+    tvVale = (function(a){ return function(t){ return a(t) || (TV_LIGADO && !!t && !t.soEscala && SI.on && /^(tarcisinhos|teresinhas)$/.test(estado.servindo || "")); }; })(tvVale);
   }
 
   // ==== APP NO CELULAR (Pe. Rodrigo, 25/12/2026: "Sim, preparar"; só página, o servidor não sabe de nada disto) ====
