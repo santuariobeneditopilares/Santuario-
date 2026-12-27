@@ -430,6 +430,9 @@ body.exr.exf #cardAgora,body.exr.exf #kPainel.emb,body.exr.exf #pvBox{display:no
 .vpr span{white-space:nowrap}.vpr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font:600 16px/1.3 var(--label);color:#2c6a3a}.vpr.nao{color:var(--muted)}.vpr button.link{padding:8px 4px}.vpok{margin-top:10px;font:600 15px/1.4 var(--label);color:#2c6a3a}#kVp{margin:4px 0 18px;border:2px solid var(--gold);border-radius:14px;padding:14px;background:#fffaf0}#kVp h3{margin:0 0 4px;font:700 20px/1.25 var(--display);color:var(--red)}#kVp .kmissa{margin:14px 0 0}
 .altar .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
 .altar button.main{margin-top:12px}
+/* revisão da função (Pe. Rodrigo, 27/12/2026) */
+#rvMenu .altar>div,.rvi p{overflow-wrap:anywhere}#rvMenu .altar button.sec{margin-top:10px}.rvf .funcs{margin-top:8px}.rvf .funcs button[aria-pressed=true]{border:2px solid var(--red);background:#fff6e3;text-decoration:none;opacity:1}.rvf .rvt{margin:16px 0 0;font:600 16px/1.35 var(--label);color:var(--ink)}.rvf .rvn{margin:12px 0 0;padding:10px 12px;border:1.5px solid #c8860a;border-radius:12px;background:#fff6e3;font:15px/1.4 var(--label);color:var(--ink);text-align:left}.rvf .funcs small{text-decoration:none}
+.rvi .rvs{display:grid;gap:8px;margin-top:8px}.rvi .rvs button{width:100%;margin:0;min-height:50px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fffdfa;font:600 16px/1.25 var(--label);color:var(--ink);text-align:left;cursor:pointer}.rvi .rvs button[aria-pressed=true]{border:2px solid var(--red);background:#fff}.rvi .rvs button[aria-pressed=true]:before{content:"✓ "}.fscorpo .rvi{text-align:left}.rvi .dois button:disabled{opacity:.45;cursor:default}.fscorpo .rvi b{margin:0}.fscorpo .rvi b small{margin:2px 0 0}.fscorpo .rvi p{margin:6px 0 0;font:16px/1.4 var(--label);color:var(--ink)}.fscorpo .rvi p.nxd{font-weight:600;color:#7a4b00}.rvf p.priv{margin-top:12px;font:15px/1.4 var(--label)}
 /* troca de função na hora da Santa Missa (pedido do Pe. Rodrigo em 23/12/2026) */
 #troca .altar,#trocaL .altar{text-align:left}#troca .altar>div,#trocaL .altar>div{overflow-wrap:anywhere}
 #trocaL{text-align:center}#trocaL.tv{margin-top:12px}#trocaL.tv #mTroca{margin-top:0;font-size:18px}#trocaL.tv .altar b{font:600 19px/1.3 var(--label);color:var(--ink);margin:0}#trocaL.tv .altar span{font-size:14px}#trocaL .link{color:var(--muted);font-size:14px;padding:10px 8px}#thLista .link{display:block;margin:6px auto 0}
@@ -3660,7 +3663,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("menuFuncBox").classList.toggle("hide", !temFunc);
       $("menuFunc").textContent = fsmTx(r) || "Aguardando o cerimoniário 02 distribuir"; instrui(temFunc ? r.funcao : "", r);
       $("menuFunc").classList.toggle("esp", !r.funcao);
-      altarLiga(r.ja && !r.fora); dcLiga(r.declara);
+      altarLiga(r.ja && !r.fora); RV.d = null; RV.r = RV_LIGADO && r.revisao || null; dcLiga(r.declara); rvLiga(r.revisao);
       epMenu(r);
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
       $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); sdMenu(r); bnMenu(r);
@@ -5564,7 +5567,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     } else {
       q.appendChild(el("b", "", "Em que função você serviu?")); q.appendChild(el("div", "", dcQuando(d))); var g = el("div", "funcs");
       d.funcoes.forEach(function(f){ var b = el("button", "", f[0]); b.type = "button"; b.disabled = !f[1]; if(!f[1]) b.appendChild(el("small", "", "já marcada")); b.addEventListener("click", function(){ dcManda(f[0], b); }); g.appendChild(b); }); q.appendChild(g);
-      pfBt(q, "sec", "Não tive função", function(b){ dcManda("Não tive função", b); });
+      pfBt(q, "sec", "Não tive função", function(b){ dcManda("Não tive função", b); }); rvNaPergunta(q, d);
     }
     var m = el("div", "msg"); m.setAttribute("role", "alert"); q.appendChild(m); if(DC.erro) erro(m, DC.erro);
   }
@@ -6864,7 +6867,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(r.pedidos) desenhaPedidos(r.pedidos);
     desenhaAvisosCoord();
     ofDia(r);
-    vsAvisoLogin(); anAvisoLogin(); nxVe(); pvPronto();
+    vsAvisoLogin(); anAvisoLogin(); nxVe(); rvVe(); pvPronto();
   }
   // ---- modos de acesso (pedido do Pe. Rodrigo em 22/12/2026; servidor: Acessos.gs) ----
   function mdAlcance(r){
@@ -12499,6 +12502,95 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao: "pendencias", senha: senha}, {quieto: true}).then(function(q){ if(q.ok && $("senha").value.trim() === senha && !pvTem(senha)) semPular(function(){ pvRecebe(q.pend, senha); }); }).catch(function(){});
   }
   GD_ROT[1].itens.unshift(["pendencias", "#pvBox", "O que espera uma resposta", "O número diz quantos são. Toque na linha para abrir. O mesmo número aparece no botão da área."]);
+
+  // ---- revisão da função, até a meia-noite do dia (pedido do Pe. Rodrigo em 27/12/2026; servidor: RevisaoFuncao.gs) ----
+  // "Alguem tem ate o fim do dia para pedir revisão da funcao. O 02 ou o padre pode aprovar o ajuste"; o coordenador, no seu grupo: "Sim, também".
+  // O quadro vem na resposta da entrada: nenhum pedido a mais. Quem confere tudo é o servidor. Sem r.revisao (servidor de hoje), nada aparece. RV_LIGADO = false: idem.
+  var RV_LIGADO = true, RV = {r: null, d: null};
+  TD_NOME.revisao = "Revisão da função";
+  function rvPost(o, op){ o.acao = "revisao"; o.senha = $("senha").value.trim(); return post(o, op || {quieto: true}); }
+  function rvLiga(r){
+    RV.r = RV_LIGADO && r || null; r = RV.r; rvMenu(); var tem = function(l, c){ return !!r && l.some(function(x){ return (x.c || x) === c; }); };
+    if(DC.d && tem(r ? r.meus.filter(function(x){ return x.sit === "espera"; }) : [], DC.d.c)){ RV.d = DC.d; dcLiga(null); } // pediu a revisão: a pergunta espera junto
+    else if(!DC.d && RV.d && tem(r ? r.decl : [], RV.d.c)){ var d = RV.d; RV.d = null; dcLiga(d); } // retirou o pedido: ela volta
+  }
+  function rvMenu(){
+    var b = $("rvMenu"), r = RV.r; if(b) b.remove(); if(!r) return; b = el("div"); b.id = "rvMenu"; b.setAttribute("aria-live", "polite");
+    function q(t, calmo){ var d = el("div", "altar"); d.appendChild(el("b", "", t)); b.appendChild(d); return d; }
+    if(r.aprovar){ var a = q(r.aprovar === 1 ? "1 pedido de revisão de função" : r.aprovar + " pedidos de revisão de função"); a.appendChild(el("div", "", "Você foi o 02 desta celebração e pode responder.")); pfBt(a, "main", r.aprovar === 1 ? "Ver o pedido" : "Ver os pedidos", rvJanela).id = "rvVer"; }
+    r.meus.forEach(function(x){
+      var d = q(x.sit === "espera" ? "Revisão pedida: " + x.pede : x.sit === "sim" ? "Revisão aprovada: " + x.pede : x.sit === "nao" ? "Revisão não aprovada" : "Revisão sem resposta"), m = el("div", "msg"); m.setAttribute("role", "alert");
+      d.appendChild(el("div", "", x.cel + ", " + x.quando + "."));
+      d.appendChild(el("div", "", x.sit === "espera" ? "Espera a resposta " + (x.quem ? "do 02 (" + x.quem + "), do coordenador ou de um dos padres." : "do coordenador ou de um dos padres.") + " Até lá, vale: " + x.era + "."
+        : x.sit === "sim" ? "Aprovada por " + x.por + ". Os seus pontos acompanham na próxima atualização." : x.sit === "nao" ? "Continua: " + x.era + ". Respondida por " + x.por + ". Se tiver dúvida, conversem." : "O prazo terminou, e continua: " + x.era + ". Se precisar, converse com um dos padres."));
+      d.appendChild(m); pfBt(d, "sec", x.sit === "espera" ? "Retirar o pedido" : "Entendi", function(bt){ rvFaz({ver: x.sit === "espera" ? "retirar" : "viu", id: x.id}, bt, m); });
+    });
+    r.cedi.forEach(function(x){
+      var d = q("A sua função foi acertada"), m = el("div", "msg"); m.setAttribute("role", "alert"); d.appendChild(el("div", "", x.cel + ", " + x.quando + ". Era " + x.era + ". Agora: " + x.fica + "."));
+      d.appendChild(el("div", "", "Outra pessoa pediu a revisão, e ela foi aprovada. Se não foi assim, " + (x.hoje ? "peça a revisão da sua hoje mesmo." : "converse com um dos padres."))); d.appendChild(m); pfBt(d, "sec", "Entendi", function(bt){ rvFaz({ver: "viu", id: x.id}, bt, m); });
+    });
+    r.pode.forEach(function(x){ var d = q("Sua função às " + x.hora + ": " + x.f); d.className = "altar rvp"; d.appendChild(el("div", "", "Não foi essa? Peça a revisão até a meia-noite de hoje.")); pfBt(d, "sec", "Pedir revisão", function(bt){ rvAbre(x.c, bt, d); }); });
+    if(b.firstChild) $("cardMenu").insertBefore(b, $("menuPrio"));
+  }
+  function rvFaz(o, b, m, bom){
+    limpa(m); b.disabled = true; var sen = $("senha").value.trim();
+    rvPost(o, {bt: b}).then(function(r){ if($("senha").value.trim() !== sen) return; if(r.ok || (r.revisao && o.ver !== "pedir")){ if(bom) bom(); semPular(function(){ rvLiga(r.revisao); }); return; } b.disabled = false; erro(m, r.erro || "Não foi possível agora. Tente de novo."); }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  // o formulário: a função certa, e as que se somaram
+  function rvAbre(c, b, onde){
+    var m = onde.querySelector(".rvm"); if(!m){ m = el("div", "msg rvm"); m.setAttribute("role", "alert"); onde.appendChild(m); } limpa(m); b.disabled = true;
+    rvPost({ver: "abrir", c: c}, {bt: b}).then(function(r){ b.disabled = false; if(!r.ok){ erro(m, r.erro || "Não foi possível agora. Tente de novo."); return; } if(!$("cardMenu").classList.contains("hide")) rvForma(r); }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function rvForma(r){
+    var j = fsJanela("Em que função você serviu?"), b = j.corpo, f = "", tb = r.tb.slice(), g = el("div", "funcs"), s = el("div"), nota = el("p", "rvn"), m = el("div", "msg"); b.classList.add("rvf"); m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", r.cel + ", " + r.quando + ". Função marcada: " + r.agora + "."));
+    r.funcoes.concat([["Não tive função", 0]]).forEach(function(x){ var k = el("button", "", x[0]); k.type = "button"; k.dataset.f = x[0]; if(x[1] && x[0] !== r.funcao) k.appendChild(el("small", "", "já com outra pessoa")); k.addEventListener("click", function(){ if(j.cedo()) return; f = x[0]; pinta(); }); g.appendChild(k); }); b.appendChild(g);
+    if(r.somas.length){
+      s.appendChild(el("p", "rvt", "Também ficou com alguma destas?")); var h = el("div", "funcs"); r.somas.forEach(function(x){ var k = el("button", "", x); k.type = "button"; k.dataset.s = x; k.addEventListener("click", function(){ tb = tb.indexOf(x) < 0 ? tb.concat([x]) : tb.filter(function(y){ return y !== x; }); pinta(); }); h.appendChild(k); }); s.appendChild(h); b.appendChild(s);
+    }
+    b.appendChild(nota); b.appendChild(m); var ok = pfBt(b, "main", "Enviar o pedido", function(bt){ if(j.cedo()) return; rvFaz({ver: "pedir", c: r.c, funcao: f, tb: tb.filter(function(x){ return x !== f; })}, bt, m, function(){ j.fecha(); }); }); ok.id = "rvEnvia";
+    b.appendChild(el("p", "priv", (r.quem ? "Responde o 02 (" + r.quem + "), o coordenador ou um dos padres." : "Responde o coordenador ou um dos padres.") + " Até a resposta, nada muda.")); pfBt(b, "link", "Voltar", function(){ j.fecha(); });
+    function pinta(){
+      var ch = r.funcoes.filter(function(x){ return x[0] === f && x[1] && f !== r.funcao; }).length > 0, igual = !f || (f === (r.funcao || "Não tive função") && tb.slice().sort().join() === r.tb.slice().sort().join());
+      [].forEach.call(g.children, function(k){ k.setAttribute("aria-pressed", k.dataset.f === f ? "true" : "false"); }); [].forEach.call(s.querySelectorAll("button"), function(k){ var x = k.dataset.s; k.disabled = x === f || f === "Não tive função"; k.setAttribute("aria-pressed", !k.disabled && tb.indexOf(x) >= 0 ? "true" : "false"); });
+      s.classList.toggle("hide", !f); nota.classList.toggle("hide", !ch); nota.textContent = ch ? f + " está com outra pessoa. Pode pedir: quem responde vê os dois nomes e decide." : ""; ok.disabled = igual; limpa(m);
+    }
+    f = r.funcao; pinta();
+  }
+  // quem responde: a mesma lista para o 02 (janela) e para os padres e coordenadores (Presenças, na coordenação)
+  function rvJanela(bt){
+    var m = $("msgMenu"), sen = $("senha").value.trim(); limpa(m); bt.disabled = true;
+    rvPost({ver: "lista"}, {bt: bt}).then(function(r){ bt.disabled = false; if($("senha").value.trim() !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível agora."); return; }
+      var j = fsJanela("Revisão de função"), box = el("div"); j.corpo.appendChild(box); rvLista(box, r, sen, function(q){ if(RV.r){ RV.r.aprovar = q.itens.length; rvMenu(); } }); pfBt(j.corpo, "sec", "Fechar", function(){ j.fecha(); });
+    }).catch(function(){ bt.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  PV_AREA.revisao = {aba: "tPres", alvo: "#rvBox", t: ["Pedido de revisão de função", "Pedidos de revisão de função"], onde: "Presenças"};
+  function rvVe(){
+    var q = $("rvBox"), sen = coord.senha; if(!RV_LIGADO || !PV.n.revisao){ if(q) q.remove(); return; }
+    post({acao: "revisao", ver: "lista", senha: sen}, {quieto: true}).then(function(r){
+      if(sen !== coord.senha || !r.ok) return; q = $("rvBox"); if(!q){ q = el("div", "nxq"); q.id = "rvBox"; $("kBoxPres").insertAdjacentElement("afterbegin", q); }
+      semPular(function(){ q.textContent = ""; q.appendChild(el("h3", "", "Revisão de função")); var box = el("div"); q.appendChild(box); rvLista(box, r, sen, function(x){ pvPoe("revisao", x.itens.length); }); });
+    }).catch(function(){});
+  }
+  function rvLista(box, r, sen, depois){
+    depois(r); box.textContent = ""; var m = el("div", "msg"); m.setAttribute("role", "alert");
+    if(r.fez){ var ok = el("div", "msg", r.fez === "sim" ? "Aprovado: " + r.nome + "." : "Não aprovado: " + r.nome + ". A função continua a mesma."); ok.style.cssText = "display:block;background:var(--ok)"; box.appendChild(ok); }
+    box.appendChild(m); if(r.erro) erro(m, r.erro); if(!r.itens.length){ box.appendChild(el("p", "priv", "Nenhum pedido esperando.")); return; }
+    r.itens.forEach(function(x){
+      var c = el("div", "nxi rvi" + (x.saidas.length || x.fora ? " dv" : "")), n = el("b", "", x.nome), d = el("div", "dois"), sai = "", s; n.appendChild(el("small", "", x.grupo + " · " + x.cel + ", " + x.quando)); c.appendChild(n);
+      c.appendChild(el("p", "", "Função marcada: " + x.agora)); c.appendChild(el("p", "", x.pede === "sem função" ? "Diz que não teve função" : "Diz que serviu como: " + x.pede));
+      if(x.fora) c.appendChild(el("p", "nxd", "A função está com alguém de outra pastoral. Quem aprova é o 02 ou um dos padres."));
+      else if(x.saidas.length){
+        c.appendChild(el("p", "nxd", x.f + " está com " + junta(x.donos) + ". Se aprovar, como fica?")); s = el("div", "rvs");
+        x.saidas.forEach(function(y){ var k = el("button", "", y.nome + ": " + (y.fica || "sem função")); k.type = "button"; k.setAttribute("aria-pressed", "false"); k.addEventListener("click", function(){ sai = y.id; [].forEach.call(s.children, function(z){ z.setAttribute("aria-pressed", z === k ? "true" : "false"); }); limpa(m); sim.disabled = false; }); s.appendChild(k); }); c.appendChild(s);
+      } else if(x.donos.length) c.appendChild(el("p", "", "Também em " + x.f + ": " + junta(x.donos)));
+      function envia(b, sim_){ limpa(m); var v = ptTexto(b, "Guardando…"), bs = [].filter.call(box.querySelectorAll("button"), function(z){ return !z.disabled; }); bs.forEach(function(z){ z.disabled = true; }); function volta(t){ v(); bs.forEach(function(z){ z.disabled = false; }); erro(m, t); m.scrollIntoView({block: "center"}); }
+        post({acao: "revisao", ver: "decidir", senha: sen, id: x.id, sim: sim_, saida: sai, visto: x.visto}, {quieto: true}).then(function(q){ if(!q.itens){ volta(q.erro || "Não foi possível guardar."); return; } semPular(function(){ rvLista(box, q, sen, depois); }); }).catch(function(){ volta("Sem conexão. Tente de novo."); }); }
+      var sim = ppBotao(d, "sim", "Aprovar", function(b){ envia(b, true); }); sim.setAttribute("aria-label", "Aprovar " + x.nome); sim.disabled = !!x.fora || x.saidas.length > 0; ppBotao(d, "", "Não aprovar", function(b){ envia(b, false); }).setAttribute("aria-label", "Não aprovar " + x.nome); c.appendChild(d); box.appendChild(c);
+    });
+  }
+  // na pergunta "Em que função você serviu?" (PontosDo02): a que já está marcada para outra pessoa vira pedido de revisão
+  function rvNaPergunta(q, d){ if(RV.r && (RV.r.decl || []).indexOf(d.c) >= 0 && d.funcoes.some(function(f){ return !f[1]; })) pfBt(q, "link", "Foi uma já marcada? Pedir revisão", function(b){ rvAbre(d.c, b, q); }); }
 
   // ---- Santas Missas do Natal: o pároco aprova ou recusa o que cada um confirmou (pedido do Pe. Rodrigo em 25/12/2026; servidor: AprovarNatal.gs) ----
   PV_AREA.natal = {aba: "tPres", alvo: "#nxBox", t: ["Confirmação do Natal para conferir", "Confirmações do Natal para conferir"], onde: "Presenças"};
