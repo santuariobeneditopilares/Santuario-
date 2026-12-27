@@ -1529,6 +1529,8 @@ function corLiturgica(iso) {
   // O endereço não fica aqui: vem do servidor, na entrada com a senha, só para quem está liberado. Sem ele, nada muda na tela.
   // O botão entra antes de o menu aparecer; nada anda depois. Só abre endereço seguro (https) e do site do Quiz. Igual ao de presenca.html.
   // O convite aparece uma vez por pessoa em cada aparelho, depois das outras janelas; com encontro acontecendo, espera a presença marcada.
+  // Enquanto o check-in de uma Santa Missa do Santuário está aberto, não abre (Pe. Rodrigo, 26/12/2026); não conta como visto e volta depois. Esta página não tem as Santas Missas:
+  // só para quem ainda vai receber o convite, ela pede a lista do dia, a mesma da primeira tela dos Servos do Altar. Sem a lista, o convite não abre.
   var BC_LIGADO = true, BC = {t: 0, viu: []}, BQ_ESTILO = "border-radius:12px;background:#1f3a5f;color:#fff;text-align:center;font-weight:700;text-decoration:none";
   function bqMostra(r){
     clearInterval(BC.t); var b = $("bqLk"), u = null; if(b) b.remove();
@@ -1539,11 +1541,16 @@ function corLiturgica(iso) {
   }
   $("sair").addEventListener("click", function(){ bqMostra(null); });
   function bcViu(){ try { return BC.viu.concat(JSON.parse(localStorage.getItem("quizConvite") || "[]")); } catch(x){ return BC.viu; } }
+  function bcMissa(d){ // verdadeiro = check-in aberto agora, ou sem a lista de hoje para saber
+    if(!d || !d.ok || !d.ms || !Array.isArray(d.celebracoes)) return true; var t = Date.now() + d.dif;
+    return new Date(t - 10800000).toISOString().slice(0, 10) !== String(d.agora || "").slice(0, 10) || d.celebracoes.some(function(c){ return !c.ate || (t >= c.de && t <= c.ate); });
+  }
   function bcEntra(quem, url){
-    if(!BC_LIGADO || bcViu().indexOf(quem) >= 0) return; var calmo = 0, im = new Image(); im.width = 720; im.height = 900; im.src = "icones/quiz-convite.jpg";
+    if(!BC_LIGADO || bcViu().indexOf(quem) >= 0) return; var dia = null; fetch(API + "?local=santuario").then(function(r){ return r.json(); }).then(function(d){ d.dif = d.ms - Date.now(); dia = d; }).catch(function(){});
+    var calmo = 0, im = new Image(); im.width = 720; im.height = 900; im.src = "icones/quiz-convite.jpg";
     im.alt = "Você recebeu um convite! Teste em primeira mão a nova ideia do Padre Rodrigo, o Quiz. Jogue, divirta-se e conte o que achou!";
     BC.t = setInterval(function(){ // as outras janelas passam na frente
-      calmo = im.complete && im.naturalWidth && gdVe($("cardIni")) && !document.querySelector("[role=dialog]") && gdCalmo(900) && GD_ROT[0].pode() ? calmo + 1 : 0;
+      calmo = im.complete && im.naturalWidth && !bcMissa(dia) && gdVe($("cardIni")) && !document.querySelector("[role=dialog]") && gdCalmo(900) && GD_ROT[0].pode() ? calmo + 1 : 0;
       if(calmo >= 5){ clearInterval(BC.t); bcAbre(quem, url, im); }
     }, 400);
   }

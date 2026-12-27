@@ -3542,17 +3542,21 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   $("menuSair").addEventListener("click", function(){ clearInterval(BC.t); bqMostra(null); });
   // ---- o convite para testar o Quiz ("Pode postar os convites", Pe. Rodrigo, 24/12/2026) ----
-  // Só para quem recebeu o endereço acima, uma vez por pessoa em cada aparelho. Uma janela por vez, depois das outras; com celebração acontecendo,
-  // espera a presença marcada. A imagem é carregada antes: a janela já abre inteira. BC_LIGADO = false tira o convite e deixa o botão.
+  // Só para quem recebeu o endereço acima, uma vez por pessoa em cada aparelho. Uma janela por vez, depois das outras.
+  // Enquanto o check-in de uma Santa Missa está aberto, o convite não abre, nem com a presença marcada (Pe. Rodrigo, 26/12/2026: "nao apareça qdo for horario de missa"); não conta como visto e volta depois.
+  // A imagem é carregada antes: a janela já abre inteira. BC_LIGADO = false tira o convite e deixa o botão.
   var BC_LIGADO = true, BC = {t: 0, viu: []};
   function bcViu(){ try { return BC.viu.concat(JSON.parse(store.get("quizConvite") || "[]")); } catch(x){ return BC.viu; } }
+  function bcMissa(){ // verdadeiro = check-in aberto agora, ou sem a lista de hoje para saber
+    var d = estado.dados; return !d || !d.ms || d.local !== estado.local || String(d.agora || "").slice(0, 10) !== hojeSP() || qmAbertas().length > 0;
+  }
   function bcEntra(nome, url){
     if(!BC_LIGADO || !nome || bcViu().indexOf(nome) >= 0) return;
     var senha = $("senha").value.trim(), calmo = 0, saiu = 0, im = new Image(); im.alt = "Você recebeu um convite! Teste em primeira mão a nova ideia do Padre Rodrigo, o Quiz. Jogue, divirta-se e conte o que achou!";
     im.width = 720; im.height = 900; im.src = "icones/quiz-convite.jpg";
     BC.t = setInterval(function(){
       saiu = gdVe($("fPres")) ? saiu + 1 : 0; if(saiu > 3 || $("senha").value.trim() !== senha){ clearInterval(BC.t); return; }
-      calmo = im.complete && im.naturalWidth && !document.hidden && (SM.geral ? pgPode() : dpPode()) ? calmo + 1 : 0; if(calmo < 4) return; // as outras janelas passam na frente
+      calmo = im.complete && im.naturalWidth && !document.hidden && !bcMissa() && (SM.geral ? pgPode() : dpPode()) ? calmo + 1 : 0; if(calmo < 4) return; // as outras janelas passam na frente
       clearInterval(BC.t); bcAbre(nome, url, im);
     }, 400);
   }
