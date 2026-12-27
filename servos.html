@@ -7285,6 +7285,17 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       + '<path d="M26.500 62.500 L31 51 L35.500 62.500 M28.200 58.800 H33.800" fill="none" stroke="' + o + '" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/><path d="M64.800 62.500 H68 C63.800 58.500 65 51.300 69.500 51.300 C74 51.300 75.200 58.500 71 62.500 H74.200" fill="none" stroke="' + o + '" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>';
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="51.300" r="48.700" fill="#d8ccb6"/><circle cx="50" cy="50" r="49" fill="#fffdf8"/>' + s + '<circle cx="50" cy="50" r="37" fill="' + (on ? "#f1cf6b" : "#cfc8bc") + '"/><circle cx="50" cy="50" r="34.800" fill="' + m + '"/><g transform="translate(3.500 3.500) scale(.93)">' + g + '</g>' + extra + '</svg>';
   }
+  // na ficha (painel e Modo pároco): os anéis que ainda não se fecharam, embaixo dos distintivos ganhos ("Olhei o perfil [...] e nao achei", Pe. Rodrigo, 27/12/2026, 00:46 UTC)
+  function anFicha(box, r){
+    var l = r.aneis || []; if(!l.length) return; pnTitulo(box, "Em andamento"); var gr = el("div", "dgrid"), ex = el("div", "dexp hide"), ja = null; if(!FI.on) box.appendChild(ex); box.appendChild(gr);
+    l.forEach(function(d){
+      var b = el("button", "dpin nao an"); b.type = "button"; b.innerHTML = pinSvg(d.id, 0, 0, dfMarca(d)); b.appendChild(el("b", "", d.nome)); b.appendChild(el("small", "", anCurto(d))); gr.appendChild(b);
+      b.addEventListener("click", function(){ dfSolta(box); [].forEach.call(box.querySelectorAll(".dexp"), function(e){ e.classList.add("hide"); }); b.classList.add("sel"); ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic)); ex.appendChild(el("div", "priv", anCurto(d) + " celebrações. O distintivo ganha cor quando o anel se fecha.")); anLista(ex, d); ex.classList.remove("hide"); if(FI.on) fiAbaixo(gr, b, ex); });
+      if(FI.on && FI.asel === d.id) ja = b;
+    });
+    box.addEventListener("click", function(ev){ var o = ev.target.closest && ev.target.closest(".dpin"); if(o && !gr.contains(o)){ dfSolta(gr); ex.classList.add("hide"); } }); // uma explicação de cada vez
+    FI.asel = ""; if(ja) ja.click();
+  }
   function anCurto(d){ return d.anel.n + " de " + d.anel.itens.length; }
   // a lista: as já servidas, com o dia, e as que faltam, com a próxima data. Com muitas, primeiro as que faltam, da mais próxima em diante
   function anLista(ex, d){
@@ -9870,7 +9881,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
     var todos = pnDistDe(r);
     todos.forEach(pinEsp);
-    if(so === "dist" && !todos.length) box.appendChild(el("div", "kvazio", "Nenhum distintivo ganho ainda."));
+    if(so === "dist" && !todos.length && !(r.aneis || []).length) box.appendChild(el("div", "kvazio", "Nenhum distintivo ganho ainda."));
     if(todos.length && so !== "resumo"){
       pnTitulo(box, "Distintivos ganhos", String(todos.filter(function(d){ return !prEh(d.id); }).length));
       var ex = el("div", "dexp hide"), gx = el("div"), gs = dfGrades(gx, todos), ja = null;
@@ -9893,6 +9904,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       });
       box.appendChild(ex); box.appendChild(gx); FI.dsel = ""; if(ja) ja.click();
     }
+    if(so !== "resumo") anFicha(box, r);
     if(so === "dist") return;
     [["Funções", r.funcoes], ["Igrejas", r.igrejas], ["Horários em que mais serve", r.horarios]].forEach(function(s){
       if(!s[1].length) return; pnTitulo(box, s[0]);
@@ -10991,9 +11003,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fiTiraPoe(){
     var t = $("fiTira"); if(!t) return; t.textContent = ""; var h = el("div", "fitt", "Distintivos"), l = el("div", "fitl"), x = FI.p ? pnDistDe(FI.p) : null; t.appendChild(h); t.appendChild(l);
     if(!x){ if(FI.falhou) l.appendChild(el("div", "priv", FI.falhou)); else carregando(l, "Juntando os distintivos…", 1); return; }
-    if(!x.length){ l.appendChild(el("div", "priv", "Nenhum distintivo ganho ainda.")); return; }
+    var an = (FI.p.aneis || []).filter(function(d){ return d.anel.n > 0; }); if(!x.length && !an.length){ l.appendChild(el("div", "priv", "Nenhum distintivo ganho ainda.")); return; }
     h.appendChild(fiBt("link", x.length > 1 ? "Ver os " + x.length : "Ver", function(){ fiVista("dist"); })); h.lastChild.id = "fiVerDist";
     x.forEach(function(d){ var b = fiBt("fit", "", function(){ FI.dsel = d.id; fiVista("dist"); }); b.innerHTML = fiDistPin(d); b.appendChild(el("span", "", d.nome)); l.appendChild(b); });
+    an.reverse().forEach(function(d){ var b = fiBt("fit", "", function(){ FI.asel = d.id; fiVista("dist"); }); b.innerHTML = fiDistPin(d); b.appendChild(el("span", "", d.nome + ", " + anCurto(d))); l.insertBefore(b, l.firstChild); });
   }
   function fiQuandoDist(d, qs, emp){ // embaixo de cada um: quantas vezes e quando
     var u = qs.length ? qs[qs.length - 1] : dQd(d); if(qs.length > 1) return qs.length + " vezes, a última em " + u;
