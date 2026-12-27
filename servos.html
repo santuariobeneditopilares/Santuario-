@@ -7950,7 +7950,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = el("div", "meta"), m = r.metas || [], poe = function(pai, x){ var t = pmTexto(x, eq); pai.appendChild(el("b", "mth", t.h)); if(t.v) pai.appendChild(el("span", "mtp", t.v)); t.l.forEach(function(s){ pai.appendChild(el("p", "", s)); }); };
     if(!m.length && !r.metaUso) return null;
     if(m.length){ d.appendChild(el("div", "mtt", "Sua próxima meta")); poe(d, m[0]); }
-    if(r.metaUso) d.appendChild(el("p", "", "Hoje, abra também a Escala ou os Distintivos: usar o site vale mais " + diPts(r.metaUso) + "."));
+    if(r.metaUso) d.appendChild(el("p", "", "Hoje, abra também a Escala ou os Distintivos: usar o site vale mais " + poTotal(r.metaUso) + "."));
     if(m.length) d.appendChild(el("p", "mts", eq === "sac" || eq === "aco" ? "É só um convite, se você puder." : "É só um convite, se você puder. Servir ao Senhor vem antes dos pontos."));
     if(m.length > 1){ var o = el("div", "hide"), b = el("button", "sec", "Ver outras ideias"); b.type = "button"; b.setAttribute("aria-expanded", "false"); m.slice(1).forEach(function(x){ var q = el("div", "mto"); poe(q, x); o.appendChild(q); });
       b.addEventListener("click", function(){ var ab = o.classList.toggle("hide"); b.textContent = ab ? "Ver outras ideias" : "Esconder as outras ideias"; b.setAttribute("aria-expanded", String(!ab)); }); d.appendChild(b); d.appendChild(o); }
@@ -12336,13 +12336,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var US_BT = {mEsc: "mEsc", mColoc: "mColoc", colLivro: "colLivro", distLivro: "colLivro", mDist: "mDist", dfARec: "dfARec", mCart: "mCart", irHist: "irHist", mRegras: "mRegras", mAnv: "mAnv", mQuem: "mQuem", mGrat: "mGrat", mDispo: "mDispo", menuDispoBt: "mDispo", mAus: "mAus", mVeste: "mVeste"};
   // onde a tela dos pontos pode abrir: no menu e nas telas destes recursos. Nunca na presença, na escolha ou na distribuição das funções, nem na coordenação
   var US_TELAS = ["cardMenu", "cardVerEsc", "cardColoc", "cardLivro", "cardDist", "cardCart", "cardHist", "cardRegras", "cardAnv", "cardQuem", "cardGrat", "cardDispo", "cardAus", "cardVeste"];
+  var US_ATE = "2027-01-15"; // o último dia do ponto por dia de uso; igual a US_ATE_ no servidor
   var US = {vai: "", fila: [], sen: "", sabe: {}, t: 0};
   MV_DEPOIS.push("uso");
   function usSenha(){ return $("senha").value.trim(); }
   function usVale(){ return !$("mColoc").classList.contains("hide"); } // só quem tem colocação
   document.addEventListener("click", function(ev){
     var b = ev.target && ev.target.closest ? ev.target.closest("button[id]") : null, id = b && US_BT[b.id]; if(!id || b.disabled || !usVale()) return;
-    if(id === "dfARec"){ var s = usSenha(), k = US.sabe[s] || {}; if(!k[id] || k[id] !== hojeSP() && hojeSP() <= "2026-12-31") post({acao: "uso", uso: id, senha: s}, {quieto: true}).catch(function(){}); return; }
+    if(id === "dfARec"){ var s = usSenha(), k = US.sabe[s] || {}; if(!k[id] || k[id] !== hojeSP() && hojeSP() <= US_ATE) post({acao: "uso", uso: id, senha: s}, {quieto: true}).catch(function(){}); return; }
     US.vai = id; setTimeout(function(){ if(US.vai === id) US.vai = ""; }, 0);
   }, true);
   function usLeva(o, op){
@@ -12368,7 +12369,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var j = fsJanela(!novos.length ? "Pontos por usar o site" : novos.length > 1 ? "Você usou recursos novos!" : "Você usou um recurso novo!"), b = j.corpo, v = b.closest(".fsv"), q = el("div", "usl"), ok = el("button", "main", "Entendi"), nasceu = performance.now();
     b.appendChild(el("div", "ust", poPts(soma))); b.appendChild(el("div", "usr", poUm(soma) ? "ponto" : "pontos"));
     function linha(t, s, p){ var x = el("div"), y = el("span", "", t); if(s) y.appendChild(el("small", "", s)); x.appendChild(y); x.appendChild(el("b", "", poPts(p))); q.appendChild(x); }
-    novos.forEach(function(u){ linha(u.novo, "pela primeira vez", u.p); }); if(dia) linha("Uso do site hoje", "uma vez por dia, até 31/12", dia.uso);
+    novos.forEach(function(u){ linha(u.novo, "pela primeira vez", u.p); }); if(dia) linha("Uso do site hoje", "uma vez por dia, até " + Number(US_ATE.slice(8)) + "/" + Number(US_ATE.slice(5, 7)), dia.uso);
     if(a) linha("O que você já tinha usado", [a.n ? pnPlural(a.n, "recurso", "recursos") : "", a.dias ? pnPlural(a.dias, "dia", "dias") : ""].filter(Boolean).join(" e "), a.p); b.appendChild(q);
     var f = el("div", "usd"); f.setAttribute("aria-hidden", "true"); for(var i = 0; i < 10; i++) f.appendChild(el("i", i < Math.min(n, 10) ? "s" : "")); b.appendChild(f);
     b.appendChild(el("p", "usp", n < 10 ? "Você já conhece " + pnPlural(n, "recurso", "recursos") + ". Com 10, soma 1 ponto." : n === 10 ? "Você já conhece 10 recursos: 1 ponto completo!" : "Você já conhece " + n + " recursos: " + poTotal(n / 10) + "."));
