@@ -7918,6 +7918,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pmJunta(l){ return l.length > 1 ? l.slice(0, -1).join("; ") + "; e " + l[l.length - 1] : l[0] || ""; }
   function pmDeOnde(x){
     return diLista(x.partes.map(function(a){
+      a = {p: String(a.p).replace(".", ","), t: a.t, d: a.d, q: a.q};
       return poNum(a.p) + " " + (a.d ? (/^Primícias/.test(a.t) ? "pelas " : "pelo distintivo ") + a.t : {dia: "por mais um dia de serviço", tipo: "pelo primeiro serviço deste tipo no mês", extra: "por ajudar onde faltam Servos do Altar", grupo: "porque a sua pastoral tem a preferência", escala: "por estar na sua escala",
         compromisso: "por ser o dia do seu compromisso da semana", aniversario: "pelo seu aniversário", santo: "por ser o dia do seu Santo de Devoção", festa: "por ser Festa ou Solenidade", funcao: "pela função nova no mês"}[a.q]);
     }));
@@ -7975,6 +7976,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Quem escolhe a dica e faz a conta dos pontos é o servidor; aqui ficam só as palavras. Servidor antigo ou sem resposta: nada aparece.
   var DI = {n: 0, f: null, ligada: false};
   function diPts(n){ return poNum(n) + (poUm(n) ? " ponto" : " pontos"); }
+  diPts = (function(f){ return function(n){ return n === Math.round(n) ? f(n) : String(n).replace(".", ",") + (n < 2 ? " ponto" : " pontos"); }; })(diPts);
   function diLista(l){ return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || ""; }
   function diVe(sim){
     var box = $("okDica"), n = ++DI.n, senha = $("senha").value.trim(); box.textContent = ""; DI.f = null; DI.ligada = !!sim; if(!sim) return;
