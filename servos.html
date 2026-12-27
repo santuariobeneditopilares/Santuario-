@@ -12,6 +12,12 @@
 <script>var TELA_SIMPLES = "todos";</script>
 <!-- CHAVE DA TELA SIMPLES do MESC e do Acolhimento. Para voltar, para todos, à tela de antes: na linha de baixo, trocar todos por desligada. -->
 <script>var TELA_SIMPLES_ADULTOS = "todos";</script>
+<!-- CHAVES DA TELA SIMPLES dos outros, uma para cada parte. Para voltar uma parte à tela de antes: na linha dela, trocar todos por desligada. O Modo pároco não tem tela simples. -->
+<script>var TELA_SIMPLES_CERIMONIARIOS = "todos";</script><!-- dos Cerimoniários -->
+<script>var TELA_SIMPLES_SACRISTAO = "todos";</script><!-- da Pastoral dos Sacristão -->
+<script>var TELA_SIMPLES_ADMINISTRATIVO = "todos";</script><!-- do Modo administrativo -->
+<script>var TELA_SIMPLES_SEMINARISTAS = "todos";</script><!-- dos seminaristas -->
+<script>var TELA_SIMPLES_COORDENACAO = "todos";</script><!-- da coordenação geral e dos coordenadores de grupo -->
 <script>var TROCA_DAS_CRIANCAS = "visivel";</script><!-- Trocar de função dos Tarcisinhos e das Teresinhas: visivel ou desligada -->
 <title>Servos do Altar – Santuário de São Benedito</title>
 <!-- Esta é a página inteira dos Servos do Altar: mudar sempre aqui, em servos.html. presenca.html só encaminha para cá, por causa do QR Code impresso e dos endereços antigos. -->
@@ -1454,6 +1460,45 @@ body.si.sg #cardColoc:not(.hide),body.si.sg #colSub,body.si.sg #cardColoc>.kmiss
 body.si.sitr:not(.sg) #siAgora #trocaL:not(.hide),body.si.sitr:not(.sg) #ok #trocaL:not(.hide){display:block!important}body.si.sitr:not(.sg) #trocaL.tv #mTroca{min-height:58px;font-size:19px}
 /* a função ainda é só a da escala: o quadro verde não aparece, e o botão fica no lugar dele */
 body.si.sitr:not(.sg) #siAgora.semf .mfunc:has(>#trocaL:not(.hide)){display:block;background:none;border:0;padding:0}body.si.sitr:not(.sg) #siAgora.semf .mfunc:has(>#trocaL:not(.hide))>:not(#trocaL){display:none}
+</style>
+<style>
+/* ==== TELA SIMPLES dos Cerimoniários e da Pastoral dos Sacristão ==== só vale com body.sc, por cima da tela do MESC e do Acolhimento (body.si.sg) */
+body.si.sg.sc #cardMenu #trocaL:not(.hide),body.si.sg.sc #ok #trocaL:not(.hide),body.si.sg.sc #menuPrio:not(.hide),body.si.sg.sc #okDica{display:block!important}
+body.si.sg.sc #menuAtualizar{display:block!important;width:100%;box-sizing:border-box}body.si.sg.sc #pedido .apps:not(.hide){display:grid!important}
+body.si.sg.sc #siAgora.semf .mfunc:not(.hide){display:block}body.si.sg.sc #siAgora .mfunc{text-align:center}
+body.sc .mfunc:not(.scab)>#menuInstr{display:none}body.sc #menuInstr{text-align:left}body.sc #scInstr:not(.hide){display:block;width:100%;margin:6px 0 0;min-height:48px;font-size:18px}body:not(.sc) #scInstr{display:none}
+body.sc #trocaL.tv #mTroca{min-height:62px;font-size:19px}body.sc #menuAtualizar{font-size:16px;min-height:40px}
+body.sc #cardMenu .altar{font-size:18px}body.sc #cardMenu .altar>b{font-size:21px;line-height:1.25}body.sc #cardMenu .altar .main{min-height:68px;font-size:20px}body.sc #cardMenu .altar .sec{min-height:56px;font-size:18px}
+body.sc #menuPrio{font-size:17px}
+body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.sg.sc #cardMenu #siMais #mDispo{font-size:18px;letter-spacing:0}body.sc #menuFuncBox #menuAtualizar{margin:0 auto}
+/* ==== TELA SIMPLES da coordenação ==== só vale com a classe sk no quadro; o Modo pároco nunca a tem */
+#cardAgora:not(.sk)>#skHora,#cardAgora:not(.sk)>#skQuem,#cardAgora:not(.sk)>#skEsc,#kPainel:not(.sk)>#skTit,#kPainel:not(.sk)>#skApps,#kPainel:not(.sk)>#skMaisBt,#kPainel:not(.sk)>#skVolta,#kPainel.sk.skh>#skVolta,#kPainel:not(.sk) .ktabs>h3,#kPainel:not(.sk) #skAus{display:none}
+#cardAgora.sk:not(.hide){display:flex;flex-direction:column}#cardAgora.sk>*{order:40}#cardAgora.sk>#agTit{order:0}#cardAgora.sk>#agSub{order:1}#cardAgora.sk>#skHora,#cardAgora.sk>.st{order:2}#cardAgora.sk>#exCarrega{order:3}
+#cardAgora.sk>#smBox{order:4}#cardAgora.sk>#agPrio{order:5}#cardAgora.sk>.hnum{order:6}#cardAgora.sk>#agTrocas{order:7}#cardAgora.sk>#msgAgora{order:8}#cardAgora.sk>#agDar{order:9}#cardAgora.sk>#agDarBox{order:10}#cardAgora.sk>#agFunc{order:11}
+#cardAgora.sk>#skQuem{order:12}#cardAgora.sk>#agLista{order:13}#cardAgora.sk>#skEsc{order:14}#cardAgora.sk>#tlBox{order:15}#cardAgora.sk>#agEscBox,#cardAgora.sk>#agCpBox,#cardAgora.sk>#agEsmBox{order:16}#cardAgora.sk>#agOfBox{order:17}#cardAgora.sk>#agAusBox{order:18}#cardAgora.sk>#agAtualizar{order:19}
+#cardAgora.sk:not(.exvem)>.st{display:none}#cardAgora.sk:not(.exvem)>#skHora{display:block}
+#skHora small{display:block;font:400 18px/1.35 var(--label);color:var(--muted);margin-top:10px}#skHora b{display:block;font:600 50px/1.05 var(--label);color:var(--ink);font-variant-numeric:lining-nums}#skHora b.txt{font-size:23px;line-height:1.3;margin-top:4px}
+#cardAgora.sk>#skQuem:not(.hide),#cardAgora.sk>#skEsc:not(.hide){display:block}#cardAgora.sk:not(.skq)>#agLista .kli,#cardAgora.sk:not(.skq)>#agLista .kmissa{display:none}
+#cardAgora.sk:not(.ske)>#tlBox,#cardAgora.sk:not(.ske)>#agEscBox,#cardAgora.sk:not(.ske)>#agCpBox,#cardAgora.sk:not(.ske)>#agEsmBox,#cardAgora.sk:not(.ske)>#agOfBox,#cardAgora.sk:not(.ske)>#agAusBox{display:none}
+#cardAgora.sk.skfora>.hnum{display:none}
+#cardAgora.sk>button.main,#cardAgora.sk>button.sec{min-height:58px;font-size:18px}#cardAgora.sk>#agDar{min-height:68px;font-size:20px;background:var(--red);border-color:var(--red);color:#fff}#cardAgora.sk>#agAtualizar{border:0;background:none;text-decoration:underline;font-weight:500;min-height:48px;font-size:17px;color:var(--muted);margin-top:4px}
+#cardAgora.sk #smBox #smCoord,#cardAgora.sk #smBox #smGuia{display:none}
+#cardAgora.sk:has(+#kPainel.sk.emb:not(.carregando)) #agSair{display:none}
+#skTit{margin-top:4px}#kPainel.sk.emb:not(.carregando)>#kModo,#kPainel.sk.emb:not(.carregando)>#kNome,#kPainel.sk:not(.emb).skd>#kModo,#kPainel.sk:not(.emb).skd>#kNome,#kPainel.sk:not(.carregando):not([data-sk=pres])>#kGrupos{display:none}
+#kPainel.sk.skh>[id^=kBox]:not(#kBoxPc),#kPainel.sk.skh>#kAvBox,#kPainel.sk.skh>#kAusBox{display:none}
+#kPainel.sk.skd>#skApps,#kPainel.sk.skd>#skMaisBt,#kPainel.sk.skd>#svBox,#kPainel.sk.skd>#pcApps,#kPainel.sk.skd>#pvBox,#kPainel.sk.skd>#vsAvisoK,#kPainel.sk.skd>#anAvisoK,#kPainel.sk>#pcApps{display:none}
+#kPainel.sk.skd:not([data-sk=pres])>#kBoxPres,#kPainel.sk.skd:not([data-sk=av])>#kAvBox,#kPainel.sk.skd:not([data-sk=aus])>#kAusBox,#kPainel.sk.skd:not([data-sk=aus])>#bvVoltas,#kPainel.sk>#kAvBox>h2:first-of-type,#kPainel.sk.skd:not([data-sk=av])>#kAvParaMimBox,#kPainel.sk>#kAusBox>h2{display:none}
+#cardAgora:has(~#kPainel.sk.skd),#pvBox:has(~#kPainel.sk.skd),#cardMenu:has(~#kPainel.sk.skd),.extit:has(~#kPainel.sk.skd),#cardAgora:has(~#kPainel.sk.nopc),#pvBox:has(~#kPainel.sk.nopc),#cardMenu:has(~#kPainel.sk.nopc),.extit:has(~#kPainel.sk.nopc){display:none!important}
+#kPainel.sk>#svBox{margin-top:12px}#kPainel.sk>#svBox input{min-height:58px;font-size:18px}
+#kPainel.sk.skh>#skApps,#cardAgora.sk #smBox .apps:not(.hide){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px;border-top:0;padding-top:0;margin-top:22px}
+#kPainel.sk>#skApps button.app,#cardAgora.sk #smBox button.app{font:600 18px/1.2 var(--label);min-height:136px}#kPainel.sk>#skApps button.app:before,#cardAgora.sk #smBox button.app:before{width:86px;height:86px;border-radius:24px}#kPainel.sk>#skApps button.app:after,#cardAgora.sk #smBox button.app:after{top:20px;width:46px;height:46px;margin-left:-23px}
+#kPainel.sk.skh>#skMaisBt{display:flex;align-items:center;justify-content:center;gap:9px;margin:20px auto 0;min-height:58px;padding:10px 32px;border:1.5px solid var(--red);border-radius:29px;background:#fff;color:var(--red);font:600 19px var(--label);cursor:pointer}
+#skMaisBt i{font:700 16px/27px var(--label);min-width:27px;height:27px;border-radius:14px;background:#d0201a;color:#fff;padding:0 7px;box-sizing:border-box;text-align:center;font-variant-numeric:lining-nums}#skMaisBt i.hide{display:none}
+#kPainel.sk:not(.skmais)>.ktabs,#kPainel.sk.skd>.ktabs{display:none}#kPainel.sk.skh.skmais>.ktabs{display:grid;gap:10px;margin-top:8px}
+#kPainel.sk>.ktabs>h3:not(.hide){display:block;grid-column:1/-1;font:700 25px/1.2 var(--display);color:var(--ink);margin:18px 0 0}
+#kPainel.sk>.ktabs>button,#kPainel.sk>.ktabs>a{display:block;box-sizing:border-box;width:auto;min-height:62px!important;margin:0!important;padding:8px 10px!important;border:1.5px solid var(--line)!important;border-radius:14px!important;background:#fffdfa!important;color:var(--ink)!important;font:600 17px/1.25 var(--label)!important;text-align:center;box-shadow:none}
+#kPainel.sk>.ktabs>a{display:flex!important;align-items:center;justify-content:center}#kPainel.sk>.ktabs>a.hide{display:none!important}#kPainel.sk>.ktabs>button.app:before,#kPainel.sk>.ktabs>button.app:after{display:none}#kPainel.sk>.ktabs>button[data-pv]{border-color:#b3261e!important}
+#kPainel.sk>.ktabs>#tPres,#kPainel.sk>.ktabs>#tEsc{display:none}#kPainel.sk>.ktabs>#kAlcance{grid-column:1/-1;font-size:16px}#kPainel.sk>.ktabs>#kAlcance:empty{display:none}
 </style>
 </head>
 <body>
@@ -5329,7 +5374,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var o = r.oc, of = o.oferta || [], quais = r.celebracao + r.hora + of.join("|"), oferece = of.length > 0 && OC.nao !== quais; if(!o.muda) OC.aberta = false;
     var chave = onde + JSON.stringify([o, OC.aberta, oferece, OC.erro]); if(chave === OC.visto && box) return; OC.visto = chave;
     if(!box){ box = el("div"); box.id = "ocBox"; box.setAttribute("aria-live", "polite"); } box.textContent = "";
-    if(box.parentNode !== $(onde)){ var eb = $("epBox"), a = $("altar"); if(onde === "cardEscala") $("escVez").parentNode.insertBefore(box, $("escVez")); else if(onde === "cardMenu") $(onde).insertBefore(box, (a && a.parentNode === $(onde) ? a : $("menuFuncBox")).nextSibling); else $(onde).insertBefore(box, eb && eb.parentNode.id === "ok" ? eb : $("irEscala")); }
+    if(box.parentNode !== $(onde)){ var eb = $("epBox"), a = $("altar"); if(onde === "cardEscala") $("escVez").parentNode.insertBefore(box, $("escVez")); else if(onde === "cardMenu"){ var rf = a && $(onde).contains(a) ? a : $("menuFuncBox"); if(rf.nextSibling !== box) rf.parentNode.insertBefore(box, rf.nextSibling); } else $(onde).insertBefore(box, eb && eb.parentNode.id === "ok" ? eb : $("irEscala")); }
     var quadro = function(t, calmo){ var d = el("div", "altar" + (calmo ? " calmo" : "")); box.appendChild(d); if(t) d.appendChild(el("b", "", t)); return d; }, tx = function(d, t){ d.appendChild(el("div", "", t)); };
     var bt = function(d, c, t, fn){ var b = el("button", c, t); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); d.appendChild(b); return b; };
     var curto = function(n){ return n.split(" ").slice(0, 2).join(" "); }, recebeu = function(n, f){ return f ? curto(n) + " agora faz: " + f + "." : curto(n) + " ficou sem função, porque não há outra em aberto."; }, falta = function(n){ return n > 1 ? "Falta dar função a " + n + " coroinhas." : n ? "Falta dar função a 1 coroinha." : ""; };
@@ -14175,6 +14220,120 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     document.body.classList.add("sitr");
     tvVale = (function(a){ return function(t){ return a(t) || (TV_LIGADO && !!t && !t.soEscala && SI.on && /^(tarcisinhos|teresinhas)$/.test(estado.servindo || "")); }; })(tvVale);
   }
+
+  // ==== TELA SIMPLES PARA OS OUTROS (Pe. Rodrigo, 27/12/2026, 13h08 de Brasília: "Exceto para mim, sem perder nenhuma funcao. Todos tenham a versao simplificada") ====
+  // Duas partes. Nenhuma mexe no servidor, e nenhuma cria caminho novo de gravar: os botões de sempre (os mesmos ids, os mesmos pedidos) só mudam de lugar, e voltam para casa ao sair.
+  // 1. SC: o menu dos Cerimoniários e da Pastoral dos Sacristão. É a tela simples do MESC e do Acolhimento (SG, acima), com os ícones de cada um. À vista dos Cerimoniários, fora de "Mais": dar presença, distribuir as funções, trocar de função e a revisão.
+  // 2. SK: a área da coordenação de quem não é o pároco: Modo administrativo, seminaristas, coordenação geral e coordenadores de grupo. O Modo pároco não passa por aqui (skChave devolve "").
+  // As chaves estão no alto da página, uma palavra para cada parte: "todos", "paroco" (só dentro de "Usar esta conta") ou "desligada" (a tela de antes). Se algo der erro num aparelho, aquela parte se desliga sozinha ali, e aparece a de antes.
+  function scLigada(v){ return v === "todos" || (v === "paroco" && window.name === "vcComo"); }
+  // ---- 1. o menu ----
+  var SC_CH = {cerimoniarios: window.TELA_SIMPLES_CERIMONIARIOS, sacristao: window.TELA_SIMPLES_SACRISTAO}, SC = {olho: false, bt: null};
+  // os quatro primeiros que a pessoa tiver ficam na primeira tela; os outros, e qualquer ícone novo, vão para "Mais"
+  var SC_QUATRO = {cerimoniarios: ["mEsc", "mDispo", "mColoc", "mCart", "mDist", "mAus"], sacristao: ["mOfert", "mEsc", "mPadres", "mAus", "mDist", "mCart"]}, SC_MAIS = ["mPrep", "mAus", "irHist", "mPadres", "mVeste", "mRegras"];
+  var SC_GUIA = {cerimoniarios: "Aqui dentro ficam as outras coisas: aviso de ausência, histórico, distintivos, veste, regras, amigos e a sua conta.", sacristao: "Aqui dentro ficam as outras coisas: histórico, regras, distintivos, aniversários e a sua conta."};
+  function scVale(r){ return !!r && scLigada(SC_CH[r.servindo]) && !r.coordenacao && !r.seminarista; }
+  if(!SG_MODO && Object.keys(SC_CH).some(function(k){ return scLigada(SC_CH[k]) || SC_CH[k] === "paroco"; })) SG_MODO = "outros"; // a tela do MESC e do Acolhimento pode estar desligada sem levar esta junto
+  function scOn(){ return SG.on && document.body.classList.contains("sc"); }
+  sgVale = (function(a){ return function(r){ return a(r) || scVale(r); }; })(sgVale);
+  function scLimpa(){ document.body.classList.remove("sc", "sccer"); if(SC.bt) SC.bt.classList.add("hide"); $("menuFuncBox").classList.remove("scab"); }
+  sgSai = (function(a){ return function(){ scLimpa(); a(); }; })(sgSai); ["menuSair", "outraPessoa"].forEach(function(i){ $(i).addEventListener("click", scLimpa, true); });
+  sgMenu = (function(a){ return function(r){
+    if(!scVale(r)){ a(r); return; } var g = r.servindo, l = SC_QUATRO[g].filter(function(i){ return $(i) && !$(i).classList.contains("hide"); }).slice(0, 4); SG_LUGAR[g] = {apps: l, siG1: SC_MAIS};
+    a(r); if(!SG.on) return; document.body.classList.add("sc"); document.body.classList.toggle("sccer", g === "cerimoniarios"); if(SG.guia) SG.guia[3] = SC_GUIA[g];
+    if(g === "cerimoniarios"){ // a função vem para o quadro de cima, com Trocar de função; as instruções abrem com um toque
+      if(!SC.bt){ SC.bt = el("button", "link", ""); SC.bt.type = "button"; SC.bt.id = "scInstr"; SC.bt.addEventListener("click", function(){ $("menuFuncBox").classList.toggle("scab"); scInstr(); }); $("menuInstr").insertAdjacentElement("afterend", SC.bt); }
+      if(!SC.olho && window.MutationObserver){ SC.olho = true; var o = new MutationObserver(function(){ if(scOn()) scInstr(); }); o.observe($("menuInstr"), {attributes: true, attributeFilter: ["class"], childList: true}); o.observe($("menuFunc"), {childList: true}); }
+      siLeva("menuFuncBox", SI.cx.agora, $("mPres")); scInstr();
+    }
+    sgPinta();
+  }; })(sgMenu);
+  function scInstr(){
+    var b = SC.bt, i = $("menuInstr"), tem = !i.classList.contains("hide") && !!i.textContent.trim(), ab = $("menuFuncBox").classList.contains("scab"), n = /\((0\d)\)/.exec($("menuFunc").textContent), t = ab ? "Fechar as instruções" : n ? "O que faz o " + n[1] : "Como é esta função"; if(!b) return;
+    if(b.classList.contains("hide") === tem) b.classList.toggle("hide", !tem); if(b.textContent !== t) b.textContent = t; b.setAttribute("aria-expanded", ab ? "true" : "false");
+  }
+  sgPinta = (function(a){ return function(){ a(); if(!scOn()) return; var f = SI.cx.agora.classList.contains("fora"); SG.falta.classList.toggle("hide", !f || $("mAus").classList.contains("hide") || $("mAus").parentNode.id === "siApps"); }; })(sgPinta);
+
+  // ---- 2. a coordenação ----
+  // Primeiro, "Santa Missa agora" com a hora, os dois números e o botão de dar presença; os nomes e as escalas abrem com um toque. Depois, a busca, quatro ícones e "Mais".
+  // Cada área abre sozinha na tela, e o Voltar de sempre traz de volta. O quadro "Esperando você" e os números continuam.
+  var SK_CH = {adm: window.TELA_SIMPLES_ADMINISTRATIVO, sem: window.TELA_SIMPLES_SEMINARISTAS, coord: window.TELA_SIMPLES_COORDENACAO}, SK = {on: false, casa: [], cx: null, v: "", quer: "", sen: "", y: 0, mal: false};
+  var SK_G = [["Santa Missa e escala", ["tDispo", "tComp", "tPadres", "pcCvc", "skAus"]], ["As pessoas", ["tCad", "tPainel", "pcRank", "tAnv", "tPad", "tPrep", "tIns", "tEnt", "tAprov", "tAssist", "tGrat"]], ["Carteirinhas, vestes e acesso", ["tCart", "tVeste", "tRegras", "tArr", "tSenhas", "kGuiaCoord", "tGuia", "kAlcance"]]];
+  var SK_T = {pres: "Presenças", av: "Mandar um aviso", aus: "Avisos de ausência"};
+  function skChave(r){ var m = String(r && (r.modo || r.modoEspecial) || ""); return !m || /pároco/i.test(m) ? "" : r.seminarista || r.rotulo === "Seminarista" ? "sem" : /administrativo/i.test(m) ? "adm" : /coordena/i.test(m) ? "coord" : ""; }
+  function skVale(r){ var c = skChave(r); return !!c && !SK.mal && scLigada(SK_CH[c]); }
+  function skTenta(f, a){ if(SK.mal) return; try { return f(a); } catch(e){ SK.mal = true; try { console.error(e); } catch(x){} try { skSai(); } catch(x){ SK.on = false; [$("cardAgora"), $("kPainel")].forEach(function(c){ c.classList.remove("sk", "skh", "skd", "skmais"); }); } } }
+  function skBt(id, cls, t, fn){ var b = el("button", cls, t); b.type = "button"; b.id = id; b.addEventListener("click", fn); return b; }
+  function skIc(b, de){ if($(de)) b.style.setProperty("--ic", getComputedStyle($(de)).getPropertyValue("--ic")); return b; }
+  function skLeva(e, pai, antes){ if(typeof e === "string") e = $(e); if(!e || SK.casa.some(function(x){ return x[0] === e; })) return; var m = document.createComment("sk"); e.parentNode.insertBefore(m, e); SK.casa.push([e, m]); pai.insertBefore(e, antes || null); }
+  function skAbre(id){ var c = $("cardAgora"), k = id === "skQuem" ? "skq" : "ske"; c.classList.toggle(k); skAgora(); }
+  function skMonta(){ // uma vez só: as caixas vazias
+    if(SK.cx) return; var d = SK.cx = {}, c = $("cardAgora"), k = $("kPainel"), t = k.querySelector(".ktabs"), i;
+    d.hora = el("div", "skhora"); d.hora.id = "skHora"; d.ho = el("small"); d.hh = el("b"); d.hora.appendChild(d.ho); d.hora.appendChild(d.hh); c.insertBefore(d.hora, $("agSub").nextSibling);
+    d.quem = skBt("skQuem", "sec", "", function(){ skAbre("skQuem"); }); d.esc = skBt("skEsc", "sec", "", function(){ skAbre("skEsc"); }); c.insertBefore(d.quem, $("agLista")); c.insertBefore(d.esc, $("agLista"));
+    d.tit = el("h2"); d.tit.id = "skTit"; k.insertBefore(d.tit, $("kModo"));
+    d.apps = el("div", "apps"); d.apps.id = "skApps"; k.insertBefore(d.apps, t);
+    // o toque de verdade no botão de sempre vem logo em seguida: a explicação do primeiro uso é a dele
+    d.apps.appendChild(skIc(skBt("skPres", "app", "Presenças", function(){ setTimeout(function(){ $("tPres").click(); }, 0); }), "mCoPres")); d.apps.appendChild(skIc(skBt("skEscala", "app", "Escala", function(){ setTimeout(function(){ $("tEsc").click(); }, 0); }), "mCoEsc"));
+    d.apps.appendChild(skIc(skBt("skAv", "app", "Mandar um aviso", function(){ skVer("av"); }), "mAvs"));
+    d.bt = skBt("skMaisBt", "", "Mais", function(){ skMais(!k.classList.contains("skmais")); }); d.n = el("i", "hide"); d.bt.appendChild(d.n); k.insertBefore(d.bt, t);
+    d.h = SK_G.map(function(g){ var h = el("h3", "", g[0]); t.appendChild(h); return h; }); d.aus = skBt("skAus", "", "Avisos de ausência", function(){ skVer("aus"); }); t.appendChild(d.aus);
+    d.volta = skBt("skVolta", "sec", "Voltar", skCasa); k.insertBefore(d.volta, $("kSair"));
+    $("tPres").addEventListener("click", function(){ if(SK.on) skTenta(skVer, "pres"); });
+  }
+  function skEntra(r){
+    skSai(); if(!skVale(r)) return; skMonta(); SK.on = true; SK.sen = coord.senha; [$("cardAgora"), $("kPainel")].forEach(function(c){ c.classList.add("sk"); }); $("kPainel").classList.add("skh"); skMais(false); skAgora(); if(coord.dados) skArruma();
+  }
+  function skSai(){ // tudo volta para o lugar de sempre, na ordem contrária
+    while(SK.casa.length){ var x = SK.casa.pop(); if(x[1].parentNode){ x[1].parentNode.insertBefore(x[0], x[1]); x[1].remove(); } }
+    SK.on = false; SK.v = SK.quer = ""; var k = $("kPainel"); $("cardAgora").classList.remove("sk", "skq", "ske"); k.classList.remove("sk", "skh", "skd", "skmais"); k.removeAttribute("data-sk");
+  }
+  ["menuSair", "agSair", "modoSair"].forEach(function(i){ $(i).addEventListener("click", function(){ if(SK.on) skTenta(skSai); }, true); }); // os botões de sair chamam a saída de antes: aqui, um passo antes dela
+  $("kSair").addEventListener("click", function(){ if(SK.on && !LS.dentro && !$("kPainel").classList.contains("emb")) skTenta(skSai); }, true); // a coordenação aberta pela porta separada
+  function skArruma(){ // depois que o painel foi desenhado: os botões de cada parte vão para o lugar deles
+    // o aviso que chegou para quem coordena fica no alto da primeira tela, até tocar em "Eu li"
+    if(!SK.on) return; var d = SK.cx, t = $("kPainel").querySelector(".ktabs"), a, fim = d.h.length - 1;
+    skLeva("svBox", $("kPainel"), d.apps); skLeva("kAvParaMimBox", $("kPainel"), $("svBox")); skLeva("pcServos", d.apps, d.apps.firstChild); d.h.forEach(function(h){ skLeva(h, t); }); // os títulos primeiro, para saber onde cada grupo começa
+    SK_G.forEach(function(g, i){ g[1].forEach(function(id){ skLeva(id, t, i < fim ? d.h[i + 1] : null); }); });
+    [].slice.call(t.children).forEach(function(b){ if(b.nodeName === "BUTTON" && !/^(tPres|tEsc)$/.test(b.id)) skLeva(b, t); }); // o que for novo e ainda não tiver lugar entra no fim, à vista
+    var e = $("skEscala").firstChild, x = pvSem($("tEsc")); if(e.nodeValue !== x) e.nodeValue = x; a = (coord.dados.ausencias || []).length; d.aus.classList.toggle("hide", !coord.dados.ausencias); d.aus.textContent = "Avisos de ausência" + (a ? ": " + a : ""); skConta();
+    d.h.forEach(function(h){ var v = false, n = h.nextElementSibling; while(n && n.nodeName !== "H3"){ if(!n.classList.contains("hide") && (n.id !== "kAlcance")) v = true; n = n.nextElementSibling; } h.classList.toggle("hide", !v); }); skTit();
+  }
+  function skConta(){ // os números das pendências: nos dois ícones, e a soma do resto em "Mais"
+    if(!SK.on) return; var d = SK.cx, t = $("kPainel").querySelector(".ktabs"), n = 0, v = function(b){ return b.classList.contains("hide") ? 0 : +b.getAttribute("data-pv") || 0; };
+    [["skPres", "tPres"], ["skEscala", "tEsc"]].forEach(function(x){ var b = $(x[0]), s = b.querySelector(".pvn"), q = v($(x[1])); if(s && s.textContent === String(q)) return; if(s) s.remove(); if(q){ b.appendChild(el("span", "apn pvn", q)); b.setAttribute("aria-label", gdRotulo(b) + ": " + pvQuantas(q)); } else b.removeAttribute("aria-label"); });
+    [].forEach.call(t.querySelectorAll("button[data-pv]"), function(b){ if(!/^(tPres|tEsc)$/.test(b.id)) n += v(b); });
+    d.n.textContent = n; d.n.classList.toggle("hide", !n || $("kPainel").classList.contains("skmais")); d.bt.setAttribute("aria-label", d.bt.firstChild.data + (n && !d.n.classList.contains("hide") ? ": " + pvQuantas(n) : ""));
+  }
+  function skMais(sim){ var d = SK.cx; $("kPainel").classList.toggle("skmais", sim); d.bt.firstChild.data = sim ? "Fechar" : "Mais"; d.bt.setAttribute("aria-expanded", sim ? "true" : "false"); skConta(); if(sim && d.bt.scrollIntoView) d.bt.scrollIntoView({block: "start", behavior: "smooth"}); }
+  function skTit(){ var t = $("kPainel").querySelector(".ktabs [aria-selected=true]"), x = !SK.v ? "Coordenação" : SK_T[SK.v] || (SK.v === "cvc" ? "Ensaio ou formação" : t ? pvSem(t) : ""); if(SK.cx.tit.textContent !== x) SK.cx.tit.textContent = x; }
+  // v = a área aberta; vazio = a primeira tela da coordenação. "av" e "aus" são os dois quadros que ficavam sempre no pé da página
+  function skVer(v){
+    if(!SK.on) return; var k = $("kPainel"), era = SK.v; if(!era && v) SK.y = window.pageYOffset; SK.v = v || ""; k.classList.toggle("skh", !v); k.classList.toggle("skd", !!v); k.setAttribute("data-sk", v || ""); skTit();
+    if(v && v !== era) window.scrollTo(0, Math.max(0, (k.offsetTop || 0) - 10)); else if(!v && era) window.scrollTo(0, SK.y);
+  }
+  function skCasa(){ aba("pres"); }
+  function skAgora(){ // o quadro da Santa Missa
+    if(!SK.on) return; var d = SK.cx, c = $("cardAgora"), x = /^Agora: (.*) das (\d+h\d*)$/.exec($("agMissa").textContent), n = $("agLista").querySelectorAll(".kli").length, q = c.classList.contains("skq"), e = c.classList.contains("ske"), l = [], a = $("agAus").children.length, ve = function(i){ return $(i) && !$(i).classList.contains("hide") && !!$(i).textContent.trim(); };
+    d.ho.textContent = x ? x[1] + ", " + $("agLocal").textContent : $("agLocal").textContent; d.hh.textContent = x ? x[2] : "Agora não há Santa Missa"; d.hh.classList.toggle("txt", !x); c.classList.toggle("skfora", !x);
+    d.quem.classList.toggle("hide", !n); d.quem.textContent = q ? "Fechar os nomes" : n === 1 ? "Ver quem já chegou" : "Ver os " + n + " que já chegaram"; d.quem.setAttribute("aria-expanded", q ? "true" : "false");
+    if(["agEscBox", "agCpBox", "agEsmBox"].some(ve)) l.push("a escala"); if(ve("agOfBox")) l.push("o ofertório"); if(ve("tlBox")) l.push("o Turíbulo"); if(ve("agAusBox")) l.push(a === 1 ? "1 aviso de ausência" : a + " avisos de ausência");
+    d.esc.classList.toggle("hide", !l.length); d.esc.textContent = e ? "Fechar esta parte" : "Ver " + junta(l); d.esc.setAttribute("aria-expanded", e ? "true" : "false");
+  }
+  // ---- encaixes: cada um só acrescenta, e só com a parte ligada ----
+  exComeca = (function(a){ return function(tipo, r, senha){ a(tipo, r, senha); skTenta(skEntra, r); }; })(exComeca);
+  exSai = (function(a){ return function(){ a(); if(SK.on && !EX.tipo) skTenta(skSai); }; })(exSai);
+  exEntra = (function(a){ return function(r, senha){ a(r, senha); skTenta(skAgora); }; })(exEntra);
+  entraParoco = (function(a){ return function(r, senha, adiantado){ skTenta(skSai); a(r, senha, adiantado); }; })(entraParoco);
+  desenhaAgora = (function(a){ return function(r){ a(r); skTenta(skAgora); }; })(desenhaAgora);
+  desenhaPainel = (function(a){ return function(){ if(!EX.tipo && !$("kPainel").classList.contains("emb") && (SK.on !== skVale(coord.dados) || (SK.on && SK.sen !== coord.senha))) skTenta(skEntra, coord.dados); a(); skTenta(skArruma); }; })(desenhaPainel);
+  aba = (function(a){ return function(q){ a(q); if(!SK.on) return; var v = q !== "pres" ? q : SK.quer; SK.quer = ""; skTenta(skVer, v); }; })(aba);
+  pvAbre = (function(a){ return function(q, alvo){ if(SK.on && q === "tPres") SK.quer = "pres"; a(q, alvo); }; })(pvAbre);
+  pvMarca = (function(a){ return function(){ a(); skTenta(skConta); }; })(pvMarca);
+  bvOnde = (function(a){ return function(){ var k = $("kPainel"); if(SK.on && SK_T[SK.v] && bvVe(k) && !PC.v && !k.classList.contains("naficha")) return {id: "sk-" + SK.v, volta: skCasa}; return a(); }; })(bvOnde);
+  GD_TX.skPres = {m: GD_TX.tPres.m, u: 0}; GD_TX.skEscala = {m: GD_TX.tEsc.m, u: 0}; GD_TX.skAus = {m: "Quem avisou que não vem, e em quais dias.", u: 0};
+  GD_TX.skAv = {m: "Para escrever um aviso e escolher quem recebe.", u: [["#avTexto", "Escreva o aviso aqui."], ["#avAlvo", "Escolha quem recebe."], ["#avMandar", "Toque aqui para mandar. Cada pessoa vê ao entrar com a senha, até tocar em Eu li."]]};
+  GD_ROT[1].itens.splice(GD_ROT[1].itens.indexOf("#pcApps button.app") + 1, 0, ["skQuem", "#skQuem", "Quem já chegou", "Toque para ver os nomes. Toque de novo para fechar."], ["skEsc", "#skEsc", "O resto desta Santa Missa", "A escala, o ofertório e quem avisou que não vem abrem aqui."], "#skApps button.app", ["skMais", "#skMaisBt", "Mais", "Aqui dentro ficam as outras áreas: cadastros, painel do mês, carteirinhas, vestes, regras e senhas. O número diz quantas coisas esperam por você ali."]);
 
   // ==== APP NO CELULAR (Pe. Rodrigo, 25/12/2026: "Sim, preparar"; só página, o servidor não sabe de nada disto) ====
   // O mesmo site, com ícone na tela inicial e em tela cheia. Quem manda na tela cheia é icones/servos.webmanifest (start_url e scope em /servos).
