@@ -1217,6 +1217,16 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
 #mAssist{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11 12 4l8.5 7'/%3E%3Cpath d='M5.5 9.6V20h13V9.6'/%3E%3Cpath d='M12 17.2c-2.6-1.7-3.6-2.9-3.6-4.2a1.8 1.8 0 0 1 3.6-.7 1.8 1.8 0 0 1 3.6.7c0 1.3-1 2.5-3.6 4.2Z'/%3E%3C/svg%3E")}
 .asli{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font:600 17px/1.3 var(--label);color:var(--ink);cursor:pointer}
 #mVis{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3Cpath d='M12 18.6c-2.3-1.5-3.2-2.5-3.2-3.7a1.6 1.6 0 0 1 3.2-.6 1.6 1.6 0 0 1 3.2.6c0 1.2-.9 2.2-3.2 3.7Z'/%3E%3C/svg%3E")}
+/* assistido sem receber visitas (pedido do Pe. Rodrigo em 27/12/2026) */
+.vpzq{margin-top:12px;padding:14px 16px 16px;border-radius:16px;border:2px solid var(--gold);background:#fffaf0;font:500 16px/1.4 var(--label);color:var(--ink)}
+.vpzq>b{display:block;font:600 20px/1.25 var(--label);color:var(--red);margin-bottom:4px}.vpzq>div{overflow-wrap:anywhere}.vpzq>small{display:block;font:400 15px/1.4 var(--label);color:var(--muted)}
+.vpzq button.main{margin-top:14px}.vpzq button.sec{margin-top:10px}.vpzq.lista{padding:12px 14px;border-width:1.5px;margin-top:10px}.vpzq.lista>b{font-size:17px;margin-bottom:2px;color:var(--ink)}
+.vpzsub{color:var(--red)!important;font-weight:600!important}
+.vpzf label{display:block;margin-top:20px;font-size:17px}.vpzf h2+.priv{margin-top:0}.vpzf .grupos button{font-size:17px}.vpzf .grupos button[aria-pressed=true]{background:var(--red);color:#fff}
+.vpzf .grupos.um{grid-template-columns:1fr}.vpzf .grupos.um button{text-align:left;padding:13px 16px}.vpzf .grupos small{display:block;margin-top:2px;font:400 15px/1.35 var(--label)}.vpzf textarea,.vpzf input{margin-top:10px}
+.vpzf .vpzd{margin-top:8px;font:500 16px/1.4 var(--label)}
+.asipau{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 11 12 4l8.5 7'/%3E%3Cpath d='M5.5 9.6V20h13V9.6'/%3E%3Cpath d='M10 12.5v4.5M14 12.5v4.5'/%3E%3C/svg%3E")}
+body.sg .vpzq{font-size:18px}body.sg .vpzq>b{font-size:22px}body.sg .vpzq>small,body.sg .vpzf .grupos small{font-size:16.5px}body.sg .vpzf label{font-size:19px}body.sg .vpzf .grupos button{font-size:19px;min-height:62px}body.sg .vpzf .vpzd,body.sg .vpzf .priv{font-size:17px}body.sg .vpzf button.main,body.sg .vpzq button.main{font-size:20px;min-height:62px}body.sg .vpzf button.sec,body.sg .vpzq button.sec{font-size:18px;min-height:58px}body.sg .vpzf textarea,body.sg .vpzf input{font-size:19px}
 /* visitas aos assistidos do MESC (pedido do Pe. Rodrigo em 22/12/2026) */
 .vili{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .vili>button.vino,.vili>div.vino{flex:1;min-width:0;padding:0;border:0;background:none;text-align:left;font:600 17px/1.3 var(--label);color:var(--ink);overflow-wrap:anywhere}
@@ -2974,7 +2984,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Só o Modo pároco vê, no fim do painel. TD_LIGADO = false desliga tudo.
   var TD_LIGADO = true, TD = {l: [], indo: 0, pai: null};
   try { if(window.name === "vcComo" && window.parent !== window && window.parent.TD_PAI) TD.pai = window.parent.TD_PAI; else window.TD_PAI = {poe: function(x){ x.conta = true; tdPoe(x); }}; } catch(e){}
-  var TD_NOME = {"historico/entrar": "Entrar", "historico/distintivos": "Distintivos", "historico/proximaEscala": "Próxima escala", "historico/painel": "Presenças da Santa Missa", "historico/meusAvisos": "Avisos", coordEntrar: "Painel da coordenação", ficha: "Ficha da pessoa", selos: "Selos ao lado dos nomes", painelServos: "Painel do mês", rankingServos: "Colocação", colocacao: "Colocação", pontos: "Pontos", escala: "Escala", escalaMes: "Escala do mês", escalaSemanal: "Escala da semana", escalaPadres: "Escala dos padres", presenca: "Marcar presença", desmarcar: "Desmarcar presença", funcaoAltar: "Função no altar", distribuir: "Distribuir as funções", veste: "Vestes", carteirinha: "Carteirinha", servosFotos: "Fotos", gratidao: "Mensagens", aniversario: "Aniversários", padrinho: "Padrinhos e afilhados", ofertorio: "Ofertório", assistidos: "Fichas do MESC", visitas: "Visitas do MESC", preparo: "Preparação", inscricao: "Inscrições", jaServi: "Quem já serviu", regras: "Regras", livro: "Livro", pendencias: "Pendências", arroba: "Nome de usuário", guia: "Modo guiado", quemVe: "Quem pode ver", disponibilidade: "Disponibilidade", compromisso: "Compromisso", cuidado: "Cuidado", dica: "Dicas", santo: "Santo de devoção", meuCadastro: "Meu cadastro"};
+  var TD_NOME = {"historico/entrar": "Entrar", "historico/distintivos": "Distintivos", "historico/proximaEscala": "Próxima escala", "historico/painel": "Presenças da Santa Missa", "historico/meusAvisos": "Avisos", coordEntrar: "Painel da coordenação", ficha: "Ficha da pessoa", selos: "Selos ao lado dos nomes", painelServos: "Painel do mês", rankingServos: "Colocação", colocacao: "Colocação", pontos: "Pontos", escala: "Escala", escalaMes: "Escala do mês", escalaSemanal: "Escala da semana", escalaPadres: "Escala dos padres", presenca: "Marcar presença", desmarcar: "Desmarcar presença", funcaoAltar: "Função no altar", distribuir: "Distribuir as funções", veste: "Vestes", carteirinha: "Carteirinha", servosFotos: "Fotos", gratidao: "Mensagens", aniversario: "Aniversários", padrinho: "Padrinhos e afilhados", ofertorio: "Ofertório", assistidos: "Fichas do MESC", visitas: "Visitas do MESC", pausas: "Pausas nas visitas", preparo: "Preparação", inscricao: "Inscrições", jaServi: "Quem já serviu", regras: "Regras", livro: "Livro", pendencias: "Pendências", arroba: "Nome de usuário", guia: "Modo guiado", quemVe: "Quem pode ver", disponibilidade: "Disponibilidade", compromisso: "Compromisso", cuidado: "Cuidado", dica: "Dicas", santo: "Santo de devoção", meuCadastro: "Meu cadastro"};
   function tdMede(o, vai){
     if(!TD_LIGADO) return vai(JSON.stringify(o)); // a marca vai só no que sai daqui: o pedido da página não muda
     var t0 = performance.now(), junto = TD.indo++, h = new Date(), q = {}, k; for(k in o) q[k] = o[k]; q.tm = 1;
@@ -3772,12 +3782,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function asDesde(f){ return (f.temporario ? "Temporário" : "Permanente") + ", desde " + f.desde; }
   function asLinha(f, abre){
     var b = el("button", "asli"), d = el("div", "", f.nome); b.type = "button";
-    d.appendChild(el("small", "", asDesde(f) + (f.encerrada ? " · encerrada em " + f.encerradaEm : ""))); b.appendChild(d);
+    d.appendChild(el("small", "", asDesde(f) + (f.encerrada ? " · encerrada em " + f.encerradaEm : ""))); vpzSub(d, f); b.appendChild(d);
     b.addEventListener("click", function(){ abre(f, b); }); return b;
   }
-  function asQuadro(f){
+  function asQuadro(f, semPausa){
     var dl = el("dl", "asf");
-    [["Nome", f.nome], ["Endereço", f.endereco], ["Telefone de contato", f.telefone], ["Motivo da visita", f.motivo], ["É temporário?", f.temporario ? "Sim" : "Não"], ["Desde quando", f.desde]].concat(f.encerrada ? [["Visitas encerradas em", f.encerradaEm]] : []).forEach(function(x){
+    [["Nome", f.nome]].concat(semPausa ? [] : vpzRows(f), [ ["Endereço", f.endereco], ["Telefone de contato", f.telefone], ["Motivo da visita", f.motivo], ["É temporário?", f.temporario ? "Sim" : "Não"], ["Desde quando", f.desde]]).concat(f.encerrada ? [["Visitas encerradas em", f.encerradaEm]] : []).forEach(function(x){
       var d = el("div"), dd = el("dd"); d.appendChild(el("dt", "", x[0]));
       if(x[0] === "Telefone de contato"){ var a = el("a", "", x[1]); a.href = "tel:" + x[1].replace(/\D/g, ""); dd.appendChild(a); } else dd.textContent = x[1];
       d.appendChild(dd); dl.appendChild(d);
@@ -3786,7 +3796,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function asQuadroCx(f){ var c = el("div", "asfcx"); c.appendChild(asQuadro(f)); return c; }
   function asTela(qual){
-    AS.tela = qual; limpa($("msgAssist"));
+    vpzLimpa(); AS.tela = qual; limpa($("msgAssist"));
     $("asVLista").classList.toggle("hide", qual !== "lista"); $("asVFicha").classList.toggle("hide", qual !== "ficha"); $("asVForm").classList.toggle("hide", qual !== "form"); $("asSalvar").classList.toggle("hide", qual !== "form");
     $("asConf").classList.add("hide"); $("asConfTx").textContent = ""; if(qual !== "ficha") $("asFicha").textContent = ""; if(qual !== "form") asLimpaForm();
     window.scrollTo(0,0);
@@ -3831,12 +3841,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!window.confirm((f.encerrada ? "Reabrir" : "Encerrar") + " as visitas a " + f.nome + "?")) return;
       asMandaK({ver: f.encerrada ? "reabrir" : "encerrar", id: f.id}, b);
     });
-    cx.appendChild(ap); quadro.appendChild(cx); return quadro;
+    vpzBotoesK(f, cx, ap, novo); cx.appendChild(ap); quadro.appendChild(cx); return quadro;
   }
   function asDesenhaTodos(box, mescs){
     if(box === $("asKLista")) asGuardaForm();
     box.textContent = "";
     if(!mescs.length){ box.appendChild(el("div", "kvazio", "Nenhum MESC fez ficha ainda.")); return; }
+    vpzTopo(box, mescs);
     mescs.forEach(function(g){
       var n = g.fichas.filter(function(f){ return !f.encerrada; }).length, h = el("div", "kmissa", g.nome + " ");
       h.appendChild(el("small", "", (n === 1 ? "1 assistido" : n + " assistidos") + (g.ativo ? "" : " · sem cadastro ativo no MESC"))); box.appendChild(h);
@@ -3853,8 +3864,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       asDesenhaTodos(box, r.mescs);
     }).catch(function(){ if(vez !== AS.vez) return; box.textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
   }
-  function asAbreFicha(f){
-    AS.aberta = f; asTela("ficha"); $("asFicha").appendChild(asQuadro(f)); $("asEncerrar").classList.remove("hide");
+  function asAbreFicha(f, aviso){
+    AS.aberta = f; asTela("ficha"); $("asFicha").textContent = ""; $("asFicha").appendChild(asQuadro(f, true)); vpzNaFicha(f, aviso); $("asEncerrar").classList.remove("hide");
     $("asCorrigir").classList.toggle("hide", f.encerrada); $("asEncerrar").textContent = f.encerrada ? "Reabrir as visitas" : "Encerrar as visitas";
   }
   function asAbreForm(f){
@@ -3893,7 +3904,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("asCorrigir").addEventListener("click", function(){ asAbreForm(AS.aberta); });
   $("asEncerrar").addEventListener("click", function(){
     if(AS.aberta.encerrada){ asManda({ver:"reabrir", id: AS.aberta.id}, this, "Não foi possível reabrir."); return; }
-    $("asConfTx").textContent = "Encerrar as visitas a " + AS.aberta.nome + "? A ficha sai da lista e fica em Visitas encerradas. Se precisar, você pode reabrir."; this.classList.add("hide"); $("asCorrigir").classList.add("hide"); $("asConf").classList.remove("hide");
+    $("asConfTx").textContent = "Encerrar as visitas a " + AS.aberta.nome + "? A ficha sai da lista e fica em Visitas encerradas. Se precisar, você pode reabrir."; this.classList.add("hide"); $("asCorrigir").classList.add("hide"); if($("asPausa")) $("asPausa").classList.add("hide"); $("asConf").classList.remove("hide");
   });
   $("asConfSim").addEventListener("click", function(){ asManda({ver:"encerrar", id: AS.aberta.id}, this, "Não foi possível encerrar."); });
   $("asConfNao").addEventListener("click", function(){ asAbreFicha(AS.aberta); });
@@ -3919,6 +3930,112 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function asCarregaK(){ cdCarregaK(); $("viKFichas").setAttribute("aria-pressed", VI.k ? "false" : "true"); $("viKVis").setAttribute("aria-pressed", VI.k ? "true" : "false"); if(VI.k) viBuscaTodas($("asKLista"), $("msgAsK"), coord.senha, AS); else asBuscaTodos($("asKLista"), $("msgAsK"), coord.senha); }
   $("asKAtualizar").addEventListener("click", asCarregaK);
   $("tAssist").addEventListener("click", function(){ aba("assist"); });
+  // ---- assistido sem receber visitas (pedido do Pe. Rodrigo em 27/12/2026; acao "pausas", VisitaPausa.gs) ----
+  // As pausas vêm dentro de cada ficha, para quem já vê a ficha. Sem o campo (servidor de antes, ou desligado lá), nada daqui aparece. Nada fica no aparelho.
+  // VPZ_LIGADO = false desliga só a página.
+  var VPZ_LIGADO = true, VPZ = {box: null, volta: []}, VPZ_MOT = ["Internação", "Viagem", "Pedido da família", "Outro motivo"];
+  function vpzTem(f){ return VPZ_LIGADO && !!f && Array.isArray(f.pausas) && !f.encerrada; }
+  function vpzAgora(f){ return vpzTem(f) && f.pausas.filter(function(p){ return p.quando === "agora"; })[0] || null; }
+  function vpzVale(f){ return vpzAgora(f) || vpzTem(f) && f.pausas.filter(function(p){ return p.quando === "depois"; }).pop() || null; } // a de agora ou, sem ela, a próxima
+  function vpzTit(p){ return p.quando === "depois" ? "Vai ficar sem receber visitas" : "Sem receber visitas"; }
+  function vpzDatas(p){ return p.ate ? (p.de === p.ate ? "No dia " + viBr(p.de) : "De " + viBr(p.de) + " a " + viBr(p.ate)) + (p.quando === "antes" ? "" : ". Volta a receber em " + viBr(isoMais(p.ate, 1)) + ".") : (p.quando === "depois" ? "A partir de " : "Desde ") + viBr(p.de) + ", sem data para voltar."; }
+  function vpzLinha(p){ return p.quando === "depois" ? "Sem receber visitas a partir de " + viBr(p.de) : p.ate ? "Sem receber visitas até " + viBr(p.ate) : "Sem receber visitas desde " + viBr(p.de); }
+  function vpzSub(d, f){ var p = vpzVale(f); if(p) d.appendChild(el("small", "vpzsub", vpzLinha(p))); }
+  function vpzRows(f){ var p = vpzVale(f); return p ? [["Visitas", vpzTit(p) + ". " + vpzDatas(p)], ["Motivo da pausa", p.motivo]] : []; }
+  // o que se lê embaixo do nome no painel. Os dias de pausa não viram atraso: durante ela, e depois até a primeira visita, a conta da última visita não aparece como espera.
+  function vpzResumo(f, hoje){
+    var p = vpzAgora(f), u = f.visitas.length ? "Última visita em " + viBr(f.visitas[0].data) : "Nenhuma visita marcada"; if(p) return vpzLinha(p) + ". " + u;
+    p = vpzTem(f) && f.pausas.filter(function(x){ return x.quando === "antes"; })[0]; return p && (!f.visitas.length || f.visitas[0].data <= p.ate) ? "Voltou a receber visitas em " + viBr(isoMais(p.ate, 1)) + ". " + u : "";
+  }
+  // quem está em pausa agora, e não foi visitado neste mês, sai da conta "visitados neste mês"
+  function vpzFora(f, mes){ return !!vpzAgora(f) && !f.visitas.some(function(v){ return v.data.slice(0,7) === mes; }); }
+  function vpzConta(vivas, mes){ return vivas.filter(function(f){ return !vpzFora(f, mes); }).length; }
+  function vpzNota(box, vivas, mes){ var n = vivas.length - vpzConta(vivas, mes); if(n) box.appendChild(el("div", "priv", n === 1 ? "1 assistido está sem receber visitas e não entra nesta conta." : n + " assistidos estão sem receber visitas e não entram nesta conta.")); }
+  // no alto das listas de quem vê todas as fichas: quem está sem receber visitas, de qual MESC e por quê
+  function vpzTopo(box, grupos){
+    var l = []; grupos.forEach(function(g){ g.fichas.forEach(function(f){ var p = vpzVale(f); if(p) l.push({f: f, g: g, p: p}); }); }); if(!l.length) return;
+    box.appendChild(el("div", "kmissa", "Sem receber visitas (" + l.length + ")")); l.sort(function(a, b){ return a.p.de < b.p.de ? -1 : a.p.de > b.p.de ? 1 : 0; });
+    l.forEach(function(x){ var d = el("div", "vpzq lista"); d.appendChild(el("b", "", x.f.nome)); d.appendChild(el("div", "", (x.p.quando === "depois" ? "Vai ficar sem receber. " : "") + vpzDatas(x.p))); d.appendChild(el("div", "", "Motivo: " + x.p.motivo)); d.appendChild(el("small", "", "MESC: " + x.g.nome)); box.appendChild(d); });
+  }
+  function vpzLista(box, f, corrige){ // as pausas da ficha, com as que já passaram
+    var l = VPZ_LIGADO && Array.isArray(f.pausas) ? f.pausas.filter(function(p){ return !corrige || p.quando === "antes"; }) : []; if(!l.length) return;
+    box.appendChild(corrige ? el("div", "kmissa", "Quando ficou sem receber visitas") : el("b", "", "Sem receber visitas"));
+    l.forEach(function(p){
+      if(!corrige){ box.appendChild(el("div", "vitx", vpzDatas(p).replace(/\.$/, "") + " · " + p.motivo)); return; }
+      var r = el("div", "vili"), n = el("div", "vino", vpzDatas(p)); n.appendChild(el("small", "", p.motivo)); r.appendChild(n); if(!f.encerrada){ var b = el("button", "vimar", "Corrigir"); b.type = "button"; b.addEventListener("click", function(){ vpzForm(VPZ_HIST, f, p); }); r.appendChild(b); } box.appendChild(r);
+    });
+  }
+  // ONDE a tela da pausa se abre: na ficha, no histórico das visitas ou, para o pároco, dentro da lista. Cada um sabe o que esconder, qual senha usar e o que redesenhar.
+  function vpzAcha(r, f){ return (r.fichas || []).filter(function(x){ return x.id === f.id; })[0]; }
+  var VPZ_FICHA = {volta: "ficha", senha: function(){ return $("senha").value.trim(); }, pai: function(){ return $("cardAssist"); }, some: function(){ return [$("asVFicha"), $("asVoltar"), $("msgAssist")]; },
+    pronto: function(r, f, tx){ asRecebe(r); var x = vpzAcha(r, f); if(x) asAbreFicha(x, tx); else asTela("lista"); }};
+  var VPZ_HIST = {volta: "visitas", senha: VPZ_FICHA.senha, pai: function(){ return $("cardVis"); }, some: function(){ return [$("viVHist"), $("viVoltar"), $("msgVis")]; },
+    pronto: function(r, f, tx){ viRecebe(r); viTela("lista"); var x = vpzAcha(r, f); if(x) viAbreHist(x, tx); else viLista(); }};
+  function vpzK(cx, ap){ return {volta: "todos", senha: function(){ return coord.senha; }, pai: function(){ return cx; }, some: function(){ return [ap]; },
+    pronto: function(r, f, tx){ var m = $("msgAsK"); asDesenhaTodos($("asKLista"), r.mescs); m.textContent = tx; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)"; m.scrollIntoView({block: "nearest"}); }}; }
+  function vpzLimpa(){ if(VPZ.box) VPZ.box.remove(); VPZ.box = null; VPZ.volta.forEach(function(e){ e.classList.remove("hide"); }); VPZ.volta = []; if($("vpzHist")) $("vpzHist").textContent = ""; }
+  function vpzAbre(onde, tit, nome){
+    vpzLimpa(); VPZ.volta = onde.some().filter(function(e){ return !e.classList.contains("hide"); }); VPZ.volta.forEach(function(e){ e.classList.add("hide"); });
+    var b = VPZ.box = el("div", "vpzf"); b.appendChild(el("h2", "", tit)); b.appendChild(el("div", "priv", nome)); onde.pai().appendChild(b); if(onde.volta === "todos") b.scrollIntoView({block: "nearest"}); else window.scrollTo(0,0); return b;
+  }
+  function vpzFim(b, onde, f, txt, faz, pronto){ // mensagem, salvar e voltar
+    var m = el("div", "msg"), s = el("button", "main", txt), c = el("button", "sec", "Voltar"); m.setAttribute("role", "alert"); s.type = c.type = "button"; b.appendChild(m); b.appendChild(s); b.appendChild(c);
+    function manda(o, bt, tx){
+      limpa(m); var sen = onde.senha(); o.acao = "pausas"; o.volta = onde.volta; o.senha = sen; bt.disabled = true;
+      post(o, {bt: bt}).then(function(r){ bt.disabled = false; if(!b.isConnected || onde.senha() !== sen) return; if(!r.ok){ erro(m, /desconhecido/i.test(r.erro || "") ? "Esta parte ainda está sendo ligada. Tente de novo mais tarde." : r.erro || "Não foi possível guardar."); m.scrollIntoView({block: "nearest"}); return; } vpzLimpa(); onde.pronto(r, f, tx); })
+        .catch(function(){ bt.disabled = false; if(b.isConnected){ erro(m, "Sem conexão. Nada foi guardado. Tente de novo."); m.scrollIntoView({block: "nearest"}); } });
+    }
+    s.addEventListener("click", function(){ var o = faz(); if(typeof o === "string"){ erro(m, o); m.scrollIntoView({block: "nearest"}); return; } manda(o, s, pronto(o)); });
+    c.addEventListener("click", vpzLimpa); return {manda: manda, volta: c};
+  }
+  function vpzDuas(b, rot, l, um){ // pergunta com botões: [valor, texto, explicação]. Devolve {v, poe, ao}
+    var g = el("div", "grupos" + (um ? " um" : "")), t = el("label", "", rot), q = {v: "", ao: null, poe: function(v){ q.v = v; [].forEach.call(g.children, function(x){ x.setAttribute("aria-pressed", x.dataset.v === v ? "true" : "false"); }); if(q.ao) q.ao(v); }};
+    g.setAttribute("role", "group"); g.setAttribute("aria-label", rot); l.forEach(function(o){ var x = el("button", "", o[1]); x.type = "button"; x.dataset.v = o[0]; x.setAttribute("aria-pressed", "false"); if(o[2]) x.appendChild(el("small", "", o[2])); x.addEventListener("click", function(){ q.poe(o[0]); }); g.appendChild(x); }); b.appendChild(t); b.appendChild(g); q.g = g; return q;
+  }
+  function vpzData(b, rot, min, max){ var l = el("label", "", rot), i = el("input"); i.type = "date"; i.autocomplete = "off"; if(min) i.min = min; if(max) i.max = max; l.htmlFor = i.id = "vpzD" + b.querySelectorAll("input").length; b.appendChild(l); b.appendChild(i); return i; }
+  function vpzQueDia(b, rot, ini, min, max){ // Hoje, Ontem ou outro dia
+    var hoje = hojeSP(), ont = isoMais(hoje, -1), q = vpzDuas(b, rot, [[hoje, "Hoje"], [ont, "Ontem"]].filter(function(x){ return !min || x[0] >= min; })), i = vpzData(b, "Outro dia", min, max), t = b.appendChild(el("div", "vpzd"));
+    q.ao = function(v){ if(i.value !== v) i.value = v; t.textContent = v ? diaBr(v) : ""; if(q.muda) q.muda(v); }; i.addEventListener("change", function(){ q.poe(this.value); }); if(ini) q.poe(ini); return q;
+  }
+  function vpzForm(onde, f, p){
+    var b = vpzAbre(onde, p ? "Corrigir a pausa" : "Sem receber visitas", f.nome), mot = p && VPZ_MOT.filter(function(x){ return p.motivo === x || p.motivo.indexOf(x + " (") === 0; })[0] || (p ? "Outro motivo" : "");
+    var m = vpzDuas(b, "Por que não está recebendo visitas?", VPZ_MOT.map(function(x){ return [x, x]; })), tx = el("textarea"), de, ate, fim, bf, tf; tx.rows = 2; tx.maxLength = 280; tx.setAttribute("aria-label", "Explique o motivo"); tx.autocomplete = "off"; b.appendChild(tx);
+    m.ao = function(v){ tx.placeholder = v === "Outro motivo" ? "Escreva o motivo" : "Se quiser, conte um pouco mais"; }; m.poe(mot); if(p) tx.value = p.motivo === mot ? "" : p.motivo.indexOf(mot + " (") === 0 ? p.motivo.slice(mot.length + 2).replace(/\)$/, "") : p.motivo;
+    b.appendChild(el("div", "priv", "Só você, o pároco, o Modo administrativo e a coordenação do MESC veem o motivo.")); if(onde.volta === "todos") b.lastChild.textContent = "Só o MESC da ficha, o pároco, o Modo administrativo e a coordenação do MESC veem o motivo.";
+    de = vpzQueDia(b, "A partir de quando?", p ? p.de : "", "", "");
+    fim = vpzDuas(b, "Até quando?", [["nao", "Não sei ainda", "Fica assim até você informar que retomou as visitas."], ["sim", "Já sei o último dia", "No dia seguinte, volta sozinho."]], true); bf = b.appendChild(el("div")); ate = vpzData(bf, "Último dia sem visitas", "", ""); ate.id = bf.firstChild.htmlFor = "vpzAte"; tf = bf.appendChild(el("div", "vpzd"));
+    function diz(){ var ok = ate.value && (!de.v || ate.value >= de.v); tf.textContent = ok ? "Volta a receber visitas em " + diaBr(isoMais(ate.value, 1)) + "." : ""; ate.min = de.v || ""; }
+    fim.ao = function(v){ bf.classList.toggle("hide", v !== "sim"); diz(); }; de.muda = diz; ate.addEventListener("change", diz); if(p && p.ate) ate.value = p.ate; fim.poe(p ? (p.ate ? "sim" : "nao") : "");
+    var u = vpzFim(b, onde, f, "Salvar", function(){
+      var t = tx.value.replace(/\s+/g, " ").trim(), o = {};
+      if(!m.v) return "Diga o motivo."; if(m.v === "Outro motivo" && t.length < 3) return "Escreva o motivo."; if(!/^20\d\d-\d\d-\d\d$/.test(de.v)) return "Diga a partir de quando."; if(!fim.v) return "Diga até quando, ou escolha Não sei ainda.";
+      if(fim.v === "sim"){ if(!ate.value) return "Diga o último dia sem visitas."; if(ate.value < de.v) return "O último dia não pode ser antes do primeiro."; }
+      o.motivo = m.v === "Outro motivo" ? t : m.v + (t ? " (" + t + ")" : ""); o.de = de.v; if(fim.v === "sim") o.ate = ate.value; else o.semFim = true; if(p){ o.ver = "corrigir"; o.id = p.id; } else { o.ver = "informar"; o.ficha = f.id; } return o;
+    }, function(){ return p ? "Pausa corrigida." : "Guardado. O pároco e a coordenação do MESC veem na lista deles."; });
+    if(p){ var t = el("button", "sec", "Foi engano: tirar esta pausa"); t.type = "button"; b.insertBefore(t, u.volta); t.addEventListener("click", function(){ if(window.confirm("Tirar esta pausa? Vai ficar como se ela não tivesse sido informada.")) u.manda({ver: "retirar", id: p.id}, t, "Pausa tirada."); }); }
+  }
+  function vpzRetoma(onde, f, p){
+    var b = vpzAbre(onde, "Retomou as visitas", f.nome), h = hojeSP(), q = vpzQueDia(b, "Em que dia voltou a receber visitas?", h, p.de, h);
+    vpzFim(b, onde, f, "Confirmar", function(){ return !q.v ? "Diga o dia." : q.v > h ? "O dia não pode ser depois de hoje." : q.v < p.de ? "A pausa começou em " + viBr(p.de) + ". Confira o dia." : {ver: "retomar", id: p.id, dia: q.v}; }, function(o){ return "Voltou a receber visitas em " + viBr(o.dia) + "."; });
+  }
+  function vpzQuadro(onde, f){ // o quadro com os botões, para quem pode mudar
+    var p = vpzVale(f), d = el("div", "vpzq"), a; if(!p) return null; d.appendChild(el("b", "", vpzTit(p))); d.appendChild(el("div", "", vpzDatas(p))); d.appendChild(el("div", "", "Motivo: " + p.motivo));
+    if(p.quando === "agora"){ a = el("button", "main", "Retomou as visitas"); a.type = "button"; a.addEventListener("click", function(){ vpzRetoma(onde, f, p); }); d.appendChild(a); }
+    a = el("button", "sec", "Corrigir a pausa"); a.type = "button"; a.addEventListener("click", function(){ vpzForm(onde, f, p); }); d.appendChild(a); return d;
+  }
+  function vpzNaFicha(f, aviso){
+    var b = $("asFicha"), q = vpzQuadro(VPZ_FICHA, f), bt = $("asPausa"); if(q) b.insertBefore(q, b.firstChild); if(typeof aviso === "string") b.insertBefore(el("div", "viok", aviso), b.firstChild);
+    if(!bt){ bt = el("button", "sec", "Avisar que está sem receber visitas"); bt.type = "button"; bt.id = "asPausa"; bt.addEventListener("click", function(){ vpzForm(VPZ_FICHA, AS.aberta, null); }); $("asVisitas").parentNode.insertBefore(bt, $("asVisitas").nextSibling); }
+    bt.classList.toggle("hide", !vpzTem(f) || !!q);
+  }
+  function vpzNoHist(f){
+    var q = vpzQuadro(VPZ_HIST, f), h = $("vpzHist"); if(q) $("viHUlt").insertBefore(q, $("viHUlt").querySelector(".viult")); $("viMarcar").className = vpzAgora(f) ? "sec" : "main";
+    if(!h){ h = el("div"); h.id = "vpzHist"; $("viVHist").appendChild(h); } h.textContent = ""; vpzLista(h, f, true);
+  }
+  function vpzBotoesK(f, cx, ap, novo){ // Modo pároco, em qualquer ficha
+    if(!vpzTem(f)) return; var p = vpzVale(f), onde = vpzK(cx, ap); if(!p){ novo("asipau", "Sem receber visitas", function(){ vpzForm(onde, f, null); }); return; }
+    if(p.quando === "agora") novo("asivol", "Retomou as visitas", function(){ vpzRetoma(onde, f, p); }); novo("asipau", "Corrigir a pausa", function(){ vpzForm(onde, f, p); });
+  }
   // ---- visitas aos assistidos do MESC (acao "visitas", Visitas.gs) ----
   // O MESC informa só o dia em que visitou: sem hora e sem localização. Quem vê o quê é decidido no servidor, pela senha. Nada fica no aparelho.
   var VI = {vez: 0, hoje: "", fichas: [], veTodas: false, todos: false, tela: "lista", aberta: null, visita: null, dia: "", volta: "menu", ordem: "assistido", k: false};
@@ -3933,7 +4050,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = el("div", "vidia" + (iso ? "" : " nada"), iso ? String(Number(iso.slice(8,10))) : "–"); d.setAttribute("aria-hidden", "true");
     if(iso) d.appendChild(el("small", "", VI_MES[iso.slice(5,7) - 1].slice(0,3) + (iso.slice(0,4) === hoje.slice(0,4) ? "" : "/" + iso.slice(2,4)))); return d;
   }
-  function viResumo(f, hoje){ var n = f.visitas.length; return n ? "Última visita " + viHa(f.visitas[0].data, hoje) + (n > 1 ? " · " + n + " visitas" : "") : "Nenhuma visita marcada"; }
+  function viResumo(f, hoje){ var n = f.visitas.length, vp = vpzResumo(f, hoje); if(vp) return vp; return n ? "Última visita " + viHa(f.visitas[0].data, hoje) + (n > 1 ? " · " + n + " visitas" : "") : "Nenhuma visita marcada"; }
   function viDiaLinha(v, hoje, txt, sub, bt){
     var l = el("div", "vili"), n = el("div", "vino", txt); if(sub) n.appendChild(el("small", "", sub)); l.appendChild(viQuadro(v.data, hoje)); l.appendChild(n); if(bt) l.appendChild(bt); return l;
   }
@@ -3943,7 +4060,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     grupos.forEach(function(g){ g.fichas.forEach(function(f){ if(!f.encerrada) vivas.push(f); f.visitas.forEach(function(v){ todas.push({v: v, f: f, g: g}); }); }); });
     if(!grupos.some(function(g){ return g.fichas.length; })){ box.appendChild(el("div", "kvazio", so ? "Você ainda não tem assistidos. Faça a primeira ficha em Assistidos, no menu; depois marque aqui as visitas." : "Nenhum MESC fez ficha ainda.")); return; }
     var num = el("div", "hnum"), nm = todas.filter(function(x){ return x.v.data.slice(0,7) === mes; }).length, vm = vivas.filter(function(f){ return f.visitas.some(function(v){ return v.data.slice(0,7) === mes; }); }).length;
-    [[nm, (nm === 1 ? "visita" : "visitas") + " em " + VI_MES[mes.slice(5) - 1]], [vm + " de " + vivas.length, "assistidos visitados neste mês"]].forEach(function(x){ var d = el("div"); d.appendChild(el("b", "", x[0])); var sp = el("span", "", x[1]); sp.style.cssText = "display:block;line-height:1.3"; d.appendChild(sp); num.appendChild(d); }); box.appendChild(num);
+    [[nm, (nm === 1 ? "visita" : "visitas") + " em " + VI_MES[mes.slice(5) - 1]], [vm + " de " + vpzConta(vivas, mes), "assistidos visitados neste mês"]].forEach(function(x){ var d = el("div"); d.appendChild(el("b", "", x[0])); var sp = el("span", "", x[1]); sp.style.cssText = "display:block;line-height:1.3"; d.appendChild(sp); num.appendChild(d); }); box.appendChild(num); vpzNota(box, vivas, mes); if(!so) vpzTopo(box, grupos);
     var or = el("div"); or.style.marginTop = "10px"; [["assistido", "Por assistido"], ["data", "Por data"]].forEach(function(x){ var b = el("button", "servir", x[1]); b.type = "button"; b.setAttribute("aria-pressed", VI.ordem === x[0] ? "true" : "false"); b.addEventListener("click", function(){ if(VI.ordem === x[0]) return; VI.ordem = x[0]; viPainel(box, grupos, hoje, so); }); or.appendChild(b); }); box.appendChild(or);
     if(VI.ordem === "data"){
       if(!todas.length) box.appendChild(el("div", "kvazio", "Nenhuma visita marcada ainda."));
@@ -3962,17 +4079,17 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         b.appendChild(el("small", "", viResumo(f, hoje) + (f.encerrada && !so ? " · encerradas em " + f.encerradaEm : ""))); l.appendChild(b); box.appendChild(l);
         if(so){
           b.addEventListener("click", function(){ viAbreHist(f); });
-          if(!f.encerrada){ var m = el("button", "vimar", "Marcar"); m.type = "button"; m.setAttribute("aria-label", "Marcar visita a " + f.nome); m.addEventListener("click", function(){ VI.deLista = true; viAbreForm(f, null); }); l.appendChild(m); }
+          if(!f.encerrada && !vpzAgora(f)){ var m = el("button", "vimar", "Marcar"); m.type = "button"; m.setAttribute("aria-label", "Marcar visita a " + f.nome); m.addEventListener("click", function(){ VI.deLista = true; viAbreForm(f, null); }); l.appendChild(m); }
         } else { b.setAttribute("aria-expanded", "false"); b.addEventListener("click", function(){
           var p = l.nextSibling; if(p && p.className === "asf"){ p.remove(); b.setAttribute("aria-expanded", "false"); return; }
           p = el("div", "asf"); p.style.margin = "0"; p.appendChild(el("div", "", f.visitas.length ? "" : "Nenhuma visita marcada.")); p.firstChild.style.display = "block";
           if(f.visitas.length){ p.firstChild.appendChild(el("b", "", "Todas as visitas")); f.visitas.forEach(function(v){ p.firstChild.appendChild(el("div", "vitx", diaBr(v.data) + (v.por && v.por !== g.nome ? " · por " + v.por : ""))); }); }
-          l.parentNode.insertBefore(p, l.nextSibling); b.setAttribute("aria-expanded", "true"); }); }
+          vpzLista(p.firstChild, f); l.parentNode.insertBefore(p, l.nextSibling); b.setAttribute("aria-expanded", "true"); }); }
       });
     });
   }
   function viTela(qual){
-    VI.tela = qual; limpa($("msgVis")); $("viVLista").classList.toggle("hide", qual !== "lista"); $("viVHist").classList.toggle("hide", qual !== "hist"); $("viVForm").classList.toggle("hide", qual !== "form"); $("viSalvar").classList.toggle("hide", qual !== "form");
+    vpzLimpa(); VI.tela = qual; limpa($("msgVis")); $("viVLista").classList.toggle("hide", qual !== "lista"); $("viVHist").classList.toggle("hide", qual !== "hist"); $("viVForm").classList.toggle("hide", qual !== "form"); $("viSalvar").classList.toggle("hide", qual !== "form");
     $("viTirar").classList.toggle("hide", qual !== "form" || !VI.visita); $("viConf").classList.add("hide"); $("viConfTx").textContent = "";
     if(qual !== "hist"){ ["viHTit","viHUlt","viHist"].forEach(function(id){ $(id).textContent = ""; }); } if(qual !== "form"){ $("viFNome").textContent = ""; $("viData").value = ""; $("viDiaTx").textContent = ""; } if(qual !== "lista") $("viLista").textContent = "";
     window.scrollTo(0,0);
@@ -3997,7 +4114,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function viAbreHist(f, aviso){
     VI.aberta = f; VI.visita = null; viTela("hist"); $("viHTit").textContent = f.nome; var ub = $("viHUlt"), u = f.visitas[0], x = el("div", "viult"), t = el("div", "", u ? "Última visita " + viHa(u.data, VI.hoje) : "Nenhuma visita marcada");
     if(aviso) ub.appendChild(el("div", "viok", aviso)); t.appendChild(el("small", "", u ? diaBr(u.data) : "Marque o dia em que você visitou. Pode ser um dia que já passou.")); x.appendChild(viQuadro(u ? u.data : "", VI.hoje)); x.appendChild(t); ub.appendChild(x);
-    if(!f.visitas.length) return; $("viHist").appendChild(el("div", "kmissa", f.visitas.length === 1 ? "1 visita no histórico" : f.visitas.length + " visitas no histórico"));
+    vpzNoHist(f); if(!f.visitas.length) return; $("viHist").appendChild(el("div", "kmissa", f.visitas.length === 1 ? "1 visita no histórico" : f.visitas.length + " visitas no histórico"));
     f.visitas.forEach(function(v){
       var b = null; if(v.minha){ b = el("button", "vimar", "Corrigir"); b.type = "button"; b.setAttribute("aria-label", "Corrigir a visita de " + viBr(v.data)); b.addEventListener("click", function(){ viAbreForm(f, v); }); }
       $("viHist").appendChild(viDiaLinha(v, VI.hoje, viBr(v.data), diaBr(v.data).split(",")[0] + (v.minha ? "" : " · por " + v.por), b));
@@ -11096,7 +11213,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function svFichas(w, l, hoje){
     var vivas = l.filter(function(f){ return !f.encerrada; }), mes = hoje.slice(0,7), n = 0, vm = 0; l.forEach(function(f){ f.visitas.forEach(function(v){ if(v.data.slice(0,7) === mes) n++; }); }); vivas.forEach(function(f){ if(f.visitas.some(function(v){ return v.data.slice(0,7) === mes; })) vm++; });
-    pnKpis(w, [[vivas.length, vivas.length === 1 ? "assistido em visita" : "assistidos em visita"], [n, (n === 1 ? "visita" : "visitas") + " neste mês" + (vivas.length ? ", a " + vm + " de " + vivas.length : "")]]);
+    pnKpis(w, [[vivas.length, vivas.length === 1 ? "assistido em visita" : "assistidos em visita"], [n, (n === 1 ? "visita" : "visitas") + " neste mês" + (vivas.length ? ", a " + vm + " de " + vpzConta(vivas, mes) : "")]]);
     if(!l.length) w.appendChild(el("div", "svesp", "Nenhuma ficha de assistido no nome desta pessoa."));
     vivas.concat(l.filter(function(f){ return f.encerrada; })).forEach(function(f){
       var d = el("div", "vili"), b = fiBt("vino", f.nome, function(){ var p = d.nextSibling; if(p && p.className === "svasf"){ p.remove(); b.setAttribute("aria-expanded", "false"); return; } p = el("div", "svasf"); p.appendChild(asQuadro(f)); if(f.visitas.length) svTit(p, "Todas as visitas"); f.visitas.forEach(function(v){ p.appendChild(el("div", "vitx", diaBr(v.data) + (v.minha === false && v.por && !svE(v.por, SV.r.nome) ? " · por " + v.por : ""))); }); d.parentNode.insertBefore(p, d.nextSibling); b.setAttribute("aria-expanded", "true"); });
@@ -11590,7 +11707,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mCoTudo: {m: "Os cadastros, as presenças de cada dia, o painel do mês e os avisos para o grupo.", u: 0},
     mReg: {m: "O seu catequista não aprovou o seu nome. Aqui você vê o motivo e pede para conversar.", u: [["#regOpcoes", "Escolha o que você quer fazer. O seu catequista recebe o pedido e responde."]]},
     mOfert: {m: "Registre quem recolheu, quem entregou e quem recebeu o ofertório.", u: [["", "No horário da Santa Missa, registre aqui o ofertório."], ["#ofRec,#ofEnt", "Escolha quem recolheu e quem entregou."], ["#ofRecebeu", "Escreva o nome de quem recebeu. No fim, toque em Salvar."]]},
-    mAssist: {m: "As fichas das pessoas que você visita.", u: [["#asNovo", "Toque aqui para fazer a ficha de cada pessoa que você visita."], ["#asLista", "As fichas ficam nesta lista. Toque num nome para abrir ou corrigir."], ["#cdDisp", "Diga aqui se você pode assistir mais enfermos."]]},
+    mAssist: {m: "As fichas das pessoas que você visita.", u: [["#asNovo", "Toque aqui para fazer a ficha de cada pessoa que você visita."], ["#asLista", "As fichas ficam nesta lista. Toque num nome para abrir, corrigir ou avisar que a pessoa está sem receber visitas."], ["#cdDisp", "Diga aqui se você pode assistir mais enfermos."]]},
     mVis: {m: "Anote o dia de cada visita que você fez. Pode ser depois, não precisa ser na hora.", u: [["#viLista", "Toque no nome da pessoa e depois em Marcar visita. Diga só o dia em que você foi."]]},
     mDisp: {m: "Diga se você pode visitar mais enfermos e avise quando precisar se ausentar."},
     mPedA: {m: "Conhece alguém que precisa de visita? Faça o pedido por aqui."},
@@ -11644,7 +11761,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     tEnt: {m: "Quem quer começar em uma pastoral e espera a aprovação.", u: [["#kBoxEnt .apapps", "Cada ícone abre uma lista. O número diz quantos pedidos há nela."], ["#enKLista", "Toque em Ver o pedido para ler os dados e aprovar."]]},
     tIns: {m: "As pré-inscrições de quem quer começar a servir.", u: [["#kBoxIns .apapps", "Cada ícone é uma etapa da inscrição. O número diz quantas há nela."]]},
     tSenhas: {m: "Quem esqueceu a senha e criou outra.", u: [["#snLista", "O nome, o dia e a hora em que cada um trocou a senha."]]},
-    tAssist: {m: "Os pedidos de comunhão em casa, as fichas e as visitas dos MESC.", u: [["#cdK", "Aqui em cima ficam os pedidos de comunhão em casa. Escolha um MESC e toque em Convidar."], ["#viKFichas,#viKVis", "Escolha entre as fichas e o painel das visitas."], ["#asKLista", "Aqui aparece a lista de cada MESC."]]},
+    tAssist: {m: "Os pedidos de comunhão em casa, as fichas e as visitas dos MESC.", u: [["#cdK", "Aqui em cima ficam os pedidos de comunhão em casa. Escolha um MESC e toque em Convidar."], ["#viKFichas,#viKVis", "Escolha entre as fichas e o painel das visitas."], ["#asKLista", "Aqui aparece a lista de cada MESC. Quem está sem receber visitas fica no alto, com o motivo."]]},
     tRegras: {m: "As regras de cada pastoral.", u: [["#rgkQuais", "Escolha a pastoral."], ["#rgkLista", "As regras que estão valendo. Quem pode mudar vê o botão Mudar."]]},
     tPadres: {m: "Qual padre celebra e quem atende confissões nos próximos 7 dias.", u: [["#epCorpoK", "Cada padre tem uma cor. A lista começa hoje e mostra 7 dias."]]}
   };
