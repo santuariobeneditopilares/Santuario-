@@ -1299,8 +1299,8 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
 body.si header{padding:14px 0 16px}body.si header .k,body.si header p,body.si #litMais{display:none}
 body.si header .wrap{display:block}body.si header h1{font-size:28px;line-height:1.05;margin:8px 0 0}body.si .lit{margin-top:8px}
 #siAgora,#siMais,#siNum,#siMaisBt{display:none}
-body.si #siAgora{display:block}body.si #siMaisBt{display:flex}body.si #siNum.tem{display:flex}
-body.si #siTopo.some{display:none}
+body.si #siAgora{display:block}body.si #siMaisBt{display:flex}body.si #siNum{display:flex}body.si #siNum.hide{display:none}#siNum b{min-height:38px}
+body.si .sitopo.some{display:none}
 body.si #cardMenu{background:none;border:0;padding:0;box-shadow:none}
 body.si #menuTit{font:700 34px/1.1 var(--display);margin:4px 0 10px}
 body.si #menuGrupo,body.si #cardMenu>.st,body.si #menuCateq.bom,body.si #menuPrio,body.si #pedido .apps,body.si #trocaL,body.si #menuAtualizar,body.si #okDica,body.si #okHist,body.si #gdConvite,body.si #cardMenu>.apps:not(#siApps),body.si #ok #epBox{display:none!important}
@@ -13096,7 +13096,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function siNome(id, t){ var b = $(id), n = b && [].filter.call(b.childNodes, function(x){ return x.nodeType === 3; })[0]; if(!n) return; if(SI.on && !b.dataset.siEra) b.dataset.siEra = n.data; if(n.data !== t) n.data = t; }
   function siMonta(){ // uma vez só: as caixas vazias
     if(SI.cx) return; var d = SI.cx = {}, menu = $("cardMenu"), g = function(id, cls, pai, antes){ var e = el("div", cls || ""); e.id = id; pai.insertBefore(e, antes || null); return e; };
-    $("estado").parentNode.id = "siTopo";
+    SI.topo = $("estado").parentNode; SI.topo.classList.add("sitopo"); // sem id: "Voltar" procura a tela aberta entre os quadros que têm id
     d.agora = g("siAgora", "", menu, $("menuTit").nextSibling); d.onde = g("siOnde", "", d.agora); d.hora = g("siHora", "", d.agora); d.feita = g("siFeita", "hide", d.agora); d.feita.textContent = "✓ A sua presença está marcada"; d.esp = g("siEspera", "hide", d.agora); d.esp.setAttribute("role", "status");
     d.ajuda = g("siAjuda", "", d.agora);
     d.apps = g("siApps", "apps", menu, $("menuFimBox")); d.bt = el("button", "", "Mais"); d.bt.type = "button"; d.bt.id = "siMaisBt"; d.bt.setAttribute("aria-expanded", "false"); d.n = el("i", "hide"); d.bt.appendChild(d.n); menu.insertBefore(d.bt, $("menuFimBox"));
@@ -13129,9 +13129,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     siLeva("colLivro", d.pa); siLeva("igColoc", d.pa); siNome("colLivro", "Livro de pontos"); if($("epBox")) siEp();
     siNome("mEsc", "Minha escala"); siNome("mColoc", "Meus pontos"); siNome("mCart", "Minha carteirinha"); if(!$("mPainel").classList.contains("hide")) siNome("mPainel", "Coordenação");
     d.apps.classList.toggle("q4", ["mPrep", "mPainel"].some(function(i){ return $(i) && !$(i).classList.contains("hide"); }));
-    var cq = r.cateq || {}; $("menuCateq").classList.toggle("bom", cq.estado === "aprovado"); siMais(false); siTopo(); siPinta(); if(PF.r) pfDesenha(); siNumeros();
+    var cq = r.cateq || {}; $("menuCateq").classList.toggle("bom", cq.estado === "aprovado"); siMais(false); siTopo(); siPinta(); if(PF.r) pfDesenha(); d.num.style.minHeight = ""; siCaixas(d.num, [["…", "vezes que servi"], ["…", "distintivos"], ["…", "primícias"]]); siNumeros();
   }
-  function siTopo(){ var t = $("siTopo"); if(t) t.classList.toggle("some", SI.on && $("qm").classList.contains("hide")); }
+  function siTopo(){ var t = SI.topo; if(t) t.classList.toggle("some", SI.on && $("qm").classList.contains("hide")); }
   function siConta(){ // quantas novidades esperam dentro de "Mais"
     if(!SI.on) return; var d = SI.cx, n = 0; [].forEach.call(d.mais.querySelectorAll(".bn,.apn,.pvn"), function(e){ var b = e.closest("button"); if(!b || !b.classList.contains("hide")) n += parseInt(e.dataset.n || e.textContent, 10) || 0; });
     ["menuPend", "menuSanto"].forEach(function(i){ if(!$(i).classList.contains("hide")) n++; }); if(d.n.textContent !== String(n)) d.n.textContent = n; var some = !n || $("cardMenu").classList.contains("mais"); if(d.n.classList.contains("hide") !== some) d.n.classList.toggle("hide", some);
@@ -13156,7 +13156,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else if(m && m.sit === "espera") diz("", r.valeJa ? "Se a função continuar livre, ela fica com você." : r.haCer ? "Agora é só esperar. O Cerimoniário confirma." + (r.valeAs ? " Se ele não responder até " + r.valeAs + ", vale o seu pedido." : "") : "Agora é só esperar. O Cerimoniário confirma quando chegar. Se ninguém chegar até " + r.liberaAs + ", vale quem pediu primeiro.");
   }
   function siNumeros(){ // só com o que a página já buscou para o Parabéns: nenhum pedido a mais
-    if(!SI.on) return; var d = SI.cx, r = DR.r, n = r && DR.ch === drCh() ? r : null; d.num.classList.toggle("tem", !!n); if(!n) return;
+    if(!SI.on) return; var d = SI.cx, r = DR.r, n = r && DR.ch === drCh() ? r : null; if(!n) return; if(d.num.offsetHeight) d.num.style.minHeight = d.num.offsetHeight + "px"; // "1 vez que servi" ocupa menos linhas do que o lugar guardado
     var pr = (n.distintivos || []).filter(function(x){ return x.ganho && prEh(x.id); }).length; siCaixas(d.num, [[n.total, n.total === 1 ? "vez que servi" : "vezes que servi"], [n.ganhos - pr, n.ganhos - pr === 1 ? "distintivo" : "distintivos"], [pr, pr === 1 ? "primícia" : "primícias"]]);
   }
   function siCaixas(c, l){ c.textContent = ""; l.forEach(function(x){ var q = el("div"); q.appendChild(el("b", "", String(x[0]))); q.appendChild(el("span", "", x[1])); c.appendChild(q); }); }
