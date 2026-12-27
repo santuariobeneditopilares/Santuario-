@@ -1760,7 +1760,7 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
       <div id="colMeus"></div>
       <div class="kmissa">No fim do mês</div>
       <div class="colpin" id="colPins"></div>
-      <div class="priv" style="margin-top:6px">Os três primeiros lugares de cada grupo ganham o distintivo. Para concorrer, é preciso servir em pelo menos 3 dias de Santa Missa e em todos os fins de semana do mês. A Celebração da Palavra também conta. O Aviso de ausência livra a falta.</div>
+      <div class="priv" style="margin-top:6px">Os três primeiros lugares de cada grupo ganham o distintivo. Para concorrer, é preciso servir em pelo menos 3 dias de Santa Missa e em todos os fins de semana e dias de preceito do mês. A Celebração da Palavra também conta. O Aviso de ausência livra a falta.</div>
       <div class="priv hide" id="colNota" style="margin-top:6px"></div>
       <button class="sec" type="button" id="colVoltar">Voltar</button>
     </div>
@@ -7822,7 +7822,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var c = el("div", "colg"); c.appendChild(el("div", "gr", g.nome));
       var lg = el("div", "lg", g.lugar ? g.lugar + "º" : "–"); lg.appendChild(el("small", "", (g.lugar ? "lugar em " : "") + r.mes)); c.appendChild(lg);
       var tx = !g.lugar ? "Você ainda não tem colocação neste mês. Ela aparece depois da sua primeira presença."
-        : !g.concorre ? "Neste mês você não concorre mais ao distintivo, porque passou um fim de semana sem presença. Continue servindo: no mês que vem a contagem recomeça."
+        : !g.concorre ? "Neste mês você não concorre mais ao distintivo, porque passou um fim de semana ou dia de preceito sem presença. Continue servindo: no mês que vem a contagem recomeça."
         : g.lugar === 1 ? "Você está na frente. Continue firme até o fim do mês!"
         : g.lugar <= 3 ? "Você está entre os três primeiros. Continue firme!"
         : "Cada presença ajuda você a subir.";
@@ -9538,7 +9538,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pnTitulo(box, g.nome, MES_PT[Number(r.mes.slice(5,7)) - 1] + "/" + r.mes.slice(0,4) + (r.encerrado ? " · mês encerrado" : ""));
     lpCoord(box, g.id);
     if(!g.lista.length){ box.appendChild(el("div", "kvazio", "Ninguém deste grupo marcou presença neste mês.")); return; }
-    box.appendChild(el("div", "priv", (r.encerrado ? "Primeiro vem quem cumpriu a regra; depois, os outros." : "Primeiro vem quem ainda concorre ao destaque; depois, os outros.") + " A regra é servir em 3 dias de Santa Missa e em todos os fins de semana do mês. A Celebração da Palavra também conta." + (r.nota ? " " + r.nota : "")));
+    box.appendChild(el("div", "priv", (r.encerrado ? "Primeiro vem quem cumpriu a regra; depois, os outros." : "Primeiro vem quem ainda concorre ao destaque; depois, os outros.") + " A regra é servir em 3 dias de Santa Missa e em todos os fins de semana e dias de preceito do mês. A Celebração da Palavra também conta." + (r.nota ? " " + r.nota : "")));
     g.lista.forEach(function(x){
       var l = el("div", "pnrk" + (x.concorre ? "" : " fora")), lu = el("div", "lu", x.lugar + "º"), me = el("div"), pt = el("div", "pt", pnPlural(x.pontos, "ponto", "pontos")); if(x.empate) lu.appendChild(el("small", "", "empate"));
       me.appendChild(pnNome(x.nome));
