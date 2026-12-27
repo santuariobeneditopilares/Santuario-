@@ -196,6 +196,7 @@ button.sec{width:100%;margin-top:12px;border:1.5px solid var(--red);background:#
 .msg{margin-top:14px;padding:12px 14px;border-radius:12px;font:15px/1.45 var(--label);display:none}
 .msg.err{display:block;background:var(--err);color:#7a1518}
 .priv{font:14px/1.5 var(--label);color:var(--muted);margin-top:14px}
+.pz{margin:10px 0 4px;padding:8px 12px;border-left:3px solid var(--gold);border-radius:6px;background:var(--paper);font:15px/1.45 var(--label);color:var(--ink)}.pz small{display:block;color:var(--muted);font-size:14px}.pz .sec{min-height:46px;margin:8px 0 4px;padding:9px;font-size:16px}
 .priv.aviso{background:var(--paper);border-left:3px solid var(--gold);padding:8px 10px;border-radius:6px;color:var(--ink)}
 .resp{margin-top:16px;padding:14px;border-radius:14px;background:#fff7f2;border:1px solid var(--line)}
 .resp .rk{font:500 12px var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
@@ -7844,9 +7845,32 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"colocacao", senha: $("senha").value.trim()}).then(function(r){
       bt.disabled = false; bt.textContent = t;
       if(!r.ok){ erro(m, /Pedido desconhecido/.test(r.erro || "") ? "A colocação do mês ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || "Não foi possível abrir a colocação.")); return; }
-      mostraColoc(r); $("colMeus").textContent = ""; poMeus(); diCartela(); $("cardMenu").classList.add("hide"); $("cardColoc").classList.remove("hide"); window.scrollTo(0,0);
+      var pzV = $("senha").value.trim(), pzDe = function(q){ mostraColoc(q); if(q.pr){ pzPoe($("colLista"), q); $("colLista").lastChild.appendChild(el("small", "", "A presença marcada depois desta hora entra na próxima.")); } }; pzDe(r); $("colMeus").textContent = "";
+      pzPede(r, function(){ post({acao: "colocacao", senha: pzV}, {quieto: true}).then(function(q){ if(!q.ok || $("senha").value.trim() !== pzV || $("cardColoc").classList.contains("hide")) return; semPular(function(){ pzDe(q); }); if(PO.mes === "") poMeus(); }).catch(function(){}); });
+      poMeus(); diCartela(); $("cardMenu").classList.add("hide"); $("cardColoc").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
   });
+  // ---- pontos atualizados depois de cada Santa Missa no Santuário (pedido do Pe. Rodrigo em 26/12/2026; servidor: PontosProntos.gs) ----
+  // A conta fica pronta quando fecha o check-in de cada Santa Missa no Santuário, e a tela só mostra. O servidor manda em "pr" a hora da atualização e a próxima. Sem "pr" (desligado, ou servidor de antes), nada aparece.
+  // "velho": já passou da hora e ninguém atualizou. A tela mostra o que há, pede a conta por trás (?prt=1, sem senha e sem nome) e se redesenha sozinha. O botão é só do pároco, e o servidor confere.
+  var PZ = {t: 0};
+  function pzTx(r){ return "Pontos atualizados " + r.pr.em + "." + (r.pr.prox ? " A próxima atualização é depois " + r.pr.prox + "." : ""); }
+  function pzPede(r, refaz){ if(!r || !r.pr || !r.pr.velho || Date.now() - PZ.t < 60000) return; PZ.t = Date.now(); try { fetch(API + "?prt=1", {cache: "no-store"}).then(function(){ if(!r.pr.vivo) refaz(); }).catch(function(){}); } catch(e){} }
+  function pzPoe(box, r, refaz){
+    if(!r || !r.pr) return; var d = box.appendChild(el("div", "pz")), m = d.appendChild(el("div", "", pzTx(r))); m.setAttribute("aria-live", "polite"); if(r.pr.velho && !r.pr.vivo) d.appendChild(el("small", "", "Atualizando…"));
+    if(!refaz || !(coord.dados && coord.senha && coord.dados.modo === "Modo pároco")) return;
+    var b = d.appendChild(el("button", "sec", "Atualizar agora")); b.type = "button";
+    b.addEventListener("click", function(){
+      var s = coord.senha, volta = function(t){ b.disabled = false; b.textContent = "Atualizar agora"; m.textContent = t; }; b.disabled = true; b.textContent = "Atualizando…";
+      post({acao: "prontos", senha: s}, {quieto: true}).then(function(x){ if(coord.senha !== s || !b.isConnected) return; if(!x.ok){ volta(x.erro || "Não foi possível atualizar."); return; } if(x.espera){ volta("Os pontos já estão sendo atualizados. Abra de novo daqui a pouco."); return; } refaz(true); }).catch(function(){ volta("Sem conexão. Tente de novo."); });
+    });
+  }
+  function pzRk(P, r){ return function(toque){ // o ranking de novo, por trás; quem está lendo "de onde vieram" não é interrompido
+    var s = coord.senha; post({acao: "rankingServos", senha: s, grupo: r.grupos.length > 1 ? "todos" : r.grupos[0].id, mes: r.mes}, {quieto: true}).then(function(x){
+      if(!x.ok || coord.senha !== s || (P ? P.r : pn.rk) !== r) return; if(P) P.r = PC.rk[r.mes] = x; else pn.rk = x;
+      if(toque || !(P ? P.box : $("pnVColoc")).querySelector(".podet:not(.hide)")) semPular(function(){ pnDesenhaColoc(P); });
+    }).catch(function(){});
+  }; }
   // ---- a pontuação e de onde veio cada ponto (pedido do Pe. Rodrigo em 22/12/2026; servidor: Pontos.gs) ----
   // "A pessoa pode ver sua pontuação e saber de onde veio os pontos. E eu tb"; quem mais vê: "O coordenador e a própria pessoa". Quem confere é o servidor.
   var PO = {vez: 0, mes: ""};
@@ -7864,7 +7888,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function poAnterior(mes){ var a = +mes.slice(0,4), m = +mes.slice(5,7) - 1; if(!m){ m = 12; a--; } return a + "-" + ("0" + m).slice(-2); }
   function poMeus(mes){
-    var box = $("colMeus"), s = $("senha").value.trim(), v = ++PO.vez; if(!box.children.length) carregando(box, "Somando os seus pontos…");
+    var box = $("colMeus"), s = $("senha").value.trim(), v = ++PO.vez; PO.mes = mes && mes !== apHoje().slice(0,7) ? mes : ""; if(!box.children.length) carregando(box, "Somando os seus pontos…");
     post({acao: "pontos", senha: s, mes: mes || ""}, {quieto: true}).then(function(r){
       if(v !== PO.vez || $("senha").value.trim() !== s) return; if(!r.ok){ box.textContent = ""; if(!/desconhecid/i.test(r.erro || "")) erro(box.appendChild(el("div", "msg")), r.erro || "Não foi possível abrir os pontos."); return; }
       semPular(function(){
@@ -9536,7 +9560,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       box.appendChild(ch);
     }
     pnTitulo(box, g.nome, MES_PT[Number(r.mes.slice(5,7)) - 1] + "/" + r.mes.slice(0,4) + (r.encerrado ? " · mês encerrado" : ""));
-    lpCoord(box, g.id);
+    pzPoe(box, r, pzRk(P, r)); pzPede(r, pzRk(P, r)); lpCoord(box, g.id);
     if(!g.lista.length){ box.appendChild(el("div", "kvazio", "Ninguém deste grupo marcou presença neste mês.")); return; }
     box.appendChild(el("div", "priv", (r.encerrado ? "Primeiro vem quem cumpriu a regra; depois, os outros." : "Primeiro vem quem ainda concorre ao destaque; depois, os outros.") + " A regra é servir em 3 dias de Santa Missa e em todos os fins de semana e dias de preceito do mês. A Celebração da Palavra também conta." + (r.nota ? " " + r.nota : "")));
     g.lista.forEach(function(x){
@@ -10758,7 +10782,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var g = k.grupos[0], x = g && g.lista.filter(function(y){ return pnChave(y.nome) === pnChave(r.nome); })[0]; pnTitulo(c, g ? g.nome : "Colocação", MES_PT[Number(k.mes.slice(5,7)) - 1] + "/" + k.mes.slice(0,4));
       if(!x){ c.appendChild(el("div", "kvazio", "Ainda não marcou presença neste mês, por isso não está na colocação.")); return; }
       pnKpis(c, [[x.lugar + "º", "lugar entre " + g.lista.length + (x.empate ? ", empatado" : "")], [poNum(x.pontos), poUm(x.pontos) ? "ponto" : "pontos"], [x.dias, x.dias === 1 ? "dia servido" : "dias servidos"], [x.concorre ? "Sim" : "Não", "concorre ao destaque"]]);
-      if(x.concorre && x.faltam) c.appendChild(el("div", "priv", (x.faltam === 1 ? "Falta 1 dia" : "Faltam " + x.faltam + " dias") + " de Santa Missa para cumprir a regra do mês.")); if(k.nota) c.appendChild(el("div", "priv", k.nota));
+      pzPoe(c, k); if(x.concorre && x.faltam) c.appendChild(el("div", "priv", (x.faltam === 1 ? "Falta 1 dia" : "Faltam " + x.faltam + " dias") + " de Santa Missa para cumprir a regra do mês.")); if(k.nota) c.appendChild(el("div", "priv", k.nota));
       if(typeof poPainel === "function"){ var li = el("div", "pnrk"), me = el("div", "", "Pontos do mês"), pt = el("div", "pt", pnPlural(x.pontos, "ponto", "pontos")); li.appendChild(el("div", "lu", "")); li.appendChild(me); li.appendChild(pt); c.appendChild(li); poPainel(li, pt, {nome: r.nome}, r.ranking[i], k.mes); }
     });
   }
