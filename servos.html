@@ -488,6 +488,12 @@ body.exr.exf #cardAgora,body.exr.exf #kPainel.emb,body.exr.exf #pvBox{display:no
 /* distribuir automaticamente pelas prioridades (pedido do Pe. Rodrigo em 23/12/2026) */
 .afx{margin-top:12px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:#fffaf0;font:16px/1.45 var(--label);text-align:left}
 .afx .main{margin-top:0}.afx .afn{margin-top:8px;font-size:15px;color:var(--muted)}.afx .afr{margin-top:12px}.afx .afr b{display:block;font-weight:600;font-size:18px}.afx .afr div{margin-top:4px;overflow-wrap:anywhere}.afx .link{display:block;margin:6px auto 0}
+/* os avisos importantes em vermelho, com "ATENÇÃO:" (Pe. Rodrigo, 27/12/2026). O vermelho é fixo, igual em qualquer cor do dia: branco sobre #b0101a = 7,2 para 1 */
+.altar.avat{padding:14px!important;margin-top:14px!important;border-radius:14px!important;background:#b0101a!important;border:3px solid #6e060d!important;color:#fff!important;box-shadow:0 0 0 3px #fff,0 0 0 5px #b0101a}.altar.avat>b{color:#fff!important}.altar.avat>div:not(.msg):not(.funcs){color:#fff!important;opacity:1!important}.altar.avat>.priv{color:#fff!important}
+.avn{display:table;margin:0 0 8px;padding:3px 12px 4px;border-radius:8px;background:#fff;color:#b0101a;font:800 21px/1.25 var(--label);letter-spacing:.06em}
+.altar.avat button.main{background:#fff!important;color:#8f0a13!important;border:0!important;border-bottom:3px solid #6e060d!important}.altar.avat button.sec{background:transparent!important;color:#fff!important;border:1.5px solid #fff!important}.altar.avat button.link{color:#fff!important}
+.altar.avat .thde{background:#fff;color:#2a1714;border-color:#fff}.altar.avat .thde *{color:#2a1714!important}.altar.avat .funcs button:not(:disabled){background:#fff;color:#8f0a13;border-color:#fff}.altar.avat .funcs button:not(:disabled) small{color:#5a3a36}.altar.avat .funcs button:disabled{background:#c9565d;color:#fff;border-color:#c9565d;opacity:1}.altar.avat .funcs button:disabled small{color:#fff}
+.altar.avat>button.avok{margin-top:12px;width:100%}
 /* Naveta, Cesta e Patena somadas a outra função (Pe. Rodrigo, 27/12/2026) */
 .fsm{margin-top:14px;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-align:left}.fsm>b{display:block;font:600 18px/1.25 var(--label);color:var(--ink)}.fsm>p{margin:3px 0 4px;font:15px/1.35 var(--label);color:var(--muted)}
 .fsmb{display:flex;width:100%;align-items:center;gap:10px;margin-top:8px;padding:7px 8px 7px 13px;min-height:58px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:left;cursor:pointer}.fsmb>span{flex:1;min-width:0}.fsmb span b{display:block;font:600 17px/1.2 var(--label)}.fsmb small{display:block;font:15px/1.25 var(--label);color:var(--muted)}
@@ -6187,6 +6193,60 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pfNovos = (function(antes){ return function(){ if(e2On()) e2Busca(); else antes(); }; })(pfNovos); // o sinal de pedido novo, a cada 10 segundos
     if(typeof bvSujo === "function") bvSujo = (function(antes){ return function(tudo){ return antes(tudo) || (e2On() && !$("cardEscala").classList.contains("hide") && e2Falta()); }; })(bvSujo); // Voltar sem confirmar: pergunta antes
     if(window.MutationObserver) new MutationObserver(function(){ document.body.classList.toggle("e2on", e2On() && !$("cardEscala").classList.contains("hide")); }).observe($("cardEscala"), {attributes: true, attributeFilter: ["class"]});
+  }
+
+  // ==== OS AVISOS IMPORTANTES EM VERMELHO (Pe. Rodrigo, 27/12/2026: "Os avisos importantes como agora vc é o 01: seja em.vermelho chamando atencao. ATENÇÃO:") ====
+  // CHAVE: AV_LIGADO = false, e os quadros voltam a ser como antes. Só a página; nada muda no servidor.
+  // Conta também os vermelhos da reserva (dzat) e do rodízio automático (raat), para nunca haver dois.
+  // Este bloco não desenha quadro nenhum: olha os que já estão na tela e pinta UM, o que pede mais pressa. Os outros ficam como sempre foram.
+  // O vermelho some quando a pessoa faz o que o aviso pede (escolheu, respondeu, distribuiu). Nos que só informam, há o botão "Entendi".
+  // tipo: age = some sozinho quando ela responde; dist = até todos os coroinhas terem função; le = até tocar em "Entendi". p = quem vem primeiro.
+  var AV_LIGADO = true, AV_ANTES = 20; // "Você distribui as funções" só fica vermelho a partir de 20 minutos antes do começo
+  var AV = {r: null, em: 0, obs: null};
+  var AV_L = [
+    [/^(O|A) .+ est(á|ão) vag|^Há lugares vagos para você$/, "age", 1, "dzProp"], // a proposta aos 10 minutos (DezMinutos)
+    [/ quer trocar com você$/, "age", 2],
+    [/^Falta dizer a sua função$|^Chegou outro [Cc]erimoniário$|^Escolha a sua função$/, "age", 3],
+    [/^(Você|Agora você) é o 01 e distribui as funções$|^Você distribui as funções$/, "dist", 4],
+    [/ coroinhas? ainda sem função$/, "age", 5],
+    [/^Agora você é /, "le", 3.5, "dzVirou"], [/^Hoje é um dia de muito movimento/, "le", 6, "altar"], [/^Você chegou depois das /, "le", 6, "dzTarde"],
+    [/^A sua função mudou$|^Quem está na escala chegou$|^Você recebeu outra função$|^Você é o 01$/, "le", 6]
+  ];
+  function avCel(){ var r = ALTAR.r || {}; return [r.celebracao, r.hora, r.local, new Date().toDateString()].join("|"); }
+  function avEu(){ return avCel() + "|" + ((estado.entrada || {}).nome || ""); }
+  function avTit(e){ var b = [].filter.call(e.children, function(x){ return x.nodeName === "B"; })[0]; return b ? [].filter.call(b.childNodes, function(x){ return !(/^(av|dzat|raat)n$/.test(x.className)); }).map(function(x){ return x.textContent; }).join("").trim() : ""; }
+  function avTudo(){ var r = ALTAR.r || {}, x = {}; try { x = JSON.parse(store.get("av_dist") || "{}"); } catch(e){} return x.c === avCel() && x.n >= (r.coroinhas || 0); } // todos os coroinhas presentes já têm função; chegou mais um, volta
+  function avLido(e, t){ return e.id === "dzVirou" && store.get("dz_leu") === avCel() || /^Hoje é um dia/.test(t) && avRod() || (store.get("av_lido") || "").split("\n").indexOf(avEu() + "|" + avMsg(e, t)) >= 0; }
+  function avRod(){ var r = ALTAR.r || {}; return (store.get("raViu") || "").indexOf([hojeSP(), r.hora, estado.local, String(((estado.entrada || {}).nome) || "").split(" ").slice(0, 2).join(" ")].join("|") + "|a") >= 0; } // já leu a janela do rodízio automático: não repete em vermelho na página
+  function avMsg(e, t){ var d = [].filter.call(e.children, function(x){ return x.nodeName === "DIV" && !x.classList.contains("msg"); })[0]; return t === "Você é o 01" || !d ? t : t + "|" + d.textContent.slice(0, 160); } // o "Entendi" vale para este aviso; outro igual com conteúdo novo volta a ser vermelho
+  function avQual(e){
+    var t = avTit(e), q = t && AV_L.filter(function(x){ return x[0].test(t) && (!x[3] || e.id === x[3]); })[0]; if(!q) return null; if(!gdVe(e) || e.closest("#trocaL")) return null;
+    if(q[1] === "le" && avLido(e, t)) return null;
+    if(q[1] === "dist"){ var r = ALTAR.r || {}; if(!r.coroinhas || avTudo() || (r.inicio - (Date.now() - AV.em) / 1000 > AV_ANTES * 60)) return null; }
+    return {e: e, p: q[2], le: q[1] === "le", t: t};
+  }
+  function avTira(e){ e.classList.remove("avat", "dzat", "raat"); [].forEach.call(e.querySelectorAll(".avn,.dzatn,.raatn,.avok"), function(x){ var s = x.nextSibling; if(!x.classList.contains("avok") && s && s.nodeType === 3 && s.data === " ") s.remove(); x.remove(); }); }
+  function avPoe(q){
+    var e = q.e, b = [].filter.call(e.children, function(x){ return x.nodeName === "B"; })[0]; avTira(e); e.classList.add("avat"); b.insertBefore(document.createTextNode(" "), b.firstChild); b.insertBefore(el("span", "avn", "ATENÇÃO:"), b.firstChild);
+    if(q.le){ var o = el("button", "main avok", "Entendi"); o.type = "button"; o.addEventListener("click", function(){ var l = (store.get("av_lido") || "").split("\n").filter(function(x){ return x.indexOf(avCel()) === 0; }); l.push(avEu() + "|" + avMsg(e, q.t)); store.set("av_lido", l.join("\n")); avPinta(); }); e.appendChild(o); }
+  }
+  function avPinta(){
+    if(!AV_LIGADO) return; if(AV.r !== ALTAR.r){ AV.r = ALTAR.r; AV.em = Date.now(); }
+    var c = altarCartao() || (!$("cardEscala").classList.contains("hide") ? "cardEscala" : ""); if(!c) return;
+    var l = [].slice.call($(c).querySelectorAll(".altar")), q = document.querySelector(".fscard.dzat,.fsv.raat") ? null : l.map(avQual).filter(Boolean).sort(function(a, b){ return a.p - b.p || l.indexOf(a.e) - l.indexOf(b.e); })[0] || null; // com uma janela vermelha aberta, a página por baixo não tem outro
+    var sai = l.filter(function(e){ return /\b(av|dz|ra)at\b/.test(e.className) && !(q && q.e === e && e.classList.contains("avat")); }), entra = q && !q.e.classList.contains("avat"); if(!sai.length && !entra) return;
+    semPular(function(){ sai.forEach(avTira); if(entra) avPoe(q); }); if(entra) tvPausa(c);
+  }
+  // o que diz que a distribuição está feita: a lista de quem distribui, ao abrir e depois de salvar
+  function avSoube(o, r){
+    if(!r || !r.ok || !ALTAR.r || (o.acao === "distribuir" && esc && esc.hora !== ALTAR.r.hora)) return; var l = o.acao === "escala" ? r.presentes : esc && esc.presentes; if(!l) return; var cor = l.filter(function(x){ return x.equipe === "coroinhas"; });
+    var da = {}; (o.atribuicoes || []).forEach(function(a){ da[a.ref] = a.funcao; }); if(!cor.length || !cor.every(function(x){ return x.ref in da ? da[x.ref] : x.funcao; })) return;
+    store.set("av_dist", JSON.stringify({c: avCel(), n: Math.max(cor.length, 0)})); avPinta();
+  }
+  if(AV_LIGADO && window.MutationObserver){
+    post = (function(antes){ return function(o, op){ var p = antes(o, op); if(o && (o.acao === "distribuir" || o.acao === "escala")) p.then(function(r){ avSoube(o, r); }, function(){}); return p; }; })(post);
+    AV.obs = new MutationObserver(avPinta); ["cardMenu", "ok", "cardEscala"].forEach(function(id){ AV.obs.observe($(id), {childList: true, subtree: true, attributes: true, attributeFilter: ["class"]}); }); AV.obs.observe(document.body, {childList: true});
+    setInterval(avPinta, 20000);
   }
 
   // ==== NAVETA, CESTA E PATENA SOMADAS A OUTRA FUNÇÃO (Pe. Rodrigo, 27/12/2026: "Naveta/ cesta se nao tiver coroinha dem funcao, pode ser cumulativa"; "Patena tb") ====
