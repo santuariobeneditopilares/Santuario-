@@ -652,7 +652,7 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 #esmApps.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* presença dos colegas (Acolhimento e MESC) */
 #clgMenu .ptja,#clgOk .ptja{margin:12px 0 0;text-align:left}.clgb{margin-top:12px!important;min-height:56px}.clgb small{display:block;margin-top:3px;font:500 15px/1.3 var(--label)}#clgOk{margin-bottom:12px}
-.clgl{min-height:78px;font-size:17px}.clgl small{font-size:14.5px!important}.clgl button.sec,.clgl button.main{min-height:52px;font-size:16px}.clgl.abre{flex-wrap:wrap}.clgr{flex:none;width:104px;text-align:right}.clgr .sim{display:block;white-space:nowrap}.lsr .clgr button.link{display:block;width:104px;margin:0;padding:10px 0 6px;text-align:right}.clgq{flex:1 1 100%;display:flex;align-items:stretch;gap:14px;margin:4px 0 6px}.dgns{margin-top:10px!important;min-height:52px}.dgns small{display:block;margin-top:2px;font:500 14px/1.3 var(--label)}.dgnm{margin-top:12px!important}.dgnt{margin-top:10px;font:15px/1.4 var(--label);color:var(--muted)}.dgnq{margin-top:14px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:#fffaf0}.dgnq b{display:block;font:700 18px/1.3 var(--label)}.dgnq .dgnt{margin-top:4px}.dgnv{display:block;margin:10px auto 0;padding:10px 6px}#clgMais label{margin-top:18px}.lsr .clgq button.main,.lsr .clgq button.sec{flex:1 1 0;width:auto;min-width:0;min-height:56px;margin:0;padding:17px 8px;box-sizing:border-box;border:1.5px solid var(--red);font-size:16px;line-height:1.2}
+.crlb{margin-top:16px}.crlb input{margin-top:6px}.clgl{min-height:78px;font-size:17px}.clgl small{font-size:14.5px!important}.clgl button.sec,.clgl button.main{min-height:52px;font-size:16px}.clgl.abre{flex-wrap:wrap}.clgr{flex:none;width:104px;text-align:right}.clgr .sim{display:block;white-space:nowrap}.lsr .clgr button.link{display:block;width:104px;margin:0;padding:10px 0 6px;text-align:right}.clgq{flex:1 1 100%;display:flex;align-items:stretch;gap:14px;margin:4px 0 6px}.dgns{margin-top:10px!important;min-height:52px}.dgns small{display:block;margin-top:2px;font:500 14px/1.3 var(--label)}.dgnm{margin-top:12px!important}.dgnt{margin-top:10px;font:15px/1.4 var(--label);color:var(--muted)}.dgnq{margin-top:14px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:#fffaf0}.dgnq b{display:block;font:700 18px/1.3 var(--label)}.dgnq .dgnt{margin-top:4px}.dgnv{display:block;margin:10px auto 0;padding:10px 6px}#clgMais label{margin-top:18px}.lsr .clgq button.main,.lsr .clgq button.sec{flex:1 1 0;width:auto;min-width:0;min-height:56px;margin:0;padding:17px 8px;box-sizing:border-box;border:1.5px solid var(--red);font-size:16px;line-height:1.2}
 .lsr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font:600 16px/1.3 var(--label)}.lsr>div{min-width:0;overflow-wrap:anywhere}.lsr small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
 .lsr button.sec{flex:none;width:auto;margin:0;padding:11px 14px;line-height:1.3;min-height:46px;font-size:15px}.lsr button.link{flex:none;padding:10px 4px;min-height:44px}.lsr .sim{flex:none;color:#2c6a3a;font-weight:700;font-size:15px}
 .lsd{border:1.5px solid var(--gold);border-radius:14px;padding:12px 14px;margin-top:12px;background:#fffaf0;font:15px/1.4 var(--label)}.lsd b{font-weight:700}.lsd ul{margin:8px 0;padding:0;list-style:none}.lsd li{padding:2px 0}.lsd .bt{display:flex;gap:10px}.lsd .bt button{flex:1 1 auto;width:auto;margin:0;min-height:48px;padding:12px 10px;font-size:15px;line-height:1.3;white-space:nowrap}
@@ -11512,7 +11512,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var GD_ROT = [
     {telas: ["cardMenu"], trava: true, pode: gdPodeMenu, oi: ["Olá, {n}!", "Vou mostrar para que serve cada botão. Se não quiser ver agora, toque em Pular."], itens: [
       ["mPres", "#mPres,#mPresVarias button", "Presença", "Quando chegar para servir, toque aqui para marcar a presença. Depois, é aqui que você vê se ela está marcada."],
-      ["clgMenu", "#clgMenu button", "A presença dos colegas", "Se um colega da escala está com você e não conseguiu marcar, marque a presença dele aqui. Quem serviu e não está na escala entra pelo nome. Fica registrado que foi você quem informou."],
+      ["crlMenu", "#clgMenu button.crl", "Dar presença a um coroinha", "Se um Tarcisinho ou uma Teresinha está com você e não conseguiu marcar, dê a presença aqui. Vale na hora, e fica registrado que foi você. Outro Cerimoniário marca no celular dele, e você só confirma."],
+      ["clgMenu", "#clgMenu button:not(.crl)", "A presença dos colegas", "Se um colega da escala está com você e não conseguiu marcar, marque a presença dele aqui. Quem serviu e não está na escala entra pelo nome. Fica registrado que foi você quem informou."],
       ["mEquipe", "#mEquipe", "Presença da minha equipe", "Você é líder. Na hora da Santa Missa, veja quem da equipe já chegou e dê presença a quem não conseguiu marcar."],
       ["acoProx", "#acoProx", "A sua próxima Santa Missa", "O dia e a hora em que você está na escala."],
       "#cardMenu .apps button.app", ["acoMais", "#acoMais", "Mais opções", "Aqui ficam a escala, o aviso de ausência, o histórico, a carteirinha e as regras."]]},
@@ -11998,10 +11999,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function vpPost(o, op){ var id = qmId(); o.acao = "confirmaPresenca"; o.senha = o.senha || $("senha").value.trim(); o.local = estado.local; if(id){ o.celebracao = id; o.qm = 1; } return post(o, op); }
   // ---- marcar ----
   function vpPode(){ if(SM.on) return false; if(LO.volta) return !!LO.volta.vp; var l = (PT.vez && PT.vez.semLocal) || [], s = PT.sel && PT.sel.length ? PT.sel : null; return l.some(function(g){ return !s || s.indexOf(g) >= 0; }); }
+  function vpCer(){ return ((PT.vez && PT.vez.semLocal) || []).indexOf("cerimoniarios") >= 0; } // desde 27/12/2026: o Cerimoniário sem localização também marca, e um colega confirma
   function vpQuer(){ var q = VP.quer && Date.now() - VP.quer < 120000; VP.quer = 0; return !!q && vpPode(); }
   function vpSaida(fn){
     var d = el("div", "vpsai"), b = el("button", "sec", "Marcar sem a localização"); b.type = "button"; b.addEventListener("click", function(){ fn(b); });
-    d.appendChild(el("p", "", "Não conseguiu?")); d.appendChild(b); d.appendChild(el("small", "", "Um Cerimoniário confirma que você está aqui. Só depois disso a presença conta.")); return d;
+    d.appendChild(el("p", "", "Não conseguiu?")); d.appendChild(b); d.appendChild(el("small", "", (vpCer() ? "Outro Cerimoniário, que já marcou," : "Um Cerimoniário") + " confirma que você está aqui. Só depois disso a presença conta.")); return d;
   }
   function vpLonge(m, bt){ if(!vpPode()) return; var d = vpSaida(function(b){ vpMarca("longe", bt, m, b); }); d.firstChild.textContent = "Já está na igreja?"; m.appendChild(d); }
   function vpMsg(){ return vpVe("cardEscolhe") ? $("msgEsc") : vpVe("cardReforco") ? $("msgRf") : vpVe("cardConf") ? $("msgConf") : vpVe("ok") ? $("msgOk") : vpVe("cardEspera") ? $("msgEspera") : $("msgVez"); }
@@ -12024,13 +12026,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function vpAcabou(){ return !qmAbertas().length; }
   function vpDiz(x){ // [título, texto]
     if(x.sit === "nao") return ["Falta conversar com o Cerimoniário", (x.quem ? vpCurto(x.quem) : "Um Cerimoniário") + " respondeu que você não está aqui. Se você está, fale com ele e peça de novo."];
-    var p = (x.podem || []).map(vpCurto), t = vpAcabou() ? "A celebração terminou sem a confirmação. Agora quem confirma é o seu coordenador." : p.length ? "Procure " + (p.length > 1 ? "um destes Cerimoniários" : "o Cerimoniário") + " e peça para ele confirmar no celular dele: " + (p.length > 1 ? vpNomes(p.slice(0, 6)) : p[0]) + "." : "Quando um Cerimoniário marcar a presença dele, o seu nome aparece no celular dele. Peça para ele confirmar.";
-    return ["Falta um Cerimoniário confirmar", t];
+    var cer = x.g === "cerimoniarios", p = (x.podem || []).map(vpCurto), t = vpAcabou() ? "A celebração terminou sem a confirmação. Agora quem confirma é o seu coordenador." : p.length ? "Procure " + (p.length > 1 ? "um destes Cerimoniários" : "o Cerimoniário") + " e peça para ele confirmar no celular dele: " + (p.length > 1 ? vpNomes(p.slice(0, 6)) : p[0]) + "." : "Quando " + (cer ? "outro" : "um") + " Cerimoniário marcar a presença dele, o seu nome aparece no celular dele. Peça para ele confirmar.";
+    return ["Falta " + (cer ? "outro" : "um") + " Cerimoniário confirmar", t];
   }
   function vpCartao(){
     var c = $("cardEspera"), x = VP.meu, d, i, q; if(!x) return; q = vpDiz(x); c.textContent = "";
     i = el("div", "ic"); i.innerHTML = VP_RELOGIO; c.appendChild(i); c.appendChild(el("h2", "", q[0])); c.appendChild(el("div", "ms", x.celebracao + " das " + x.hora)); c.appendChild(el("div", "ms", x.local + " · marcou às " + x.as));
-    d = el("div", "tx", q[1]); c.appendChild(d); if(x.sit === "espera") c.appendChild(el("div", "priv", "A presença só conta depois de confirmada. Até lá, você ainda não recebe função." + (vpAcabou() ? "" : " Esta tela avisa sozinha. Se ninguém confirmar hoje, o seu coordenador confirma depois.")));
+    d = el("div", "tx", q[1]); c.appendChild(d); if(x.sit === "espera") c.appendChild(el("div", "priv", "A presença só conta depois de confirmada. Até lá, você ainda não recebe função" + (x.g === "cerimoniarios" ? ", e o lugar da escala fica guardado só até 10 minutos antes." : ".") + (vpAcabou() ? "" : " Esta tela avisa sozinha. Se ninguém confirmar hoje, o seu coordenador confirma depois.")));
     var m = el("div", "msg"); m.id = "msgEspera"; m.setAttribute("role", "alert"); c.appendChild(m);
     if(x.sit === "nao" && vpPode()) vpBt(c, "main", "Estou aqui, pedir de novo", function(b){ vpMarca("sem", b, m); });
     vpBt(c, x.sit === "nao" ? "sec" : "main", "Voltar ao início", function(){ ptSo("cardMenu"); vpMenu(); window.scrollTo(0, 0); });
@@ -12090,7 +12092,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var onde = vpOnde(), l = VP.k ? VP.k.l : [], box = $("vpCx"); if(!onde) return; if(!l.length && !((VP.bom || VP.erro) && VP.k)){ if(box) box.remove(); VP.visto = ""; return; }
     var ch = onde + JSON.stringify([l, VP.marca, VP.bom, VP.erro]); if(ch === VP.visto && box) return; VP.visto = ch;
     if(!box){ box = el("div"); box.id = "vpCx"; box.setAttribute("aria-live", "polite"); } box.textContent = ""; var d = el("div", "altar"); box.appendChild(d);
-    if(l.length){ d.appendChild(el("b", "", l.length === 1 ? "1 coroinha espera você confirmar" : l.length + " coroinhas esperam você confirmar")); d.appendChild(el("div", "", l.length === 1 ? "O celular dessa pessoa não mostrou a localização. Confirme só se você a está vendo aqui." : "O celular dessas pessoas não mostrou a localização. Confirme só quem você está vendo aqui.")); }
+    if(l.length){ var nc = l.filter(function(x){ return x.g === "Cerimoniários"; }).length, qn = nc === l.length ? ["Cerimoniário", "Cerimoniários"] : nc ? ["pessoa", "pessoas"] : ["coroinha", "coroinhas"]; d.appendChild(el("b", "", l.length === 1 ? "1 " + qn[0] + " espera você confirmar" : l.length + " " + qn[1] + " esperam você confirmar")); d.appendChild(el("div", "", l.length === 1 ? "O celular dessa pessoa não mostrou a localização. Confirme só se você a está vendo aqui." : "O celular dessas pessoas não mostrou a localização. Confirme só quem você está vendo aqui.")); }
     l.forEach(function(x){ vpLinha(d, x, "Está aqui", "Não está", function(){ semPular(vpQuadro); }); }); vpFim(d);
     var antes = onde === "cardMenu" ? $("menuPrio") : onde === "ok" ? $("okFim") : $("escVez"); if(box.nextSibling !== antes) antes.parentNode.insertBefore(box, antes);
   }
@@ -12127,15 +12129,16 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function clgJunta(r){ // a resposta fala só das pastorais em "de"; o que se sabia das outras fica
     if(!PT.vez || !r || !r.colegas) return; var n = r.colegas, a = PT.vez.colegas || {pode: [], por: {}}, por = {};
     Object.keys(a.por).forEach(function(k){ if(n.de.indexOf(k) < 0) por[k] = a.por[k]; }); Object.keys(n.por).forEach(function(k){ por[k] = n.por[k]; });
-    PT.vez.colegas = {pode: a.pode.filter(function(k){ return n.de.indexOf(k) < 0; }).concat(n.pode), por: por, fora: clgOutros(a.fora, n), coord: (a.coord || []).filter(function(k){ return n.de.indexOf(k) < 0; }).concat(n.coord || [])};
+    PT.vez.colegas = {pode: a.pode.filter(function(k){ return n.de.indexOf(k) < 0; }).concat(n.pode), por: por, fora: clgOutros(a.fora, n), coord: (a.coord || []).filter(function(k){ return n.de.indexOf(k) < 0; }).concat(n.coord || []), cor: n.de.indexOf("cerimoniarios") >= 0 ? !!n.cor : !!a.cor};
   }
   function clgOutros(a, n){ var o = {}; Object.keys(a || {}).forEach(function(k){ if(n.de.indexOf(k) < 0) o[k] = a[k]; }); Object.keys(n.fora || {}).forEach(function(k){ o[k] = n.fora[k]; }); return o; }
   function clgMostra(){
-    var c = (PT.vez && PT.vez.colegas) || {pode: [], por: {}}, ja = ptJa(), fora = c.fora || {}, pode = c.pode.concat(Object.keys(fora)).filter(function(k){ return ja.indexOf(k) >= 0 || (c.coord || []).indexOf(k) >= 0; }), por = Object.keys(c.por).filter(function(k){ return ja.indexOf(k) >= 0; });
+    var c = (PT.vez && PT.vez.colegas) || {pode: [], por: {}}, ja = ptJa(), fora = c.fora || {}, pode = c.pode.concat(Object.keys(fora)).filter(function(k){ return ja.indexOf(k) >= 0 || (c.coord || []).indexOf(k) >= 0; }), por = Object.keys(c.por).filter(function(k){ return ja.indexOf(k) >= 0; }), cor = !!c.cor && ja.indexOf("cerimoniarios") >= 0;
     [["clgMenu", "cardMenu"], ["clgOk", "ok"]].forEach(function(q){
-      var b = $(q[0]); b.textContent = ""; b.classList.toggle("hide", !pode.length && !por.length);
+      var b = $(q[0]); b.textContent = ""; b.classList.toggle("hide", !pode.length && !por.length && !cor);
       por.forEach(function(k){ var d = el("div", "ptja"), i = el("i", "", "✓"); i.setAttribute("aria-hidden", "true"); d.appendChild(i); d.appendChild(el("span", "", clgCurto(c.por[k].quem) + " informou a sua presença" + (ja.length > 1 ? " " + rfEm(k) : "") + " às " + c.por[k].as + ".")); b.appendChild(d); });
       pode.forEach(function(k){ var x = el("button", "sec clgb", fora[k] === "lider" ? "Incluir quem não está na escala" : "Marcar a presença dos colegas"); x.type = "button"; if(pode.length > 1) x.appendChild(el("small", "", GRUPO_NOME[k] || k)); x.addEventListener("click", function(){ clgAbre(k, x, q[1]); }); b.appendChild(x); });
+      if(cor){ var y = el("button", "sec clgb crl", "Dar presença a um coroinha"); y.type = "button"; y.addEventListener("click", function(){ clgAbre("coroinhas", y, q[1]); }); b.appendChild(y); }
     });
   }
   function clgEntra(r){ if(LO_SAIDA === CLG.saida || LO_SAIDA === CLG_SAIDA) LO_SAIDA = /^(acolhida|mesc)$/.test(r.servindo) ? CLG_SAIDA : CLG.saida; }
@@ -12146,21 +12149,22 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       volta(); if(vez !== CLG.vez || $(de).classList.contains("hide")) return; if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a lista."); return; }
       CLG.marca = {}; CLG.bom = CLG.erro = ""; CLG.l = dgnLinhas(r); dgnAbre(r, k);
       $("clgMissa").textContent = r.celebracao + " das " + r.hora; $("clgSub").textContent = r.pastoral + " · " + r.local;
-      $("clgTx").textContent = "Marque só quem você está vendo aqui. Vale na hora, e fica registrado que foi você quem informou. Dá para marcar até as " + r.ate + "."; clgDesenha(); ptSo("cardClg"); ptSobe("cardClg");
+      $("clgTx").textContent = "Marque só quem você está vendo aqui. Vale na hora, e fica registrado que foi você quem informou. Dá para marcar até as " + r.ate + "."; crlAbre(r); clgDesenha(); ptSo("cardClg"); ptSobe("cardClg");
     }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
   }
   function clgErro(t){ CLG.erro = t; if($("cardClg").classList.contains("hide")) erro(CLG.de === "ok" ? $("msgOk") : $("msgVez"), t); else clgDesenha(); } // já voltou: o erro aparece na tela em que a pessoa está
   function clgBt(d, cls, t, nome, fn){ var b = el("button", cls, t); b.type = "button"; b.setAttribute("aria-label", t + ": " + nome); b.addEventListener("click", fn); d.appendChild(b); return b; }
   function clgPoe(x, falta){ CLG.marca[x.n] = {n: x.n, falta: falta ? 1 : 0, x: x.fora ? x : null}; CLG.bom = CLG.erro = ""; clgDesenha(); clearTimeout(CLG.tm); CLG.tm = setTimeout(clgManda, CLG.espera); }
   function clgDesenha(){ semPular(function(){
-    CLG.l = CLG.l.filter(function(x){ return !x.fora || x.tem || CLG.marca[x.n]; }); var esc = CLG.l.filter(function(x){ return !x.fora; }), aberto = false;
+    CLG.l = CLG.l.filter(function(x){ return !x.fora || x.tem || CLG.marca[x.n]; }); var cor = CLG.g === "coroinhas", esc = CLG.l.filter(function(x){ return !x.fora && (!cor || crlCabe(x)); }), aberto = false, era = "";
     var box = $("clgLista"), n = esc.filter(function(x){ return x.tem || (CLG.marca[x.n] && !CLG.marca[x.n].pergunta); }).length; box.textContent = "";
-    if(!esc.length) box.appendChild(el("div", "kvazio", "Não há outra pessoa na escala desta celebração." + (DGN.on ? " Inclua pelo nome quem está servindo." : "")));
+    if(cor){ if(!esc.length) box.appendChild(el("div", "kvazio", CRL.t ? "Nenhum nome com \"" + CRL.t + "\"." : "Nenhum coroinha cadastrado.")); } else if(!esc.length) box.appendChild(el("div", "kvazio", "Não há outra pessoa na escala desta celebração." + (DGN.on ? " Inclua pelo nome quem está servindo." : "")));
     else box.appendChild(el("div", "kmissa", "Na escala · " + n + " de " + esc.length + (esc.length === 1 ? " presente" : " presentes")));
     esc.concat(CLG.l.filter(function(x){ return x.fora; })).forEach(function(x){
       if(x.fora && !aberto){ aberto = true; box.appendChild(el("div", "kmissa", "Incluídos pelo nome")); }
+      if(cor && x.g !== era){ era = x.g; box.appendChild(el("div", "kmissa", crlTit(x.g))); }
       var l = el("div", "lsr clgl"), t = el("div", "", x.n), q = CLG.marca[x.n], s;
-      s = x.tem ? (x.minha ? "informada por você às " + x.as : x.quem ? "informada por " + clgCurto(x.quem) + " às " + x.as : "presente desde as " + x.as) : q && q.pergunta ? "avisou que não viria. Está aqui mesmo?" : x.falta && !q ? "avisou que não viria" : q ? "você está informando" : x.cad ? "ainda não marcou" : "ainda não se cadastrou no site"; t.appendChild(el("small", "", s)); l.appendChild(t);
+      s = cor ? crlDiz(x, q) : x.tem ? (x.minha ? "informada por você às " + x.as : x.quem ? "informada por " + clgCurto(x.quem) + " às " + x.as : "presente desde as " + x.as) : q && q.pergunta ? "avisou que não viria. Está aqui mesmo?" : x.falta && !q ? "avisou que não viria" : q ? "você está informando" : x.cad ? "ainda não marcou" : "ainda não se cadastrou no site"; t.appendChild(el("small", "", s)); l.appendChild(t);
       if(x.tem && !x.minha) l.appendChild(el("span", "sim", "✓ presente"));
       else if(x.tem || (q && !q.pergunta)){ var d = el("div", "clgr"); d.appendChild(el("span", "sim", "✓ Está aqui")); if(!(q && q.indo)) clgBt(d, "link", "Desfazer", x.n, function(){ if(q){ delete CLG.marca[x.n]; clgDesenha(); } else clgTira(x, this); }); l.appendChild(d); }
       else if(q){ var p = el("div", "clgq"); clgBt(p, "main", "Sim, está aqui", x.n, function(){ clgPoe(x, true); }); clgBt(p, "sec", "Não está", x.n, function(){ delete CLG.marca[x.n]; clgDesenha(); }); l.classList.add("abre"); l.appendChild(p); }
@@ -12178,13 +12182,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function clgManda(){
     clearTimeout(CLG.tm); CLG.tm = 0; if(CLG.indo){ CLG.tm = setTimeout(clgManda, 600); return; }
     var l = Object.keys(CLG.marca).map(function(k){ return CLG.marca[k]; }).filter(function(x){ return !x.indo && !x.pergunta; }), vez = CLG.vez; if(!l.length) return; CLG.indo = true; l.forEach(function(x){ x.indo = true; }); clgDesenha();
-    clgPost({ver: "dar", nomes: l.map(function(x){ var o = {n: x.n, falta: x.falta}; if(x.x){ o.dig = 1; if(x.x.sem) o.novo = 1; if(x.x.outra) o.outra = 1; } return o; })}, {quieto: true}).then(function(r){
-      CLG.indo = false; if(vez !== CLG.vez) return; l.forEach(function(x){ delete CLG.marca[x.n]; }); var f = (r.feitas || []).map(clgCurto); clgChegou(r, f.length ? (f.length > 1 ? "Presenças informadas: " : "Presença informada: ") + esmJunta(f) + "." : "");
+    clgPost({ver: "dar", nomes: l.map(function(x){ var o = {n: x.n, falta: x.falta}; crlPoe(o); if(x.x){ o.dig = 1; if(x.x.sem) o.novo = 1; if(x.x.outra) o.outra = 1; } return o; })}, {quieto: true}).then(function(r){
+      CLG.indo = false; if(vez !== CLG.vez) return; l.forEach(function(x){ delete CLG.marca[x.n]; }); var f = (r.feitas || []).map(clgCurto); clgChegou(r, f.length ? (CLG.g === "coroinhas" ? (f.length > 1 ? "Presenças dadas: " : "Presença dada: ") : f.length > 1 ? "Presenças informadas: " : "Presença informada: ") + esmJunta(f) + "." : ""); if(f.length) crlMudou();
     }).catch(function(){ CLG.indo = false; if(vez !== CLG.vez) return; l.forEach(function(x){ delete CLG.marca[x.n]; }); clgErro("Sem conexão. Não deu para informar a presença de " + esmJunta(l.map(function(x){ return clgCurto(x.n); })) + ". Toque de novo."); });
   }
   function clgTira(x, b){
     var vez = CLG.vez; CLG.bom = CLG.erro = ""; b.disabled = true; b.textContent = "Desfazendo…";
-    clgPost({ver: "tirar", nomes: [{n: x.n}]}, {bt: b}).then(function(r){ if(vez === CLG.vez) clgChegou(r, "Desfeita: " + clgCurto(x.n) + " está sem presença."); }).catch(function(){ if(vez !== CLG.vez) return; clgErro("Sem conexão. Tente de novo."); });
+    clgPost({ver: "tirar", nomes: [crlPoe({n: x.n})]}, {bt: b}).then(function(r){ if(vez === CLG.vez){ crlMudou(); } if(vez === CLG.vez) clgChegou(r, "Desfeita: " + clgCurto(x.n) + " está sem presença."); }).catch(function(){ if(vez !== CLG.vez) return; clgErro("Sem conexão. Tente de novo."); });
   }
   // ---- incluir, pelo nome, quem serviu e não está na escala (pedido do Pe. Rodrigo em 26/12/2026; servidor: PresencaDigitada.gs) ----
   // "Adiciona a possibilidade, além dos escalados, incluir digitando o nome de outro q nao esteja na lista (para dar presença)". Os nomes do grupo só vêm a quem já pode informar, e só o nome.
@@ -12249,9 +12253,24 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!x){ x = {n: o.n, fora: 1, tem: false, cad: !o.sem}; CLG.l.push(x); } if(o.sem){ x.sem = 1; x.outra = o.outra; }
     if(x.falta){ CLG.marca[x.n] = {n: x.n, pergunta: true}; clgDesenha(); } else clgPoe(x);
   }
-  $("clgVoltar").addEventListener("click", function(){ if(CLG.tm) clgManda(); ptSo(CLG.de); window.scrollTo(0, 0); });
+  // ---- o Cerimoniário dá presença a um Tarcisinho ou a uma Teresinha (pedido do Pe. Rodrigo em 27/12/2026; servidor: CerLanca.gs) ----
+  // "Autorizar o cerimoniario lançar presenca de coroinha, mas de outro cerimoniario so confirmar". Usa a tela da presença dos colegas. O direito é o de confirmar quem está sem localização,
+  // e quem confere é o servidor. Outro Cerimoniário não está na lista: ele marca, e aparece para confirmar (VP, mais acima). Servidor antigo: não manda "cor", e tudo fica como era.
+  var CRL = {t: "", mudou: false}, CRL_NOME = {tarcisinhos: "Tarcisinhos", teresinhas: "Teresinhas"};
+  (function(){ var d = el("div", "crlb hide"), l = el("label", "", "Procurar pelo nome"), i = el("input"); d.id = "crlBox"; l.htmlFor = i.id = "crlBusca"; i.type = "text"; i.className = "sdi"; i.maxLength = 60; i.autocomplete = "off"; i.addEventListener("input", function(){ CRL.t = i.value.trim(); clgDesenha(); }); d.appendChild(l); d.appendChild(i); $("clgLista").parentNode.insertBefore(d, $("clgLista")); })();
+  function crlAbre(r){
+    var c = CLG.g === "coroinhas"; $("cardClg").querySelector("h2").textContent = c ? "Dar presença a um coroinha" : "Presença dos colegas"; CRL.t = $("crlBusca").value = ""; $("crlBox").classList.toggle("hide", !c || r.lista.length < 8);
+    if(c) $("clgTx").textContent = "Toque só em quem você está vendo aqui. Vale na hora, e fica registrado que foi você quem deu a presença. Dá para marcar até as " + r.ate + ". Outro Cerimoniário marca no celular dele, e você só confirma.";
+  }
+  function crlCabe(x){ var p = dgnChave(x.n).split(" "); return dgnChave(CRL.t).split(" ").filter(Boolean).every(function(a){ return p.some(function(b){ return b.indexOf(a) === 0; }); }); }
+  function crlTit(g){ var l = CLG.l.filter(function(x){ return x.g === g; }), n = l.filter(function(x){ return x.tem || (CLG.marca[x.n] && !CLG.marca[x.n].pergunta); }).length; return CRL_NOME[g] + " · " + n + " de " + l.length + (l.length === 1 ? " presente" : " presentes"); }
+  function crlDiz(x, q){ return x.tem ? (x.minha ? "você deu a presença às " + x.as : x.quem ? clgCurto(x.quem) + " deu a presença às " + x.as : "presente desde as " + x.as) : q && q.pergunta ? "avisou que não viria. Está aqui mesmo?" : x.falta && !q ? "avisou que não viria" : q ? "você está dando a presença" : x.pede ? "marcou às " + x.pede + ", sem localização" : "ainda não marcou"; }
+  function crlPoe(o){ if(CLG.g === "coroinhas") CLG.l.forEach(function(x){ if(x.n === o.n) o.g = x.g; }); return o; }
+  function crlMudou(){ if(CLG.g !== "coroinhas") return; CRL.mudou = true; if($("cardClg").classList.contains("hide")) crlVolta(); } // já voltou ao menu quando a resposta chegou
+  function crlVolta(){ if(!CRL.mudou) return; CRL.mudou = false; altarVe(); } // quem distribui já vê quem chegou
+  $("clgVoltar").addEventListener("click", function(){ if(CLG.tm) clgManda(); ptSo(CLG.de); window.scrollTo(0, 0); crlVolta(); });
   document.addEventListener("visibilitychange", function(){ if(document.hidden && CLG.tm) clgManda(); }); // guardou o celular: o que foi tocado vai agora
-  ["menuSair", "outraPessoa"].forEach(function(q){ $(q).addEventListener("click", function(){ CLG.vez++; CLG.marca = {}; clearTimeout(CLG.tm); CLG.tm = 0; ["clgMenu", "clgOk", "clgLista", "clgMais"].forEach(function(id){ $(id).textContent = ""; }); DGN.nomes = null; DGN.t = ""; DGN.q = null; DGN.on = false; }); });
+  ["menuSair", "outraPessoa"].forEach(function(q){ $(q).addEventListener("click", function(){ CLG.vez++; CLG.marca = {}; clearTimeout(CLG.tm); CLG.tm = 0; ["clgMenu", "clgOk", "clgLista", "clgMais"].forEach(function(id){ $(id).textContent = ""; }); CRL.t = ""; CRL.mudou = false; DGN.nomes = null; DGN.t = ""; DGN.q = null; DGN.on = false; }); });
 
   // ---- pendências à vista (pedidos do Pe. Rodrigo em 23/12/2026; servidor: PendenciasVista.gs) ----
   // "Tornar fácil no painel inicial eu saber onde tem pendência"; os coordenadores também, "só o deles". A lista vem do servidor junto com o primeiro painel e é a mesma conta da
