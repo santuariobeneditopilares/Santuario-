@@ -8,6 +8,8 @@
 <link rel="apple-touch-icon" href="icones/servos-logo-180.png">
 <meta name="application-name" content="Servos Altar">
 <meta name="apple-mobile-web-app-title" content="Servos Altar">
+<!-- CHAVE DA TELA SIMPLES dos Tarcisinhos e das Teresinhas. Para voltar, para todos, à tela de antes: na linha de baixo, trocar todos por desligada. -->
+<script>var TELA_SIMPLES = "todos";</script>
 <title>Servos do Altar – Santuário de São Benedito</title>
 <!-- Esta é a página inteira dos Servos do Altar: mudar sempre aqui, em servos.html. presenca.html só encaminha para cá, por causa do QR Code impresso e dos endereços antigos. -->
 <meta property="og:title" content="Servos do Altar – Santuário de São Benedito">
@@ -1287,6 +1289,63 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
 .lpbt.igdois{grid-template-columns:1fr 1fr}.lpbt.igdois button.app{width:100%;max-width:150px}
 .igquad{width:100%;max-width:250px;aspect-ratio:9/16;margin:14px auto 0;border-radius:16px;overflow:hidden;background:var(--line);box-shadow:0 6px 18px rgba(42,23,20,.22);display:flex;align-items:center;justify-content:center;text-align:center;font:16px/1.4 var(--label);color:var(--muted)}
 .igquad img{display:block;width:100%;height:100%}#cardIg{scroll-margin-top:10px}#cardIg .priv{text-align:center}#igSalva{display:block;margin:6px auto 0}
+</style>
+<style>
+/* ==== TELA SIMPLES dos Tarcisinhos e das Teresinhas ==== só vale com body.si; o desenho segue o da Plataforma Base, na cor do dia */
+body.si header{padding:14px 0 16px}body.si header .k,body.si header p,body.si #litMais{display:none}
+body.si header .wrap{display:block}body.si header h1{font-size:28px;line-height:1.05;margin:8px 0 0}body.si .lit{margin-top:8px}
+#siAgora,#siMais,#siNum,#siMaisBt{display:none}
+body.si #siAgora{display:block}body.si #siMaisBt{display:flex}body.si #siNum.tem{display:flex}
+body.si #siTopo.some{display:none}
+body.si #cardMenu{background:none;border:0;padding:0;box-shadow:none}
+body.si #menuTit{font:700 34px/1.1 var(--display);margin:4px 0 10px}
+body.si #menuGrupo,body.si #cardMenu>.st,body.si #menuCateq.bom,body.si #menuPrio,body.si #pedido .apps,body.si #trocaL,body.si #menuAtualizar,body.si #okDica,body.si #okHist,body.si #gdConvite,body.si #cardMenu>.apps:not(#siApps),body.si #ok #epBox{display:none!important}
+#siAgora{background:var(--card);border:2.5px solid var(--gold);border-radius:20px;padding:18px}
+#siOnde{font:400 17px/1.35 var(--label);color:var(--muted)}#siHora{font:600 50px/1.05 var(--label);color:var(--ink);margin:2px 0 0;font-variant-numeric:lining-nums}
+#siHora.txt{font-size:23px;line-height:1.25;margin-top:2px}
+#siAgora .prx{margin-top:12px}
+body.si #siAgora #mPres{min-height:70px;font-size:23px;margin-top:14px;background:var(--green);border-bottom-color:#123a27;border-radius:16px}
+body.si #siAgora.ja #mPres,body.si #siAgora.fora #mPres{min-height:52px;font-size:17px;background:#fff;color:var(--red);border:1.5px solid var(--red)}
+#siAjuda{font:400 16px/1.4 var(--label);color:var(--muted);margin-top:12px}
+#siFeita{border-radius:13px;padding:13px 15px;margin-top:12px;background:#e8f3ea;color:#143d29;font:600 18px/1.3 var(--label)}
+#siEspera{border-radius:13px;padding:13px 15px;margin-top:12px;background:#fdf1d4;color:#4e3500;font:400 18px/1.4 var(--label)}#siEspera b{display:block;font-weight:600;font-size:20px;margin-bottom:3px}
+body.si #siAgora .mfunc{border:2.5px solid var(--green);background:#e8f3ea;border-radius:16px;padding:14px;margin-top:12px}
+body.si .mfunc span{font-size:16px;color:#33513f}body.si .mfunc b{font:600 34px/1.15 var(--label);color:#143d29}body.si .mfunc .instr{font-size:17px}
+body.si #siAgora.semf .mfunc{display:none}
+body.si #cardMenu .altar{font-size:17px}body.si #cardMenu .altar .funcs button{min-height:74px;font-size:19px}body.si #cardMenu .altar .funcs button small{font-size:14px}
+body.si #siAgora #outraIgreja{display:block;margin:12px auto 0;font-size:16px}
+/* o pedido de função: a lista já aberta, em botões grandes */
+body.si #pedido{margin-top:12px}body.si #pedido .altar{font-size:17px;background:none;border:0;padding:0;margin:0;text-align:left;color:var(--ink)}
+body.si #pedido .altar>b{font:600 23px/1.2 var(--label);color:var(--ink)}body.si #pedido .funcs button{min-height:74px;font-size:19px;margin:0}body.si #pedido .funcs button:not(:disabled){border:2px solid var(--gold)}body.si #pedido .funcs button small{font-size:14px}
+body.si #pedido.sifeito .altar{background:#fdf1d4;color:#4e3500;border-radius:13px;padding:13px 15px}body.si #pedido.sifeito .altar>b{color:#4e3500}
+/* os três ícones grandes, e "Preparação" ou "Coordenação" para quem tem */
+#siApps,#siMais .apps{border-top:0;padding-top:0}
+body.si #siApps{gap:16px 8px;margin-top:22px}body.si #siApps.q4{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.si #siApps button.app{font:600 17px/1.2 var(--label);min-height:128px}body.si #siApps button.app:before{width:82px;height:82px;border-radius:23px}body.si #siApps button.app:after{top:19px;width:44px;height:44px;margin-left:-22px}
+body.si #siApps button.app .bn{margin-left:24px}
+#siMaisBt{align-items:center;justify-content:center;gap:9px;margin:20px auto 0;min-height:52px;padding:10px 26px;border:1.5px solid var(--red);border-radius:26px;background:#fff;color:var(--red);font:600 18px var(--label);cursor:pointer}
+#siMaisBt i{font:700 15px/26px var(--label);min-width:26px;height:26px;border-radius:13px;background:#d0201a;color:#fff;padding:0 7px;box-sizing:border-box;text-align:center;font-variant-numeric:lining-nums}#siMaisBt i.hide{display:none}
+body.si #cardMenu.mais #siMais{display:block;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 16px 18px;margin-top:16px}
+#siMais h3{font:700 23px/1.2 var(--display);color:var(--ink);margin:18px 0 0}#siMais .apps{margin-top:12px}
+body.si #siMais button.app{font-size:15.5px;min-height:116px}
+#siNum{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 8px;margin-top:20px;text-align:center}
+#siNum div,.sinum div{flex:1;padding:0 6px}#siNum div+div,.sinum div+div{border-left:1px solid var(--line)}
+#siNum b,.sinum b{display:block;font:600 36px/1.05 var(--label);color:var(--ink);font-variant-numeric:lining-nums}#siNum span,.sinum span{display:block;font:400 15px/1.3 var(--label);color:var(--muted);margin-top:3px}
+/* depois de marcar */
+body.si #ok .sm#okLb{font-size:32px}body.si #ok #okFunc{font:600 34px/1.15 var(--label);color:#143d29;background:#e8f3ea;border:2.5px solid var(--green);border-radius:16px;padding:14px;margin-top:14px}body.si #ok #okFunc:empty{display:none}
+#siOkEsp,#siOkIni{display:none}body.si #siOkEsp{display:block;border-radius:13px;padding:13px 15px;margin-top:14px;background:#fdf1d4;color:#4e3500;font:400 18px/1.4 var(--label);text-align:left}#siOkEsp b{display:block;font-weight:600;font-size:20px;margin-bottom:3px}body.si #siOkEsp.hide{display:none}
+body.si #siOkIni{display:block}
+body.si #outraPessoa{border:0;background:none;text-decoration:underline;font-weight:500;color:var(--muted);min-height:46px;margin-top:4px}
+/* Meus pontos: tudo numa página */
+.sinum{display:none}body.si .sinum{display:flex;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px;margin-top:14px}
+#siPins,#siPt,#siComo{display:none}body.si #siPins,body.si #siPt,body.si #siComo{display:block}
+body.si #siPins .dgrid{margin-top:10px}body.si .sitt{font:700 25px/1.15 var(--display);color:var(--ink);margin:24px 0 0}
+body.si #colSub,body.si #cardColoc .lpbt,body.si #cardColoc>.kmissa,body.si #colPins,body.si #colPins+.priv,body.si #colNota,body.si #colMeus{display:none}
+body.si #cardColoc.como #colSub,body.si #cardColoc.como #colPins+.priv,body.si #cardColoc.como #colNota.tem,body.si #cardColoc.conta #colMeus{display:block}body.si #cardColoc.como #colPins{display:flex}
+body.si #cardColoc{display:flex;flex-direction:column}body.si #cardColoc.hide{display:none}
+body.si #colTit{order:0}body.si #colLista{order:1}body.si #siPins{order:3}body.si #siPtApps{order:4}body.si #colMeta{order:5}body.si #colFunc{order:6}body.si #siPt{order:7}body.si #colMeus{order:8}body.si #siComo{order:9}body.si #colPins{order:10}body.si #colPins+.priv{order:11}body.si #colNota{order:12}body.si #colSub{order:13}body.si #msgLivro{order:14}body.si #colVoltar{order:15}
+body.si #colMeta .meta>p:not(.mts):not(.fica){display:none}body.si #colMeta .meta .mts{font-size:15px}body.si #colFunc .priv{font-size:15px}
+#siPtApps{display:none}body.si #siPtApps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:0;padding-top:0;margin-top:16px}body.si #siPtApps button.app{font:600 15.5px/1.2 var(--label)}
 </style>
 </head>
 <body>
@@ -3524,7 +3583,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
       $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); sdMenu(r); bnMenu(r);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
-      clgEntra(r); lsMenu(r); if(!r.temCoord || semEscolha || lsSimples(r) || exServe(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); } exEntra(r, senha);
+      clgEntra(r); lsMenu(r); siTenta(siMenu, r); if(!r.temCoord || semEscolha || lsSimples(r) || exServe(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); } exEntra(r, senha);
       qmChegou();
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); qmVoltou("Sem conexão."); });
   });
@@ -3580,7 +3639,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("mEsc").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var b = this; b.disabled = true; b.textContent = "Abrindo…";
     post({acao:"historico", ver:"escala", senha: $("senha").value.trim()}).then(function(r){
-      b.disabled = false; b.textContent = "Escala";
+      b.disabled = false; b.textContent = SI.on ? "Minha escala" : "Escala";
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a escala."); return; }
       var box = $("verEscLista"), instrV = {}; box.innerHTML = "";
       cpCaixa(r.compromisso || null); limpa($("msgVerEsc"));
@@ -3601,7 +3660,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         box.appendChild(d);
       });
       $("cardMenu").classList.add("hide"); $("cardVerEsc").classList.remove("hide"); window.scrollTo(0,0);
-    }).catch(function(){ b.disabled = false; b.textContent = "Escala"; erro(m, "Sem conexão. Tente de novo."); });
+    }).catch(function(){ b.disabled = false; b.textContent = SI.on ? "Minha escala" : "Escala"; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("verEscVoltar").addEventListener("click", function(){ $("cardVerEsc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   $("funcVoltar").addEventListener("click", function(){ var ok = PT.dados && !PT.dados.fora; estado.mudar = false; estado.confirmado = false; limpa($("msgFunc")); if(ok) ptAbreOk(true); else ptSo("cardMenu"); });
@@ -4926,7 +4985,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       d.className += " calmo"; txt(vezCalmo(r));
     } else if(!r.erro) return;
     var m = document.createElement("div"); m.className = "msg"; m.id = "msgAltar"; m.setAttribute("role", "alert"); d.appendChild(m); if(r.erro) erro(m, r.erro);
-    if(onde === "cardMenu") $("cardMenu").insertBefore(d, $("menuFuncBox").nextSibling); else { var eb = $("epBox"); $("ok").insertBefore(d, eb && eb.parentNode.id === "ok" ? eb : $("irEscala")); }
+    if(onde === "cardMenu") $("menuFuncBox").parentNode.insertBefore(d, $("menuFuncBox").nextSibling); else { var eb = $("epBox"); $("ok").insertBefore(d, eb && eb.parentNode.id === "ok" ? eb : $("irEscala")); }
   }
   // ---- troca de função na hora da Santa Missa (pedido do Pe. Rodrigo em 23/12/2026; servidor: TrocaHora.gs) ----
   // "pelo sistema ele pode trocar com alguem e ambos devem concordar [...] so aconteça com os 2 feito o check-in na mesma missa (nao pode ser troca antecipada)".
@@ -8018,7 +8077,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   diPts = (function(f){ return function(n){ return n === Math.round(n) ? f(n) : String(n).replace(".", ",") + (n < 2 ? " ponto" : " pontos"); }; })(diPts);
   function diLista(l){ return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || ""; }
   function diVe(sim){
-    var box = $("okDica"), n = ++DI.n, senha = $("senha").value.trim(); box.textContent = ""; DI.f = null; DI.ligada = !!sim; if(!sim) return;
+    var box = $("okDica"), n = ++DI.n, senha = $("senha").value.trim(); box.textContent = ""; DI.f = null; DI.ligada = !!sim; if(!sim || SI.on) return;
     if(![estado.servindo, estado.servir].concat((estado.opcoes || []).map(function(o){ return o.id; })).some(function(g){ return ["cerimoniarios","tarcisinhos","teresinhas","sacristao","acolhida"].indexOf(g) >= 0; })) return;
     post({acao: "dica", senha: senha, local: estado.local}, {quieto: true}).then(function(r){
       if(n !== DI.n || $("senha").value.trim() !== senha || !r.ok || !r.tipo) return;
@@ -13009,6 +13068,119 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   window.addEventListener("popstate", function(){ if(VC && Date.now() - VC_SAIU > 800) vcFecha("", true); }); // o botão Voltar do celular também traz de volta
   GD_TX.fiIComo = {m: "Abre o site como esta pessoa o vê, para o senhor experimentar. A faixa de cima fica sempre à vista, nada é gravado, e o botão Voltar ao Modo pároco traz de volta a esta ficha.", u: 0};
+
+  // ==== TELA SIMPLES DOS TARCISINHOS E DAS TERESINHAS (Pe. Rodrigo, 26/12/2026, 21h24: "uma versão simplificada [...] para os Tarcisinhos e as Terezinhas. Uma versão mais fácil de usar porque eles são mais novos [...] mantendo a geolocalização"; 21h26: "sem perder funcionalidades, mas usando um pouco também o layout da plataforma base") ====
+  // Não há tela nova no servidor nem botão novo que grave: os botões de sempre (os mesmos ids, os mesmos pedidos) mudam de lugar enquanto a criança está no menu dela e voltam para casa ao sair. Os pontos, o uso do site e as regras contam igual.
+  // O pedido de função fica à vista logo depois de marcar a presença, com um toque só (22h15: "coloca a versão simples para Terezinhas e Tarcisinhos, dando a opção de pedir função"). O 02 continua decidindo.
+  // Fica fora da vista só o "Trocar de função". Quem recebe uma troca ainda responde. Sem Cerimoniário, a criança escolhe a função no quadro de sempre.
+  // A chave está no alto da página: TELA_SIMPLES = "todos" (Tarcisinhos e Teresinhas), "paroco" (só dentro de "Usar esta conta") ou "desligada" (a tela de antes, para todos).
+  // Se algo aqui der erro, siTenta devolve na hora a tela de antes, naquele celular.
+  var SI_MODO = /^(todos|paroco)$/.test(window.TELA_SIMPLES || "") ? window.TELA_SIMPLES : "", SI = {on: false, casa: [], cx: null, veio: false};
+  function siVale(r){ return !!SI_MODO && !!r && /^(tarcisinhos|teresinhas)$/.test(r.servindo || "") && !r.coordenacao && (SI_MODO === "todos" || (SI_MODO === "paroco" && window.name === "vcComo") || r.simples === 1); }
+  function siTenta(f, a){ if(!SI_MODO) return; try { return f(a); } catch(e){ SI_MODO = ""; try { console.error(e); } catch(x){} try { siDevolve(); } catch(x){ SI.on = false; document.body.classList.remove("si"); } } }
+  function siLeva(e, pai, antes){ if(typeof e === "string") e = $(e); if(!e) return; var m = document.createComment("si"); e.parentNode.insertBefore(m, e); SI.casa.push([e, m]); pai.insertBefore(e, antes || null); }
+  function siNome(id, t){ var b = $(id), n = b && [].filter.call(b.childNodes, function(x){ return x.nodeType === 3; })[0]; if(!n) return; if(SI.on && !b.dataset.siEra) b.dataset.siEra = n.data; if(n.data !== t) n.data = t; }
+  function siMonta(){ // uma vez só: as caixas vazias
+    if(SI.cx) return; var d = SI.cx = {}, menu = $("cardMenu"), g = function(id, cls, pai, antes){ var e = el("div", cls || ""); e.id = id; pai.insertBefore(e, antes || null); return e; };
+    $("estado").parentNode.id = "siTopo";
+    d.agora = g("siAgora", "", menu, $("menuTit").nextSibling); d.onde = g("siOnde", "", d.agora); d.hora = g("siHora", "", d.agora); d.feita = g("siFeita", "hide", d.agora); d.feita.textContent = "✓ A sua presença está marcada"; d.esp = g("siEspera", "hide", d.agora); d.esp.setAttribute("role", "status");
+    d.ajuda = g("siAjuda", "", d.agora);
+    d.apps = g("siApps", "apps", menu, $("menuFimBox")); d.bt = el("button", "", "Mais"); d.bt.type = "button"; d.bt.id = "siMaisBt"; d.bt.setAttribute("aria-expanded", "false"); d.n = el("i", "hide"); d.bt.appendChild(d.n); menu.insertBefore(d.bt, $("menuFimBox"));
+    d.mais = g("siMais", "", menu, $("menuFimBox")); d.num = g("siNum", "", menu, $("menuFimBox"));
+    d.av = g("siAv", "", d.mais); [["siG1", "Para servir"], ["siG2", "Os meus amigos"], ["siG3", "A minha conta"]].forEach(function(x){ var h = el("h3", "", x[1]); h.id = x[0] + "h"; d.mais.appendChild(h); g(x[0], "apps", d.mais); });
+    d.bt.addEventListener("click", function(){ siMais(!menu.classList.contains("mais")); });
+    if(window.MutationObserver) new MutationObserver(function(){ siConta(); }).observe(d.mais, {subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-n"]});
+    if(window.MutationObserver) new MutationObserver(siTopo).observe($("qm"), {attributes: true, attributeFilter: ["class"]});
+    // na tela da presença marcada
+    d.oke = g("siOkEsp", "hide", $("ok"), $("okInstr")); d.oki = el("button", "main", "Voltar ao início"); d.oki.type = "button"; d.oki.id = "siOkIni"; $("ok").insertBefore(d.oki, $("irEscala")); d.oki.addEventListener("click", function(){ ptSo("cardMenu"); window.scrollTo(0, 0); });
+    // Meus pontos
+    var c = $("cardColoc"); d.pn = el("div", "sinum"); d.pn.style.order = "2"; c.appendChild(d.pn); d.pins = g("siPins", "", c); d.pa = g("siPtApps", "apps", c);
+    [["siPtDist", "Todos os distintivos", "mDist", function(){ siAbreDist(""); }], ["siPtRec", "Recordes", "dfARec", function(){ siAbreDist("dfARec"); }]].forEach(function(x){ var b = el("button", "app", x[1]); b.type = "button"; b.id = x[0]; b.style.setProperty("--ic", getComputedStyle($(x[2])).getPropertyValue("--ic")); b.addEventListener("click", x[3]); d.pa.appendChild(b); });
+    d.pt = g("siPt", "", c); d.como = g("siComo", "", c);
+    siAbre(d.pt, "Ver de onde vieram os meus pontos", "conta"); siAbre(d.como, "Como funciona a colocação", "como");
+  }
+  function siAbre(pai, t, cls){ var b = el("button", "sec", t); b.type = "button"; b.setAttribute("aria-expanded", "false"); b.addEventListener("click", function(){ var s = $("cardColoc").classList.toggle(cls); b.setAttribute("aria-expanded", s ? "true" : "false"); }); pai.appendChild(b); }
+  function siCaixa(sim){ var d = SI.cx; if(d) [d.agora, d.apps, d.bt, d.mais, d.num, d.oke, d.oki, d.pn, d.pins, d.pa, d.pt, d.como].forEach(function(e){ e.classList.toggle("hide", !sim); }); } // desligada, nem as caixas vazias ficam
+  function siMais(sim){ var d = SI.cx; $("cardMenu").classList.toggle("mais", sim); d.bt.firstChild.data = sim ? "Fechar" : "Mais"; d.bt.setAttribute("aria-expanded", sim ? "true" : "false"); siConta(); if(sim && d.bt.scrollIntoView) d.bt.scrollIntoView({block: "start", behavior: "smooth"}); }
+  function siDevolve(){ // tudo volta para o lugar de sempre, na ordem contrária
+    while(SI.casa.length){ var x = SI.casa.pop(); if(x[1].parentNode){ x[1].parentNode.insertBefore(x[0], x[1]); x[1].remove(); } }
+    [].forEach.call(document.querySelectorAll("[data-si-era]"), function(b){ siNome(b.id, b.dataset.siEra); delete b.dataset.siEra; }); if(SI.on){ $("cardMenu").classList.remove("mais"); if($("bqLk")) $("msgVez").insertAdjacentElement("afterend", $("bqLk")); } if($("pedido")){ $("pedido").remove(); PF.visto = ""; PF.aberta = false; } SI.on = false; document.body.classList.remove("si"); siCaixa(false); siTopo();
+  }
+  function siMenu(r){ // no fim da entrada, com o menu já montado e ainda fechado
+    siDevolve(); if(!siVale(r)) return; siMonta(); var d = SI.cx; SI.on = true; SI.r = r; document.body.classList.add("si"); siCaixa(true);
+    ["menuFuncBox"].forEach(function(i){ siLeva(i, d.agora, d.ajuda); }); siLeva("mPres", d.agora, d.ajuda); siLeva("msgVez", d.agora, d.ajuda); ["boxLocal", "outraIgreja", "prx"].forEach(function(i){ siLeva(i, d.agora, i === "prx" ? $("menuFuncBox") : null); });
+    ["mEsc", "mColoc", "mCart", "mPrep", "mPainel"].forEach(function(i){ siLeva(i, d.apps); });
+    ["menuArr", "menuPend", "menuSanto"].forEach(function(i){ siLeva(i, d.av); }); if($("bqLk")) siLeva("bqLk", d.mais, $("siG3h"));
+    ["mAus", "irHist", "mVeste", "mRegras", "mJs"].forEach(function(i){ siLeva(i, $("siG1")); }); ["mQuem", "mAnv", "mGrat"].forEach(function(i){ siLeva(i, $("siG2")); }); ["mAtu", "mArroba", "mGuia", "mApp"].forEach(function(i){ siLeva(i, $("siG3")); });
+    siLeva("colLivro", d.pa); siLeva("igColoc", d.pa); siNome("colLivro", "Livro de pontos"); if($("epBox")) siEp();
+    siNome("mEsc", "Minha escala"); siNome("mColoc", "Meus pontos"); siNome("mCart", "Minha carteirinha"); if(!$("mPainel").classList.contains("hide")) siNome("mPainel", "Coordenação");
+    d.apps.classList.toggle("q4", ["mPrep", "mPainel"].some(function(i){ return $(i) && !$(i).classList.contains("hide"); }));
+    var cq = r.cateq || {}; $("menuCateq").classList.toggle("bom", cq.estado === "aprovado"); siMais(false); siTopo(); siPinta(); if(PF.r) pfDesenha(); siNumeros();
+  }
+  function siTopo(){ var t = $("siTopo"); if(t) t.classList.toggle("some", SI.on && $("qm").classList.contains("hide")); }
+  function siConta(){ // quantas novidades esperam dentro de "Mais"
+    if(!SI.on) return; var d = SI.cx, n = 0; [].forEach.call(d.mais.querySelectorAll(".bn,.apn,.pvn"), function(e){ var b = e.closest("button"); if(!b || !b.classList.contains("hide")) n += parseInt(e.dataset.n || e.textContent, 10) || 0; });
+    ["menuPend", "menuSanto"].forEach(function(i){ if(!$(i).classList.contains("hide")) n++; }); if(d.n.textContent !== String(n)) d.n.textContent = n; var some = !n || $("cardMenu").classList.contains("mais"); if(d.n.classList.contains("hide") !== some) d.n.classList.toggle("hide", some);
+    d.bt.setAttribute("aria-label", d.bt.firstChild.data + (n && !some ? ": " + n + (n > 1 ? " novidades" : " novidade") : ""));
+  }
+  function siPinta(){ // o quadro de cima diz uma coisa só de cada vez
+    if(!SI.on) return; var d = SI.cx, r = SI.r, m = /^Agora: (.*) das (\d+h\d*)$/.exec($("menuMissa").textContent), ja = ptJa().length > 0 && !!m, fora = !m, f = !$("menuFunc").classList.contains("esp") && $("menuFunc").textContent, a = ALTAR.r || {}, cada = ja && !f && (a.modo === "cada" || (a.vez && a.vez.funcoes)), fz = VP.meu && !ja;
+    d.onde.textContent = fora ? "" : m[1] + ", " + (r.local || "Santuário"); d.hora.textContent = fora ? "Agora não há Santa Missa" : m[2]; d.hora.classList.toggle("txt", fora);
+    d.agora.classList.toggle("ja", ja || !!fz); d.agora.classList.toggle("fora", fora); d.agora.classList.toggle("semf", !f); d.feita.classList.toggle("hide", !ja);
+    var q = DC.d, diz = ja && !!q && q.hora === m[2] && String(q.dia).indexOf(hojeSP().slice(8, 10) + "/" + hojeSP().slice(5, 7)) >= 0; // esta Santa Missa já acabou, e o quadro pergunta em que função serviu
+    var pd = PF.r && (PF.r.aberta || PF.r.meu), esp = ja && !f && !cada && !diz && !pd; d.esp.classList.toggle("hide", !esp); d.esp.textContent = ""; if(esp) siEspera(d.esp, a);
+    d.oke.classList.toggle("hide", !esp); d.oke.textContent = ""; if(esp) siEspera(d.oke, a);
+    d.ajuda.textContent = ja || fz ? "" : fora ? "Quando a Santa Missa estiver perto, o botão verde aparece aqui." : "Chegou para servir? Toque no botão verde."; d.ajuda.classList.toggle("hide", !d.ajuda.textContent);
+    if(fora && !ja) $("mPres").textContent = "Marcar em ensaio ou formação"; $("outraIgreja").classList.toggle("hide", ja);
+  }
+  function siEspera(e, a){ e.appendChild(el("b", "", "Agora é só esperar")); e.appendChild(document.createTextNode(a.semCerimoniario && a.faltam > 0 ? "Se nenhum Cerimoniário chegar até " + a.liberaAs + ", você mesmo escolhe a função aqui." : "O Cerimoniário vai dar a sua função. Ela aparece aqui.")); }
+  function siPedido(){ // o mesmo quadro do pedido, já aberto, com as palavras da criança; quem grava e quem decide não mudam
+    var b = $("pedido"), r = PF.r, onde = altarCartao(); if(!SI.on || !b || !onde) return; var pai = onde === "cardMenu" ? SI.cx.agora : $("ok"), antes = onde === "cardMenu" ? $("mPres") : SI.cx.oki;
+    if(b.parentNode !== pai || b.nextSibling !== antes) pai.insertBefore(b, antes); var q = b.querySelector(".altar"), m = r && r.meu, diz = function(t, x){ var c = q.children; if(t && c[0].textContent !== t) c[0].textContent = t; if(x && c[1] && c[1].textContent !== x) c[1].textContent = x; };
+    b.classList.toggle("sifeito", !!m && !PF.aberta && m.sit === "espera"); b.classList.toggle("hide", !!m && !PF.aberta && /^(sim|ordem|auto)$/.test(m.sit)); if(b.querySelector(".apps")) b.querySelector(".apps").classList.add("hide"); if(!r || !q) return; // com a função dada, o quadro verde já diz tudo
+    if($("pfLista")) diz("Qual função você quer?", r.valeJa ? "Toque em uma. Se estiver livre, ela fica com você." : r.haCer ? "Toque em uma. O Cerimoniário confirma." : "Toque em uma. O Cerimoniário confirma quando chegar.");
+    else if(m && m.sit === "espera") diz("", r.valeJa ? "Se a função continuar livre, ela fica com você." : r.haCer ? "Agora é só esperar. O Cerimoniário confirma." + (r.valeAs ? " Se ele não responder até " + r.valeAs + ", vale o seu pedido." : "") : "Agora é só esperar. O Cerimoniário confirma quando chegar. Se ninguém chegar até " + r.liberaAs + ", vale quem pediu primeiro.");
+  }
+  function siNumeros(){ // só com o que a página já buscou para o Parabéns: nenhum pedido a mais
+    if(!SI.on) return; var d = SI.cx, r = DR.r, n = r && DR.ch === drCh() ? r : null; d.num.classList.toggle("tem", !!n); if(!n) return;
+    var pr = (n.distintivos || []).filter(function(x){ return x.ganho && prEh(x.id); }).length; siCaixas(d.num, [[n.total, n.total === 1 ? "vez que servi" : "vezes que servi"], [n.ganhos - pr, n.ganhos - pr === 1 ? "distintivo" : "distintivos"], [pr, pr === 1 ? "primícia" : "primícias"]]);
+  }
+  function siCaixas(c, l){ c.textContent = ""; l.forEach(function(x){ var q = el("div"); q.appendChild(el("b", "", String(x[0]))); q.appendChild(el("span", "", x[1])); c.appendChild(q); }); }
+  // ---- Meus pontos: lugar, pontos, distintivos, recordes e livro na mesma página ----
+  function siPontos(r){ // depois de mostraColoc
+    if(!SI.on) return; $("colTit").textContent = "Meus pontos"; $("colNota").classList.toggle("tem", !!r.nota); $("cardColoc").classList.remove("como", "conta"); SI.cx.pn.textContent = ""; siPins();
+    [].forEach.call($("cardColoc").querySelectorAll("#siPt button,#siComo button"), function(b){ b.setAttribute("aria-expanded", "false"); });
+    var g = r.grupos[0], t = $("colLista").querySelector(".tx"); if(g && t && g.lugar && !g.concorre) t.textContent = "Continue servindo! No mês que vem, a contagem recomeça."; if($("colLista").querySelector(".gr")) $("colLista").querySelector(".gr").textContent = "O seu lugar";
+  }
+  function siSoma(r){ if(!SI.on || !r || !r.ok) return; var g = r.grupos[0] || {pontos: 0, dias: 0}; siCaixas(SI.cx.pn, [[String(g.pontos).replace(".", ","), "pontos em " + r.mesNome.replace(/ de \d+$/, "")], [g.dias, g.dias === 1 ? "dia servido" : "dias servidos"]]); }
+  function siPins(){ // os últimos ganhos, com o que já veio; se ainda não veio, busca com calma
+    var c = SI.cx.pins, poe = function(r){ if(!SI.on || !r || !r.ok) return; semPular(function(){ (r.distintivos || []).forEach(pinEsp); c.textContent = ""; c.appendChild(el("div", "sitt", "Meus distintivos")); var l = r.distintivos.filter(function(d){ return d.ganho; }), g = el("div", "dgrid");
+      if(!l.length) c.appendChild(el("div", "priv", "O primeiro está chegando. Continue servindo!")); l.slice(0, 6).forEach(function(d){ var b = el("button", "dpin" + (prEh(d.id) ? " prim" : "")); b.type = "button"; b.innerHTML = pinSvg(d.id, dVezes(d), d.id === "recorde" && d.recorde >= 2 ? d.recorde : 0, dfMarca(d)); b.appendChild(el("b", "", prEh(d.id) ? prCurto(d.nome) : d.nome)); b.addEventListener("click", function(){ siAbreDist(prEh(d.id) ? "dfAPri" : ""); }); g.appendChild(b); }); if(l.length) c.appendChild(g); }); };
+    if(DR.r && DR.ch === drCh()) poe(DR.r); else { c.textContent = ""; (DR.p && DR.pch === drCh() ? DR.p : drPede({quieto: true})).then(poe).catch(function(){}); }
+  }
+  function siAbreDist(aba){ // o mesmo botão de sempre; na volta, a página dos pontos
+    $("cardColoc").classList.add("hide"); $("cardMenu").classList.remove("hide"); SI.volta = true; SI.aba = aba; $("mDist").click(); if(aba) siAba(0);
+  }
+  function siAba(n){ if(!$("cardDist").classList.contains("hide")){ var b = $(SI.aba); if(b && !b.classList.contains("hide")) b.click(); SI.aba = ""; } else if(n < 200 && SI.on) setTimeout(function(){ siAba(n + 1); }, 100); }
+  $("distVoltar").addEventListener("click", function(){ if(!SI.on || !SI.volta) return; SI.volta = false; $("cardMenu").classList.add("hide"); $("cardColoc").classList.remove("hide"); window.scrollTo(0, 0); });
+  // ---- encaixes: cada um só acrescenta, e só com a tela simples ligada ----
+  ptBotoes = (function(a){ return function(){ a.apply(this, arguments); siTenta(siPinta); }; })(ptBotoes);
+  altarDesenha = (function(a){ return function(){ a.apply(this, arguments); siTenta(siPinta); }; })(altarDesenha);
+  pfDesenha = (function(a){ return function(){ if(SI.on && PF.r && PF.r.aberta && !PF.r.meu) PF.aberta = true; a.apply(this, arguments); siTenta(siPedido); siTenta(siPinta); }; })(pfDesenha);
+  dcDesenha = (function(a){ return function(){ a.apply(this, arguments); siTenta(siPinta); }; })(dcDesenha);
+  mostraColoc = (function(a){ return function(r){ a.apply(this, arguments); siTenta(siPontos, r); }; })(mostraColoc);
+  ptPreenche = (function(a){ return function(r){ a.apply(this, arguments); if(SI.on){ $("menuFunc").textContent = r.funcao || ""; $("menuFunc").classList.toggle("esp", !r.funcao); siTenta(siPinta); } }; })(ptPreenche);
+  mostraDist = (function(a){ return function(){ a.apply(this, arguments); if(SI.on) $("distTit").textContent = "Meus distintivos"; }; })(mostraDist);
+  drPede = (function(a){ return function(){ var p = a.apply(this, arguments); p.then(function(){ if(SI.on) semPular(function(){ siTenta(siNumeros); }); }, function(){}); return p; }; })(drPede);
+  post = (function(a){ return function(o, op){ var p = a(o, op); if(o.acao === "pontos" && SI.on) p.then(function(r){ siTenta(siSoma, r); }, function(){}); return p; }; })(post);
+  // quem celebra e as confissões: dentro de "Mais", depois de marcar a presença
+  function siEp(){ var b = $("epBox"); if(SI.on && b && b.parentNode === $("cardMenu")) SI.cx.mais.insertBefore(b, $("siG1h")); }
+  epMostra = (function(a){ return function(){ a.apply(this, arguments); siTenta(siEp); }; })(epMostra);
+  // distintivo novo: o ícone Distintivos não está à vista, e o número vai para "Meus pontos"
+  bnPinta = (function(a){ return function(){ a.apply(this, arguments); if(!SI.on) return; var x = $("mColoc").querySelector(".bn"), y = $("mDist").querySelector(".bn"); if(x) x.remove(); if(y) $("mColoc").appendChild(y.cloneNode(true)); }; })(bnPinta);
+  pmPoe = (function(a){ return function(id){ a.apply(this, arguments); if(SI.on && $(id)) [].forEach.call($(id).querySelectorAll("p"), function(p){ if(/^(É no dia|É o seu aniversário|Numa próxima)/.test(p.textContent)) p.classList.add("fica"); }); }; })(pmPoe);
+  $("menuSair").addEventListener("click", siDevolve, true); $("outraPessoa").addEventListener("click", siDevolve, true);
+  GD_TX.mEsc && GD_ROT[0].itens.splice(GD_ROT[0].itens.indexOf("#cardMenu .apps button.app") + 1, 0, ["siMais", "#siMaisBt", "Mais", "Aqui dentro ficam as outras coisas: aviso de ausência, histórico, amigos, veste e cadastro."]);
 
   // ==== APP NO CELULAR (Pe. Rodrigo, 25/12/2026: "Sim, preparar"; só página, o servidor não sabe de nada disto) ====
   // O mesmo site, com ícone na tela inicial e em tela cheia. Quem manda na tela cheia é icones/servos.webmanifest (start_url e scope em /servos).
