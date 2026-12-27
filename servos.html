@@ -856,6 +856,7 @@ input[type=text].sdi{padding-left:44px;background-image:url("data:image/svg+xml,
 .fstopo small{display:block;margin-top:6px;font:500 14px/1.3 var(--label);color:var(--hs)}
 .fscorpo{padding:18px 20px 20px}
 .fscorpo p{margin:0;font:18px/1.5 var(--body);color:var(--ink)}
+body.fhm .fhp{display:none!important}
 .fscorpo .fsconv{margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--gold-soft);background:#fff7e6;font-size:16px;line-height:1.45}
 .fscorpo small{display:block;margin-top:14px;font:13px/1.3 var(--label);color:var(--muted)}
 #dsRot{display:block;padding:0;border:0}.dsl{margin-top:14px;text-align:left}.dsl>b{display:block;font:600 16px/1.3 var(--label);color:var(--ink)}.dsl .dma label{margin-top:4px;font-size:13px}.icf{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}.icf .dma{flex:1 1 100%}.icf .chk{margin:12px 0 8px}.icf .chk input{margin-left:0}.icoff{opacity:.35}#icAntes{margin-top:4px;color:var(--ink)}.fscorpo .dsl .dma select,.fscorpo .dsl .dma input{margin:0}
@@ -8445,6 +8446,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function escJanela(r, senha, sozinha){
     var e = r.escolha, X = e && e.tx || ESC_TXT, chave = r.nome + "|" + (e ? e.opcoes[0].data : ""), adiou = (store.get("escDepois") || "").split("#");
     if(!e || FS.aberto || (sozinha && (e.feita || (adiou[0] === chave && Date.now() - Number(adiou[1]) < X.dias * 86400000)))) return false;
+    if(sozinha && fhEspera(function(){ if(!escJanela(estado.entrada, senha, true)) fsMensagem(estado.entrada, senha); })) return true; // só fora do horário da presença
     var j = fsJanela(X.titulo, X.sub || ""), corpo = j.corpo, bts = [];
     corpo.appendChild(el("p", "", X.texto.replace("{n}", r.nome)));
     var m = el("div", "msg"); m.setAttribute("role", "alert");
@@ -13390,7 +13392,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function siTopo(){ var t = SI.topo; if(t) t.classList.toggle("some", SI.on && $("qm").classList.contains("hide")); }
   function siConta(){ // quantas novidades esperam dentro de "Mais"
     if(!SI.on) return; var d = SI.cx, n = 0; [].forEach.call(d.mais.querySelectorAll(".bn,.apn,.pvn"), function(e){ var b = e.closest("button"); if(!b || !b.classList.contains("hide")) n += parseInt(e.dataset.n || e.textContent, 10) || 0; });
-    ["menuPend", "menuSanto"].forEach(function(i){ if(!$(i).classList.contains("hide")) n++; }); if(d.n.textContent !== String(n)) d.n.textContent = n; var some = !n || $("cardMenu").classList.contains("mais"); if(d.n.classList.contains("hide") !== some) d.n.classList.toggle("hide", some);
+    ["menuPend", "menuSanto"].forEach(function(i){ if(!$(i).classList.contains("hide") && !(FH.missa && $(i).classList.contains("fhp"))) n++; }); if(d.n.textContent !== String(n)) d.n.textContent = n; var some = !n || $("cardMenu").classList.contains("mais"); if(d.n.classList.contains("hide") !== some) d.n.classList.toggle("hide", some);
     d.bt.setAttribute("aria-label", d.bt.firstChild.data + (n && !some ? ": " + n + (n > 1 ? " novidades" : " novidade") : ""));
   }
   function siPinta(){ // o quadro de cima diz uma coisa só de cada vez
@@ -13635,6 +13637,44 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   if(typeof cvcTela === "function") cvcTela = (function(a){ return function(){ a.apply(this, arguments); sgTenta(sgPinta); }; })(cvcTela); // a hora do encontro chega com a página aberta
   epMostra = (function(a){ return function(){ a.apply(this, arguments); sgTenta(sgEp); }; })(epMostra);
   ["menuSair", "outraPessoa"].forEach(function(i){ $(i).addEventListener("click", sgSai, true); });
+
+  // ==== PEDIDOS QUE PODEM ESPERAR, SÓ FORA DO HORÁRIO DE MARCAR PRESENÇA (Pe. Rodrigo, 27/12/2026: "Os avisos de pedido de ajuste (santo de devoção etc) nao apareça no horario de marcar missa. So fora do horario") ====
+  // Com a presença de uma celebração aberta, os quadros com a classe fhp somem do menu, e as perguntas que abrem sozinhas esperam. Nada conta como visto nem como respondido: os botões do menu continuam, e tudo volta quando a presença fecha,
+  // na mesma tela ou na próxima entrada. O que é da celebração (presença, função, troca, convite, distribuição, confirmação), os avisos dos padres e da coordenação, o bilhete dourado e o Parabéns continuam.
+  // UM QUADRO NOVO que possa esperar: o id em FH_QUADROS. UMA PERGUNTA NOVA que abra sozinha: if(fhEspera(function(){ ...a mesma função... })) return; no começo dela. FH_LIGADO = false: tudo como antes.
+  var FH_LIGADO = true, FH_QUADROS = ["menuPend", "menuArr", "menuComp", "menuDispo"], FH = {missa: false, fila: [], sen: "", base: null, copia: null};
+  // a lista de hoje que a página já tem; sem ela, vale o que o servidor disse na entrada. Nenhum pedido a mais
+  function fhMissa(){ var d = estado.dados, e = estado.entrada; return FH_LIGADO && !!e && (d && d.ms && d.local === estado.local && String(d.agora || "").slice(0, 10) === hojeSP() ? qmAbertas().length > 0 : !e.fora); }
+  function fhPoe(){
+    var m = fhMissa(), menu = $("cardMenu"), ve = gdVe(menu); if(m === FH.missa || (ve && performance.now() - TF.toque < 1200)) return;
+    var f = function(){ FH.missa = m; document.body.classList.toggle("fhm", m); siTenta(siConta); if(typeof sgConta === "function") sgTenta(sgConta); };
+    if(!ve){ f(); return; } semPular(f); menu.style.pointerEvents = "none"; setTimeout(function(){ menu.style.pointerEvents = ""; }, 500); // a tela mudou sozinha: por meio segundo ninguém acerta outro botão sem querer
+  }
+  function fhEspera(fn){ if(!fhMissa()) return false; FH.fila.push(fn); return true; }
+  // a entrada mais nova diz o que ainda falta: o que a pessoa já respondeu no meio do caminho não volta. fora = a pergunta não espera mais a presença
+  function fhEntrada(r){ var e = estado.entrada; if(e && e.nome) r = e; if(FH.base !== r){ FH.base = r; FH.copia = Object.create(r); FH.copia.fora = true; } return FH.copia; }
+  function fhOlha(){
+    if(document.hidden) return; fhPoe(); if(!FH.fila.length) return;
+    if(gdVe($("fPres")) || $("senha").value.trim() !== FH.sen){ FH.fila = []; return; } // saiu, ou é outra pessoa: na próxima entrada tudo é pedido de novo
+    if(FH.missa || fhMissa() || !gdCalmo(1500) || document.querySelector(".fsv,.cqv,.gdv,.anf") || !["cardMenu", "ok", "cardJs"].some(function(i){ return gdVe($(i)); })) return;
+    var l = FH.fila; FH.fila = []; l.forEach(function(f){ f(); }); // na mesma ordem da entrada, que já cuida de abrir uma janela por vez
+  }
+  if(FH_LIGADO){
+    FH_QUADROS.forEach(function(i){ $(i).classList.add("fhp"); });
+    // Santo de Devoção: só a pergunta espera. "Hoje é dia do seu Santo" é do dia, e fica
+    sdMenu = (function(a){ return function(r){ a(r); $("menuSanto").classList.toggle("fhp", !!(r.santo && r.santo.falta)); }; })(sdMenu);
+    gdEntra = (function(a){ return function(nome, senha){ a(nome, senha); FH.sen = senha; if(!estado.semEscolha) FH.fila = []; fhPoe(); }; })(gdEntra);
+    var fhAdia = function(a, T){ return function(r, senha){ if(!fhMissa()){ a(r, senha); return; } clearInterval(T.t); FH.fila.push(function(){ a(fhEntrada(r), senha); }); }; };
+    cerEntra = fhAdia(cerEntra, CER); acoEntra = fhAdia(acoEntra, ACO); pdEntra = fhAdia(pdEntra, PD); dsEntra = fhAdia(dsEntra, DS);
+    ldEntra = (function(a){ return function(d, nome, senha){ if(!d || !fhMissa()){ a(d, nome, senha); return; } clearInterval(LD.t); FH.fila.push(function(){ a(d, nome, senha); }); }; })(ldEntra);
+    dpEntra = (function(a){ return function(r){ if(!DP.faltam.length || !fhMissa()){ a(r); return; } clearInterval(DP.t); FH.fila.push(function(){ a(r); }); }; })(dpEntra);
+    // o ícone Preparação aparece como sempre; só a janela espera
+    ppEntra = (function(a){ return function(r, senha, sem){ if(sem || !r.preparo || !fhMissa()){ a(r, senha, sem); return; } a(r, senha, true); FH.fila.push(function(){ var x = Object.create(r); x.preparo = PP.dados; a(x, senha, false); }); }; })(ppEntra);
+    // quem entrou antes de a presença abrir e ia ver a pergunta alguns segundos depois
+    dsPergunta = (function(a){ return function(r, senha){ if(!fhEspera(function(){ dsPergunta(r, senha); })) a(r, senha); }; })(dsPergunta);
+    dpAviso = (function(a){ return function(nome){ if(!fhEspera(function(){ if(DP.faltam.length) dpAviso(nome); })) a(nome); }; })(dpAviso);
+    setInterval(fhOlha, 3000); document.addEventListener("visibilitychange", fhOlha);
+  }
 
   // ==== APP NO CELULAR (Pe. Rodrigo, 25/12/2026: "Sim, preparar"; só página, o servidor não sabe de nada disto) ====
   // O mesmo site, com ícone na tela inicial e em tela cheia. Quem manda na tela cheia é icones/servos.webmanifest (start_url e scope em /servos).
