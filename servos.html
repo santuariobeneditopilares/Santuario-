@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Servos Altar">
 <!-- CHAVE DA TELA SIMPLES dos Tarcisinhos e das Teresinhas. Para voltar, para todos, à tela de antes: na linha de baixo, trocar todos por desligada. -->
 <script>var TELA_SIMPLES = "todos";</script>
+<!-- CHAVE DA TELA SIMPLES do MESC e do Acolhimento. Para voltar, para todos, à tela de antes: na linha de baixo, trocar todos por desligada. -->
+<script>var TELA_SIMPLES_ADULTOS = "todos";</script>
 <title>Servos do Altar – Santuário de São Benedito</title>
 <!-- Esta é a página inteira dos Servos do Altar: mudar sempre aqui, em servos.html. presenca.html só encaminha para cá, por causa do QR Code impresso e dos endereços antigos. -->
 <meta property="og:title" content="Servos do Altar – Santuário de São Benedito">
@@ -1350,6 +1352,26 @@ body.si #cardColoc{display:flex;flex-direction:column}body.si #cardColoc.hide{di
 body.si #colTit{order:0}body.si #colLista{order:1}body.si #siPins{order:3}body.si #siPtApps{order:4}body.si #colMeta{order:5}body.si #colFunc{order:6}body.si #siPt{order:7}body.si #colMeus{order:8}body.si #siComo{order:9}body.si #colPins{order:10}body.si #colPins+.priv{order:11}body.si #colNota{order:12}body.si #colSub{order:13}body.si #msgLivro{order:14}body.si #colVoltar{order:15}
 body.si #colMeta .meta>p:not(.mts):not(.fica){display:none}body.si #colMeta .meta .mts{font-size:15px}body.si #colFunc .priv{font-size:15px}
 #siPtApps{display:none}body.si #siPtApps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:0;padding-top:0;margin-top:16px}body.si #siPtApps button.app{font:600 15.5px/1.2 var(--label)}
+</style>
+<style>
+/* ==== TELA SIMPLES do MESC e do Acolhimento ==== só vale com body.sg, por cima da tela simples dos coroinhas (body.si): letras e botões maiores, quatro ícones */
+body.si.sg #litMais:not(:empty){display:block;font-size:15px}body.si.sg #menuTit{font-size:36px}body.si.sg #menuGrupo{display:block!important;font-size:18px;margin:-4px 0 12px!important}
+body.sg #siOnde{font-size:19px}body.sg #siHora{font-size:56px}body.sg #siHora.txt{font-size:25px}body.sg #siFeita{font-size:20px;padding:15px}body.sg #siAjuda{font-size:18px}
+body.si.sg #siAgora #mPres{min-height:80px;font-size:25px}body.si.sg #siAgora.ja #mPres,body.si.sg #siAgora.fora #mPres{min-height:60px;font-size:19px}
+body.sg #siAgora .prx small{font-size:16px}body.sg #siAgora .prx b{font-size:23px}body.sg #siAgora .prx span{font-size:18px}
+body.sg #siAgora .clgb,body.sg #siAgora #mEquipe{min-height:62px;font-size:19px;margin-top:14px!important}body.sg #siAgora .clgb small{font-size:16px}
+body.sg #siAgora.ja:not(.lid) .clgb,body.sg #siAgora.ja.lid #mEquipe{background:var(--red);border-color:var(--red);color:#fff;min-height:72px;font-size:21px}
+body.sg #siAgora .acoprox,body.sg #clgMenu .ptja{font-size:18px}body.sg .acoprox b{font-size:20px}
+body.sg #sgFalta{display:block;margin:6px 0 0;font-size:18px;min-height:48px;text-align:left}body.sg #sgFalta.hide{display:none}
+body.si.sg #siAgora #outraIgreja{font-size:18px;min-height:48px}body.sg #siAgora .cvcc{font-size:18px}body.sg #siAgora .cvcc .cvk,body.sg #siAgora .cvcc small{font-size:16px}
+body.sg #siAgora #bqLk{font-size:19px}
+body.si.sg #siApps{gap:20px 10px;margin-top:24px}body.si.sg #siApps button.app{font-size:19px;min-height:150px}body.si.sg #siApps button.app:before{width:94px;height:94px;border-radius:26px}body.si.sg #siApps button.app:after{top:21px;width:52px;height:52px;margin-left:-26px}body.si.sg #siApps button.app .bn{margin-left:30px}
+body.sg #siMaisBt{font-size:20px;min-height:60px;padding:12px 34px;border-radius:30px}body.sg #siMaisBt i{font-size:17px}
+body.sg #siMais h3{font-size:26px}body.sg #siMais .apps{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 8px}body.si.sg #siMais button.app{font-size:18px;min-height:118px}body.sg #siMais button.app:before{width:70px;height:70px;border-radius:20px}body.sg #siMais button.app:after{top:17px;width:36px;height:36px;margin-left:-18px}
+body.sg .epbox{font:18px/1.4 var(--label)!important}body.sg .epbox .epn{font-size:17px}body.sg #cardMenu>.epbox{margin-top:22px}body.sg #menuServir,body.sg #menuFimBox{font-size:18px}body.sg #menuServir>div{display:flex;flex-direction:column;gap:8px;margin-top:8px}body.sg #menuServir button{margin:0;font-size:18px;min-height:54px;border-width:2px}body.sg #menuSair{font-size:18px}
+body.sg #siAgora.ja #acoProx{display:none}body.sg #ok .clgb{min-height:72px;font-size:21px;background:var(--red);border-color:var(--red);color:#fff}body.sg #ok #clgOk:not(.hide)~#siOkIni{background:#fff;color:var(--red);border:1.5px solid var(--red)}body.sg #ok #siOkIni{min-height:60px;font-size:19px}body.sg #ok .ptsq,body.sg #ok .ptsq .link,body.sg #outraPessoa{font-size:17px}body.sg #ok #okGrupo{font-size:17px}body.si.sg #ok #epBox{display:block!important}
+/* a Colocação de quem serve também nas três dos coroinhas fica como sempre foi */
+body.si.sg #cardColoc:not(.hide),body.si.sg #colSub,body.si.sg #cardColoc>.kmissa,body.si.sg #colPins+.priv,body.si.sg #colNota,body.si.sg #colMeus,body.si.sg #colMeta .meta>p{display:block}body.si.sg #cardColoc .lpbt{display:grid}body.si.sg #colPins{display:flex}
 </style>
 </head>
 <body>
@@ -3590,7 +3612,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
       $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); sdMenu(r); bnMenu(r);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
-      clgEntra(r); lsMenu(r); siTenta(siMenu, r); if(!r.temCoord || semEscolha || lsSimples(r) || exServe(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); } exEntra(r, senha);
+      clgEntra(r); lsMenu(r); siTenta(siMenu, r); sgTenta(sgMenu, r); if(!r.temCoord || semEscolha || lsSimples(r) || exServe(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); } exEntra(r, senha);
       qmChegou();
     }).catch(function(){ bt.disabled = false; bt.textContent = "Entrar"; erro(m, "Sem conexão. Tente de novo."); qmVoltou("Sem conexão."); });
   });
@@ -3646,7 +3668,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("mEsc").addEventListener("click", function(){
     var m = $("msgMenu"); limpa(m); var b = this; b.disabled = true; b.textContent = "Abrindo…";
     post({acao:"historico", ver:"escala", senha: $("senha").value.trim()}).then(function(r){
-      b.disabled = false; b.textContent = SI.on ? "Minha escala" : "Escala";
+      b.disabled = false; b.textContent = SI.on || SG.on ? "Minha escala" : "Escala";
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a escala."); return; }
       var box = $("verEscLista"), instrV = {}; box.innerHTML = "";
       cpCaixa(r.compromisso || null); limpa($("msgVerEsc"));
@@ -3667,7 +3689,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         box.appendChild(d);
       });
       $("cardMenu").classList.add("hide"); $("cardVerEsc").classList.remove("hide"); window.scrollTo(0,0);
-    }).catch(function(){ b.disabled = false; b.textContent = SI.on ? "Minha escala" : "Escala"; erro(m, "Sem conexão. Tente de novo."); });
+    }).catch(function(){ b.disabled = false; b.textContent = SI.on || SG.on ? "Minha escala" : "Escala"; erro(m, "Sem conexão. Tente de novo."); });
   });
   $("verEscVoltar").addEventListener("click", function(){ $("cardVerEsc").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   $("funcVoltar").addEventListener("click", function(){ var ok = PT.dados && !PT.dados.fora; estado.mudar = false; estado.confirmado = false; limpa($("msgFunc")); if(ok) ptAbreOk(true); else ptSo("cardMenu"); });
@@ -4599,11 +4621,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function lsProx(){
     var b = $("acoProx"), vez = LS.prox, poe = function(t, f){ if(vez !== LS.prox) return; b.textContent = ""; b.appendChild(el("span", "", t)); if(f) b.appendChild(el("b", "", f)); }; poe("Vendo a sua escala…");
     post({acao:"historico", ver:"escala", servir:"acolhida", senha: $("senha").value.trim()}, {quieto: true}).then(function(r){
-      if(!r.ok){ poe("A sua escala está em Mais opções."); return; }
+      if(!r.ok){ poe(SG.on ? "Toque em Minha escala para ver." : "A sua escala está em Mais opções."); return; }
       var m = r.missas.filter(function(x){ return x.nomes.indexOf(r.eu) >= 0; })[0];
       if(m) poe(m.coordena ? "Você é líder na próxima Santa Missa" : "A sua próxima Santa Missa", m.dia + ", " + m.data.slice(0,5) + ", às " + m.hora);
       else poe(r.equipe || r.todo ? "Você não está na escala até " + r.ate.slice(0,5) + "." : "Você ainda não está numa equipe. Fale com a coordenação do Acolhimento.");
-    }).catch(function(){ poe("A sua escala está em Mais opções."); });
+    }).catch(function(){ poe(SG.on ? "Toque em Minha escala para ver." : "A sua escala está em Mais opções."); });
   }
   // as funções da coordenação, sem outra entrada: a mesma senha, e "Voltar" traz de novo a esta área
   function lsCoord(qual, b){
@@ -13237,6 +13259,58 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   pmPoe = (function(a){ return function(id){ a.apply(this, arguments); if(SI.on && $(id)) [].forEach.call($(id).querySelectorAll("p"), function(p){ if(/^(É no dia|É o seu aniversário|Numa próxima)/.test(p.textContent)) p.classList.add("fica"); }); }; })(pmPoe);
   $("menuSair").addEventListener("click", siDevolve, true); $("outraPessoa").addEventListener("click", siDevolve, true);
   GD_TX.mEsc && GD_ROT[0].itens.splice(GD_ROT[0].itens.indexOf("#cardMenu .apps button.app") + 1, 0, ["siMais", "#siMaisBt", "Mais", "Aqui dentro ficam as outras coisas: aviso de ausência, histórico, amigos, veste e cadastro."]);
+
+  // ==== TELA SIMPLES DO MESC E DO ACOLHIMENTO (Pe. Rodrigo, 27/12/2026, 0h02 de Brasília: "Fazer versao simples tb para mescs e acolhida") ====
+  // Mesmo desenho e mesmas peças da tela simples dos coroinhas (SI, acima), com letras e botões maiores. Os botões de sempre (os mesmos ids, os mesmos pedidos) só mudam de lugar
+  // enquanto a pessoa está no menu dela, e voltam para casa ao sair. O que não tem lugar marcado aqui vai sozinho para "Mais": nenhum botão some.
+  // A chave está no alto da página: TELA_SIMPLES_ADULTOS = "todos", "mesc" ou "acolhida" (só uma das duas), "paroco" (só dentro de "Usar esta conta") ou "desligada" (a tela de antes).
+  // SI.on fica desligado aqui: nada do que é só das crianças (função, pedido, Meus pontos) entra. Se algo der erro, sgTenta devolve na hora a tela de antes, naquele celular.
+  var SG_MODO = /^(todos|mesc|acolhida|paroco)$/.test(window.TELA_SIMPLES_ADULTOS || "") ? window.TELA_SIMPLES_ADULTOS : "", SG = {on: false, r: null, obs: false, falta: null};
+  // o que fica na primeira tela, e o que fica em cada parte de "Mais"
+  var SG_LUGAR = {mesc: {apps: ["mAssist", "mVis", "mEsc", "mAus"], siG1: ["mPadres", "irHist", "mRegras"]}, acolhida: {apps: ["mAvs", "mEsc", "mDist", "mAtu"], siG1: ["mAus", "irHist", "mRegras"]},
+    ambas: {siG2: ["mQuem", "mAnv", "mGrat"], siG3: ["mAtu", "mCart", "mDist", "mColoc", "mArroba", "mGuia", "mApp"]}};
+  var SG_TIT = {siG1h: "Para servir", siG2h: "Os meus colegas", siG3h: "A minha conta"}, SG_ERA = {}, SG_GUIA = "Aqui dentro ficam as outras coisas: histórico, regras, aniversários, a sua conta e o que não está na primeira tela.";
+  function sgVale(r){ return !!SG_MODO && !!r && /^(mesc|acolhida)$/.test(r.servindo || "") && !r.coordenacao && !r.seminarista && (SG_MODO === "todos" || SG_MODO === r.servindo || (SG_MODO === "paroco" && window.name === "vcComo")); }
+  function sgTenta(f, a){ if(!SG_MODO) return; try { return f(a); } catch(e){ SG_MODO = ""; try { console.error(e); } catch(x){} var r = SG.r; try { sgSai(); } catch(x){ SG.on = false; document.body.classList.remove("si", "sg"); } try { if(r) lsMenu(r); } catch(x){} } }
+  function sgCom(f, a){ var o = SI.on; SI.on = true; try { return f(a); } finally { SI.on = o; } } // usa uma peça da tela das crianças, sem ligar a tela delas
+  function sgConta(){ if(SG.on) sgCom(siConta); }
+  function sgTopo(){ if(SG.on) sgCom(siTopo); }
+  function sgSai(){
+    if(!SG.on) return; SG.on = false; siDevolve(); $("cardMenu").classList.remove("mais"); $("siAgora").classList.remove("cvcon"); document.body.classList.remove("sg"); Object.keys(SG_ERA).forEach(function(i){ $(i).textContent = SG_ERA[i]; });
+    if(SG.guia){ SG.guia[3] = SG.guiaEra; }
+  }
+  function sgMenu(r){ // no fim da entrada, com o menu já montado e ainda fechado, depois de siMenu
+    sgSai(); if(!sgVale(r)) return; siMonta(); var d = SI.cx, m = $("cardMenu"), q = SG_LUGAR[r.servindo], poe = function(l, pai){ (l || []).forEach(function(i){ if($(i) && !$(i).closest("#siApps,#siMais")) siLeva(i, pai); }); };
+    if(!SG.obs){ SG.obs = true; d.bt.addEventListener("click", sgConta); if(window.MutationObserver){ new MutationObserver(sgConta).observe(d.mais, {subtree: true, childList: true, attributes: true, attributeFilter: ["class", "data-n"]}); new MutationObserver(sgTopo).observe($("qm"), {attributes: true, attributeFilter: ["class"]}); }
+      SG.falta = el("button", "link hide", "Vai faltar? Avise aqui"); SG.falta.type = "button"; SG.falta.id = "sgFalta"; SG.falta.addEventListener("click", function(){ $("mAus").click(); }); d.agora.insertBefore(SG.falta, d.ajuda); }
+    SG.on = true; SG.r = r; document.body.classList.add("si", "sg"); siCaixa(true); [d.num, d.esp, d.oke, d.pn, d.pins, d.pa, d.pt, d.como].forEach(function(e){ e.classList.add("hide"); });
+    Object.keys(SG_TIT).forEach(function(i){ if(!(i in SG_ERA)) SG_ERA[i] = $(i).textContent; $(i).textContent = SG_TIT[i]; });
+    SG.guia = GD_ROT[0].itens.filter(function(x){ return x[0] === "siMais"; })[0]; if(SG.guia){ if(!SG.guiaEra) SG.guiaEra = SG.guia[3]; SG.guia[3] = SG_GUIA; }
+    // o quadro de cima: a hora, a próxima celebração, o botão de presença e o que vem junto dele
+    siLeva("menuGrupo", m, d.agora); $("acoMaisBox").classList.add("hide"); siLeva("prx", d.agora, SG.falta); ["mPres", "msgVez", "clgMenu", "mEquipe", "acoProx", "boxLocal", "outraIgreja"].forEach(function(i){ siLeva(i, d.agora, d.ajuda); });
+    // os quatro ícones grandes, e a coordenação para quem ainda a tem num ícone; o resto em "Mais"
+    m.classList.remove("aco"); poe(q.apps, d.apps); poe(["mPainel"], d.apps); ["menuPend", "menuSanto"].forEach(function(i){ siLeva(i, d.av); });
+    poe(q.siG1, $("siG1")); poe(SG_LUGAR.ambas.siG2, $("siG2")); poe(SG_LUGAR.ambas.siG3, $("siG3")); [].slice.call(m.querySelectorAll(":scope > .apps:not(#siApps) > button")).forEach(function(b){ siLeva(b, $("siG1")); });
+    sgCom(function(){ siNome("mEsc", "Minha escala"); if(!$("mPainel").classList.contains("hide")) siNome("mPainel", "Coordenação"); }); d.apps.classList.add("q4");
+    if($("bqLk")) siLeva("bqLk", d.mais, $("siG3h")); siMais(false); sgTopo(); if(typeof cvcTela === "function") cvcTela(); sgPinta(); sgEp(); sgConta(); // o quadro do ensaio ou da formação vem para junto do botão de presença
+  }
+  function sgPinta(){ // o quadro de cima diz uma coisa só de cada vez
+    if(!SG.on) return; var d = SI.cx, r = SG.r, a = d.agora, x = /^Agora: (.*) das (\d+h\d*)$/.exec($("menuMissa").textContent), l = x ? ptJa() : [], ja = l.length > 0, fora = !x, espera = !!VP.meu && !ja, enc = $("cvcBox"), q = $("bqLk"), c = $("clgMenu"), e = $("mEquipe");
+    d.onde.textContent = fora ? "" : x[1] + ", " + (r.local || "Santuário"); d.hora.textContent = fora ? "Agora não há Santa Missa" : x[2]; d.hora.classList.toggle("txt", fora);
+    a.classList.toggle("ja", ja || espera); a.classList.toggle("fora", fora); a.classList.add("semf"); d.feita.classList.toggle("hide", !ja); d.feita.textContent = (estado.opcoes || []).length > 1 && ja ? "✓ Presença marcada " + l.map(rfEm).join(" e ") : "✓ A sua presença está marcada";
+    d.ajuda.textContent = ja || espera ? "" : !fora ? "Chegou para servir? Toque no botão verde." : gdVe($("mPres")) ? "" : "Quando a Santa Missa estiver perto, o botão verde aparece aqui."; d.ajuda.classList.toggle("hide", !d.ajuda.textContent);
+    // antes de marcar, a presença vem primeiro; depois, vêm primeiro a equipe (para o líder) e os colegas
+    var lid = !e.classList.contains("hide"), o = lid ? [e, c] : [c, e], p = $("mPres"), f = $("msgVez"); a.classList.toggle("lid", lid);
+    if(ja ? o[0].nextSibling !== o[1] || o[1].nextSibling !== p : f.nextSibling !== o[0] || o[0].nextSibling !== o[1]) semPular(function(){ var k = ja ? p : f.nextSibling; while(k === c || k === e) k = k.nextSibling; o.forEach(function(b){ a.insertBefore(b, k); }); });
+    $("outraIgreja").classList.toggle("hide", ja); SG.falta.classList.toggle("hide", !fora || !PRX.on || r.servindo !== "acolhida");
+    a.classList.toggle("cvcon", fora && !ja && !!enc && !enc.classList.contains("hide") && !!enc.querySelector(".main")); if(q){ if(fora && !ja && q.parentNode !== a) a.appendChild(q); else if(!(fora && !ja) && q.parentNode === a) d.mais.insertBefore(q, $("siG3h")); } // fora do horário, o Quiz fica à vista
+  }
+  function sgEp(){ var b = $("epBox"); if(SG.on && b && b.parentNode === $("cardMenu")) $("cardMenu").insertBefore(b, $("menuFimBox")); } // quem celebra e as confissões: embaixo dos botões, para não empurrar nenhum
+  ptBotoes = (function(a){ return function(){ a.apply(this, arguments); sgTenta(sgPinta); }; })(ptBotoes);
+  ptPreenche = (function(a){ return function(){ a.apply(this, arguments); sgTenta(sgPinta); }; })(ptPreenche);
+  if(typeof cvcTela === "function") cvcTela = (function(a){ return function(){ a.apply(this, arguments); sgTenta(sgPinta); }; })(cvcTela); // a hora do encontro chega com a página aberta
+  epMostra = (function(a){ return function(){ a.apply(this, arguments); sgTenta(sgEp); }; })(epMostra);
+  ["menuSair", "outraPessoa"].forEach(function(i){ $(i).addEventListener("click", sgSai, true); });
 
   // ==== APP NO CELULAR (Pe. Rodrigo, 25/12/2026: "Sim, preparar"; só página, o servidor não sabe de nada disto) ====
   // O mesmo site, com ícone na tela inicial e em tela cheia. Quem manda na tela cheia é icones/servos.webmanifest (start_url e scope em /servos).
