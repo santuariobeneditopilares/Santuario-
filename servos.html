@@ -452,6 +452,15 @@ body.exr.exf #cardAgora,body.exr.exf #kPainel.emb,body.exr.exf #pvBox{display:no
 .vpr span{white-space:nowrap}.vpr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font:600 16px/1.3 var(--label);color:#2c6a3a}.vpr.nao{color:var(--muted)}.vpr button.link{padding:8px 4px}.vpok{margin-top:10px;font:600 15px/1.4 var(--label);color:#2c6a3a}#kVp{margin:4px 0 18px;border:2px solid var(--gold);border-radius:14px;padding:14px;background:#fffaf0}#kVp h3{margin:0 0 4px;font:700 20px/1.25 var(--display);color:var(--red)}#kVp .kmissa{margin:14px 0 0}
 .altar .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
 .altar button.main{margin-top:12px}
+/* a reserva aos 20 minutos e a proposta aos 10 (Pe. Rodrigo, 27/12/2026) */
+#dzBox .altar button.sec{margin-top:10px}#dzBox .altar>div{overflow-wrap:anywhere}#dzBox .altar>div+div{margin-top:6px}#dzBox .altar button.link{display:block;margin:8px auto 0;min-height:44px}#dzBox .calmo{font-size:15px}
+.dzh{margin:8px 0}.dzh>div{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid rgba(0,0,0,.1)}.dzh>div:first-child{border-top:0}.dzh b{flex:none;min-width:66px;font:700 20px/1.2 var(--label);color:var(--red);font-variant-numeric:lining-nums}.dzh span{flex:1;min-width:0}
+#dzJan h2{font-variant-numeric:lining-nums}#dzJan .fscorpo small{min-height:3.9em;display:block}body.si #dzJan .fscorpo p{font-size:20px}body.si #dzJan .fscorpo button{font-size:19px;min-height:58px}body.si #dzJan .fscorpo small{font-size:17px}body.si #dzBox .altar{font-size:18px}
+/* os avisos importantes, em vermelho fixo: branco sobre #b0101a = 7,2 para 1 */
+.altar.dzat{background:#b0101a;border:3px solid #6e060d;color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #b0101a}.altar.dzat>b{color:#fff!important}.altar.dzat>div:not(.msg){color:#fff!important;opacity:1!important}
+.dzatn{display:table;margin:0 0 8px;padding:3px 12px 4px;border-radius:8px;background:#fff;color:#b0101a;font:800 21px/1.25 var(--label);letter-spacing:.06em}
+.altar.dzat button.main{background:#fff!important;color:#8f0a13!important;border:0!important;border-bottom:3px solid #6e060d!important}.altar.dzat button.sec{background:transparent!important;color:#fff!important;border:1.5px solid #fff!important}.altar.dzat button.link{color:#fff!important}
+.fscard.dzat{border:4px solid #b0101a}.fscard.dzat .fstopo{background:#b0101a!important;border-bottom-color:#6e060d}.fscard.dzat .fstopo h2{color:#fff!important}.fscard.dzat .dzatn{margin:0 auto 10px;font-size:24px}.fscard.dzat .fscorpo button.main{background:#b0101a!important;border-bottom-color:#6e060d!important;color:#fff!important}.fscard.dzat .fscorpo button.sec{color:#8f0a13!important;border-color:#b0101a!important}
 /* revisão da função (Pe. Rodrigo, 27/12/2026) */
 #rvMenu .altar>div,.rvi p{overflow-wrap:anywhere}#rvMenu .altar button.sec{margin-top:10px}.rvf .funcs{margin-top:8px}.rvf .funcs button[aria-pressed=true]{border:2px solid var(--red);background:#fff6e3;text-decoration:none;opacity:1}.rvf .rvt{margin:16px 0 0;font:600 16px/1.35 var(--label);color:var(--ink)}.rvf .rvn{margin:12px 0 0;padding:10px 12px;border:1.5px solid #c8860a;border-radius:12px;background:#fff6e3;font:15px/1.4 var(--label);color:var(--ink);text-align:left}.rvf .funcs small{text-decoration:none}
 .rvi .rvs{display:grid;gap:8px;margin-top:8px}.rvi .rvs button{width:100%;margin:0;min-height:50px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fffdfa;font:600 16px/1.25 var(--label);color:var(--ink);text-align:left;cursor:pointer}.rvi .rvs button[aria-pressed=true]{border:2px solid var(--red);background:#fff}.rvi .rvs button[aria-pressed=true]:before{content:"✓ "}.fscorpo .rvi{text-align:left}.rvi .dois button:disabled{opacity:.45;cursor:default}.fscorpo .rvi b{margin:0}.fscorpo .rvi b small{margin:2px 0 0}.fscorpo .rvi p{margin:6px 0 0;font:16px/1.4 var(--label);color:var(--ink)}.fscorpo .rvi p.nxd{font-weight:600;color:#7a4b00}.rvf p.priv{margin-top:12px;font:15px/1.4 var(--label)}
@@ -5131,7 +5140,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fsmTx(x){ return x && x.funcao ? junta([x.funcao].concat((FSM_LIGADO && x.tb) || [])) : ""; } // "Cruz e Cesta"
   var ALTAR = {t: null, r: null, n: 0, visto: "", ocupado: false, desligado: false};
   function altarLiga(sim){
-    clearTimeout(ALTAR.t); ALTAR.n++; ALTAR.r = null; ALTAR.visto = ""; ALTAR.ocupado = false; altarTira(); vpTira(); ocMostra(null); if($("ocBox")) $("ocBox").remove(); thTira();
+    clearTimeout(ALTAR.t); ALTAR.n++; ALTAR.r = null; ALTAR.visto = ""; ALTAR.ocupado = false; altarTira(); vpTira(); ocMostra(null); if($("ocBox")) $("ocBox").remove(); thTira(); dzLimpa();
     pfTira(); var gs = [estado.servindo].concat((estado.opcoes || []).map(function(o){ return o.id; }));
     if(sim && !ALTAR.desligado && gs.some(function(g){ return ["cerimoniarios","tarcisinhos","teresinhas"].concat(TH_OUTRAS).indexOf(g) >= 0; })) altarVe();
   }
@@ -5151,10 +5160,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // quem passa por outra tela antes (escolha do modo, histórico...) encontra o quadro ao chegar no menu
   document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao(); if(ALTAR.r && !ALTAR.ocupado && c && ALTAR.visto.indexOf(c) !== 0) altarDesenha(); }, 0); });
   function altarMostra(r){
-    ALTAR.r = r; vpChega(r.vp); dcChegou(r.declara); semPular(altarDesenha); diFuncao(r.funcao); vezLista(); ocMostra(r); thMostra(r);
+    ALTAR.r = r; vpChega(r.vp); dcChegou(r.declara); semPular(altarDesenha); diFuncao(r.funcao); vezLista(); ocMostra(r); dzMostra(r); thMostra(r);
     pfMostra(r); if(r.fora || !r.presente || (r.sou02 && !r.temVez) || r.inicio < -1800) return;
     // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
-    altarMarca(r.vez && r.faltam <= 0 ? 20 : r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25);
+    altarMarca(r.vez && r.faltam <= 0 ? 20 : r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25); dzAcorda(r);
   }
   // Instruções de cada função (pedido do Pe. Rodrigo em 22/12/2026): aparecem para quem recebe a função. Os textos são só dele e ficam só aqui.
   // Para outra função: "Nome da função": "texto". Função fora da lista não mostra nada.
@@ -5257,7 +5266,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     } else if(r.modo === "unico" && r.regra01 && r.sozinho && r.poucos && !(r.adoracao && r.coroinhas)){
       tit("Você é o 01"); txt("Só você marcou presença como cerimoniário nesta celebração. " + (r.coroinhas ? (r.coroinhas > 1 ? "Há dois coroinhas, e os dois são Acólitos." : "Há um coroinha, e ele é Acólito.") + " Não é preciso distribuir as funções." : "Nenhum coroinha marcou presença ainda."));
     } else if(r.interino){
-      tit("Você é o 01 e distribui as funções"); txt("Ainda não há 02. Até alguém assumir, as funções ficam com você."); altarDistribui(d, onde);
+      tit((DZ_LIGADO && r.dz && r.dz.virou ? "Agora você" : "Você") + " é o 01 e distribui as funções"); if(DZ_LIGADO) dzAtencao(d); txt("Ainda não há 02. Até alguém assumir, as funções ficam com você."); altarDistribui(d, onde);
     } else if(r.modo === "unico"){
       tit("Você distribui as funções");
       txt((r.sozinho ? "Só você marcou presença como cerimoniário nesta celebração" : "Você era o único cerimoniário na hora da liberação") + ". Por isso, as funções ficam com você" + (/\(01\)/.test(r.funcao) ? ", mesmo sendo o 01" : "") + "." + (r.poucos && r.adoracao ? " Com um ou dois coroinhas, todos são Acólitos. Por ser adoração, você pode passar um deles para o Turíbulo." : ""));
@@ -5447,7 +5456,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(o.sem && o.escolhe && op.length){
       var d2 = quadro("Escolha a sua função"); tx(d2, o.padrao ? "Você pode escolher até " + o.ate + ". Se não escolher, fica com: " + o.padrao + "." : "Toque na função que você vai fazer.");
       var g = el("div", "funcs"); op.forEach(function(f){ var b = bt(g, "", f, function(){ ocManda(f, b); }), dc = DESCRICOES[f]; if(dc) b.appendChild(el("small", "", dc[1])); }); d2.appendChild(g);
-    } else if(o.sem && !of.length && (op.length || !o.pede)){
+    } else if(o.sem && !of.length && (op.length || !o.pede) && !(DZ_LIGADO && o.dz && !op.length)){
       var d3 = quadro(op.length ? "O Turíbulo está vago" : "As funções já têm dono", !op.length);
       tx(d3, op.length ? "As outras funções dos Cerimoniários já têm dono. Se quiser, o Turíbulo é seu." : "A sua presença está marcada e conta. Se uma função ficar em aberto, ela vem para você, e esta tela avisa.");
       op.forEach(function(f){ bt(d3, "main", "Ficar com " + ocO(f), function(b){ ocManda(f, b); }); });
@@ -5479,6 +5488,115 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // na lista de quem distribui: o Turíbulo da escala, ou já escolhido, espera a Cruz e as duas Velas sem impedir de salvar o resto (o servidor confere igual)
   function ocEsperaCruz(){ return esc.presentes.some(function(x){ return x.funcao === "Turíbulo" && fpTem(x) === "Turíbulo"; }) && (!afLivre() || (esc.presentes.filter(function(x){ return x.equipe === "coroinhas"; }).length > 2 && esc.presentes.some(function(x){ return x.equipe === "coroinhas" && !fpTem(x); }))); }
+
+  // ---- a reserva aos 20 minutos e a proposta aos 10, com aceite: só Cerimoniários (Pe. Rodrigo, 27/12/2026; servidor: DezMinutos.gs) ----
+  // "Faltando 20 minutos antes, ela pode indicar qual função ela gostaria, caso alguém falte [...] caso falte o 01, você gostaria de assumir essa função?"
+  // "quando ele voltar, faltando 10 minutos ou menos, aparece a opção para ele confirmar que ele está assumindo uma nova função [...] ele aceita assumir a função acima ou não"
+  // Quem decide é o servidor, em r.dz. A pergunta abre numa janela, que nunca muda debaixo do dedo; o mesmo assunto fica num quadro da página. Ninguém lê o nome de quem faltou.
+  var DZ_LIGADO = true; // false: a página volta a ser a de antes
+  var DZ = {r: null, visto: "", t: 0, j: null, dep: {}, erro: "", ocupado: false};
+  function dzDe(r){ return DZ_LIGADO && r && !r.fora && r.presente && r.dz || null; }
+  function dzCel(r){ return [r.celebracao, r.hora, r.local, new Date().toDateString()].join("|"); }
+  function dzVai(k, r, sim){ var c = dzCel(r), v = store.get("dz_" + k); if(sim) store.set("dz_" + k, c); return v === c; } // já respondeu ou já leu, neste aparelho, nesta celebração
+  function dzFica(r){ var f = r.dz.deixa || r.funcao; return f ? "Continuar com " + ocO(f) : "Continuar sem função"; }
+  function dzSegundos(n){ return n > 75 ? "1 minuto e meio" : n > 45 ? "1 minuto" : n > 20 ? "meio minuto" : "alguns segundos"; }
+  function dzCoro(d){ return d ? (d.dadas ? "As funções já dadas aos coroinhas continuam valendo. " : "") + (d.faltam > 1 ? "Falta dar função a " + d.faltam + " coroinhas." : d.faltam ? "Falta dar função a 1 coroinha." : "") : ""; }
+  // "Os avisos importantes como agora vc é o 01: seja em vermelho chamando atencao. ATENÇÃO:" (Pe. Rodrigo, 27/12/2026). O vermelho é fixo, igual em qualquer cor do dia. e = o quadro ou a janela; t = o título dele
+  function dzAtencao(e, t){ t = t || e.querySelector("b"); e.classList.add("dzat"); var s = el("span", "dzatn", "ATENÇÃO:"); t.insertBefore(document.createTextNode(" "), t.firstChild); t.insertBefore(s, t.firstChild); return e; }
+  function dzAcorda(r){ var d = dzDe(r); if(d && d.em && r.inicio > 0) altarMarca(d.fase === "vez" ? d.em : Math.min(d.em + 1 + Math.random() * 3, 300)); } // na virada, quase todos juntos: é a volta deles que conta
+  function dzLimpa(){ clearInterval(DZ.t); if(DZ.j) DZ.j.fecha(); DZ.j = null; DZ.r = null; DZ.visto = ""; DZ.erro = ""; DZ.dep = {}; DZ.ocupado = false; if($("dzBox")) $("dzBox").remove(); }
+  function dzMostra(r){ DZ.r = dzDe(r) ? r : null; semPular(dzDesenha); dzJanelas(); }
+  function dzBt(d, c, t, fn){ var b = el("button", c, t); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); d.appendChild(b); return b; }
+
+  // o quadro na página
+  function dzDesenha(){
+    var r = DZ.r, lista = !$("cardEscala").classList.contains("hide"), onde = altarCartao() || (lista ? "cardEscala" : ""), box = $("dzBox"); if(!onde) return;
+    if(onde === "cardEscala" && r && !(r.dz.propostas || []).length && !(r.dz.livres || []).length && !r.dz.minha) r = null; // com a lista aberta, só o que pede resposta
+    if(!r){ if(box) box.remove(); DZ.visto = ""; return; }
+    var x = Object.assign({}, r.dz, {em: 0, seg: r.dz.seg ? 1 : 0}), chave = onde + JSON.stringify([x, r.funcao, DZ.erro, r.liberaAs]); if(chave === DZ.visto && box) return; DZ.visto = chave;
+    if(!box){ box = el("div"); box.id = "dzBox"; box.setAttribute("aria-live", "polite"); } box.textContent = "";
+    var d = r.dz, eb = $("epBox"), al = r.interino && $("altar"), fb = al && al.parentNode === $("menuFuncBox").parentNode ? al : $("menuFuncBox"), por = onde === "cardEscala" ? $("escVez") : onde === "ok" ? (eb && eb.parentNode.id === "ok" ? eb : $("irEscala")) : fb.nextSibling; if(!box.parentNode || (por !== box && box.nextSibling !== por)) (por ? por.parentNode : fb.parentNode).insertBefore(box, por);
+    var q = function(t, calmo, id){ var e = el("div", "altar" + (calmo ? " calmo" : "")); if(id) e.id = id; if(t) e.appendChild(el("b", "", t)); box.appendChild(e); return e; }, tx = function(e, t){ if(t) e.appendChild(el("div", "", t)); }, e;
+    if(d.virou){ // se ele também distribui, o aviso vermelho é um só, no quadro de cima
+      var ja = r.interino && onde !== "cardEscala"; e = q(ja ? "" : "Agora você é " + ocO(d.virou.f), ja, "dzVirou"); if(!ja) dzAtencao(e); tx(e, d.virou.por === "reserva" ? "O lugar ficou vago, e a sua reserva valeu às " + d.h10 + "." : "Você aceitou às " + d.virou.as + "."); if(d.virou.de) tx(e, "Antes: " + d.virou.de + "."); tx(e, dzCoro(d.virou.dois)); }
+    if(d.tarde){ e = q("Você chegou depois das " + d.h10, false, "dzTarde"); dzAtencao(e); tx(e, ocM(ocO(d.tarde.f)) + " é seu na escala, mas já ficou com " + d.tarde.com.split(" ").slice(0, 2).join(" ") + ", para o altar não ficar sem ninguém nesta função."); tx(e, r.funcao ? "Nesta celebração, você faz: " + r.funcao + "." : "Se outra função ficar em aberto, ela aparece aqui."); }
+    if(d.caiu && (d.caiu.por === "chegou" || d.caiu.por === "dado")){ e = q("", true, "dzCaiu"); tx(e, (d.caiu.por === "chegou" ? ocM(ocO(d.caiu.f)) + " da escala chegou a tempo." : ocM(ocO(d.caiu.f)) + " já tinha sido dado a outro Cerimoniário.") + (r.funcao ? " Você continua com: " + r.funcao + "." : "")); }
+    if(d.fase === "cedo"){
+      e = q("Alguém da escala ainda não chegou", false, "dzCedo"); tx(e, "Abra o site de novo nestas duas horas:"); var l = el("div", "dzh"); [[d.h20, "Você pode reservar o lugar de quem ainda não chegou."], [d.h10, "O site mostra se alguma função ficou vaga."]].forEach(function(h){ var k = el("div"); k.appendChild(el("b", "", h[0])); k.appendChild(el("span", "", h[1])); l.appendChild(k); }); e.appendChild(l); tx(e, "O celular não toca. A sua função continua a mesma até você escolher outra.");
+    } else if(d.fase === "reserva"){
+      if(d.chegou){ e = q("", true, "dzChegou"); tx(e, ocM(ocO(d.chegou)) + " da escala chegou. A sua reserva não é mais necessária."); }
+      if(d.minha){
+        e = q("Você reservou " + ocO(d.minha.f), false, "dzMinha"); tx(e, ocM(ocO(d.minha.f)) + " da escala tem até " + d.h10 + " para chegar. Se não chegar, a função passa a você, sem precisar abrir o site de novo."); tx(e, d.deixa ? "Até lá, você continua com: " + d.deixa + "." : "");
+        d.livres.slice(0, 2).forEach(function(f){ dzBt(e, "sec", "Trocar para " + ocO(f), function(b){ dzManda("dzReservar", f, b); }); }); dzBt(e, "link", "Desistir da reserva", function(b){ dzManda("dzDesistir", "", b); });
+      } else if(d.livres.length){
+        e = q("Reservar o lugar de quem não chegou", false, "dzLivres"); tx(e, "Se a pessoa da escala não chegar até " + d.h10 + ", a função passa a você."); if(d.outros.length) tx(e, ocM(ocE(d.outros.map(ocO))) + " já " + (d.outros.length > 1 ? "têm" : "tem") + " reserva de outro Cerimoniário.");
+        d.livres.slice(0, 3).forEach(function(f, i){ dzBt(e, i ? "sec" : "main", "Reservar " + ocO(f), function(b){ dzManda("dzReservar", f, b); }); });
+      } else if(d.outros.length){ e = q("", true); tx(e, ocM(ocE(d.outros.map(ocO))) + " já " + (d.outros.length > 1 ? "têm" : "tem") + " reserva de outro Cerimoniário. Volte às " + d.h10 + " para ver se alguma função ficou vaga."); }
+    } else if(d.fase === "vez"){
+      if((d.propostas || []).length){
+        e = q(d.propostas.length > 1 ? "Há lugares vagos para você" : ocM(ocO(d.propostas[0])) + " está vago", false, "dzProp"); dzAtencao(e); tx(e, "Você quer assumir?" + (d.deixa ? " Você deixa: " + d.deixa + "." : ""));
+        d.propostas.forEach(function(f, i){ dzBt(e, i ? "sec" : "main", "Assumir " + ocO(f), function(b){ dzManda("dzAceitar", f, b); }); }); dzBt(e, "sec", dzFica(r), function(b){ dzManda("dzRecusar", d.propostas[0], b); });
+      } else if(d.espera){ e = q("", true, "dzEspera"); tx(e, ocM(ocO(d.espera)) + " está vago. O site pergunta a um Cerimoniário de cada vez, primeiro a quem voltou antes. Deixe esta tela aberta: se for a sua vez, a pergunta aparece aqui."); }
+    }
+    if(!box.firstChild){ box.remove(); return; }
+    var m = el("div", "msg"); m.id = "msgDz"; m.setAttribute("role", "alert"); box.lastChild.appendChild(m); if(DZ.erro) erro(m, DZ.erro);
+  }
+  document.addEventListener("click", function(){ setTimeout(function(){ var c = altarCartao() || (vezNaLista() ? "cardEscala" : ""); if(DZ.r && !DZ.ocupado && c && DZ.visto.indexOf(c) !== 0) semPular(dzDesenha); }, 0); });
+
+  // a janela por cima da página. Uma por vez, e nunca com a lista de distribuir aberta: ali fica o quadro
+  function dzQual(){
+    var r = DZ.r, d = r && r.dz; if(!d) return "";
+    if(d.fase === "vez" && (d.propostas || []).length && !DZ.dep["v" + d.propostas[0]]) return "v" + d.propostas[0];
+    if(d.virou && d.virou.por === "reserva" && d.fase === "vez" && !dzVai("leu", r)) return "virou";
+    if(d.fase === "reserva" && !d.minha && d.livres.length && !DZ.dep.r && !dzVai("nao", r)) return "r";
+    return "";
+  }
+  function dzPode(){ return !FS.aberto && !CG.n && !CQ.aberto && !GD.aberto && !DZ.ocupado && !!altarCartao() && gdVe($(altarCartao())) && !(performance.now() - TF.toque < 700) && !document.querySelector(".gdv,.fsv,.cqv"); }
+  function dzJanelas(){
+    if(DZ.j) dzNaJanela(); clearInterval(DZ.t); if(DZ.j || !dzQual()) return; var fim = Date.now() + 600000;
+    var tenta = function(){ var k = dzQual(); if(!k || DZ.j || Date.now() > fim){ clearInterval(DZ.t); return; } if(dzPode()){ clearInterval(DZ.t); dzAbre(k); } }; DZ.t = setInterval(tenta, 400); tenta();
+  }
+  // chegou resposta nova com a janela aberta: só muda o que está escrito embaixo dos botões, ou a janela inteira se a pergunta não vale mais
+  function dzNaJanela(){
+    var j = DZ.j, r = DZ.r, d = r && r.dz, k = j.k; if(DZ.ocupado || j.fim) return;
+    if(k === "r" && !(d && d.fase === "reserva" && d.livres.indexOf(j.f) >= 0)){ var ch = d && d.fase === "reserva"; dzTroca(ch ? ocM(ocO(j.f)) + " já não precisa de reserva" : "A hora da reserva passou", ch ? "Alguém chegou ou reservou antes. Se ainda houver outro lugar, ele aparece na página." : "Agora o site pergunta, a um de cada vez, quem quer os lugares que ficaram vagos."); }
+    if(k.charAt(0) === "v" && k !== "virou"){
+      if(!(d && (d.propostas || []).indexOf(j.f) >= 0)){ if(!(r && r.funcao === j.f)) dzTroca(ocM(ocO(j.f)) + " já ficou com outro Cerimoniário", r && r.funcao ? "Você continua com: " + r.funcao + "." : "Se outra função ficar em aberto, ela aparece na página."); else j.fecha(); }
+      else if(!d.seg && j.prazo) j.prazo.textContent = "O tempo só seu passou, e o site também perguntou ao próximo. O lugar ainda é seu, se você aceitar antes.";
+    }
+  }
+  function dzTroca(t, x){ var j = DZ.j; j.fim = true; var b = j.corpo; $("fsTit").textContent = t; var sb = document.querySelector("#dzJan .fstopo small"); if(sb) sb.remove(); b.parentNode.classList.remove("dzat"); b.textContent = ""; b.appendChild(el("p", "", x)); var nasceu = Date.now(); dzBt(b, "main", "Entendi", function(){ if(Date.now() - nasceu > 500) j.fecha(); }).id = "dzFim"; }
+  function dzAbre(k){
+    var r = DZ.r, d = r.dz, f = k === "r" ? d.livres[0] : k === "virou" ? d.virou.f : d.propostas[0], n = ocO(f), ts = k === "r" ? "Se " + n + " faltar, você quer assumir?" : k === "virou" ? "Agora você é " + n : "Você quer assumir " + n + "?";
+    var j = fsJanela(ts, k === "r" ? "Reserva até " + d.h10 : ""), b = j.corpo, fecha0 = j.fecha, nasceu = Date.now(), pode = function(){ return Date.now() - nasceu > 600; }; b.parentNode.parentNode.id = "dzJan"; if(k !== "r") dzAtencao(b.parentNode, $("fsTit"));
+    DZ.j = {k: k, f: f, corpo: b, fecha: function(){ if(DZ.j !== this) return; DZ.j = null; fecha0(); }}; var J = DZ.j, p = function(t){ if(t) b.appendChild(el("p", "", t)); }, bt = function(c, t, fn){ return dzBt(b, c, t, function(x){ if(pode()) fn(x); }); };
+    if(k === "virou"){ p("O lugar ficou vago, e a sua reserva valeu às " + d.h10 + "." + (d.virou.de ? " Antes, você estava com: " + d.virou.de + "." : "")); p(dzCoro(d.virou.dois)); bt("main", "Entendi", function(){ dzVai("leu", r, true); J.fecha(); }); }
+    else if(k === "r"){
+      p(ocM(n) + " da escala ainda não chegou. Se não chegar até " + d.h10 + ", a função passa a você, sem precisar abrir o site de novo."); p(d.deixa ? "Até lá, você continua com: " + d.deixa + "." : "");
+      bt("main", "Sim, quero " + n, function(x){ dzManda("dzReservar", f, x); }); d.livres.slice(1, 3).forEach(function(g){ bt("sec", "Prefiro " + ocO(g), function(x){ dzManda("dzReservar", g, x); }); });
+      bt("sec", d.deixa ? "Não, continuo com a minha função" : "Não, obrigado", function(){ dzVai("nao", r, true); J.fecha(); }); bt("link", "Responder depois", function(){ DZ.dep.r = 1; J.fecha(); }); b.appendChild(el("small", "", "Você pode desistir até " + d.h10 + ". Para responder depois, use o quadro na página."));
+    } else {
+      p((d.faltou ? "Quem estava na escala não chegou." : "O lugar está vago.") + (d.deixa ? " Se aceitar, você deixa: " + d.deixa + "." : "")); if(f === "Secundário (02)"){ p("Quem é o 02 distribui as funções. " + dzCoro(d.dois)); }
+      bt("main", "Assumir " + n, function(x){ dzManda("dzAceitar", f, x); }); bt("sec", dzFica(r), function(x){ dzManda("dzRecusar", f, x); }); bt("link", "Responder depois", function(){ DZ.dep[k] = 1; J.fecha(); });
+      J.prazo = el("small", "dzp", d.seg ? "Você tem " + dzSegundos(d.seg) + " para responder. Depois, o site pergunta também ao próximo." : "O site também perguntou ao próximo. O lugar é de quem aceitar primeiro."); b.appendChild(J.prazo);
+    }
+    var m = el("div", "msg"); m.id = "msgDzJ"; m.setAttribute("role", "alert"); b.appendChild(m); setTimeout(function(){ var x = b.querySelector("button.main"); try { if(x) x.focus({preventScroll: true}); } catch(e){} }, 500);
+  }
+  function dzManda(ver, f, b){
+    clearTimeout(ALTAR.t); var n = ++ALTAR.n, bs = [].slice.call(document.querySelectorAll("#dzBox button:not(:disabled),#dzJan button:not(:disabled)")), naJ = DZ.j && !DZ.j.fim ? DZ.j : null, lista = vezNaLista(); ALTAR.ocupado = DZ.ocupado = true; DZ.erro = ""; bs.forEach(function(x){ x.disabled = true; });
+    [$("msgDz"), $("msgDzJ")].forEach(function(m){ if(m) limpa(m); });
+    var solta = function(){ ALTAR.ocupado = DZ.ocupado = false; bs.forEach(function(x){ x.disabled = false; }); }, falha = function(t){ if(naJ && $("msgDzJ")) erro($("msgDzJ"), t); else { DZ.erro = t; DZ.visto = ""; semPular(dzDesenha); } altarMarca(15); };
+    post({acao: "funcaoAltar", ver: ver, funcao: f, senha: $("senha").value.trim(), local: estado.local}, {bt: b}).then(function(r){
+      if(n !== ALTAR.n) return; solta(); if(!r.ok && !r.hora){ falha(r.erro || "Não foi possível agora. Tente de novo."); return; }
+      var e = r.ok ? "" : r.erro || ""; r.erro = ""; DZ.visto = "";
+      if(naJ && DZ.j === naJ){
+        if(e){ dzTroca("Não foi possível", e); }
+        else if(ver === "dzReservar" && r.dz && r.dz.minha) dzTroca("Reserva feita: " + ocO(f), ocM(ocO(f)) + " da escala tem até " + r.dz.h10 + " para chegar. Se não chegar, a função passa a você, sem precisar abrir o site de novo. O celular não toca: às " + r.dz.h10 + ", vale abrir para confirmar.");
+        else naJ.fecha();
+      } else DZ.erro = e;
+      if(r.dz && r.dz.fase === "reserva" && ver === "dzDesistir") DZ.dep.r = 1; altarMostra(r); DZ.erro = ""; if(ver === "dzAceitar" && r.ok && lista) ocLista();
+    }).catch(function(){ if(n !== ALTAR.n) return; solta(); falha("Sem conexão. Tente de novo."); });
+  }
 
   // ---- em que celebração pode haver Turíbulo, e a liberação pelos padres e pelo seminarista (Pe. Rodrigo, 24 e 25/12/2026; servidor: Turibulo.gs) ----
   // "Sabado 16h nunca tem turibilo [...] Missas dominicais, solenidades, segunda 19h e especiais podem ter mesmo sem escala [...] Outras missas um dos padres precisam liberar pelo sistema a função"
