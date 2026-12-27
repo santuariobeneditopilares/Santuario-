@@ -880,6 +880,14 @@ input[type=text].sdi{padding-left:44px;background-image:url("data:image/svg+xml,
 .bdv button.main{margin-top:16px}.bdv button.link{display:block;width:100%;margin-top:10px;min-height:46px;border-radius:14px;color:#fff6e4;background:rgba(20,8,6,.72)}
 .fscorpo p{margin:0;font:18px/1.5 var(--body);color:var(--ink)}
 body.fhm .fhp{display:none!important}
+/* pedidos numa janela por cima da página (Pe. Rodrigo, 27/12/2026) */
+#cardMenu .pjq{display:none!important}
+.pjj .fscorpo ul{margin:12px 0 0;padding-left:22px;text-align:left;font:18px/1.5 var(--body);color:var(--ink)}.pjj .fscorpo .pjn{display:block;margin-top:12px;font:15px/1.4 var(--label);color:var(--muted)}
+.pjj .fscorpo button.link{display:block;margin:8px auto 0;min-height:46px;font-size:17px}.pjj .fscorpo button.link.pjs{margin-top:0;font-size:15px;color:var(--muted)}.pjj .cdped{text-align:left;margin-top:0}.pjj .cdped+.cdped{margin-top:12px}.pjj .fscorpo .cdped small{margin-top:4px;font-size:15px}.pjj .fscorpo .cdped .grupos button{margin-top:0}
+[data-pj=santo] .sdc{margin-top:14px}
+#pjEnfBt{margin-top:12px}#pjEnfBt.hide{display:none}
+body.si .pjj .fstopo h2{font-size:30px}body.si .pjj .fscorpo p,body.si .pjj .fscorpo ul{font-size:20px}body.si .pjj .fscorpo small,body.si .pjj .fscorpo .pjn{font-size:17px}body.si .pjj .fscorpo button{font-size:19px;min-height:58px}body.si .pjj .fscorpo button.link.pjs{font-size:17px;min-height:48px}
+body.sg .pjj .fstopo h2{font-size:32px}body.sg .pjj .fscorpo p,body.sg .pjj .fscorpo ul{font-size:21px}body.sg .pjj .fscorpo small,body.sg .pjj .fscorpo .pjn,body.sg .pjj .cdped{font-size:18px}body.sg .pjj .fscorpo button{font-size:20px;min-height:62px}
 .fscorpo .fsconv{margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--gold-soft);background:#fff7e6;font-size:16px;line-height:1.45}
 .fscorpo small{display:block;margin-top:14px;font:13px/1.3 var(--label);color:var(--muted)}
 #dsRot{display:block;padding:0;border:0}.dsl{margin-top:14px;text-align:left}.dsl>b{display:block;font:600 16px/1.3 var(--label);color:var(--ink)}.dsl .dma label{margin-top:4px;font-size:13px}.icf{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}.icf .dma{flex:1 1 100%}.icf .chk{margin:12px 0 8px}.icf .chk input{margin-left:0}.icoff{opacity:.35}#icAntes{margin-top:4px;color:var(--ink)}.fscorpo .dsl .dma select,.fscorpo .dsl .dma input{margin:0}
@@ -13408,7 +13416,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   window.addEventListener("popstate", function(){
     if(!BV_LIGADO || !BV_CELULAR || bvDentro() || BV.tinha || bvMarca()) return;
     if(BV.janela){ BV.janela.fecha(); return; } var j = bvJanelas()[0], b;
-    if(j){ b = [].filter.call(j.querySelectorAll("button"), function(x){ return bvVe(x) && /^(Agora não|Fechar|Voltar|Cancelar|Dispensar|Pular|Entendi|Depois|Escolher depois|Deixar como está|Continuar)$/.test(x.textContent.trim()); })[0]; if(b) b.click(); setTimeout(bvVeja, 0); return; } // janela aberta: fecha a janela; sem botão de fechar, ela fica
+    if(j){ b = [].filter.call(j.querySelectorAll("button"), function(x){ return bvVe(x) && /^(Agora não|Fechar|Voltar|Cancelar|Dispensar|Pular|Entendi|Depois|Responder depois|Não lembro, preencho depois|Escolher depois|Deixar como está|Continuar)$/.test(x.textContent.trim()); })[0]; if(b) b.click(); setTimeout(bvVeja, 0); return; } // janela aberta: fecha a janela; sem botão de fechar, ela fica
     var o = bvOnde(); if(o.volta){ bvVolta(); setTimeout(bvVeja, 0); return; }
     if(BV.saindo) return; BV.saindo = 1; setTimeout(function(){ BV.saindo = 0; }, 500); try { history.back(); } catch(e){} // já na primeira tela: um toque só basta para sair
   });
@@ -13644,7 +13652,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function siTopo(){ var t = SI.topo; if(t) t.classList.toggle("some", SI.on && $("qm").classList.contains("hide")); }
   function siConta(){ // quantas novidades esperam dentro de "Mais"
     if(!SI.on) return; var d = SI.cx, n = 0; [].forEach.call(d.mais.querySelectorAll(".bn,.apn,.pvn"), function(e){ var b = e.closest("button"); if(!b || !b.classList.contains("hide")) n += parseInt(e.dataset.n || e.textContent, 10) || 0; });
-    ["menuPend", "menuSanto"].forEach(function(i){ if(!$(i).classList.contains("hide") && !(FH.missa && $(i).classList.contains("fhp"))) n++; }); if(d.n.textContent !== String(n)) d.n.textContent = n; var some = !n || $("cardMenu").classList.contains("mais"); if(d.n.classList.contains("hide") !== some) d.n.classList.toggle("hide", some);
+    ["menuPend", "menuSanto"].forEach(function(i){ if(!$(i).classList.contains("hide") && !(FH.missa && $(i).classList.contains("fhp")) && !$(i).classList.contains("pjq")) n++; }); if(d.n.textContent !== String(n)) d.n.textContent = n; var some = !n || $("cardMenu").classList.contains("mais"); if(d.n.classList.contains("hide") !== some) d.n.classList.toggle("hide", some);
     d.bt.setAttribute("aria-label", d.bt.firstChild.data + (n && !some ? ": " + n + (n > 1 ? " novidades" : " novidade") : ""));
   }
   function siPinta(){ // o quadro de cima diz uma coisa só de cada vez
@@ -13926,6 +13934,113 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     dsPergunta = (function(a){ return function(r, senha){ if(!fhEspera(function(){ dsPergunta(r, senha); })) a(r, senha); }; })(dsPergunta);
     dpAviso = (function(a){ return function(nome){ if(!fhEspera(function(){ if(DP.faltam.length) dpAviso(nome); })) a(nome); }; })(dpAviso);
     setInterval(fhOlha, 3000); document.addEventListener("visibilitychange", fhOlha);
+  }
+
+  // ==== PEDIDOS NUMA JANELA POR CIMA DA PÁGINA (Pe. Rodrigo, 27/12/2026: "Colocar os avisos como o pedido de santo de devoção, disponibilidade, essas notificações abrirem como notificação, com uma tela que abre por cima, a pessoa tem a opção de responder na hora ou depois, não acrescentar um espaço na página em si") ====
+  // Só página. Nenhum pedido fica mais no menu: todos abrem na mesma janela, UM POR ENTRADA, com "Responder depois". O que ficou para depois continua no ícone de sempre, com o número:
+  // Santo de Devoção, cadastro e nome de usuário em Meu cadastro; Santa Missa da semana em Escala; disponibilidade em Disponibilidade; Treinador em Preparação; convite para levar a comunhão em Assistidos.
+  // A ordem é a de PJ_L: primeiro o que tem alguém esperando ou prazo curto. O que já apareceu hoje vai para o fim da fila. Com a presença de uma celebração aberta nada abre (FH, acima), menos o convite para levar a comunhão, e só depois da presença marcada.
+  // PJ_DIAS: em quantos dias "Responder depois" volta a perguntar (0 = na próxima entrada, 1 = no dia seguinte). Os que já tinham prazo próprio continuam com ele.
+  // UM PEDIDO NOVO: uma linha em PJ_L ({id, deve, abre}) e, se tiver quadro no menu, o id em PJ_QUADROS. PJ_LIGADO = false: tudo como antes.
+  var PJ_LIGADO = true, PJ_QUADROS = ["menuPend", "menuArr", "menuComp", "menuDispo"], PJ_DIAS = {dispo: 0, comp: 1, arr: 7, santo: 7, cad: 7};
+  var PJ = {on: false, sen: "", nome: "", abriu: false, calmo: 0, desde: 0, sem: {}, prep: false, ld: null, conv: null, cd: true, eu: false};
+  function pjServe(){ var e = estado.entrada; return PJ_LIGADO && !!e && !!e.nome && !e.coordenacao && !e.seminarista && !e.presLivre; } // quem tem menu; quem já serviu e o pároco continuam como antes
+  function pjLe(){ try { return (JSON.parse(store.get("pjDepois") || "{}") || {})[PJ.nome] || {}; } catch(e){ return {}; } }
+  function pjGuarda(id, k, n){ try { var t = JSON.parse(store.get("pjDepois") || "{}") || {}, x = t[PJ.nome] = t[PJ.nome] || {}; (x[id] = x[id] || {})[k] = n === undefined ? hojeSP() : n; store.set("pjDepois", JSON.stringify(t)); } catch(e){} } // d = o dia do "Responder depois"; v = o último dia em que a janela abriu; q = espera a vez
+  function pjPrazo(id, chave){ var d = (pjLe()[chave || id] || {}).d; return !d || Math.round((Date.parse(hojeSP()) - Date.parse(d)) / 864e5) >= PJ_DIAS[id]; }
+  function pjTem(id){ return !$(id).classList.contains("hide"); }
+  function pjArr(){ var t = NU.d && NU.viu === PJ.sen ? nuRecado(NU.d) : null; return t && {t: t, chave: "arr " + t[0]}; } // a chave leva o recado: uma recusa nova não fica presa num "depois" antigo
+  function pjEsc(){ var e = estado.entrada, a = (store.get("escDepois") || "").split("#"), x = e.escolha; return !!x && !x.feita && !(a[0] === e.nome + "|" + x.opcoes[0].data && Date.now() - Number(a[1]) < (x.tx || ESC_TXT).dias * 864e5); } // a mesma conta de escJanela
+  // A janela: título, texto, o botão que responde e "Responder depois". bt(faz) devolve o que abre a tela da resposta
+  function pjJanela(id, chave, tit, sub, corpo, sim, vai){
+    var j = fsJanela(tit, sub || ""), b = j.corpo, m = el("div", "msg"), s, n; m.setAttribute("role", "alert"); corpo(b); b.appendChild(m);
+    s = ppBotao(b, "main", sim, function(){ if(!j.cedo()) vai(j, s, n, m); }); n = ppBotao(b, "link", "Responder depois", function(){ if(j.cedo()) return; pjGuarda(chave || id, "d"); j.fecha(); });
+    s.id = id === "dispo" ? "dpAvSim" : "pjSim"; n.id = id === "dispo" ? "dpAvNao" : "pjNao"; setTimeout(function(){ try { s.focus({preventScroll: true}); } catch(e){} }, 500); return true;
+  }
+  // a janela fica com "Abrindo…" até a tela da resposta aparecer embaixo dela; um erro aparece na própria janela
+  function pjVai(toca, telas, erros){ return function(j, s, n, m){
+    var t = s.textContent, i, q = 0; limpa(m); s.disabled = n.disabled = true; s.textContent = "Abrindo…"; erros.forEach(function(x){ limpa($(x)); }); toca(s);
+    i = setInterval(function(){
+      if(telas.some(function(x){ return gdVe($(x)); })){ clearInterval(i); j.fecha(); return; }
+      var e = erros.map($).filter(function(x){ return /\berr\b/.test(x.className) && x.textContent; })[0]; if(!e && ++q < 400) return;
+      clearInterval(i); s.disabled = n.disabled = false; s.textContent = t; erro(m, e ? e.textContent : "Não foi possível abrir. Tente de novo."); if(e) limpa(e);
+    }, 100);
+  }; }
+  function pjP(t){ return function(b){ b.appendChild(el("p", "", t)); }; }
+  function pjSanto(){ // a busca já vem na janela: responde ali mesmo
+    var sen = PJ.sen; sdLista().then(function(){
+      if(sen !== PJ.sen || FS.aberto || !pjPode() || fhMissa() || !pjTem("menuSanto")){ PJ.abriu = false; return; } sdJanela(sen); pjMarca("santo"); var v = $("sdVolta"), b = v.parentNode; b.insertBefore(el("p", "", $("menuSantoTx").textContent), b.firstChild); v.textContent = "Responder depois"; $("sdBusca").addEventListener("input", function(){ TF.cli = performance.now(); }); // a lista abre porque a pessoa escreveu: o toque nela vale na hora
+      v.addEventListener("click", function(){ if(!v.isConnected) pjGuarda("santo", "d"); }); // fechou: não foi um toque que já vinha
+      ppBotao(b, "link pjs", "Não perguntar mais", function(){ v.click(); if(!v.isConnected) $("menuSantoNao").click(); }).id = "pjSantoNao";
+    }).catch(function(){ PJ.abriu = false; PJ.sem.santo = true; }); return true;
+  }
+  function pjEnf(){ // o quadro do convite, com os botões dele, vem para dentro da janela e volta para casa ao fechar
+    var b = $("menuConv"), casa = document.createComment("pj"), j = fsJanela("Levar a comunhão a um enfermo"), f = j.fecha, n; b.parentNode.insertBefore(casa, b); j.corpo.appendChild(b);
+    n = ppBotao(j.corpo, "link", "Responder depois", function(){ if(j.cedo()) return; if(casa.parentNode) casa.parentNode.replaceChild(b, casa); else $("cardMenu").insertBefore(b, $("mPres").parentNode === $("cardMenu") ? $("mPres") : null); f(); if(PJ.conv && PJ.conv.aceito && gdVe($("cardAssist"))) pjFichas(); }); n.id = "pjNao"; pjMarca("enf"); return true;
+  }
+  function pjFichas(){ var v = AS.vez, s = $("senha").value.trim(); post({acao: "assistidos", ver: "meus", senha: s}, {quieto: true}).then(function(r){ if(r.ok && v === AS.vez && $("senha").value.trim() === s && gdVe($("asVLista"))) semPular(function(){ asRecebe(r); }); }).catch(function(){}); } // aceitou dentro de Assistidos: a ficha nova já aparece
+  function pjFesta(f){ return function(){ PJ.eu = true; try { f(); } finally { PJ.eu = false; } return FS.aberto || LD.aberto; }; }
+  var PJ_FN = {}; // as funções de antes, que abrem as janelas que já existiam
+  var PJ_L = [
+    {id: "enf", missa: true, ok: true, deve: function(){ return !!(PJ.conv && PJ.conv.convites.length); }, abre: pjEnf},
+    {id: "prep", ok: true, deve: function(){ return PJ.prep; }, abre: pjFesta(function(){ var x = Object.create(estado.entrada); x.preparo = PP.dados; PJ_FN.pp(x, PJ.sen, false); })},
+    {id: "dispo", deve: function(){ return DP.faltam.length > 0 && pjPrazo("dispo"); }, abre: function(){ return pjJanela("dispo", "", "De quais Santas Missas você vai participar?", DP.faltam.join(" · "), function(b){ b.appendChild(el("p", "", PJ.nome + ", a sua resposta ajuda a montar a escala.")); b.appendChild(el("small", "", "Isso não garante função.")); }, "Responder", pjVai(function(){ $("mDispo").click(); }, ["cardDispo"], ["msgMenu"])); }},
+    {id: "esc", ok: true, deve: pjEsc, abre: pjFesta(function(){ escJanela(estado.entrada, PJ.sen, true); })},
+    {id: "comp", deve: function(){ return pjTem("menuComp") && pjPrazo("comp"); }, abre: function(){ return pjJanela("comp", "", "A sua Santa Missa da semana", "", pjP("Qual Santa Missa entre segunda e sábado você assume?"), "Escolher", pjVai(function(){ $("menuCompBt").click(); }, ["cardComp"], ["msgMenuComp"])); }},
+    {id: "arr", deve: function(){ var x = pjArr(); return !!x && pjPrazo("arr", x.chave); }, abre: pjNome},
+    {id: "ld", ok: true, deve: function(){ var x = PJ.ld; return !!x && Date.now() - (Number(store.get(ldChave(String(x[1] || "").split(" ")[0], x[0]))) || 0) >= LD_ESPERA; }, abre: function(){ var x = PJ.ld; PJ.ld = null; PJ_FN.ld(x[0], x[1], x[2]); return true; }},
+    {id: "pad", ok: true, deve: function(){ var e = fhEntrada(estado.entrada); return !!((e.padrinho || []).length || e.perguntaPadrinho || e.padrinhoCateq); }, abre: pjFesta(function(){ PJ_FN.pd(fhEntrada(estado.entrada), PJ.sen); })},
+    {id: "cer", ok: true, deve: function(){ return !!fhEntrada(estado.entrada).perguntaInvestidura; }, abre: pjFesta(function(){ PJ_FN.cer(fhEntrada(estado.entrada), PJ.sen); })},
+    {id: "aco", ok: true, deve: function(){ return !!fhEntrada(estado.entrada).perguntaMinisterio; }, abre: pjFesta(function(){ PJ_FN.aco(fhEntrada(estado.entrada), PJ.sen); })},
+    {id: "santo", deve: function(){ return pjTem("menuSanto") && $("menuSanto").classList.contains("pjq") && pjPrazo("santo"); }, abre: pjSanto},
+    {id: "cad", deve: function(){ return pjTem("menuPend") && pjPrazo("cad"); }, abre: function(){ return pjJanela("cad", "", "Complete o seu cadastro", "", function(b){ var u = $("menuPendLista").cloneNode(true); u.removeAttribute("id"); u.removeAttribute("style"); b.appendChild(el("p", "", PJ.nome + ", ainda falta:")); b.appendChild(u); if(!$("menuPendPt").classList.contains("hide")) b.appendChild(el("span", "pjn", $("menuPendPt").textContent)); }, "Atualizar cadastro", pjVai(function(){ $("menuPendBt").click(); }, ["fCad"], ["msgMenu"])); }},
+    {id: "datas", ok: true, deve: function(){ var q = fhEntrada(estado.entrada).perguntaDatas; return !!(q && q.campos && q.campos.length) && !(DS_SO_TRES && !q.pontos); }, abre: pjFesta(function(){ PJ_FN.ds(fhEntrada(estado.entrada), PJ.sen); })}
+  ];
+  function pjNome(){ // o recado do nome de usuário: escolher, escolher outro, ou só saber que mudou
+    var x = pjArr(), t = x.t, ler = t[3] && !NU.d.recusa;
+    if(!ler) return pjJanela("arr", x.chave, t[0], "", pjP(t[1]), t[2] || "Está bom", t[2] ? pjVai(function(s){ NU.quer = true; nuAbre(s); }, ["fCad", "cardArr"], ["msgMenu"]) : function(j){ pjLido(); j.fecha(); });
+    var j = fsJanela(t[0]), b = j.corpo; if(t[1]) pjP(t[1])(b); ppBotao(b, "main", "Está bom", function(){ if(j.cedo()) return; pjLido(); j.fecha(); }).id = "pjSim";
+    if(t[2]) ppBotao(b, "link", t[2], function(s){ if(j.cedo()) return; pjVai(function(y){ NU.quer = true; nuAbre(y); }, ["fCad", "cardArr"], ["msgMenu"])(j, s, $("pjSim"), b.appendChild(el("div", "msg"))); }).id = "pjOutro"; return true;
+  }
+  function pjLido(){ var s = PJ.sen; nuConta(0); $("menuArr").classList.add("hide"); nuPede({ver: "viu"}, s).then(function(r){ if(r.ok && NU.viu === s) NU.d = r; }).catch(function(){}); }
+  // um momento calmo, com a presença resolvida: as mesmas condições das janelas de antes
+  function pjPode(){ return gdCalmo(1200) && !LD.aberto && !document.querySelector(".fsv,.cqv,.gdv,.anf,.ctv,#vcJan") && !["cardAvisos", "cardNatal", "cardInBv", "cardAtr"].some(function(i){ return gdVe($(i)); }) &&
+    ((FH_LIGADO && !fhMissa()) || (gdMarcada() && !gdVe(document.querySelector("#altar button:not(:disabled),#troca .main:not(:disabled),#trocaL .main:not(:disabled)")))); } // na hora da celebração, primeiro a presença e a função
+  function pjDevidos(){ var m = fhMissa(), menu = gdVe($("cardMenu")), v = pjLe(), h = hojeSP(), visto = function(x){ return x.id !== "enf" && (v[x.id] || {}).v === h ? 1 : 0; };
+    return PJ_L.filter(function(x){ return !PJ.sem[x.id] && (!m || x.missa) && (menu || x.ok) && x.deve(); }).map(function(x, i){ return [visto(x), i, x]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).map(function(x){ return x[2]; }); }
+  function pjMarca(id){ pjGuarda(id, "v"); var l = document.querySelectorAll(".fsv"), v = l[l.length - 1]; if(v){ v.classList.add("pjj"); v.dataset.pj = id; } }
+  function pjOlha(){
+    if(!PJ.on || PJ.abriu || document.hidden) return; if($("senha").value.trim() !== PJ.sen || !pjServe()){ PJ.on = false; return; } if(gdVe($("fPres"))) return; if(document.querySelector(".bdv")){ PJ.abriu = true; return; } // o bilhete dourado já foi a janela desta entrada
+    if(!(gdVe($("cardMenu")) || gdVe($("ok"))) || !pjPode()){ PJ.calmo = 0; return; } if(++PJ.calmo < 3 || ((!PJ.cd || (!NU.d && !!(pjLe().arr || {}).q)) && Date.now() - PJ.desde < 6000)) return; // o convite do enfermo e o nome de usuário chegam depois da entrada: espera um pouco, para não perderem a vez
+    pjDevidos().some(function(x){ PJ.abriu = true; if(x.abre()){ if(x.id !== "santo") pjMarca(x.id); return true; } PJ.abriu = false; PJ.sem[x.id] = true; return false; });
+  }
+  // os números nos ícones: só o que a página já sabe
+  function pjConta(){
+    if(!pjServe()) return; var s = pjTem("menuSanto") && $("menuSanto").classList.contains("pjq") ? 1 : 0; bnPoe("cad", (pjTem("menuPend") ? $("menuPendLista").children.length : 0) + s); bnPoe("comp", pjTem("menuComp") ? 1 : 0);
+    var p = PP.dados; bnPoe("prep", !p ? 0 : p.eu && p.escolher ? 1 : (p.convites || []).length); bnPoe("enf", PJ.conv ? PJ.conv.convites.length : 0);
+  }
+  if(PJ_LIGADO){
+    PJ_QUADROS.forEach(function(i){ $(i).classList.add("pjq"); });
+    BN_AREA.comp = [["mEsc"], "falta escolher a sua Santa Missa da semana", ""]; BN_AREA.prep = [["mPrep"], "1 resposta esperando", "respostas esperando"]; BN_AREA.enf = [["mAssist"], "1 convite esperando", "convites esperando"];
+    if(typeof bnOlho === "object" && bnOlho) ["mEsc", "mPrep", "mAssist"].forEach(function(i){ bnOlho.observe($(i), {childList: true, attributes: true, attributeFilter: ["disabled"]}); });
+    PJ_FN = {pp: ppEntra, cer: cerEntra, aco: acoEntra, pd: pdEntra, ds: dsPergunta, ld: ldEntra};
+    gdEntra = (function(a){ return function(nome, senha){ a(nome, senha); if(estado.semEscolha && PJ.on && PJ.sen === senha) return; PJ.on = pjServe(); PJ.sen = senha; PJ.nome = nome; PJ.abriu = PJ.prep = false; PJ.calmo = 0; PJ.desde = Date.now(); PJ.sem = {}; PJ.ld = PJ.conv = null; PJ.cd = true; }; })(gdEntra);
+    ["cer", "aco", "pd"].forEach(function(k){ var a = PJ_FN[k], n = function(r, senha){ if(!pjServe()) a(r, senha); }; if(k === "cer") cerEntra = n; else if(k === "aco") acoEntra = n; else pdEntra = n; }); // quem tem menu: a janela sai de PJ_L, uma por entrada
+    dsEntra = (function(a){ return function(r, senha){ if(!pjServe()) a(r, senha); }; })(dsEntra); dpEntra = (function(a){ return function(r){ if(!pjServe()) a(r); else clearInterval(DP.t); }; })(dpEntra);
+    ppEntra = (function(a){ return function(r, senha, sem){ if(!pjServe()){ a(r, senha, sem); return; } a(r, senha, true); var p = r.preparo; if(!sem) PJ.prep = !!p && ((p.eu && !!p.escolher) || (p.convites || []).length > 0); }; })(ppEntra);
+    ldEntra = (function(a){ return function(d, nome, senha){ if(!d || !pjServe()) a(d, nome, senha); else if(!PJ.abriu) PJ.ld = [d, nome, senha]; }; })(ldEntra);
+    escJanela = (function(a){ return function(r, senha, sozinha){ return sozinha && !PJ.eu && pjServe() ? pjEsc() : a(r, senha, sozinha); }; })(escJanela); // true = há escolha a fazer, e a mensagem do fim do serviço espera, como antes
+    // o convite do Quiz é o último: só numa entrada sem nenhum pedido. Não conta como visto
+    bcAbre = (function(a){ return function(nome, url, im){ if(pjServe()){ if(PJ.abriu || pjDevidos().length) return; PJ.abriu = true; } a(nome, url, im); }; })(bcAbre);
+    sdMenu = (function(a){ return function(r){ a(r); $("menuSanto").classList.toggle("pjq", !!(r.santo && r.santo.falta)); }; })(sdMenu); // "Hoje é dia do seu Santo" é recado do dia, e fica no menu
+    nuGuarda = (function(a){ return function(d){ a(d); if(!pjServe() || NU.viu !== PJ.sen) return; var x = pjArr(); pjGuarda("arr", "q", x && pjPrazo("arr", x.chave) ? 1 : 0); }; })(nuGuarda); // para a próxima entrada saber que ele também está na fila
+    bnMenu = (function(a){ return function(r){ a(r); pjConta(); }; })(bnMenu); ppGuarda = (function(a){ return function(p){ a(p); pjConta(); }; })(ppGuarda);
+    if(window.MutationObserver){ var pjOlho = new MutationObserver(pjConta); ["menuPend", "menuSanto", "menuComp"].forEach(function(i){ pjOlho.observe($(i), {attributes: true, attributeFilter: ["class"]}); }); }
+    // o convite para levar a comunhão: em Assistidos fica um botão que abre a mesma janela
+    var pjEnfBt = el("button", "main hide", "Ver o convite que espera você"); pjEnfBt.type = "button"; pjEnfBt.id = "pjEnfBt"; $("cdDisp").parentNode.insertBefore(pjEnfBt, $("cdDisp")); pjEnfBt.addEventListener("click", function(){ if(!FS.aberto) pjEnf(); });
+    cdConvida = (function(a){ return function(r, senha){ PJ.conv = null; PJ.cd = r.servindo !== "mesc"; $("menuConv").classList.remove("pjq"); pjEnfBt.classList.add("hide"); a(r, senha); }; })(cdConvida);
+    cdDesenhaConv = (function(a){ return function(q){ a(q); var n = q.convites.length, f = $("pjNao"); PJ.cd = true; PJ.conv = q; $("menuConv").classList.toggle("pjq", n > 0 || !!$("menuConv").closest(".fsv")); pjEnfBt.classList.toggle("hide", !n); pjConta(); if(f && $("menuConv").closest(".fsv")){ f.textContent = n ? "Responder depois" : "Fechar"; f.className = n ? "link" : "main"; } }; })(cdDesenhaConv);
+    setInterval(pjOlha, 500);
   }
 
   // ==== APP NO CELULAR (Pe. Rodrigo, 25/12/2026: "Sim, preparar"; só página, o servidor não sabe de nada disto) ====
