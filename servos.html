@@ -600,6 +600,10 @@ footer{text-align:center;font:13px var(--label);color:var(--muted);padding:6px 0
 .dfapps button.app[aria-pressed=true]{color:var(--red);font-weight:700}.dfapps button.app[aria-pressed=true]:before{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--red)}
 #dfAConq{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h13l-3 4 3 4H5'/%3E%3C/svg%3E")}
 #dfARec{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.7 5.6 6.1.8-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.8z'/%3E%3C/svg%3E")}
+/* Primícias: a primeira vez de cada coisa, à parte dos distintivos (pedido do Pe. Rodrigo em 26/12/2026) */
+.dfapps.quatro{grid-template-columns:repeat(4,minmax(0,1fr))}.dfapps.quatro button.app{font-size:14px;padding-left:2px;padding-right:2px}.dfapps.quatro .apn{right:auto;left:50%;margin-left:12px;padding-left:6px;padding-right:6px;min-width:20px;box-sizing:border-box}.dpin.nao.prim svg{filter:none;opacity:1}
+.prv{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 6px;margin:16px 0 4px}.prv>div{width:31%;font:600 14px/1.25 var(--label)}.prv svg{width:82px;height:82px;display:block;margin:0 auto 4px;filter:drop-shadow(0 4px 7px rgba(0,0,0,.35))}
+#dfAPri{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.500C16.500 6 18.500 9 18.500 12c0 4-2.500 6.500-6.500 8.500-4-2-6.500-4.500-6.500-8.500 0-3 2-6 6.500-9.500z'/%3E%3Cpath d='M12 8v8M9.500 11.500 12 13.500l2.500-2'/%3E%3C/svg%3E")}
 .dfl{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;margin-top:8px;font:14px/1.4 var(--label);color:var(--ink)}.dfl svg{width:22px;height:22px;display:block}
 .dfleg{margin:4px 0 2px}.dfleg .dfl{margin-top:6px;color:var(--muted)}
 .dfpn .dfl{grid-template-columns:20px minmax(0,1fr);gap:6px;font-size:13px;color:var(--muted);margin-top:4px}.dfpn .dfl svg{width:18px;height:18px}.dfpn .dfl b{display:inline;color:var(--ink);font-weight:600}
@@ -1769,7 +1773,7 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
 
     <div class="card hide" id="cardDist">
       <h2 id="distTit">Meus distintivos</h2>
-      <div class="dres"><div><b id="distGanhos">0</b><span>distintivos</span></div><div><b id="distTotal">0</b><span id="distTotRot">celebrações servidas</span></div><div class="hide" id="distPontosBox"><b id="distPontos">0</b><span id="distPontosRot">pontos de preparo</span></div></div>
+      <div class="dres"><div><b id="distGanhos">0</b><span>distintivos</span></div><div class="hide" id="distPrimBox"><b id="distPrim">0</b><span>primícias</span></div><div><b id="distTotal">0</b><span id="distTotRot">celebrações servidas</span></div><div class="hide" id="distPontosBox"><b id="distPontos">0</b><span id="distPontosRot">pontos de preparo</span></div></div>
       <div class="priv hide" id="distNota" style="margin-top:0"></div>
       <div id="distMeta"></div>
       <div class="apps lpbt hide" id="distLivroBox" style="margin-bottom:14px"><button class="app" type="button" id="distLivro">Livro de regras dos pontos</button></div>
@@ -1778,9 +1782,11 @@ body.bnigual #mQuem .apn{top:-9px;margin-left:15px;min-width:28px;height:28px;pa
         <button class="app" type="button" id="dfADou" aria-pressed="false">Dourados</button>
         <button class="app" type="button" id="dfAConq" aria-pressed="true">Conquistas</button>
         <button class="app" type="button" id="dfARec" aria-pressed="false">Recordes</button>
+        <button class="app hide" type="button" id="dfAPri" aria-pressed="false">Primícias</button>
       </div>
       <div class="priv hide" style="margin-top:0" id="dfNotaD"></div>
-      <div class="priv" style="margin-top:0" id="dfNotaC">O que você já viveu no serviço: a primeira vez em cada função, as grandes celebrações, o tempo de casa. Quem serve mais de 10 vezes na mesma função, em Batismos, Casamentos ou Adorações, ganha a estrela azul de Especialista. Quem ganha de novo o mesmo distintivo recebe estrelas pequenas embaixo: 2 na segunda vez e mais uma a cada nova vez. Os que têm um anel em volta acendem uma parte dele a cada celebração.</div>
+      <div class="priv" style="margin-top:0" id="dfNotaC">O que você já viveu no serviço: as grandes celebrações, o tempo de casa. Quem serve mais de 10 vezes na mesma função, em Batismos, Casamentos ou Adorações, é Especialista e ganha a estrela azul. Quem ganha de novo o mesmo distintivo recebe estrelas pequenas embaixo: 2 na segunda vez e mais uma a cada nova vez. Os que têm um anel em volta acendem uma parte dele a cada celebração.</div>
+      <div class="priv hide" style="margin-top:0" id="dfNotaP">A primeira vez de cada coisa, registrada no site. Cada uma vale meio ponto, uma vez só. Se você já servia antes, conta a primeira depois que o site começou. As Primícias não somam no número de distintivos.</div>
       <div class="priv hide" style="margin-top:0" id="dfNotaR">Quem tem cada recorde da sua pastoral hoje. Estrela dourada: o recorde geral. Estrela verde: no Monte Tabor, o maior recorde entre as três pastorais. Estrela prata: o recorde do mês. Lamparina no Servo Bom e hóstia no Servo Fiel: os dois no mesmo mês. Bronze: quem já teve o recorde, e por quanto tempo. Toque num deles para ver a regra e o seu número.</div>
       <div id="distExp" class="dexp hide"></div>
       <div class="dgrid" id="distGrade"></div>
@@ -2793,7 +2799,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cgLinhas(c, n){ for(var i = 0; i < n; i++) c.appendChild(document.createElement("div")).className = "cgl"; }
   function carregandoGrande(box, titulo, txt){ carregando(box, titulo, 3, txt); }
-  function post(o, op){ qmPede(o); if(estado.servir && o.servir === undefined) o.servir = estado.servir; o.df = 2; return espera(usLeva(o, op), op); }
+  function post(o, op){ qmPede(o); if(estado.servir && o.servir === undefined) o.servir = estado.servir; o.df = 3; return espera(usLeva(o, op), op); }
   // ---- muita gente ao mesmo tempo (pedido do Pe. Rodrigo em 23/12/2026, para o Natal) ----
   // O Google atende no máximo 30 pedidos juntos. Com uma celebração aberta, a presença passa na frente:
   // 1) distintivos, selos, aniversários, mensagens e dicas esperam a presença e vão um de cada vez, em instantes diferentes em cada celular;
@@ -3012,7 +3018,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function eaAdianta(senha){ // o mesmo pedido que a entrada vai fazer, saindo já
     if(!EA_LIGADO || EA.p || estado.dados || Date.now() < MV.ate) return;
-    var o = {acao: "historico", ver: "entrar", senha: senha, local: estado.local, df: 2}; if(estado.servir) o.servir = estado.servir;
+    var o = {acao: "historico", ver: "entrar", senha: senha, local: estado.local, df: 3}; if(estado.servir) o.servir = estado.servir;
     if(typeof FC !== "undefined" && FC_LIGADO){ o.fica = FC.p && (senha === FC.p || senha === FC.s) ? FC.p : (fcSp() || {}).p || 1; if(!/^passe-/.test(senha) && $("lembrar").checked) o.sempre = 1; }
     EA.ch = eaChave(o); EA.em = Date.now(); EA.p = mvPede(o); EA.p.catch(function(){});
   }
@@ -7228,6 +7234,43 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function dDatas(d){ return d.datas && d.datas.length ? d.datas : (d.periodos || []); }
   function dVezes(d){ return d.capela || d.id === "recorde" ? 1 : Math.max(1, dDatas(d).length); }
   function dQuando(l){ var u = l[0] || ""; return l.length < 2 && /inform/.test(u) ? "Conquistado." : l.length < 2 && /^\d{4} a /.test(u) ? "De " + u + "." : l.length < 2 ? "Conquistado em " + (l[0] || "") + "." : "Conquistado " + l.length + " vezes" + (l.length > 12 ? ". As últimas: " : ": ") + l.slice(-12).join(", ") + "."; }
+  // ---- Primícias (pedido do Pe. Rodrigo em 26/12/2026; servidor: Primicias.gs): a semente entre as espigas. Por conquistar, só o contorno. ----
+  function prEh(id){ return /^(primeiro|turiferario|naveta|pf_.+|pr_.+)$/.test(id || ""); }
+  function prCurto(n){ n = String(n).replace(/^Primícias (dos )?/, ""); return n.charAt(0).toUpperCase() + n.slice(1); }
+  function prSvg(id, vezes, nao){
+    var VE = "#46662a", TE = "#8f3f1d", TR = nao ? "#cfc3ad" : "#d9a227", PA = nao ? "#fff" : "#fffaea", c = nao ? "#b3a48c" : id === "pr_maria" ? "#2a5590" : /^pr_/.test(id) && id !== "pr_cem" ? TE : VE, g = "", ex = "", es = "", i, n = Number(vezes) || 0;
+    var star = function(x, y, r, k){ var p = [], j; for(j = 0; j < 10; j++){ var q = j % 2 ? r * .45 : r, a = (-90 + j * 36) * Math.PI / 180; p.push((x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1)); } return '<polygon points="' + p.join(" ") + '" fill="' + k + '"/>'; };
+    var tx = function(t, y, s){ return '<text x="50" y="' + y + '" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="' + s + '" fill="' + c + '">' + t + '</text>'; }, tr = function(d, w){ return '<path d="' + d + '" stroke="' + TR + '" stroke-width="' + w + '" stroke-linecap="round" fill="none"/>'; };
+    if(id === "primeiro") g = '<path d="M50 74 V46" stroke="' + c + '" stroke-width="4.5" stroke-linecap="round"/><path d="M50 55 C36 55 28 46 28 32 C43 32 50 41 50 55 Z" fill="' + c + '"/><path d="M50 49 C50 36 58 26 73 25 C73 40 64 49 50 49 Z" fill="' + TR + '"/><path d="M36 75 H64" stroke="' + c + '" stroke-width="4.5" stroke-linecap="round"/>';
+    else if(id === "pr_natal") g = '<path d="M50 20 L53.5 32 L64 28 L57.5 37 L68 42 L56.5 44.5 L50 58 L43.5 44.5 L32 42 L42.5 37 L36 28 L46.5 32 Z M37 61 C40 55 60 55 63 61 Z" fill="' + TR + '"/><path d="M32 62 H68 L62 71 H38 Z" fill="' + c + '"/><path d="M39 71 L34 79 M61 71 L66 79" stroke="' + c + '" stroke-width="3.5" stroke-linecap="round"/>';
+    else if(id === "pr_anonovo"){ for(i = -3; i < 4; i++){ var a = i * 24 * Math.PI / 180; g += '<line x1="' + (50 + 21 * Math.sin(a)).toFixed(1) + '" y1="' + (58 - 21 * Math.cos(a)).toFixed(1) + '" x2="' + (50 + 30 * Math.sin(a)).toFixed(1) + '" y2="' + (58 - 30 * Math.cos(a)).toFixed(1) + '" stroke="' + TR + '" stroke-width="4" stroke-linecap="round"/>'; } g += '<path d="M34 58 A16 16 0 0 1 66 58 Z" fill="' + TR + '"/><path d="M26 60 H74" stroke="' + c + '" stroke-width="4.5" stroke-linecap="round"/><path d="M33 68 H67 M41 76 H59" stroke="' + c + '" stroke-width="3.6" stroke-linecap="round"/>'; }
+    else if(id === "pr_maria") g = tr("M50 23 v11 M45.5 27.5 h9", 3.6) + '<path d="M29 73 V40 L50 63 L71 40 V73" fill="none" stroke="' + c + '" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>' + tr("M32 73 H68", 4) + star(31, 30, 4.5, TR) + star(69, 30, 4.5, TR);
+    else if(id === "pr_festa") g = '<path d="M34 42 H66 A16 16 0 0 1 34 42 Z" fill="' + c + '"/><rect x="47.5" y="55" width="5" height="16" fill="' + c + '"/><ellipse cx="50" cy="73" rx="12" ry="3.5" fill="' + c + '"/><circle cx="50" cy="31" r="7" fill="' + TR + '"/>' + tr("M50 19.5 v-3 M38 24 l-2.5 -2.5 M62 24 l2.5 -2.5 M35 33 h-3.5 M65 33 h3.5", 3);
+    else if(id === "pr_solene") g = '<path d="M31 64 V40 L41 51 L50 33 L59 51 L69 40 V64 Z" fill="' + c + '"/><rect x="31" y="67" width="38" height="5.5" rx="1.5" fill="' + TR + '"/><circle cx="31" cy="36" r="3.6" fill="' + TR + '"/><circle cx="69" cy="36" r="3.6" fill="' + TR + '"/><circle cx="50" cy="28" r="4.2" fill="' + TR + '"/>';
+    else if(id === "pr_ano") g = '<rect x="29" y="30" width="42" height="42" rx="5" fill="none" stroke="' + c + '" stroke-width="4"/><path d="M29 43 V35 A5 5 0 0 1 34 30 H66 A5 5 0 0 1 71 35 V43 Z" fill="' + c + '"/>' + tr("M39 25 V35 M61 25 V35", 4.5) + tx("1ª", 58, 19);
+    else if(id === "pr_cem") g = tx("100", 50, 25) + tr("M33 69 H67", 4);
+    else { var f = PIN[{turiferario: "rf_turibulo", naveta: "rf_naveta"}[id] || "rf_" + id.slice(3)] || ["", "star"]; PIN.prx = ["#010203", f[1], f[2]]; // o mesmo desenho da função, com as cores daqui
+      g = pinSvg("prx", 0, 0, null).replace(/^.*?stroke="#f3e7c2" stroke-width="1.5"\/>/, "").replace(/<\/svg>$/, "").replace(/#fff(?=")/g, c).replace(/#010203/g, PA).replace(/#f2b632/g, TR); if(id === "turiferario") g = '<g transform="translate(50 50) scale(1.3) translate(-50 -48.5)">' + g + '</g>'; }
+    if(!nao){ var gr = function(x, y, a){ return '<ellipse cx="0" cy="-5.2" rx="3.5" ry="6.2" fill="' + TR + '" stroke="#fffaea" stroke-width="1" transform="translate(' + x + ' ' + y + ') rotate(' + a + ')"/>'; };
+      [-1, 1].forEach(function(l){ es += '<path d="M50 97 C' + (50 + l * 25) + ' 95 ' + (50 + l * 44) + ' 80 ' + (50 + l * 44.5) + ' 52" fill="none" stroke="' + TR + '" stroke-width="2.2" stroke-linecap="round"/>'; [[21,92,64],[32,85,42],[40,74.5,24],[44,62,10]].forEach(function(q){ es += gr(50 + l * q[0], q[1], l * (q[2] + 26)) + gr(50 + l * q[0], q[1], l * (q[2] - 34)); }); es += gr(50 + l * 44.5, 51, l * -4); }); }
+    if(n > 1){ var m = n > 5 ? 3 : n; ex = '<rect x="' + (50 - 6.5 * m - 3) + '" y="80" width="' + (13 * m + 6) + '" height="17" rx="8.5" fill="#2a1714" stroke="#f1cf6b" stroke-width="1.3"/>'; if(n > 5) ex += star(39, 89, 6.6, "#ffe08a") + '<text x="57" y="89" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#fff">' + n + '</text>'; else for(i = 0; i < n; i++) ex += star(50 + (i - (n - 1) / 2) * 13, 89, 6.6, "#ffe08a"); }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + es + '<path d="M50 2 C70 14 82 30 82 47 C82 68 68 82 50 90 C32 82 18 68 18 47 C18 30 30 14 50 2 Z" fill="' + (nao ? "none" : PA) + '" stroke="' + c + '" stroke-width="' + (nao ? '2.2" stroke-dasharray="4.5 4' : "3.4") + '"/>' + (nao ? "" : '<path d="M50 9.5 C66 20 76 33.5 76 47 C76 64 64.5 76 50 83 C35.5 76 24 64 24 47 C24 33.5 34 20 50 9.5 Z" fill="none" stroke="' + TR + '" stroke-width="1.1"/>') + '<g transform="translate(50 48.5) scale(.86) translate(-50 -50)">' + g + '</g>' + ex + '</svg>';
+  }
+  // no detalhe: quando foi, o que vale e quanto falta para o distintivo de Especialista
+  function prDiz(d, outro){
+    var l = dDatas(d), t = d.ganho ? (l.length > 1 ? l.length + " vezes: " + l.slice(-12).join(", ") : "Em " + (l[0] || dQd(d))) + (d.pts && !outro ? " · " + poTotal(d.pts) + (l.length > 1 ? " cada" : "") : "") + "." : "Ainda não aconteceu.", na = String(d.nome).replace(/^Primícias /, "");
+    if(d.azulMin && d.vezes) t += (outro ? " Já serviu " : " Você já serviu ") + pnPlural(d.vezes, "vez", "vezes") + " " + na + "." + (d.prEsp ? "" : " Com " + d.azulMin + ", ganha o distintivo Especialista " + na + "."); return t;
+  }
+  // as novas vêm num aviso só, mesmo que sejam várias
+  function prJunta(l){ var p = l.filter(function(n){ return prEh(n.d.id); }); return !p.length ? l : [{d: p[0].d, prim: p.map(function(n){ return n.d; }), chaves: p.reduce(function(a, n){ return a.concat(n.chaves); }, [])}].concat(l.filter(function(n){ return p.indexOf(n) < 0; })); }
+  function prCartao(c, n, prim){
+    var l = n.prim, v = 0; l.forEach(function(d){ v += d.pts || 0; });
+    if(l.length < 2){ var pin = el("div", "cqpin"); pin.appendChild(el("div", "cqraios")); pin.insertAdjacentHTML("beforeend", pinSvg(l[0].id, dVezes(l[0]), 0)); c.appendChild(pin); c.appendChild(el("div", "cqsub", prim ? prim + ", as suas" : "As suas")); }
+    else c.appendChild(el("div", "cqtit", prim ? prim + ", as suas" : "As suas"));
+    var nm = el("div", "cqnome", l.length < 2 ? l[0].nome : "Primícias"); nm.id = "cqNomeD"; c.appendChild(nm);
+    if(l.length > 1){ var g = el("div", "prv"); l.slice(0, 12).forEach(function(d){ var q = el("div"); q.insertAdjacentHTML("beforeend", pinSvg(d.id, dVezes(d), 0)); q.appendChild(document.createTextNode(prCurto(d.nome))); g.appendChild(q); }); c.appendChild(g); if(l.length > 12) c.appendChild(el("div", "cqextra", "e mais " + (l.length - 12))); }
+    c.appendChild(el("div", "cqcomo", (l.length < 2 ? l[0].explic + " Ofereça ao Senhor este primeiro fruto." : "As suas primeiras vezes registradas no site. Ofereça ao Senhor estes primeiros frutos."))); if(v) c.appendChild(el("div", "cqextra", poPts(v) + (poUm(v) ? " ponto" : " pontos")));
+  }
   function estTxt(n){ return n < 2 ? "" : n > 7 ? "★ " + n : new Array(n + 1).join("★"); }
   // ---- o anel que acende uma parte por celebração: Colunas da Fé, Creio e Coroa do Ano (pedidos do Pe. Rodrigo em 26/12/2026; servidor: DogmasCredo.gs) ----
   // "O distintivo começa cinza (bloqueado) e a cada missa das 5 ele ascende 1/5 de um anel no entorno". d.anel = {voltas, n, itens: [{nome, em | prox}]}; sem ele (menu, listas dos outros), o distintivo aparece completo.
@@ -7253,7 +7296,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     bx.appendChild(el("div", "priv", "A véspera à tarde ou à noite também vale.")); ex.appendChild(bx);
   }
   function pinSvg(id, vezes, num, df){
-    var pf = /^pf_/.test(id) && PIN["r" + id.slice(1)], p = (pf ? [pf[3] && pf[0] === "#4a1f2b" ? "#6b2436" : "#2a5d73", pf[1], pf[2]] : PIN[id] || ["#555","star"]).slice(), c = p[0], ic = p[1], w = "#fff", g = ""; if(num) p[2] = String(num);
+    if(prEh(id)) return prSvg(id, vezes, df === null);
+    var pf = /^es_/.test(id) && PIN["rf_" + id.slice(3)], p = (pf ? [pf[3] && pf[0] === "#4a1f2b" ? "#6b2436" : "#2a5d73", pf[1], pf[2]] : PIN[id] || ["#555","star"]).slice(), c = p[0], ic = p[1], w = "#fff", g = ""; if(num) p[2] = String(num);
     if(df && df.b){ c = "#74401f"; w = "#ffe3cb"; p[3] = "#c8824c"; } // recorde passado: o mesmo desenho, em bronze
     if(ic==="lastdance") return LD_SVG; // dourado especial: Last Dance, a última Santa Missa como servo
     var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
@@ -7351,8 +7395,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // O servidor novo manda esp, prata e mencao nos recordes, e azul (o dia), vezes e azulMin nas conquistas que têm Especialista. Com o antigo, a divisão já aparece e o resto fica como era.
   var DF = {v: "c", r: null}, DF_REC = /^(servofiel(_cer)?|destaque(_prata|_bronze)?|fidelidade|segunda|espbatismo|espadoracao|espcomunhao|espsolenidade|espfesta|recorde|cap_.+|rf_.+|rec_.+|sac_espbc|sac_fiel|aco_fiel|anv_.+)$/, DF_MES = /^(servofiel(_cer)?|fidelidade|segunda|sac_fiel|aco_fiel)$/;
   // Dourados: os especiais do pároco (16:11 UTC: "divididos entre Dourados / Conquitas e recordes"); são reconhecidos pelo desenho. Os especiais roxos continuam em Conquistas.
-  var DF_PT = [["d", "Dourados", "dfADou"], ["c", "Conquistas", "dfAConq"], ["r", "Recordes", "dfARec"]];
-  function dfParte(id){ return /^esp_/.test(id) && PIN[id] && /^(turma1|turmater|zelo|pioneiros|pioaco|lastdance)$/.test(PIN[id][1]) ? "d" : DF_REC.test(id) ? "r" : "c"; }
+  var DF_PT = [["d", "Dourados", "dfADou"], ["c", "Conquistas", "dfAConq"], ["r", "Recordes", "dfARec"], ["p", "Primícias", "dfAPri"]];
+  function dfParte(id){ return prEh(id) ? "p" : /^esp_/.test(id) && PIN[id] && /^(turma1|turmater|zelo|pioneiros|pioaco|lastdance)$/.test(PIN[id][1]) ? "d" : DF_REC.test(id) ? "r" : "c"; }
   function dfTem(d){ return typeof d.esp === "boolean"; }
   // Recorde passado (25/12/2026): quem já teve o recorde fica com o mesmo distintivo em bronze e o tempo na faixa. O servidor manda foi {tempo, curto, ate}. O bronze do 3º lugar do mês é outro: a medalha com o número 3.
   function rpFaixa(t){ return !t ? "" : '<path d="M12 74 L21 83 L12 92 H88 L79 83 L88 74 Z" fill="#4a2410" stroke="#e8b48a" stroke-width="1.800"/><text x="50" y="83.800" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="' + (t.length > 5 ? 13 : 15) + '" fill="#ffe3cb">' + t + '</text>'; }
@@ -7360,7 +7404,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // o que vai no desenho: o = estrela dourada, p = estrela prata, a = estrela azul, l = ramos da menção honrosa
   function mtEh(id){ return /^rf_tabor_/.test(id || ""); } // Monte Tabor (servidor: MonteTabor.gs). d.verde = este recorde é o maior dos três
   function dfMarca(d){ var m = dfMarca0(d); if(m && m.o && d.verde){ m.o = false; m.v = true; } return m; }
-  function dfMarca0(d){ return !d || !d.ganho ? (d && d.anel ? {an: d.anel} : null) : dfTem(d) ? {o: d.esp, p: !!(d.prata && d.prata.length), l: !!d.mencao, b: !!d.foi, t: d.foi && d.foi.curto} : d.foi ? {b: true, t: d.foi.curto} : {o: /^(recorde$|cap_|rf_|rec_)/.test(d.id), p: DF_MES.test(d.id), a: !!d.azul, f: bfSinal(d)}; }
+  function dfMarca0(d){ return !d || !d.ganho ? (d && d.anel ? {an: d.anel} : null) : dfTem(d) ? {o: d.esp, p: !!(d.prata && d.prata.length), l: !!d.mencao, b: !!d.foi, t: d.foi && d.foi.curto} : d.foi ? {b: true, t: d.foi.curto} : {o: /^(recorde$|cap_|rf_|rec_)/.test(d.id), p: DF_MES.test(d.id), a: !!d.azul || /^es_/.test(d.id), f: bfSinal(d)}; }
   function bfSinal(d){ return d.bf && d.bf.length ? (d.id === "servobom" ? "L" : "H") : ""; }
   var DF_COR = {o: ["#f1cf6b", "#ffc928"], p: ["#dfe5ea", "#eef2f6"], a: ["#a9cdf7", "#4a9bf5"], b: ["#e8b48a", "#cd8a55"], v: ["#a5e3b5", "#35c963"]};
   function dfSelo(x, y, r, t){ var L = t === "L"; return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(L ? "#5b1f3a" : "#1f5a45")+'" stroke="#f1cf6b" stroke-width="2"/><g transform="translate('+x+','+y+') scale('+((L ? .42 : .66) * r / 14).toFixed(3)+') translate('+(L ? "-49.5,-54" : "-50,-45")+')">'+(L ? SV_LAMP : SV_HOSTIA)+'</g>'; } // Servo Bom e Fiel: L = a lamparina, H = a hóstia
@@ -7398,7 +7442,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // a conquista que pode virar Especialista: a estrela azul e desde quando, ou quanto falta
   function bfLinha(ex, d){ if(d.agora) ex.appendChild(el("div", "priv", d.agora)); if(d.bf && d.bf.length) ex.appendChild(dfLinha(bfSinal(d), "Servo Bom e Fiel: os dois distintivos em " + pnLista(d.bf.slice(-12)) + (d.bf.length > (d.bfJa || []).length ? ", por enquanto." : "."))); }
   function dfAzul(ex, d, outro){ bfLinha(ex, d);
-    if(!d.azulMin) return; if(d.azul) ex.appendChild(dfLinha("a", "Especialista: mais de " + (d.azulMin - 1) + " vezes, desde " + d.azul + ". " + (outro ? "Já são " : "Você já serviu ") + dfQtd(d, d.vezes) + "."));
+    if(!d.azulMin || prEh(d.id)) return; if(d.azul) ex.appendChild(dfLinha("a", "Especialista: mais de " + (d.azulMin - 1) + " vezes, desde " + d.azul + ". " + (outro ? "Já são " : "Você já serviu ") + dfQtd(d, d.vezes) + "."));
     else ex.appendChild(el("div", "priv", (d.vezes ? (outro ? "Serviu " : "Você serviu ") + dfQtd(d, d.vezes) + ". " : "") + "Com " + d.azulMin + ", ganha a estrela azul de Especialista."));
   }
   // na lista dos recordes do painel: onde foi. A função e a capela dizem "nesta"; Batismos, Casamentos e Adoração já estão no nome
@@ -7424,9 +7468,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // os três ícones, com quantos já ganhou em cada parte; toca e a grade muda
   function dfNomes(r){ return r.distintivos.some(function(d){ return !!d.quem; }); }
   function dfAbas(r){
-    var n = {d: 0, c: 0, r: 0}; r.distintivos.forEach(function(d){ if(d.ganho) n[dfParte(d.id)]++; }); if(DF.r !== r){ DF.r = r; DF.v = "c"; }
+    var n = {d: 0, c: 0, r: 0, p: 0}, tp = r.distintivos.some(function(d){ return prEh(d.id); }); $("dfAPri").classList.toggle("hide", !tp); $("dfApps").classList.toggle("quatro", tp); r.distintivos.forEach(function(d){ if(d.ganho) n[dfParte(d.id)]++; }); if(DF.r !== r){ DF.r = r; DF.v = "c"; }
     DF_PT.forEach(function(x){ var b = $(x[2]); b.textContent = x[1]; if(n[x[0]] || x[0] !== "d") b.appendChild(el("span", "apn", String(n[x[0]]))); b.setAttribute("aria-pressed", DF.v === x[0] ? "true" : "false"); b.setAttribute("aria-label", x[1] + ", " + pnPlural(n[x[0]], "ganho", "ganhos")); });
-    $("dfNotaD").textContent = "Dados só pelo pároco, em ocasiões especiais. Ninguém disputa e ninguém perde." + (n.d ? "" : " Você ainda não recebeu nenhum."); $("dfNotaD").classList.toggle("hide", DF.v !== "d"); $("dfToque").parentNode.classList.toggle("hide", DF.v === "r" && dfNomes(r)); $("dfToque").classList.toggle("hide", DF.v === "d"); $("dfNotaC").classList.toggle("hide", DF.v !== "c"); $("dfNotaR").classList.toggle("hide", DF.v !== "r"); return DF.v;
+    $("dfNotaD").textContent = "Dados só pelo pároco, em ocasiões especiais. Ninguém disputa e ninguém perde." + (n.d ? "" : " Você ainda não recebeu nenhum."); $("dfNotaD").classList.toggle("hide", DF.v !== "d"); $("dfToque").parentNode.classList.toggle("hide", DF.v === "r" && dfNomes(r)); $("dfToque").classList.toggle("hide", DF.v === "d"); $("dfNotaC").classList.toggle("hide", DF.v !== "c"); $("dfNotaR").classList.toggle("hide", DF.v !== "r"); $("dfNotaP").classList.toggle("hide", DF.v !== "p"); return DF.v;
   }
   DF_PT.forEach(function(x){ $(x[2]).addEventListener("click", function(){ if(!DF.r) return; DF.v = x[0]; mostraDist(DF.r); }); });
   // nas outras telas (ficha, Memorial), as três partes uma embaixo da outra
@@ -7464,7 +7508,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function mostraDist(r){
     (r.distintivos || []).forEach(pinEsp);
-    $("distTit").textContent = "Distintivos de " + r.nome; $("distGanhos").textContent = r.ganhos; $("distTotal").textContent = r.total;
+    $("distTit").textContent = "Distintivos de " + r.nome; var prN = (r.distintivos || []).filter(function(d){ return d.ganho && prEh(d.id); }).length, prT = (r.distintivos || []).some(function(d){ return prEh(d.id); }); $("distGanhos").textContent = r.ganhos - prN; $("distPrim").textContent = prN; $("distPrimBox").classList.toggle("hide", !prT); $("distTotal").textContent = r.total;
     $("distTotRot").textContent = r.rotuloTotal || "celebrações servidas";
     var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); $("distLivroBox").classList.toggle("hide", !temPts); LP.dist = r.grupo || ""; if(temPts){ $("distPontos").textContent = r.pontos; $("distPontosRot").textContent = r.rotuloPontos || "pontos de preparo"; }
     if(temPts) $("distPontos").nextElementSibling.textContent = r.rotuloPontos || "pontos de preparo"; $("distNota").textContent = r.nota || ""; $("distNota").classList.toggle("hide", !r.nota);
@@ -7473,15 +7517,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     gr.classList.toggle("dfum", parte === "r" && dfNomes(r)); if(parte === "r" && dfNomes(r)){ dfLista(gr, lista); return; }
     lista.forEach(function(d){
       var b = el("button", "dpin" + (d.ganho ? "" : " nao") + (d.anel ? " an" : "")); b.type = "button";
-      var rec = d.id === "recorde";
-      b.innerHTML = pinSvg(d.id, d.ganho ? dVezes(d) : 0, rec && d.recorde >= 2 ? d.recorde : 0, dfMarca(d)); b.appendChild(el("b", "", d.nome));
+      var rec = d.id === "recorde"; if(prEh(d.id)) b.classList.add("prim");
+      b.innerHTML = pinSvg(d.id, d.ganho ? dVezes(d) : 0, rec && d.recorde >= 2 ? d.recorde : 0, dfMarca(d)); b.appendChild(el("b", "", prEh(d.id) ? prCurto(d.nome) : d.nome));
       var emp = d.empate && d.empate.length ? d.empate : [], empP = d.empates || [], qs = dDatas(d);
       if(dfTem(d) || d.azul) b.appendChild(el("small", "", dfCurto(d))); else if(d.rec) b.appendChild(el("small", "", recCurto(d))); else if(d.capela) b.appendChild(el("small", "", d.ganho ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") + (emp.length ? " · empatado" : "") : (d.meuRecorde ? "você: " + d.meuRecorde + (d.meuRecorde > 1 ? " vezes" : " vez") : "ainda não")));
       else b.appendChild(el("small", "", rec ? (d.ganho ? d.recorde + " dias seguidos" + (emp.length ? " · empatado" : "") : (d.meuRecorde ? "seu recorde: " + d.meuRecorde + (d.meuRecorde > 1 ? " dias" : " dia") : "ainda não")) : d.ganho ? (qs.length ? (qs.length > 1 ? qs.length + " vezes" : qs[0] + (empP.length ? " · empatado" : "")) : dQd(d)) : d.anel ? anCurto(d) : (d.falta || "ainda não")));
       b.addEventListener("click", function(){
         [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); b.classList.add("sel");
         ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic));
-        var q = d.rec ? recLongo(d) : d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : (d.rf ? "Ninguém serviu nesta função ainda. " : "Ninguém serviu nesta capela ainda. ")) + (d.ganho ? (emp.length ? "O pin é seu, empatado com " + pnLista(emp) + "!" : "O pin é seu!") : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? (emp.length ? "O recorde é seu, empatado com " + pnLista(emp) + "!" : "O recorde é seu!") : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? dQuando(qs.length ? qs : [dQd(d)]) : "Ainda não conquistado." + (d.falta ? " Para chegar lá, " + d.falta + "." : "");
+        var q = prEh(d.id) ? prDiz(d) : d.rec ? recLongo(d) : d.capela ? ((d.recorde ? "O recorde é de " + d.recorde + (d.recorde > 1 ? " vezes" : " vez") + ". " : (d.rf ? "Ninguém serviu nesta função ainda. " : "Ninguém serviu nesta capela ainda. ")) + (d.ganho ? (emp.length ? "O pin é seu, empatado com " + pnLista(emp) + "!" : "O pin é seu!") : "Você serviu " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " vez." : " vezes."))) : rec ? ((d.recorde >= 2 ? "O maior recorde é de " + d.recorde + " dias seguidos. " : "") + (d.ganho ? (emp.length ? "O recorde é seu, empatado com " + pnLista(emp) + "!" : "O recorde é seu!") : "O seu recorde: " + (d.meuRecorde || 0) + (d.meuRecorde === 1 ? " dia." : " dias."))) : d.ganho ? dQuando(qs.length ? qs : [dQd(d)]) : "Ainda não conquistado." + (d.falta ? " Para chegar lá, " + d.falta + "." : "");
         if(dfTem(d)) dfDetalhe(ex, d); else { ex.appendChild(el("div", "priv", d.anel && !d.ganho ? anCurto(d) + " celebrações. O distintivo ganha cor quando o anel se fecha." : q)); dfAzul(ex, d); anLista(ex, d); } if(d.ganho && !dfTem(d)) empP.forEach(function(e){ ex.appendChild(el("div", "pnemp", "Em " + e.periodo + ", empatado com " + pnLista(e.com) + ".")); }); ex.classList.remove("hide"); if(ex.scrollIntoView) ex.scrollIntoView({block:"nearest"});
       });
       gr.appendChild(b);
@@ -7874,7 +7918,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function pmJunta(l){ return l.length > 1 ? l.slice(0, -1).join("; ") + "; e " + l[l.length - 1] : l[0] || ""; }
   function pmDeOnde(x){
     return diLista(x.partes.map(function(a){
-      return a.p + " " + (a.d ? "pelo distintivo " + a.t : {dia: "por mais um dia de serviço", tipo: "pelo primeiro serviço deste tipo no mês", extra: "por ajudar onde faltam Servos do Altar", grupo: "porque a sua pastoral tem a preferência", escala: "por estar na sua escala",
+      return poNum(a.p) + " " + (a.d ? (/^Primícias/.test(a.t) ? "pelas " : "pelo distintivo ") + a.t : {dia: "por mais um dia de serviço", tipo: "pelo primeiro serviço deste tipo no mês", extra: "por ajudar onde faltam Servos do Altar", grupo: "porque a sua pastoral tem a preferência", escala: "por estar na sua escala",
         compromisso: "por ser o dia do seu compromisso da semana", aniversario: "pelo seu aniversário", santo: "por ser o dia do seu Santo de Devoção", festa: "por ser Festa ou Solenidade", funcao: "pela função nova no mês"}[a.q]);
     }));
   }
@@ -7894,7 +7938,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         : "Numa próxima Santa Missa, peça esta função logo depois de marcar a presença. Quem distribui as funções confirma." + (x.funcao === "Naveta" ? " A Naveta acompanha o Turíbulo." : ""));
     } else if(x.id === "horarios"){ h = "Faltam " + x.n + " horários para o distintivo Todos os horários"; l.push("São as Santas Missas de " + pmJunta(x.faltam) + ". Não há prazo: complete aos poucos."); }
     else if(x.id === "todasfuncoes"){ h = "Faltam " + x.n + " funções para o distintivo Todas as funções"; l.push("São: " + diLista(x.funcoes) + "."); }
-    else if(/^es_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para a estrela azul"; l.push("É a estrela de Especialista, de quem serviu mais de 10 vezes na mesma função."); }
+    else if(/^es_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para o distintivo " + x.nome; l.push("É de quem serviu mais de 10 vezes na mesma função, com a estrela azul."); }
     else if(/^rf_/.test(x.id)){ h = "Falta servir mais " + vz(x.n) + " " + x.na + " para chegar ao recorde"; l.push((x.recorde ? "Hoje o recorde é de " + vz(x.recorde) + ", e pode mudar." : "Ninguém tem este recorde ainda. Ele começa em " + vz(x.inicio || 3) + ".") + " Quem alcança ganha o distintivo dourado de Recordista."); }
     else if(x.pontos){ h = (x.n > 1 ? "Faltam " : "Falta ") + diPts(x.n) + sv + " para o distintivo " + x.nome; l.push("Cada celebração em que você serve aproxima você dele."); }
     else { h = "Faltam " + x.n + " celebrações para o distintivo " + x.nome; l.push("Qualquer celebração conta."); }
@@ -7930,7 +7974,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- dica depois da presença, para variar as funções (pedido do Pe. Rodrigo em 22/12/2026; servidor: Dicas.gs) ----
   // Quem escolhe a dica e faz a conta dos pontos é o servidor; aqui ficam só as palavras. Servidor antigo ou sem resposta: nada aparece.
   var DI = {n: 0, f: null, ligada: false};
-  function diPts(n){ return n + (n === 1 ? " ponto" : " pontos"); }
+  function diPts(n){ return poNum(n) + (poUm(n) ? " ponto" : " pontos"); }
   function diLista(l){ return l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || ""; }
   function diVe(sim){
     var box = $("okDica"), n = ++DI.n, senha = $("senha").value.trim(); box.textContent = ""; DI.f = null; DI.ligada = !!sim; if(!sim) return;
@@ -7950,7 +7994,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var tit = function(t){ d.appendChild(el("b", "", t)); };
     if(r.tipo === "funcao"){
       tit("Você ainda não ficou de " + r.funcao + " neste mês"); pt(r.pts);
-      if(r.partes.length) d.appendChild(el("div", "dipq", "São 2 pela função nova no mês e mais " + diLista(r.partes.map(function(x, i){ return /^Passou/.test(x) ? "1 por passar o recorde de outra pessoa" : ((r.pp && r.pp[i]) || 1) + " pelo distintivo " + x.replace(/^Distintivo: /, "").replace(/^Recorde: /, "Recorde de "); })) + "."));
+      if(r.partes.length) d.appendChild(el("div", "dipq", "São 2 pela função nova no mês e mais " + diLista(r.partes.map(function(x, i){ return /^Passou/.test(x) ? "1 por passar o recorde de outra pessoa" : poNum((r.pp && r.pp[i]) || 1) + (/^Primícias/.test(x) ? " pelas " : " pelo distintivo ") + x.replace(/^Distintivo: /, "").replace(/^Recorde: /, "Recorde de "); })) + "."));
       if(r.eq === "cer") p(/0[12]/.test(r.funcao) ? "Quando não há escala, o 01 é de quem marca presença primeiro, e o 02, do segundo." : "Numa próxima Santa Missa, diga ao 02 que você gostaria de ficar nela." + (/^Tur/.test(r.funcao) ? " Fora da adoração, o Turíbulo precisa da Cruz e das duas Velas." : ""));
       else { var pe = el("div"); pe.id = "diPede"; pe.dataset.f = r.funcao; if(r.livre) pe.dataset.livre = "1"; d.appendChild(pe); setTimeout(pfDica, 0); }
       if(r.eq === "cer") p("Quem está na escala tem a preferência.");
@@ -8920,7 +8964,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       g.distintivos.forEach(function(d){
         pinEsp(d); var b = el("button", "dpin"), rec = d.id === "recorde", qs = dDatas(d); var gr = gs[dfParte(d.id)]; b.type = "button"; b.innerHTML = pinSvg(d.id, dVezes(d), rec ? d.recorde : 0, dfMarca(d)); b.appendChild(el("b", "", d.nome));
         b.appendChild(el("small", "", dfTem(d) || d.azul ? dfCurto(d) : d.rec ? recCurto(d) : rec ? d.recorde + " dias seguidos" : d.capela ? d.recorde + (d.recorde > 1 ? " vezes" : " vez") : qs.length > 1 ? qs.length + " vezes" : qs[0] || dQd(d)));
-        b.addEventListener("click", function(){ dfSolta(cx); b.classList.add("sel"); ex.textContent = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic || "")); if(dfTem(d)) dfDetalhe(ex, d, false); else if(d.foi) ex.appendChild(dfLinha("b", "Bronze: " + rpTexto(d))); else if(!rec && !d.capela && qs.length) ex.appendChild(el("div", "", dQuando(qs))); dfAzul(ex, d); ex.classList.remove("hide"); });
+        b.addEventListener("click", function(){ dfSolta(cx); b.classList.add("sel"); ex.textContent = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.explic || "")); if(dfTem(d)) dfDetalhe(ex, d, false); else if(d.foi) ex.appendChild(dfLinha("b", "Bronze: " + rpTexto(d))); else if(prEh(d.id)) ex.appendChild(el("div", "", prDiz(d))); else if(!rec && !d.capela && qs.length) ex.appendChild(el("div", "", dQuando(qs))); dfAzul(ex, d); ex.classList.remove("hide"); });
         gr.appendChild(b);
       });
     });
@@ -9203,7 +9247,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function cqGuardaLocal(nome, chaves){ var t = cqLocal(), l = t[nome] || []; chaves.forEach(function(c){ if(l.indexOf(c) < 0) l.push(c); }); t[nome] = l; store.set("distVistos", JSON.stringify(t)); }
   function cqChaves(d, sac){
     var p = (sac || "") + d.id + "|";
-    if(d.capela || d.id === "recorde") return [p + "r"];
+    if(d.capela || d.id === "recorde" || d.id === "pr_cem") return [p + "r"];
     var per = dDatas(d);
     return per.length ? per.map(function(x){ return p + x; }) : [p + (d.quando || "")];
   }
@@ -9221,7 +9265,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       novos.push({d: d, chaves: falta, deNovo: deNovo, periodo: deNovo ? falta[falta.length - 1].split("|").slice(1).join("|") : ""});
     });
     r.distintivos.forEach(function(d){ if(d.ganho && /^servofiel/.test(d.id)) novos = novos.concat(bfFesta(d, sac || (aco ? "a:" : ""), vistos)); });
-    return novos;
+    return prJunta(novos);
   }
   function cqFesta(r){
     var novos = cqNovos(r); bnDist(r, novos); if(!novos.length) return;
@@ -9250,7 +9294,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = n.d, prim = String(CQ.nome || "").split(" ")[0];
     var v = el("div", "cqv"); v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-labelledby", "cqNomeD");
     var c = el("div", "cqcard");
-    if(CQ.total > 1) c.appendChild(el("div", "cqcont", "Distintivo " + CQ.feitos + " de " + CQ.total));
+    if(CQ.total > 1) c.appendChild(el("div", "cqcont", (n.prim ? "" : "Distintivo ") + CQ.feitos + " de " + CQ.total));
+    if(n.prim) prCartao(c, n, prim); else {
     c.appendChild(el("div", "cqtit", prim ? "Parabéns, " + prim + "!" : "Parabéns!"));
     c.appendChild(el("div", "cqsub", n.df ? n.df.ti || DF_FT[n.df.t][0] : n.deNovo ? "Você conquistou de novo o distintivo" : "Você desbloqueou o distintivo"));
     var pin = el("div", "cqpin"); pin.appendChild(el("div", "cqraios"));
@@ -9273,6 +9318,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(ep) ext += " Empatado com " + pnLista(ep.com) + ".";
     }
     if(ext) c.appendChild(el("div", "cqextra", ext.trim()));
+    }
     var am = el("div", "cqamem"), bt = el("button", "app", "Amém!"); bt.type = "button"; bt.id = "cqOk"; am.appendChild(bt); c.appendChild(am);
     v.appendChild(c); cqConfete(v); document.body.appendChild(v); var nasceu = performance.now();
     setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 400);
@@ -9694,8 +9740,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         });
       }
       var outros = com.filter(function(d){ return !(d.donos && d.donos.length); });
-      var dfV = recs.length ? "r" : ""; outros.sort(function(a, b){ return "rdc".indexOf(dfParte(a.id)) - "rdc".indexOf(dfParte(b.id)); });
-      outros.forEach(function(d){ if(dfParte(d.id) !== dfV){ dfV = dfParte(d.id); box.appendChild(el("div", "kgrupo", dfV === "r" ? "Recordes" : dfV === "d" ? "Dourados" : "Conquistas")); }
+      var dfV = recs.length ? "r" : ""; outros.sort(function(a, b){ return "rdcp".indexOf(dfParte(a.id)) - "rdcp".indexOf(dfParte(b.id)); });
+      outros.forEach(function(d){ if(dfParte(d.id) !== dfV){ dfV = dfParte(d.id); box.appendChild(el("div", "kgrupo", dfV === "r" ? "Recordes" : dfV === "d" ? "Dourados" : dfV === "p" ? "Primícias" : "Conquistas")); }
         var w = el("div", "pnmissa"), bt = el("button"); bt.type = "button";
         bt.insertAdjacentHTML("beforeend", pinSvg(d.id, 0, 0, dfMarca({id: d.id, ganho: true})));
         var tx = el("div"); tx.appendChild(el("b", "", d.nome)); tx.appendChild(el("small", "", d.explic)); if(fiPode()) tx.appendChild(el("small", "pcquem", d.ganhadores.length > 3 ? d.ganhadores.slice(0, 3).map(function(g){ return g.nome; }).join(", ") + " e mais " + (d.ganhadores.length - 3) : pnLista(d.ganhadores.map(function(g){ return g.nome; })))); dfPainel(tx, d); bt.appendChild(tx);
@@ -9824,7 +9870,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     todos.forEach(pinEsp);
     if(so === "dist" && !todos.length) box.appendChild(el("div", "kvazio", "Nenhum distintivo ganho ainda."));
     if(todos.length && so !== "resumo"){
-      pnTitulo(box, "Distintivos ganhos", String(todos.length));
+      pnTitulo(box, "Distintivos ganhos", String(todos.filter(function(d){ return !prEh(d.id); }).length));
       var ex = el("div", "dexp hide"), gx = el("div"), gs = dfGrades(gx, todos), ja = null;
       todos.forEach(function(d){
         var gr = gs[dfParte(d.id)], b = el("button", "dpin"); b.type = "button"; b.innerHTML = pinSvg(d.id, dVezes(d), d.id === "recorde" ? (d.recorde || d.valor) : 0, dfMarca(d)); b.appendChild(el("b", "", d.nome));
@@ -9834,7 +9880,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
           [].forEach.call(gr.querySelectorAll(".dpin"), function(x){ x.classList.remove("sel"); }); dfSolta(gx); b.classList.add("sel");
           ex.innerHTML = ""; ex.appendChild(el("b", "", d.nome + (d.especial ? " · distintivo especial" : todos.some(function(o){ return !o.especial && o.conjunto !== d.conjunto; }) ? " · " + d.conjunto : ""))); ex.appendChild(el("div", "", d.explic));
           var q = qs.length ? dQuando(qs) : d.quando ? (d.especial ? "Concedido em " : "Conquistado em ") + dQd(d) + "." : "";
-          if(d.id === "recorde") q = "Recorde de " + pnPlural(d.recorde || d.valor, "dia seguido", "dias seguidos") + ".";
+          if(prEh(d.id)) q = prDiz(d, true); if(d.id === "recorde") q = "Recorde de " + pnPlural(d.recorde || d.valor, "dia seguido", "dias seguidos") + ".";
           if(d.rec) q = d.foi ? recLongo(d) : /^anv_/.test(d.id) ? "Título de agora." : "Recorde de " + d.recTxt + ".";
           if(d.capela) q = "Serviu " + pnPlural(d.recorde, "vez", "vezes") + (/^rf_/.test(d.id) ? " nesta função." : " nesta capela.");
           if(dfTem(d)) dfDetalhe(ex, d, true); else { if(q) ex.appendChild(el("div", "priv", q)); dfAzul(ex, d, true); }
@@ -11095,9 +11141,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mDisp: {m: "Diga se você pode visitar mais enfermos e avise quando precisar se ausentar."},
     mPedA: {m: "Conhece alguém que precisa de visita? Faça o pedido por aqui."},
     mCart: {m: "A sua carteirinha de Servo do Altar. Ela abre deitada, na tela toda: é só virar o celular.", u: [["#cartCheia", "Toque aqui para abrir a carteirinha na tela toda. Depois vire o celular e mostre."], ["#cartFoto", "Para colocar a sua foto, escolha uma de rosto, de frente e com fundo claro."], ["#cartEnviar", "Depois toque aqui. A foto aparece quando a coordenação aprovar."]]},
-    mDist: {m: "As medalhas que você ganha por servir.", u: [["#distMeta .meta", "A sua próxima meta: o que está mais perto de você. Toque em Ver outras ideias para mais opções."], ["#dfApps", "São três partes. Dourados: dados pelo pároco, em ocasiões especiais. Conquistas: o que você já viveu, como a primeira vez em cada função, com a estrela azul de Especialista para quem passou de 10 vezes. Recordes: quem mais serviu. O número diz quantos você tem."], ["#distGrade", "Os coloridos você já ganhou. Os apagados ainda faltam. Toque em um deles para ver como se ganha."]]},
+    mDist: {m: "As medalhas que você ganha por servir.", u: [["#distMeta .meta", "A sua próxima meta: o que está mais perto de você. Toque em Ver outras ideias para mais opções."], ["#dfApps", "Cada ícone é uma parte. Dourados: dados pelo pároco, em ocasiões especiais. Conquistas: o que você já viveu, com a estrela azul de Especialista para quem passou de 10 vezes na mesma função. Primícias: as suas primeiras vezes no serviço do altar. Recordes: quem mais serviu. O número diz quantos você tem."], ["#distGrade", "Os coloridos você já ganhou. Os apagados ainda faltam. Toque em um deles para ver como se ganha."]]},
     dfADou: {m: "Os distintivos dourados, dados só pelo pároco.", u: 0},
     dfAConq: {m: "O que você já viveu no serviço.", u: 0},
+    dfAPri: {m: "As suas primeiras vezes no serviço do altar.", u: [["#distGrade", "As sementes entre as espigas já são suas. As de contorno tracejado ainda vão chegar. Toque em uma delas para ver quando foi."]]},
     dfARec: {m: "Quem tem cada recorde hoje.", u: [["#distGrade", "Cada linha diz quem tem o recorde e com quantas vezes. Toque para ver a regra e o seu número. A estrela dourada é do Recordista, quem mais serviu até hoje. A prata, de quem mais fez no mês. Os ramos verdes são a menção honrosa de quem ficou mais tempo com o recorde."]]},
     mAnv: {m: "Os aniversariantes da sua pastoral. Mande um presente e veja os que você recebeu.", u: [["#anCorpo", "Toque em Enviar presente ao lado do nome. O presente é um elogio ao serviço da pessoa. Se alguém de outra pastoral faz aniversário na mesma Santa Missa que você, aparece aqui também. Os que você receber também ficam aqui. Num texto escrito, toque em Eu li ou, se for ofensivo, em Denunciar."]]},
     tAnv: {m: "Quem faz aniversário e os presentes que cada um recebeu.", u: [["#ankLista", "Os aniversariantes de agora, com o botão de Enviar presente, quem tem cada título e os aniversários que já passaram."]]},
@@ -11582,8 +11629,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var c = el("div", "colg"), lg = el("div", "lg", g.lugar ? g.lugar + "º" : "–"), id = g.anterior && {ouro: "destaque", prata: "destaque_prata", bronze: "destaque_bronze"}[g.anterior.distintivo]; c.appendChild(el("div", "gr", g.nome)); lg.appendChild(el("small", "", (g.lugar ? "lugar em " : "") + g.mes)); c.appendChild(lg); c.appendChild(g.lugar ? el("div", "qvpt", poTotal(g.pontos)) : el("div", "tx", "Ainda sem colocação neste mês."));
       if(g.anterior){ var a = el("div", "ant"); if(id) a.insertAdjacentHTML("beforeend", pinSvg(id)); a.appendChild(document.createTextNode(g.anterior.mes.charAt(0).toUpperCase() + g.anterior.mes.slice(1) + ": " + g.anterior.lugar + "º lugar, com " + poTotal(g.anterior.pontos) + ".")); c.appendChild(a); } b.appendChild(c);
     });
-    var n = r.partes.reduce(function(a, p){ return a + p.dist.length; }, 0), D = el("div"); D.id = "qvDist"; b.appendChild(D); D.appendChild(el("h3", "", "Distintivos e recordes" + (n ? " · " + n : "")));
-    if(!n) D.appendChild(el("div", "kvazio", "Nenhum distintivo para mostrar ainda.")); else if(!r.restrito) D.appendChild(el("div", "priv", "Toque num deles para ver o que significa.")).style.marginTop = "8px";
+    var n = r.partes.reduce(function(a, p){ return a + p.dist.filter(function(d){ return !prEh(d.id); }).length; }, 0), nt = r.partes.some(function(p){ return p.dist.length; }), D = el("div"); D.id = "qvDist"; b.appendChild(D); D.appendChild(el("h3", "", "Distintivos e recordes" + (n ? " · " + n : "")));
+    if(!nt) D.appendChild(el("div", "kvazio", "Nenhum distintivo para mostrar ainda.")); else if(!r.restrito) D.appendChild(el("div", "priv", "Toque num deles para ver o que significa.")).style.marginTop = "8px";
     r.partes.forEach(function(p){
       if(r.partes.length > 1 || p.pontos) D.appendChild(el("div", "kmissa", p.nome + (p.pontos ? " · " + poNum(p.pontos) + " " + p.rotulo : "")));
       var l = p.dist.map(function(d){ var q = Object.assign({}, d, {ganho: true}); if(typeof d.esp === "boolean"){ q.prata = d.prata ? [""] : []; q.mencao = d.mencao ? {dias: 0} : null; } return q; }), g = dfGrades(D, l), ex = el("div", "dexp hide");
@@ -12206,7 +12253,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!tem || !b.classList.contains("hide")) return poe(!!tem);
     poe(false); if(IG_MENOR) return poe(true); igPode(grupo).then(function(sim){ if(sim && $("senha").value.trim() === s) semPular(function(){ poe(true); }); });
   }
-  function igLista(r){ var menor = IG_MENOR && (r.grupo || estado.servindo) !== "acolhida", o = {d: 0, r: 1, c: 2}; return r.distintivos.map(function(d, i){ return {d: d, i: i}; }).filter(function(x){ return x.d.ganho && !(menor && IG_FORA.test(x.d.id)); }).sort(function(a, b){ return o[dfParte(a.d.id)] - o[dfParte(b.d.id)] || a.i - b.i; }).map(function(x){ return x.d; }); }
+  function igLista(r){ var menor = IG_MENOR && (r.grupo || estado.servindo) !== "acolhida", o = {d: 0, r: 1, c: 2, p: 3}; return r.distintivos.map(function(d, i){ return {d: d, i: i}; }).filter(function(x){ return x.d.ganho && !(menor && IG_FORA.test(x.d.id)); }).sort(function(a, b){ return o[dfParte(a.d.id)] - o[dfParte(b.d.id)] || a.i - b.i; }).map(function(x){ return x.d; }); }
   // a colocação de agora; sem ela, o resultado do mês passado
   function igLugar(r){ var g = r.grupos.filter(function(x){ return x.lugar; })[0], a = r.grupos.filter(function(x){ return x.anterior && x.anterior.lugar; })[0]; return g ? {n: g.lugar, mes: r.mes, id: g.id, agora: true} : a ? {n: a.anterior.lugar, mes: a.anterior.mes, id: a.id} : null; }
   mostraDist = (function(antes){ return function(r){
@@ -12264,7 +12311,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     l.forEach(function(d, i){ var rec = d.id === "recorde", p = pos[i]; s += pinSvg(d.id, dVezes(d), rec && d.recorde >= 2 ? d.recorde : 0, dfMarca(d)).replace("<svg ", '<svg x="' + (p.x - t / 2).toFixed(1) + '" y="' + p.y.toFixed(1) + '" width="' + t.toFixed(1) + '" height="' + t.toFixed(1) + '" '); });
     s = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">' + s + "</svg>";
     return Promise.all([igBase("Meus distintivos", qvPrim(r.nome), igPastoral(r.grupo || estado.servindo)), igIm("data:image/svg+xml;charset=utf-8," + encodeURIComponent(s))]).then(function(a){
-      var g = a[0].g, cor = igCor("--red"); igTx(g, n === 1 ? "1 distintivo" : n + " distintivos", 540, 728, "600 50px " + IG_L, cor); g.drawImage(a[1], 0, 0, 1080, 1920);
+      var g = a[0].g, cor = igCor("--red"); var np = r.distintivos.filter(function(d){ return d.ganho && prEh(d.id); }).length, nd = n - np; igTx(g, [nd ? pnPlural(nd, "distintivo", "distintivos") : "", np ? pnPlural(np, "primícia", "primícias") : ""].filter(Boolean).join(" e "), 540, 728, "600 50px " + IG_L, cor); g.drawImage(a[1], 0, 0, 1080, 1920);
       if(nomes) l.forEach(function(d, i){ var tam = cols > 2 ? 28 : 34; g.font = "500 " + tam + "px " + IG_L; igLinhas(g, d.nome, cw - 14).forEach(function(z, j){ igTx(g, z, pos[i].x, pos[i].y + t + 32 + j * (tam + 4), "500 " + tam + "px " + IG_L, "#2a1714", cw - 8); }); });
       if(sobra) igTx(g, "+" + sobra, pos[k - 1].x, pos[k - 1].y + t * .66, "700 " + Math.round(t * .5) + "px " + IG_L, cor); return igFim(a[0]);
     });
