@@ -903,6 +903,13 @@ input[type=text].sdi{padding-left:44px;background-image:url("data:image/svg+xml,
 .sdd{padding:9px 14px;font:500 14px/1.3 var(--label);color:var(--muted);text-align:left}.sdd+button{border-top:1px solid var(--line)}.sdl button+.sdd{border-top:1px solid var(--line)}
 .fslinha{margin:16px 0 0;padding-top:10px;border-top:1px solid var(--line);text-align:center;font:14px/1.4 var(--label);color:var(--muted)}
 /* mensagem do fim do serviço dos coroinhas (pedido do Pe. Rodrigo em 22/12/2026) */
+/* cadastro rápido na hora da presença (Pe. Rodrigo, 27/12/2026) */
+#fCad.crd .crdx{display:none!important}
+.crdat{margin:14px 0;padding:12px 14px;border-radius:14px;background:#b0101a;color:#fff;font:600 16px/1.4 var(--label);text-align:left}.crdat b{font-weight:700}
+.crdpe{margin-top:14px;text-align:center}.crdpe .link{display:block;margin:4px auto 0;min-height:44px}
+.crdj label{display:block;margin:14px 0 6px;text-align:left}.crdj input{width:100%;box-sizing:border-box}.fscorpo .crdat{margin:14px 0 0}
+#crdFeito{margin-bottom:14px}#crdFeito b{display:block;font:700 26px/1.2 var(--display);color:var(--red)}#crdFeito span{display:block;margin-top:6px}
+#crdGuarda{margin:14px 0 4px}#crdGuarda .crdok{font:600 18px/1.35 var(--label);color:#1f5c3f;margin:12px 0 0}#crdGuarda ul{margin:8px 0 0;padding-left:20px;font:16px/1.45 var(--label)}
 .fsv{position:fixed;inset:0;z-index:9998;display:flex;padding:18px;background:rgba(20,8,6,.62);animation:cqFundo .35s ease-out both;overflow:auto}
 .fscard{width:100%;max-width:380px;margin:auto;border-radius:24px;overflow:hidden;background:#fffdf8;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);animation:fsEntra .45s ease-out both}
 .fstopo{padding:22px 20px 18px;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));border-bottom:3px solid var(--gold)}
@@ -13315,7 +13322,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }; })(post);
   function nuNovo(x){
     var c = ["okCad", "cardIns", "cardEnt"].map($).filter(function(e){ return e && e.getClientRects().length; })[0]; if(!c) return; var v = c.querySelector(".nufim"), d = el("div", "priv aviso nufim"); if(v) v.remove();
-    if(x.entra) lnDiz(d, x.a, c); else d.appendChild(el("b", "", "Seu nome de usuário: @" + x.a)); if(x.queria) d.appendChild(el("div", "", "@" + x.queria + " já é de outra pessoa." + (x.fixo ? "" : " Se quiser outro, peça a troca depois de entrar, em " + NU_NOME + "."))); c.insertBefore(d, c.querySelector("button"));
+    if(x.entra) lnDiz(d, x.a, c); else d.appendChild(el("b", "", "Seu nome de usuário: @" + x.a)); if(x.queria) d.appendChild(el("div", "", "@" + x.queria + " já é de outra pessoa." + (x.fixo ? "" : " Se quiser outro, peça a troca depois de entrar, em " + NU_NOME + "."))); c.insertBefore(d, [].filter.call(c.children, function(y){ return y.nodeName === "BUTTON"; })[0] || null);
   }
 
   // ---- o @ ao lado do nome ----
@@ -14884,6 +14891,135 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }; })(loPassos);
     if(a.ios) LO_SAIDA = "Abra o site no Safari e marque por lá, ou peça a um coordenador.";
   })();
+
+  // ==== CADASTRO RÁPIDO NA HORA DA PRESENÇA (Pe. Rodrigo, 27/12/2026: "se alguém for tentar fazer o cadastro, sempre uma versão do cadastro resumida [...] e depois a pessoa conclui o cadastro"; servidor: CadastroRapido.gs) ====
+  // 1. Com a presença de uma celebração aberta, o cadastro pede só: pastoral, nome, nascimento, celular, nome de usuário e senha ("Sim, essas cinco"). É o mesmo formulário (fCad), com o resto escondido. Salvou, entra direto em Marcar presença.
+  // 2. Do segundo acesso em diante, só segue depois do nome e do celular do responsável ou do contato de emergência. A presença vem primeiro. Faltando menos de 10 minutos, pode deixar para depois uma vez só.
+  // 3. O resto fica na janela "Conclua o seu cadastro", depois da Santa Missa, com "Responder depois".
+  // 4. De quem espera a aprovação (a partir de 16/1), a presença fica guardada até o cadastro ser aprovado.
+  // Quem manda é o servidor (EN.info.rapido). Servidor antigo, ou CRD_LIGADO = false: o cadastro inteiro, como antes.
+  var CRD_LIGADO = true, CRD_FICA = ["cadTit", "cadIntro", "gruposLb", "grupos", "boxGr", "enConvite", "cNome", "cNomeArr", "cNasc", "cTel", "boxSenhaCad", "aceiteLb", "site2", "btCad", "msgCad", "crdPe"], CRD = {on: false, novo: "", c: null, s: "", passou: "", onde: "", aberta: false};
+  function crdInfo(){ return CRD_LIGADO && EN && EN.info && EN.info.rapido || {}; }
+  function crdHora(){ return !!crdInfo().on && qmAbertas().length > 0; }
+  // ---- 1. o formulário curto ----
+  (function(){
+    var p = el("div", "crdpe hide"), b = $("cSenha2"), l = document.querySelector('label[for="cSenha2"]'); p.id = "crdPe"; $("fCad").appendChild(p);
+    ppBotao(p, "link", "Já tenho cadastro", function(){ crdPoe(false); abrePres(); }).id = "crdJa"; ppBotao(p, "link", "Já tenho cadastro e esqueci a senha", function(){ crdEsq(); }).id = "crdEsqBt"; ppBotao(p, "link", "Ainda não sirvo e quero começar", function(){ crdPoe(false); nsAbre(); }).id = "crdNs";
+    [b, l].forEach(function(x){ x.classList.add("crdx"); });
+    ["change", "input"].forEach(function(e){ $("cNasc").addEventListener(e, crdTel); });
+  })();
+  function crdTel(){ var i = idade(), l = document.querySelector('label[for="cTel"]'); if(!l) return; if(!CRD.on){ if(l.dataset.crd){ l.textContent = l.dataset.crd; delete l.dataset.crd; } return; } if(!l.dataset.crd) l.dataset.crd = l.textContent; l.textContent = i !== null && i < 18 ? "Celular do responsável" : "Celular"; }
+  function crdPoe(on){
+    var f = $("fCad"), s = $("cSenha"); if(on === CRD.on) return; CRD.on = on; f.classList.toggle("crd", on); $("crdPe").classList.toggle("hide", !on); s.type = on ? "text" : "password"; s.value = ""; crdTel();
+    if(on) [].forEach.call(f.children, function(e){ var de = e.nodeName === "LABEL" && e.htmlFor; e.classList.toggle("crdx", CRD_FICA.indexOf(de || e.id) < 0); });
+    if(on){ $("cadTit").textContent = "Cadastro rápido"; $("cadIntro").textContent = enFechou() ? "Só estes dados agora. O resto fica para depois. O seu cadastro espera a aprovação, e a presença de hoje fica guardada." : "Só estes dados agora, e você já marca a presença. O resto fica para depois."; $("btCad").textContent = enFechou() ? "Enviar e marcar a presença" : "Salvar e marcar a presença"; }
+    else if(!estado.atualizando){ $("cadTit").textContent = "Cadastro"; $("cadIntro").textContent = LN_INTRO; $("btCad").textContent = enBt(); enCad(false); }
+  }
+  function crdVe(){ if(!estado.atualizando && !NS.k) crdPoe(crdHora()); }
+  abreCad = (function(a){ return function(){ a(); crdVe(); }; })(abreCad); $("irCad").addEventListener("click", crdVe);
+  modoAtualizar = (function(a){ return function(on){ if(on) crdPoe(false); a(on); }; })(modoAtualizar); nsForm = (function(a){ return function(k, v){ crdPoe(false); a(k, v); }; })(nsForm);
+  function crdEsq(){ var d = {nome: $("cNome").value, nasc: $("cNasc").value, tel: $("cTel").value}; crdPoe(false); abreEsq(d); }
+  $("vCadastro").addEventListener("submit", function(ev){ if(!CRD.on || ev.target !== $("fCad")) return; ev.preventDefault(); ev.stopPropagation(); crdEnvia(false); }, true);
+  function crdEnvia(novo){
+    var m = $("msgCad"), i = idade(), sel = selGrupos(), s = $("cSenha").value.trim(), bt = $("btCad"), t = bt.textContent; limpa(m); if(bt.disabled) return; var ruim = function(x){ erro(m, x); };
+    if(!estado.grupo) return ruim("Marque a pastoral em que você serve.");
+    if(minhaDasTres().length > 1 && !tresEscolhida()) return ruim("Escolha em qual das três você fica: Cerimoniários, Tarcisinhos ou Teresinhas.");
+    if($("cNome").value.trim().split(/\s+/).length < 2) return ruim("Escreva nome e sobrenome."); if(i === null) return ruim("Escreva a data de nascimento.");
+    if($("cTel").value.replace(/\D/g, "").length < 10) return ruim(i < 18 ? "Escreva o celular do responsável com DDD." : "Escreva o celular com DDD.");
+    if(s.length < 4) return ruim("A senha precisa ter pelo menos 4 números ou letras."); if(!$("cAceite").checked) return ruim("Marque a autorização para guardar os dados.");
+    bt.disabled = true; bt.textContent = "Salvando…"; var volta = function(){ bt.disabled = false; bt.textContent = t; };
+    post({acao: "cadastrar", rapido: 1, novo: novo ? 1 : 0, pastoral: tresEscolhida(), grupo: estado.grupo, outrosGrupos: sel.filter(function(k){ return k !== estado.grupo; }), nome: nomePadrao($("cNome").value), nascimento: $("cNasc").value, telefone: $("cTel").value, senha: s, site: $("site2").value}, {bt: bt}).then(function(r){
+      volta(); if(r.parecido){ crdParecido(r); return; } if(!r.ok && r.entrada){ CRD.novo = s; crdPoe(false); enEnviado(r.entrada, s); return; } if(!r.ok){ ruim(r.erro || "Não foi possível cadastrar."); return; }
+      CRD.novo = s; CRD.feito = {nome: r.nome, a: r.arroba && r.arroba.a || ""}; crdPoe(false); $("fCad").reset(); estado.grupo = ""; renderOutros(); ajustaGrupos(); abrePres(); $("fPres").classList.remove("hide"); $("senha").value = s;
+      vsOk($("msgPres"), "Cadastro feito, " + r.nome + "! Entrando…"); $("fPres").dispatchEvent(new Event("submit", {cancelable: true}));
+    }).catch(function(){ volta(); ruim("Sem conexão. Toque de novo para tentar."); });
+  }
+  // Já existe um cadastro parecido: só leva a "Esqueci minha senha". A tela nunca diz de quem é nem mostra dado dele.
+  function crdParecido(r){
+    var k = r.parecido, j = fsJanela(k === "talvez" ? "Você já tem cadastro?" : "Você já tem cadastro"), b = j.corpo; b.parentNode.parentNode.classList.add("crdj");
+    b.appendChild(el("p", "", k === "celular" ? "Este celular já está em um cadastro. Se é o seu, não faça outro: crie uma senha nova e entre." : k === "igual" ? "Já existe um cadastro com este nome e esta data de nascimento. Não faça outro: crie uma senha nova e entre." : "Encontramos um cadastro parecido. Se você já fez o seu, não faça outro: crie uma senha nova e entre."));
+    ppBotao(b, "main", "Esqueci minha senha", function(){ if(j.cedo()) return; j.fecha(); crdEsq(); }).id = "crdPSim";
+    ppBotao(b, "link", k === "talvez" ? "Não, é a minha primeira vez" : k === "celular" ? "Voltar e escrever outro celular" : "Voltar e conferir os dados", function(){ if(j.cedo()) return; j.fecha(); if(k === "talvez") crdEnvia(true); }).id = "crdPNao";
+  }
+  // depois de salvar: o nome de usuário, em cima do menu, para a pessoa não esquecer
+  (function(){ var d = el("div", "card hide"); d.id = "crdFeito"; d.setAttribute("role", "status"); $("cardMenu").parentNode.insertBefore(d, $("cardMenu")); ["menuSair", "outraPessoa"].forEach(function(i){ $(i).addEventListener("click", function(){ d.classList.add("hide"); CRD.feito = null; CRD.c = null; }); }); })();
+  function crdFeito(){ var x = CRD.feito, d = $("crdFeito"); d.textContent = ""; d.classList.toggle("hide", !x); if(!x) return; d.appendChild(el("b", "", x.a ? "@" + x.a : "Cadastro feito!")); d.appendChild(el("span", "", (x.a ? "Cadastro feito! Este é o seu nome de usuário. Na próxima vez, entre com ele e a sua senha. " : "Na próxima vez, entre com a sua senha. ") + "Agora, toque em Marcar presença.")); }
+
+  // ---- 2. o contato, do segundo acesso em diante ----
+  function crdPassou(s){ return CRD.novo === s || CRD.passou === s; }
+  function crdChegou(c, s, onde){ CRD.c = null; CRD.s = s; CRD.onde = onde; if(!c || window.name === "vcComo" || crdPassou(s) || c.min < 90) return false; CRD.c = c; return true; } // menos de 90 minutos: ainda é a mesma ida, com a página recarregada
+  function crdPend(){ return !!CRD.c && !crdPassou(CRD.s); }
+  gdEntra = (function(a){ return function(nome, senha){
+    a(nome, senha); var r = estado.entrada || {}; if(CRD.feito && CRD.novo !== senha) CRD.feito = null; crdFeito(); if(!r.ok || r.coordenacao || !crdChegou(r.contato, senha, "menu")) return;
+    PJ.abriu = true; if(r.fora || r.ja || ((r.vez || {}).ja || []).length) crdAbre(); // com a presença aberta e ainda por marcar, primeiro a presença
+  }; })(gdEntra);
+  ptGuarda = (function(a){ return function(r){ a(r); if(crdPend() && ptJa().length) setTimeout(crdAbre, 0); if(CRD.feito && ptJa().length){ CRD.feito = null; crdFeito(); } }; })(ptGuarda);
+  document.addEventListener("click", function(ev){ // enquanto falta o contato, no menu só funcionam a presença e a saída
+    if(!crdPend() || CRD.aberta || CRD.onde !== "menu") return; var b = ev.target && ev.target.closest ? ev.target.closest("#cardMenu button,#cardMenu a") : null; if(!b || b.closest("#qm") || ["mPres", "menuSair", "menuAtualizar"].indexOf(b.id) >= 0) return; ev.preventDefault(); ev.stopPropagation(); crdAbre();
+  }, true);
+  function crdCel(){ var l = qmAbertas(), id = (PT.vez || {}).id; return l.filter(function(y){ return y.id === id; })[0] || l[0]; }
+  function crdPula(){ var c = CRD.c, x = crdCel(); return !!(c && c.pular && x && x.ini - (Date.now() + QM.dif) < c.antes * 60000); }
+  function crdAbre(){
+    var c = CRD.c, s = CRD.s; if(!crdPend() || CRD.aberta) return; CRD.aberta = true;
+    var j = fsJanela(c.menor ? "Quem é o seu responsável?" : "Contato de emergência"), b = j.corpo, n = el("input"), t = el("input"), m = el("div", "msg"), ok, dep = el("div", "hide"), seg = el("div", "hide"), rel;
+    b.parentNode.parentNode.classList.add("crdj"); b.appendChild(el("p", "", c.menor ? "Você fez o cadastro rápido. Para continuar, faltam o nome e o celular do seu responsável." : "Você fez o cadastro rápido. Para continuar, diga quem devemos avisar numa emergência."));
+    [[n, "crdNome", c.menor ? "Nome completo do responsável" : "Nome completo do contato", c.nome], [t, "crdTel", c.menor ? "Celular do responsável" : "Celular do contato", c.tel]].forEach(function(x){ var l = el("label", "", x[2]); l.htmlFor = x[0].id = x[1]; x[0].type = "text"; x[0].value = x[3] || ""; b.appendChild(l); b.appendChild(x[0]); });
+    n.maxLength = 80; n.autocomplete = "off"; t.type = "tel"; t.inputMode = "numeric"; t.maxLength = 16; t.placeholder = "(21) 98765-4321"; n.addEventListener("blur", function(){ if(n.value.trim()) n.value = nomePadrao(n.value); });
+    m.setAttribute("role", "alert"); b.appendChild(m); ok = ppBotao(b, "main", "Salvar e continuar", manda); ok.id = "crdOk"; b.appendChild(seg); b.appendChild(dep);
+    ppBotao(seg, "sec", "Continuar sem salvar agora", function(){ fim(s); }).id = "crdSeg"; // a gravação falhou: ninguém fica preso. Na próxima entrada, a pergunta volta
+    var av = el("div", "crdat"); av.appendChild(el("b", "", "ATENÇÃO: ")); av.appendChild(el("span", "")); dep.appendChild(av); ppBotao(dep, "link", "Responder na próxima entrada", pula).id = "crdDep";
+    ppBotao(b, "link", "Sair", function(){ if(j.cedo()) return; fecha(); CRD.c = null; if(CRD.onde === "menu"){ $("menuSair").click(); ptSo("fPres"); } else enSai(); }).id = "crdSai";
+    function relogio(){ var x = crdCel(), y = x && /missa/i.test(x.titulo) ? "a Santa Missa " : "a celebração "; dep.classList.toggle("hide", !crdPula()); if(x) av.lastChild.textContent = y + (x.ini > Date.now() + QM.dif ? "já vai começar" : "já começou") + ". Você pode deixar para depois uma vez só."; } relogio(); rel = setInterval(relogio, 5000);
+    function fecha(){ clearInterval(rel); CRD.aberta = false; j.fecha(); }
+    function fim(x){ CRD.passou = x; CRD.c = null; fecha(); }
+    function solta(txt){ ok.disabled = false; ok.textContent = "Salvar e continuar"; [].forEach.call(dep.querySelectorAll("button"), function(y){ y.disabled = false; }); if(txt) erro(m, txt); }
+    function falhou(txt){ solta(txt); seg.classList.remove("hide"); }
+    function manda(){
+      if(j.cedo() || ok.disabled) return; limpa(m); var q = c.menor ? "do responsável" : "do contato"; if(n.value.trim().split(/\s+/).length < 2){ erro(m, "Escreva nome e sobrenome " + q + "."); return; } if(t.value.replace(/\D/g, "").length < 10){ erro(m, "Escreva o celular " + q + " com DDD."); return; }
+      ok.disabled = true; ok.textContent = "Salvando…"; post({acao: "cadastroRapido", ver: "contato", senha: s, local: estado.local, nome: nomePadrao(n.value), telefone: t.value}, {bt: ok}).then(function(r){ if(r.ok){ fim(s); return; } if(/^Escreva /.test(r.erro || "")) solta(r.erro); else falhou(r.erro || "Não foi possível salvar agora."); }).catch(function(){ falhou("Sem conexão. Tente de novo."); });
+    }
+    function pula(){
+      if(j.cedo() || ok.disabled) return; limpa(m); ok.disabled = true; var id = (PT.vez || {}).id || qmId(); post({acao: "cadastroRapido", ver: "pular", senha: s, local: estado.local, celebracao: id || ""}).then(function(r){ if(r.ok){ fim(s); return; } if(r.naoPode){ c.pular = false; relogio(); solta(r.erro); return; } fim(s); }).catch(function(){ fim(s); });
+    }
+  }
+
+  // ---- 3. "Conclua o seu cadastro": a janela de sempre dos pedidos (PJ), com outro nome e antes dos que não têm prazo ----
+  if(PJ_LIGADO) (function(){
+    var i, x, de, ab, novo; for(i = 0; i < PJ_L.length; i++) if(PJ_L[i].id === "cad") break; x = PJ_L[i]; if(!x) return; de = x.deve; ab = x.abre; x.deve = function(){ return !crdFalta() && de(); };
+    function crdFalta(){ var e = estado.entrada; return !!(e && e.concluir) && pjTem("menuPend"); }
+    novo = {id: "cad", deve: function(){ var d = (pjLe().cad || {}).d; return crdFalta() && d !== hojeSP(); }, abre: function(){ var r = ab(), h = document.querySelector(".fsv:last-of-type .fstopo h2"), p = document.querySelector(".fsv:last-of-type .fscorpo p"), s = $("pjSim"); if(h) h.textContent = "Conclua o seu cadastro"; if(p) p.textContent = PJ.nome + ", o cadastro rápido já vale. Para ficar completo, falta:"; var u = document.querySelector(".fsv:last-of-type .fscorpo ul"), q = estado.entrada.concluir; if(u && q.length){ u.textContent = ""; q.forEach(function(y){ u.appendChild(el("li", "", y)); }); if(!$("mCart").classList.contains("hide")) u.insertAdjacentElement("afterend", el("small", "", "A foto você põe depois, em Minha carteirinha.")); } if(s) s.textContent = "Responder agora"; return r; }};
+    for(i = 0; i < PJ_L.length; i++) if(PJ_L[i].id === "comp") break; PJ_L.splice(i, 0, novo);
+  })();
+
+  // ---- 4. quem espera a aprovação: a presença fica guardada ----
+  (function(){ var d = el("div", "hide"); d.id = "crdGuarda"; $("enLista").parentNode.insertBefore(d, $("enLista")); })();
+  enTela = (function(a){ return function(e, senha, nova, conta){ a(e, senha, nova, conta); if(nova) CRD.novo = senha; var pend = crdChegou(e.contato, senha, "ent"); CRD.e = e; crdDesenha(); if(pend && !crdFaltaMarcar(e)) crdAbre(); }; })(enTela);
+  function crdTem(e, c){ return ((e.guarda || {}).lista || []).some(function(x){ return x.hora === c.hora && x.data === hojeSP().split("-").reverse().join("/"); }); }
+  function crdFaltaMarcar(e){ return !!e.guarda && qmAbertas().some(function(c){ return !crdTem(e, c); }); }
+  function crdDesenha(){
+    var e = CRD.e, d = $("crdGuarda"), l = qmAbertas(), g = e && e.guarda, m; d.textContent = ""; if(!e || !(g && (l.length || g.lista.length) || e.novoServo && l.length)){ d.classList.add("hide"); return; } d.classList.remove("hide");
+    var av = function(t){ var q = el("div", "crdat"); q.appendChild(el("b", "", "ATENÇÃO: ")); q.appendChild(document.createTextNode(t)); d.appendChild(q); };
+    if(!g){ av("a sua presença só começa a contar depois que a inscrição for aprovada."); return; }
+    var faltam = l.filter(function(c){ return !crdTem(e, c); });
+    l.filter(function(c){ return crdTem(e, c); }).forEach(function(c){ d.appendChild(el("p", "crdok", "✓ Presença guardada: " + c.titulo + " das " + c.hora)); });
+    av(faltam.length ? "o seu cadastro ainda espera a aprovação. A presença de hoje fica guardada e só conta se ele for aprovado." : "a presença guardada só conta se o seu cadastro for aprovado.");
+    m = el("div", "msg"); m.setAttribute("role", "alert"); faltam.forEach(function(c){ var b = ppBotao(d, "main", faltam.length > 1 || l.length > 1 ? "Marcar presença: " + c.hora : "Marcar presença", function(){ crdMarca(b, c, m); }); b.dataset.cel = c.id; }); d.appendChild(m);
+    var antes = g.lista.filter(function(x){ return !l.some(function(c){ return crdTem({guarda: {lista: [x]}}, c); }); });
+    if(antes.length){ d.appendChild(el("div", "priv", antes.length === 1 ? "Outra presença guardada:" : "Outras presenças guardadas:")); var u = el("ul"); antes.forEach(function(x){ u.appendChild(el("li", "", x.data.slice(0, 5) + ", " + x.cel + " das " + x.hora)); }); d.appendChild(u); }
+  }
+  function crdMarca(bt, c, m){
+    var s = EN.senha, volta = ptTexto(bt, "Marcando…"); limpa(m);
+    function manda(g, tentou){ return post({acao: "cadastroRapido", ver: "guardar", senha: s, local: estado.local, celebracao: c.id, qm: 1, lat: g ? g.lat : "", lng: g ? g.lng : "", prec: g ? g.prec : ""}, {bt: bt}).then(function(r){
+      if(r.precisaLocal && !tentou) return comLocal(); volta(); if(EN.senha !== s) return; if(r.longe) geoAtual = null; if(!r.ok){ erro(m, "A presença ainda não foi marcada. " + (r.erro || "Tente de novo.")); return; }
+      CRD.e = r.entrada || CRD.e; semPular(crdDesenha); if(crdPend()) crdAbre();
+    }); }
+    function comLocal(){ return espera(pegaLocal(), {bt: bt}).then(function(g){ if(g.erro || g.sem){ volta(); erro(m, g.erro || "Para marcar, o celular precisa mostrar que você está aqui."); return; } return manda(g, true); }); }
+    manda(geoAtual && Date.now() - geoAtual.t < 120000 ? geoAtual : null, false).catch(function(){ volta(); erro(m, "Sem conexão. Toque de novo para conferir."); });
+  }
+  // "Já sirvo" some da entrada depois de 15/1. Com a presença aberta, volta, porque o cadastro rápido vale sempre
+  function crdBotao(){ var h = crdHora(), b = $("irCad"), s = b.querySelector("small"), d = enFechou(); if(!crdInfo().on) return; if(s) s.textContent = h ? "Cadastro rápido" : "Fazer o meu cadastro"; if(d && b.classList.contains("hide") === h) semPular(function(){ b.classList.toggle("hide", !h); b.parentNode.classList.toggle("dois", !h); }); }
+  enInfo = (function(a){ return function(d){ a(d); crdBotao(); if(CRD.on && !crdInfo().on) crdPoe(false); }; })(enInfo);
+  setInterval(function(){ if(document.hidden) return; crdBotao(); if(CRD.e && gdVe($("cardEnt"))){ var k = qmAbertas().map(function(c){ return c.id; }).join(); if(k !== CRD.k){ CRD.k = k; semPular(crdDesenha); } } }, 5000);
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
