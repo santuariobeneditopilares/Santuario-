@@ -8992,7 +8992,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return diLista(x.partes.map(function(a){
       a = {p: String(a.p).replace(".", ","), t: a.t, d: a.d, q: a.q};
       return poNum(a.p) + " " + (a.d ? (/^Primícias/.test(a.t) ? "pelas " : "pelo distintivo ") + a.t : {dia: "por mais um dia de serviço", tipo: "pelo primeiro serviço deste tipo no mês", extra: "por ajudar onde faltam Servos do Altar", grupo: "porque a sua pastoral tem a preferência", escala: "por estar na sua escala",
-        compromisso: "por ser o dia do seu compromisso da semana", aniversario: "pelo seu aniversário", santo: "por ser o dia do seu Santo de Devoção", festa: "por ser Festa ou Solenidade", funcao: "pela função nova no mês"}[a.q]);
+        compromisso: "por ser o horário do seu compromisso da semana", aniversario: "pelo seu aniversário", santo: "por ser o dia do seu Santo de Devoção", festa: "por ser Festa ou Solenidade", funcao: "pela função nova no mês"}[a.q]);
     }));
   }
   // uma meta: {h: título, v: o que vale, l: [linhas]}
@@ -9323,7 +9323,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // a semana em palavras: [texto, cumprida?]
   function cpSemana(c){
     var s = c.semana, d = c.escolha ? c.escolha.dia : "", r = s.restam || [];
-    if(s.estado === "dia") return ["Esta semana está cumprida: você veio no seu dia, " + cpDm(s.data) + ". Mais " + cpPts(c.pontos) + "!", true];
+    if(s.estado === "dia") return ["Esta semana está cumprida: você veio no seu horário, " + cpDm(s.data) + ". Mais " + cpPts(c.pontos) + "!", true];
     if(s.estado === "outro") return ["Esta semana está cumprida: você veio " + cpNo(s.data) + ".", true];
     if(s.estado === "dispensado") return ["Os padres dispensaram você " + (c.dispensa && c.dispensa.ate ? "até " + cpDm(c.dispensa.ate) : "deste compromisso") + ". Se puder vir, será uma alegria.", false];
     if(s.estado === "ausente") return ["Você avisou ausência. Esta semana está livre.", false];
@@ -9333,20 +9333,20 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!r.length) return ["As Santas Missas desta semana já terminaram. Na próxima, contamos com você.", false];
     var faltam = "Ainda há Santa Missa: " + esmJunta(r.map(function(x){ return cpDia(x.data) + " " + cpHora(x.hora); })) + ".";
     if(!s.dele) return [faltam, false];
-    if(!s.temNoDia) return ["Nesta semana não há Santa Missa " + CP_NO[d] + " " + d + ". Vindo em outro dia, a semana fica cumprida. " + faltam, false];
-    if(s.passou) return ["O seu dia já passou, mas ainda dá tempo de cumprir a semana. " + faltam, false];
-    return ["Nesta semana, esperamos você " + cpNo(s.dele) + ".", false];
+    if(!s.temNoDia) return ["Nesta semana não há a Santa Missa que você escolheu. Vindo em outra, a semana fica cumprida. " + faltam, false];
+    if(s.passou) return ["O seu horário já passou, mas ainda dá tempo de cumprir a semana. " + faltam, false];
+    return ["Nesta semana, esperamos você " + cpNo(s.dele) + ", " + cpHora(c.escolha ? c.escolha.hora : "") + ".", false];
   }
-  var CP_ANTES = {dia: "veio no seu dia", outro: "cumprida em outro dia", dispensado: "dispensado", ausente: "avisou ausência", semMissa: "semana livre", nao: "sem presença"};
+  var CP_ANTES = {dia: "veio no seu horário", outro: "cumprida em outro horário", dispensado: "dispensado", ausente: "avisou ausência", semMissa: "semana livre", nao: "sem presença"};
   function cpCaixa(c){
     var box = $("cpBox"); box.textContent = ""; box.classList.toggle("hide", !c); CP.c = c; if(!c) return;
     var d = el("div", "cpc"), s = cpSemana(c); d.appendChild(el("h2", "", "A sua Santa Missa da semana"));
     if(c.escolha) d.appendChild(el("b", "", esmMai(cpEsc(c.escolha))));
     if(s[0]) d.appendChild(el("div", "cpe" + (s[1] ? " ok" : ""), s[0]));
-    if(c.muda) d.appendChild(el("div", "cpe", "De " + cpDia(c.muda.desde) + ", " + cpDm(c.muda.desde) + ", em diante, o seu dia é " + cpEsc(c.muda) + "."));
-    d.appendChild(el("div", "priv", c.escolha ? "No seu dia, você ganha " + cpPts(c.pontos) + ". Se não puder, venha em outro dia da semana, de segunda a sábado de manhã: o compromisso fica cumprido." : "Todo Cerimoniário vem a uma Santa Missa entre segunda e sábado de manhã. Escolha a sua: quando você vier no dia escolhido, ganha " + cpPts(c.pontos) + "."));
+    if(c.muda) d.appendChild(el("div", "cpe", "De " + cpDia(c.muda.desde) + ", " + cpDm(c.muda.desde) + ", em diante, o seu horário é " + cpEsc(c.muda) + "."));
+    d.appendChild(el("div", "priv", c.escolha ? "Vindo no dia e na hora que escolheu, você ganha " + cpPts(c.pontos) + ". Se não puder, venha em outro horário da semana, de segunda a sábado de manhã: o compromisso fica cumprido, sem o ponto." : "Todo Cerimoniário vem a uma Santa Missa entre segunda e sábado de manhã. Escolha a sua: quando você vier no dia e na hora escolhidos, ganha " + cpPts(c.pontos) + "."));
     if(c.proximas.length) d.appendChild(el("div", "priv", "Próximas: " + esmJunta(c.proximas.map(function(m){ return cpDm(m.iso); })) + "."));
-    ppBotao(d, c.escolha ? "sec" : "main", c.escolha ? "Trocar o dia" : "Escolher o meu dia", function(b){ cpAbre(b, $("msgVerEsc")); }).id = "cpTrocar";
+    ppBotao(d, c.escolha ? "sec" : "main", c.escolha ? "Trocar o horário" : "Escolher o meu horário", function(b){ cpAbre(b, $("msgVerEsc")); }).id = "cpTrocar";
     if(c.antes.length){ var a = el("div", "cpant"); c.antes.forEach(function(x){ var l = el("div", "rk"); l.appendChild(el("span", "", "De " + cpDm(x.ini) + " a " + cpDm(x.fim))); l.appendChild(el("span", "", CP_ANTES[x.estado] || "")); a.appendChild(l); }); d.appendChild(a); }
     box.appendChild(d);
   }
@@ -9361,11 +9361,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cpOpcoes(r){
     var box = $("cpOpc"), ok = $("cpSalvar"), at = CP.c && $("senha").value.trim() ? CP.c.escolha : null, sel = null; box.textContent = ""; limpa($("msgComp")); ok.disabled = true; ok.textContent = "Escolha uma Santa Missa";
-    $("cpTx").textContent = "Qual Santa Missa da semana você assume? No dia que escolher, você ganha " + cpPts(r.pontos) + " cada vez que vier.";
-    $("cpTx2").textContent = at ? "A troca vale a partir da próxima segunda-feira." : "Se algum dia não puder, venha em outro dia da mesma semana. Você pode trocar depois.";
+    $("cpTx").textContent = "Qual Santa Missa da semana você assume? No dia e na hora que escolher, você ganha " + cpPts(r.pontos) + " cada vez que vier.";
+    $("cpTx2").textContent = at ? "A troca vale a partir da próxima segunda-feira. É um ponto só por semana." : "Se algum dia não puder, venha em outro horário da mesma semana: cumpre, sem o ponto. Você pode trocar depois.";
     r.opcoes.forEach(function(o){
       var b = el("button", "ptsv"), i = el("i", "", "✓"), t = el("span", "", esmMai(cpEsc(o))), eu = at && at.dia === o.dia && at.hora === o.hora; b.type = "button"; i.setAttribute("aria-hidden", "true"); b.setAttribute("aria-pressed", "false");
-      t.appendChild(el("small", "", (eu ? "É o seu dia hoje · " : "") + "próximas: " + o.proximas.join(" e "))); b.appendChild(i); b.appendChild(t);
+      t.appendChild(el("small", "", (eu ? "É o seu horário hoje · " : "") + "próximas: " + o.proximas.join(" e "))); b.appendChild(i); b.appendChild(t);
       b.addEventListener("click", function(){ sel = o; [].forEach.call(box.querySelectorAll(".ptsv"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); ok.disabled = false; ok.textContent = (eu ? "Continuar: " : "Assumir: ") + cpEsc(o); }); box.appendChild(b);
     });
     if(!r.opcoes.length) box.appendChild(el("div", "kvazio", "Não há Santa Missa de semana na agenda dos próximos dias."));
@@ -9381,7 +9381,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("menuCompBt").addEventListener("click", function(){ CP.c = null; cpAbre(this, $("msgMenuComp")); });
   $("cpVoltar").addEventListener("click", function(){ $("cardComp").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   // depois de marcar a presença
-  function cpFeito(r){ var c = r.compromisso, d = $("okComp"); d.classList.toggle("hide", !c); d.textContent = !c ? "" : c.dia ? "Compromisso da semana cumprido no seu dia: mais " + cpPts(c.pontos) + "!" : "Compromisso da semana cumprido!"; }
+  function cpFeito(r){ var c = r.compromisso, d = $("okComp"); d.classList.toggle("hide", !c); d.textContent = !c ? "" : c.dia ? "Compromisso da semana cumprido no seu horário: mais " + cpPts(c.pontos) + "!" : "Compromisso da semana cumprido!"; }
   // painel da Santa Missa
   function cpAgora(r){
     var l = r.compromissos || [], b = $("agCp"); b.textContent = ""; $("agCpBox").classList.toggle("hide", !l.length);
@@ -9404,7 +9404,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }).catch(function(){ if(coord.senha !== sen || vez !== CP.vez) return; if(!CP.k) $("cpkLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
   }
   function cpSelo(x, r){
-    if(x.estado === "dia") return ["No seu dia", "ok"]; if(x.estado === "outro") return ["Cumpriu: " + cpDia(x.data) + ", " + cpDm(x.data), "ok"];
+    if(x.estado === "dia") return ["No horário", "ok"]; if(x.estado === "outro") return ["Cumpriu: " + cpDia(x.data) + ", " + cpDm(x.data), "ok"];
     if(x.estado === "dispensado") return ["Dispensado", ""]; if(x.estado === "ausente") return ["Avisou ausência", ""]; if(x.estado === "semMissa") return ["Semana livre", ""]; if(x.estado === "nao") return ["Sem presença", ""];
     if(x.estado === "antes") return ["Começa depois", ""]; return x.resta ? [x.dia && !x.passou ? "Esperado" : "Ainda pode vir", "vem"] : ["Sem presença", ""];
   }
@@ -9412,9 +9412,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var box = $("cpkLista"), nav = el("div", "kdata"), q = el("div", "cpq", cpDm(r.ini) + " a " + cpDm(r.fim)), L = r.pessoas, fez = L.filter(function(x){ return x.estado === "dia" || x.estado === "outro"; }).length, cobra = L.filter(function(x){ return ["dispensado","ausente","semMissa","antes"].indexOf(x.estado) < 0; }).length; box.textContent = "";
     function vai(n){ return function(){ var d = new Date(r.ini + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); CP.sem = d.toISOString().slice(0,10); cpCarrega(); }; }
     var a = ppBotao(nav, "sec", "‹", vai(-7)); a.setAttribute("aria-label", "Semana anterior"); a.disabled = r.primeira; q.appendChild(el("small", "", r.comeca ? "primeira semana" : r.atual ? "esta semana" : "semana passada")); if(!r.atual && !r.comeca) q.lastChild.textContent = "semana encerrada"; nav.appendChild(q); var p = ppBotao(nav, "sec", "›", vai(7)); p.setAttribute("aria-label", "Semana seguinte"); p.disabled = r.atual || !!r.comeca; box.appendChild(nav);
-    box.appendChild(el("div", "priv", r.comeca ? "Começa a contar " + cpNo(r.comeca) + ". Até lá, cada um escolhe o seu dia." : fez + " de " + cobra + (cobra === 1 ? " já cumpriu" : " já cumpriram") + " a semana."));
+    box.appendChild(el("div", "priv", r.comeca ? "Começa a contar " + cpNo(r.comeca) + ". Até lá, cada um escolhe o seu horário." : fez + " de " + cobra + (cobra === 1 ? " já cumpriu" : " já cumpriram") + " a semana."));
     L.forEach(function(x){
-      var l = el("div", "cpl"), t = el("div"), e = el("div"), s = cpSelo(x, r); e.appendChild(el("b", "", x.nome)); e.appendChild(el("small", "", x.dia ? esmMai(cpEsc(x)) : "Ainda não escolheu o dia")); if(x.muda) e.appendChild(el("small", "", "De " + cpDm(x.muda.desde) + " em diante: " + cpEsc(x.muda)));
+      var l = el("div", "cpl"), t = el("div"), e = el("div"), s = cpSelo(x, r); e.appendChild(el("b", "", x.nome)); e.appendChild(el("small", "", x.dia ? esmMai(cpEsc(x)) : "Ainda não escolheu o horário")); if(x.muda) e.appendChild(el("small", "", "De " + cpDm(x.muda.desde) + " em diante: " + cpEsc(x.muda)));
       if(x.dispensa) e.appendChild(el("small", "", "Dispensa " + (x.dispensa.ate ? "até " + cpDm(x.dispensa.ate) : "sem prazo") + ", dada por " + x.dispensa.por)); t.appendChild(e); if(!r.comeca || x.dispensa) t.appendChild(el("span", "cps " + s[1], x.dispensa && r.comeca ? "Dispensado" : s[0])); l.appendChild(t);
       if(r.podeDispensar){ var pd = el("div", "cpd hide"), bt = ppBotao(l, "link", x.dispensa ? "Mudar a dispensa" : "Dispensar", function(){ pd.classList.toggle("hide"); if(!pd.childNodes.length) cpDispensa(pd, x, r); }); bt.setAttribute("aria-label", bt.textContent + ": " + x.nome); l.appendChild(pd); }
       box.appendChild(l);
@@ -11768,7 +11768,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(tComp.classList.contains("hide")) return;
     svTit(q.d, "Compromisso semanal"); svChega(q.d, "comp", {acao: "compromisso", ver: "coord", semana: ""}, function(w, r){
       var y = r.pessoas.filter(function(z){ return svE(z.nome, q.nome); })[0]; if(!y){ w.appendChild(el("div", "svesp", "Não está na lista do compromisso.")); return; }
-      fiDl(w, [["Santa Missa da semana", y.dia ? esmMai(cpEsc(y)) : "Ainda não escolheu o dia"], ["Mudança", y.muda ? "De " + cpDm(y.muda.desde) + " em diante: " + cpEsc(y.muda) : ""], ["Esta semana", r.comeca ? "Começa a contar " + cpNo(r.comeca) : cpSelo(y, r)[0]], ["Dispensa", y.dispensa ? (y.dispensa.ate ? "Até " + cpDm(y.dispensa.ate) : "Sem prazo") + ", dada por " + y.dispensa.por : ""]]);
+      fiDl(w, [["Santa Missa da semana", y.dia ? esmMai(cpEsc(y)) : "Ainda não escolheu o horário"], ["Mudança", y.muda ? "De " + cpDm(y.muda.desde) + " em diante: " + cpEsc(y.muda) : ""], ["Esta semana", r.comeca ? "Começa a contar " + cpNo(r.comeca) : cpSelo(y, r)[0]], ["Dispensa", y.dispensa ? (y.dispensa.ate ? "Até " + cpDm(y.dispensa.ate) : "Sem prazo") + ", dada por " + y.dispensa.por : ""]]);
       svIr(w, "Dispensar ou ver outras semanas", "comp", "tComp");
     });
   }
@@ -12334,7 +12334,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     jsPad: {m: "O seu Padrinho de investidura e de quem você foi padrinho.", u: [["#jsvCorpo", "Um informa e o outro confirma. Quem foi padrinho ganha um distintivo."]]},
     tPad: {m: "Quem foi o Padrinho de investidura de cada coroinha e Cerimoniário.", u: [["#pdkLista", "O nome do padrinho e se já foi confirmado. Quem não tem cadastro fica como Registrado. O catequista confirma na página da Catequese. Toque em Falta informar para ver quem ainda não disse."]]},
     jsTreino: {m: "O Tarcisinho que você acompanha na preparação.", u: [["#jsvCorpo", "As datas e as provas de quem você acompanha."]]},
-    mEsc: {m: "A escala das próximas Santas Missas.", u: [["#cpBox .cpc", "A Santa Missa da semana que você assumiu. No seu dia, você ganha mais pontos. Aqui também se troca o dia."], ["#hrBox .cpc", "Os horários de fim de semana em que você quer ser escalado. Pode mudar quando quiser: vale para a próxima escala."], ["#verEscLista", "Veja aqui o dia, a hora e, se houver, a função."], ["#mscCap", "A capela em que você também serve."]]},
+    mEsc: {m: "A escala das próximas Santas Missas.", u: [["#cpBox .cpc", "A Santa Missa da semana que você assumiu. No dia e na hora que escolheu, você ganha mais pontos. Aqui também se troca o horário."], ["#hrBox .cpc", "Os horários de fim de semana em que você quer ser escalado. Pode mudar quando quiser: vale para a próxima escala."], ["#verEscLista", "Veja aqui o dia, a hora e, se houver, a função."], ["#mscCap", "A capela em que você também serve."]]},
     mPadres: {m: "Qual padre celebra e quem atende confissões nos próximos 7 dias.", u: [["#epCorpo", "Cada padre tem uma cor. A lista começa hoje e mostra 7 dias."]]},
     mAus: {m: "Vai viajar ou está doente? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo: saúde ou viagem."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Nesses dias você sai da escala. Avise também pessoalmente."]]},
     mRegras: {m: "As regras da sua pastoral.", u: [["#rgLista", "Leia com calma. Quando uma regra muda, a data aparece aqui."]]},
@@ -12350,7 +12350,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     tPainel: {m: "O resumo do mês: gráficos, Santas Missas, Servos do Altar e distintivos.", u: [["#pnMes,#pnGrupo", "Escolha o mês e o grupo."], ["#pnVer", "Toque aqui. Depois, cada ícone mostra uma parte do mês."]]},
     tCart: {m: "Para aprovar as fotos e ver as carteirinhas que vão vencer.", u: [["#kFotos", "As fotos enviadas esperam aqui a aprovação."], ["#kRenov", "As carteirinhas que venceram ou vão vencer."], ["#kAssFile,#kAssOk", "Aqui entra a foto da sua assinatura, feita numa folha branca."]]},
     tVeste: {m: "Investidura, trocas, consertos e devolução das vestes.", u: [["#vsPend", "Registros que esperam a sua confirmação."], ["#kBoxVeste .vsapps", "Cada ícone abre uma lista. O número diz quantas pessoas há nela."]]},
-    tComp: {m: "A Santa Missa da semana que cada Cerimoniário assumiu.", u: [["#cpkLista .kdata", "Escolha a semana pelas setas."], ["#cpkLista .cpl", "O dia de cada um e se já cumpriu a semana."]]},
+    tComp: {m: "A Santa Missa da semana que cada Cerimoniário assumiu.", u: [["#cpkLista .kdata", "Escolha a semana pelas setas."], ["#cpkLista .cpl", "O horário de cada um e se já cumpriu a semana."]]},
     tDispo: {m: "O que os Cerimoniários responderam, para ajudar a montar a escala.", u: [["#dpkLista .dpsec:first-child", "Os nomes, por horário ou por Santa Missa, e quem ainda não respondeu."]]},
     tJs: {m: "Quem já serviu na pastoral, desde quando e até quando.", u: [["#jskApps", "Cada ícone abre uma lista. O número diz quantos há nela."], ["#jskLista", "Os nomes, com o tempo de serviço de cada um."]]},
     tPrep: {m: "Os Tarcisinhos que se preparam para ser Cerimoniários.", u: [["#ppkLista", "Aqui aparecem o Treinador, as provas e as datas de cada um."], ["#ppkAprBox", "Aqui se aprova quem vai começar a preparação."]]},
