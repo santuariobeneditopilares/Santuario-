@@ -659,7 +659,7 @@ function habOf(x){return habOf0(x).filter(h=>!(h[0]==="9h–12h"&&/^Confiss/.tes
 /* Protocolo de celebrações (11/11/2026): celebrante das Missas ordinárias do Santuário. R = Pe. Rodrigo, L = Pe. Leandro. Exceções do Google ficam em MOBS. */
 const GOVT=new Set(YEAR===2026?["11-17","12-15"]:["03-16","04-20","05-18","06-15","08-17","09-21","10-19","11-16"]);
 /* 17/11/2026: dias em que o Pároco está fora (retiro, Encontro Vocacional Arquidiocesano): Missas dele com o Pe. Leandro */
-const AUSR=new Set(YEAR===2027?["01-04","01-05","01-06","01-07","01-08","02-22","02-23","02-24","02-25","02-26"]:[]);
+const AUSR=new Set(YEAR===2027?["01-04","01-05","01-06","01-07","01-08","02-01","02-02","02-03","02-04","02-22","02-23","02-24","02-25","02-26"]:[]);
 const celebOf=(x,h)=>{let c=celebOf0(x,h);if(c&&visWk(x))c=(c==="R"?"L":"R");if(c==="R"&&AUSR.has(x.k))c="L";return c};
 function celebOf0(x,h){const t0=String(h[0]).split("–")[0],s=[h[1],h[2]||"",...(h[3]||[])].join(" ");
   if(!/Missa|Vésperas/.test(h[1])||/com Pe\.|com Dom|Diácono/.test(s))return "";
