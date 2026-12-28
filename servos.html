@@ -1892,6 +1892,8 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
       <div class="priv hide" id="ausSaude" style="margin-top:6px">Não precisa dizer qual é a doença. Depois de enviar, você pode falar com um dos padres e pedir a comunhão em casa.</div>
       <label for="ausDe">Primeiro dia</label><input type="date" id="ausDe">
       <label for="ausAte">Último dia</label><input type="date" id="ausAte">
+      <label class="chk hide" id="ausSemL"><input type="checkbox" id="ausSem"><span>Sem data para voltar</span></label>
+      <div class="priv hide" id="ausSemN" style="margin-top:6px">A ausência termina sozinha quando você marcar presença. Se preferir, toque em Já voltei. A coordenação vê que você está sem data para voltar.</div>
       <label for="ausObs">Observação (se quiser)</label><textarea id="ausObs" rows="3" maxlength="300"></textarea>
       <div class="priv">Nesses dias você sai da escala. A coordenação da sua pastoral vê só os dias da ausência. O motivo, só os padres veem.</div>
       <div class="msg" id="msgAus" role="alert"></div>
@@ -4381,7 +4383,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     $("agSemFunc").textContent = r.presentes.filter(function(x){ return !x.funcao && SEM_FUNCAO.indexOf(x.grupo) < 0; }).length;
     var eb = $("agEsc"); eb.innerHTML = ""; $("agEscBox").classList.toggle("hide", !r.escala.length);
     var ab = $("agAus"); ab.innerHTML = ""; var aus = r.ausentes || []; $("agAusBox").classList.toggle("hide", !aus.length);
-    aus.forEach(function(a){ var li = document.createElement("div"); li.className = "kli"; var e = document.createElement("div"); e.textContent = a.nome; var sm = document.createElement("small"); sm.textContent = a.grupo + (a.motivo === "Ausência" ? "" : " · " + a.motivo) + " · até " + a.ate + (a.obs ? " · " + a.obs : ""); e.appendChild(sm); li.appendChild(e); ab.appendChild(li); });
+    aus.forEach(function(a){ var li = document.createElement("div"); li.className = "kli"; var e = document.createElement("div"); e.textContent = a.nome; var sm = document.createElement("small"); sm.textContent = a.grupo + (a.motivo === "Ausência" ? "" : " · " + a.motivo) + (a.ate === AUS_SEM ? " · sem data para voltar" : " · até " + a.ate) + (a.obs ? " · " + a.obs : ""); e.appendChild(sm); li.appendChild(e); ab.appendChild(li); });
     r.escala.forEach(function(x){ var d = document.createElement("div"); d.className = "rk"; var a = document.createElement("span"); a.textContent = x.funcao; var b = document.createElement("span"); b.textContent = x.nome + (x.presente ? " · presente" : " · ainda não marcou"); if(!x.presente) b.style.color = "var(--muted)"; d.appendChild(a); d.appendChild(b); eb.appendChild(d); });
     $("agFunc").classList.toggle("hide", !(r.podeMudar && !r.fora && r.presentes.some(function(x){ return SEM_FUNCAO.indexOf(x.grupo) < 0; })));
     $("agDar").classList.toggle("hide", !(r.podeDar && !r.fora)); $("agDarBox").classList.add("hide");
@@ -4539,14 +4541,21 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- aviso de ausência ----
   function hojeLocal(){ var d = new Date(Date.now() - 3*3600*1000); return d.toISOString().slice(0,10); }
   function curto(g){ return String(g || "").replace("Coroinhas ", ""); }
+  // ---- ausência por saúde sem data para voltar (Pe. Rodrigo, 28/12/2026; servidor: AusenciaSemData.gs). O servidor manda 31/12/9999 no lugar do último dia ----
+  var AUS_SEM = "31/12/9999", AUS_SD = false;
+  function ausDias(a, c){ var f = function(d){ return c ? d.slice(0, 5) : d; }; return a.de === a.ate ? f(a.de) : a.ate === AUS_SEM ? "desde " + f(a.de) + ", sem data para voltar" : f(a.de) + " a " + f(a.ate); }
+  function ausFim(a){ return a.ate === AUS_SEM ? ", sem data para voltar" : " até " + a.ate; }
+  function ausMarcou(){ return AUS_SD && $("ausMotivo").value === "Saúde" && $("ausSem").checked; }
+  function ausTela(){ var s = AUS_SD && $("ausMotivo").value === "Saúde"; if(!s) $("ausSem").checked = false; var x = ausMarcou(); $("ausSemL").classList.toggle("hide", !s); $("ausSemN").classList.toggle("hide", !x); $("ausAte").classList.toggle("hide", x); document.querySelector('label[for="ausAte"]').classList.toggle("hide", x); }
+  $("ausSem").addEventListener("change", ausTela); $("ausMotivo").addEventListener("change", ausTela);
   function textoEspecial(lista){ var gs = []; lista.forEach(function(x){ if(gs.indexOf(x.grupo) < 0) gs.push(x.grupo); }); return gs.map(function(g){ return curto(g) + ": " + junta(lista.filter(function(x){ return x.grupo === g; }).map(function(x){ return fnPar(x.funcao); })); }).join(". "); } // por pastoral, não por função (23/12/2026)
   function fnPar(f){ return f === "Vela" ? "as duas Velas" : f === "Acólito" ? "os dois Acólitos" : f; } // "Sao 2 acólitos" (Pe. Rodrigo, 23/12/2026)
   function junta(l){ return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1]; }
   function linhaAviso(a, comGrupo){
     var li = document.createElement("div"); li.className = "kli";
-    var e = document.createElement("div"); e.textContent = comGrupo ? a.nome : (a.de === a.ate ? a.de : a.de + " a " + a.ate);
+    var e = document.createElement("div"); e.textContent = comGrupo ? a.nome : ausDias(a).replace(/^d/, "D");
     var sm = document.createElement("small");
-    sm.textContent = (comGrupo ? a.grupo + " · " + (a.de === a.ate ? a.de : a.de + " a " + a.ate) + (a.motivo === "Ausência" ? "" : " · ") : "") + (a.motivo === "Ausência" ? "" : a.motivo) + (a.obs ? " · " + a.obs : "") + (a.saiu ? " · Saiu da escala: " + a.saiu : "");
+    sm.textContent = (comGrupo ? a.grupo + " · " + ausDias(a) + (a.motivo === "Ausência" ? "" : " · ") : "") + (a.motivo === "Ausência" ? "" : a.motivo) + (a.obs ? " · " + a.obs : "") + (a.saiu ? " · Saiu da escala: " + a.saiu : "");
     e.appendChild(sm); li.appendChild(e); return li;
   }
   function desenhaMeusAvisos(lista, cuidado){
@@ -4572,7 +4581,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"historico", ver:"minhasAusencias", senha: $("senha").value.trim()}).then(function(r){
       bt.disabled = false; bt.textContent = t;
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o aviso de ausência."); return; }
-      var h = hojeLocal(); $("ausDe").min = h; $("ausAte").min = h; $("ausDe").value = ""; $("ausAte").value = ""; $("ausObs").value = ""; $("ausMotivo").value = "";
+      var h = hojeLocal(); $("ausDe").min = h; $("ausAte").min = h; $("ausDe").value = ""; $("ausAte").value = ""; $("ausObs").value = ""; $("ausMotivo").value = ""; AUS_SD = !!r.semData; ausTela();
       $("ausTit").textContent = "Aviso de ausência · " + r.nome; limpa($("msgAus")); cdFecha(); $("ausSaude").classList.add("hide"); desenhaMeusAvisos(r.avisos, r.cuidado);
       $("cardMenu").classList.add("hide"); $("cardAus").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
@@ -4583,12 +4592,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!$("ausMotivo").value){ erro(m, "Escolha o motivo: saúde ou viagem."); return; }
     if(!$("ausDe").value){ erro(m, "Escolha o primeiro dia da ausência."); return; }
     var bt = this, saude = $("ausMotivo").value === "Saúde"; bt.disabled = true; bt.textContent = "Enviando…";
-    post({acao:"historico", ver:"ausencia", senha: $("senha").value.trim(), motivo: $("ausMotivo").value, de: $("ausDe").value, ate: $("ausAte").value || $("ausDe").value, obs: $("ausObs").value}).then(function(r){
+    post({acao:"historico", ver:"ausencia", senha: $("senha").value.trim(), motivo: $("ausMotivo").value, de: $("ausDe").value, ate: ausMarcou() ? "" : $("ausAte").value || $("ausDe").value, semData: ausMarcou(), obs: $("ausObs").value}).then(function(r){
       bt.disabled = false; bt.textContent = "Enviar o aviso";
       if(!r.ok){ erro(m, r.erro || "Não foi possível enviar o aviso."); return; }
-      m.textContent = "Aviso enviado: " + (r.de === r.ate ? r.de : r.de + " a " + r.ate) + "." + (r.saiu.length ? " Você saiu da escala: " + r.saiu.join("; ") + "." : " Você não tinha escala nesses dias.") + " Não esqueça de avisar pessoalmente.";
+      m.textContent = "Aviso enviado: " + ausDias(r) + "." + (r.saiu.length ? " Você saiu da escala: " + r.saiu.join("; ") + "." : " Você não tinha escala nesses dias.") + " Não esqueça de avisar pessoalmente.";
       m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
-      $("ausMotivo").value = ""; $("ausDe").value = ""; $("ausAte").value = ""; $("ausObs").value = "";
+      $("ausMotivo").value = ""; $("ausDe").value = ""; $("ausAte").value = ""; $("ausObs").value = ""; ausTela();
       $("ausSaude").classList.add("hide"); desenhaMeusAvisos(r.avisos, r.cuidado); if(saude && r.cuidado && cdAbre(r.cuidado, r.de, m.textContent.replace(" Não esqueça de avisar pessoalmente.", ""))) limpa(m);
     }).catch(function(){ bt.disabled = false; bt.textContent = "Enviar o aviso"; erro(m, "Sem conexão. Tente de novo."); });
   });
@@ -4716,12 +4725,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     cdDesenhaDisp(q);
     var b = $("menuConv"); b.textContent = ""; b.classList.toggle("hide", !(q.convites.length || q.fim.length || q.aceito));
     if(q.aceito){
-      var a = q.aceito, k = el("div", "cdped chama"), t = el("div", "cdl", "Telefone: "); k.id = "cdAceito"; k.appendChild(el("b", "", "Obrigado! Leve a comunhão a " + a.nome)); k.appendChild(el("div", "cdl", a.endereco)); t.appendChild(cdFone(a.telefone)); k.appendChild(t); if(a.ate) k.appendChild(el("small", "", "Até " + a.ate));
+      var a = q.aceito, k = el("div", "cdped chama"), t = el("div", "cdl", "Telefone: "); k.id = "cdAceito"; k.appendChild(el("b", "", "Obrigado! Leve a comunhão a " + a.nome)); k.appendChild(el("div", "cdl", a.endereco)); t.appendChild(cdFone(a.telefone)); k.appendChild(t); if(a.ate || a.semData) k.appendChild(el("small", "", a.semData ? "Sem data para terminar" : "Até " + a.ate));
       if(a.menor){ var s = el("div", "cdav", "Menor de idade: combine com " + a.resp + ", "); s.appendChild(cdFone(a.telResp)); s.appendChild(document.createTextNode(". O responsável precisa estar em casa.")); k.appendChild(s); }
       if(a.primeira) k.appendChild(el("div", "cdav", CD_VISITA1)); k.appendChild(el("small", "", "A ficha ficou em Assistidos, no menu. Telefone antes para combinar.")); b.appendChild(k);
     }
     q.convites.forEach(function(x){
-      var k = el("div", "cdped chama cdcv"), m = el("div", "msg"); m.setAttribute("role", "alert"); k.appendChild(el("b", "", "Você pode levar a comunhão a um enfermo?")); k.appendChild(el("div", "cdl", "Bairro: " + x.bairro + (x.ate ? ". Até " + x.ate : "") + ".")); if(x.menor) k.appendChild(el("div", "cdl", "É menor de idade, e o responsável já foi avisado."));
+      var k = el("div", "cdped chama cdcv"), m = el("div", "msg"); m.setAttribute("role", "alert"); k.appendChild(el("b", "", "Você pode levar a comunhão a um enfermo?")); k.appendChild(el("div", "cdl", "Bairro: " + x.bairro + (x.semData ? ". Sem data para terminar" : x.ate ? ". Até " + x.ate : "") + ".")); if(x.menor) k.appendChild(el("div", "cdl", "É menor de idade, e o responsável já foi avisado."));
       k.appendChild(el("small", "", "Convite de " + x.por + ". O nome e o endereço aparecem se você aceitar.")); if(x.primeira) k.appendChild(el("small", "", CD_VISITA1));
       var g = el("div", "grupos"); [["Aceito", "aceitar"], ["Agora não posso", "recusar"]].forEach(function(o){ var c = el("button", "", o[0]); c.type = "button"; c.addEventListener("click", function(){
         cdDiz(m, ""); [].forEach.call(g.children, function(y){ y.disabled = true; }); post({acao: "cuidado", ver: o[1], id: x.id, senha: $("senha").value.trim()}).then(function(r){
@@ -4750,7 +4759,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       b.appendChild(el("div", "kmissa", "Ausentes por doença")); b.appendChild(el("div", "priv", "Só os padres veem esta lista. A coordenação de cada pastoral vê só os dias.")); b.lastChild.style.marginTop = "0";
       if(!r.doentes.length) b.appendChild(el("div", "kvazio", "Ninguém avisou doença por agora."));
       r.doentes.forEach(function(x){
-        var k = el("div", "cdped" + (x.chama ? " chama" : "")), m = el("div", "msg"); k.appendChild(el("b", "", x.nome)); k.appendChild(el("small", "", x.pastoral + " · " + (x.de === x.ate ? x.de : x.de + " a " + x.ate))); if(x.obs) k.appendChild(el("div", "cdl", x.obs));
+        var k = el("div", "cdped" + (x.chama ? " chama" : "")), m = el("div", "msg"); k.appendChild(el("b", "", x.nome)); k.appendChild(el("small", "", x.pastoral + " · " + ausDias(x))); if(x.obs) k.appendChild(el("div", "cdl", x.obs));
         if(x.uncao) k.appendChild(el("div", "cdav", "Quer falar sobre a Unção dos Enfermos")); if(x.sem) k.appendChild(el("div", "cdl", x.sem === "distancia" ? "Pediu a comunhão em casa, mas mora longe demais para a visita." : "Pediu a comunhão em casa, mas não havia MESC disponível.")); k.appendChild(el("div", "cdl", x.avisou === "Sim" ? "Diz que já avisou ao padre." : x.avisou ? "Ainda não avisou ao padre." : "Não respondeu se avisou ao padre."));
         if(x.em) k.appendChild(el("div", "cdok", x.por + " conversou em " + x.em + ".")); else { var c = el("button", "sec", "Já conversei"); c.type = "button"; c.addEventListener("click", function(){ cdMandaK({ver: "conversei", nome: x.nome, pastoral: x.pastoral, de: x.de}, c, m); }); k.appendChild(c); }
         k.appendChild(m); b.appendChild(k);
@@ -4760,7 +4769,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!r.pedidos.length) b.appendChild(el("div", "kvazio", "Nenhum pedido esperando."));
     r.pedidos.forEach(function(x){
       var k = el("div", "cdped" + (x.sit === "Novo" || x.parado ? " chama" : "")), m = el("div", "msg"), t = el("div", "cdl", "Telefone: "); m.setAttribute("role", "alert");
-      k.appendChild(el("b", "", x.nome)); k.appendChild(el("small", "", x.pastoral + " · pediu em " + x.em + (x.ate ? " · até " + x.ate : ""))); k.appendChild(el("div", "cdl", "Bairro: " + x.bairro)); k.appendChild(el("div", "cdl", x.endereco)); t.appendChild(cdFone(x.telefone)); k.appendChild(t);
+      k.appendChild(el("b", "", x.nome)); k.appendChild(el("small", "", x.pastoral + " · pediu em " + x.em + (x.semData ? " · sem data para terminar" : x.ate ? " · até " + x.ate : ""))); k.appendChild(el("div", "cdl", "Bairro: " + x.bairro)); k.appendChild(el("div", "cdl", x.endereco)); t.appendChild(cdFone(x.telefone)); k.appendChild(t);
       if(x.passou) k.appendChild(el("div", "cdav", "A ausência já terminou. Confirme se ainda precisa."));
       if(x.menor){ var d = el("div", "cdl", "Menor de idade. Responsável: " + x.resp + ", "); d.appendChild(cdFone(x.telResp)); k.appendChild(d); }
       if(x.naoPodem.length) k.appendChild(el("small", "", "Já disse que não pode: " + junta(x.naoPodem)));
@@ -4780,7 +4789,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       sv.addEventListener("click", function(){ sv.setAttribute("aria-expanded", qv.classList.toggle("hide") ? "false" : "true"); }); k.appendChild(qv);
       if(r.primeira) cdPrimeira(k, x, r.padre, m, link); k.appendChild(m); b.appendChild(k);
     });
-    if(r.andando.length){ b.appendChild(el("div", "kmissa", "Recebendo a comunhão em casa")); r.andando.forEach(function(x){ var k = el("div", "cdped"), m = el("div", "msg"); k.appendChild(el("b", "", x.nome)); k.appendChild(el("small", "", x.mesc + " · até " + x.ate)); if(r.primeira) cdPrimeira(k, x, r.padre, m, link); k.appendChild(m); b.appendChild(k); }); }
+    if(r.andando.length){ b.appendChild(el("div", "kmissa", "Recebendo a comunhão em casa")); r.andando.forEach(function(x){ var k = el("div", "cdped"), m = el("div", "msg"); k.appendChild(el("b", "", x.nome)); k.appendChild(el("small", "", x.mesc + (x.semData ? " · sem data para terminar" : " · até " + x.ate))); if(r.primeira) cdPrimeira(k, x, r.padre, m, link); k.appendChild(m); b.appendChild(k); }); }
     b.appendChild(el("div", "kmissa", "Fichas e visitas"));
   }
   function cdPrimeira(k, x, padre, m, link){ // depois de 15/1: só os padres dispensam
@@ -11056,7 +11065,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pnFim(box, r);
     pnVeste(box, r);
     pnKpis(box, [[r.noMes, "presenças neste mês"], [r.total, "presenças no total"], [r.sequencia, r.sequencia === 1 ? "dia seguido (maior sequência)" : "dias seguidos (maior sequência)"], [r.primeira ? pnIsoBr(r.primeira).slice(0, 5) + "/" + r.primeira.slice(2, 4) : "–", "primeira presença"]]);
-    r.ausencias.forEach(function(a){ box.appendChild(el("div", "pnaviso", (a.agora ? "Ausente agora" : "Vai se ausentar") + (a.motivo === "Ausência" ? ": de " : " (" + a.motivo.toLowerCase() + "): de ") + a.de + " até " + a.ate + ".")); });
+    r.ausencias.forEach(function(a){ box.appendChild(el("div", "pnaviso", (a.agora ? "Ausente agora" : "Vai se ausentar") + (a.motivo === "Ausência" ? ": de " : " (" + a.motivo.toLowerCase() + "): de ").replace(/de $/, a.ate === AUS_SEM ? "desde " : "de ") + a.de + ausFim(a) + ".")); });
     pnTitulo(box, "Últimos 12 meses", "presenças");
     pnColunas(box, r.porMes.map(function(m){ return {rot: MES_PT[Number(m.mes.slice(5,7)) - 1].slice(0, 1).toUpperCase(), valor: m.total, titulo: MES_PT[Number(m.mes.slice(5,7)) - 1] + "/" + m.mes.slice(0,4) + ": " + pnPlural(m.total, "presença", "presenças")}; }), 1);
     }
@@ -11283,7 +11292,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!r.preferencia && !r.pessoas.length && r.missas.length) $("eInfo").textContent += " Ainda não há ninguém cadastrado neste grupo.";
     if(r.semanal) $("eInfo").textContent += " Os nomes da escala de toda semana já vêm preenchidos. O que mudar aqui vale só naquele dia.";
     if(r.travadas && Object.keys(r.travadas).length && !r.souParoco) $("eInfo").textContent += " As Santas Missas com cadeado foram escaladas pelo Padre Rodrigo e só ele pode mudar.";
-    if((r.ausencias || []).length) $("eInfo").textContent += " Avisaram ausência neste mês: " + r.ausencias.map(function(a){ return a.nome + " (" + (a.de === a.ate ? a.de.slice(0,5) : a.de.slice(0,5) + " a " + a.ate.slice(0,5)) + ")"; }).join(", ") + ".";
+    if((r.ausencias || []).length) $("eInfo").textContent += " Avisaram ausência neste mês: " + r.ausencias.map(function(a){ return a.nome + " (" + ausDias(a, true) + ")"; }).join(", ") + ".";
     var box = $("eLista"); box.innerHTML = "";
     // Começa pela próxima Missa: as que já passaram ficam guardadas atrás de um botão
     var hojeIso = (coord.dados && coord.dados.hoje) || new Date().toISOString().slice(0,10);
@@ -11784,7 +11793,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function svProximas(q){
     svQuando(q.d, function(w, p){ if(!p) return; var l = p.escalas.filter(function(e){ return e.grupo === q.x.nome && e.funcao !== "Compromisso da semana"; }).slice(0, 5), a = p.ausencias.filter(function(y){ return y.grupo === q.x.nome; }); if(!l.length && !a.length) return;
       if(l.length) svTit(w, "Próximos dias na escala"); l.forEach(function(e){ var d = el("div", "rk"), s = el("span", "", DIA_PT[pnDow(e.iso)] + ", " + e.iso.slice(8,10) + "/" + e.iso.slice(5,7) + " · " + e.hora); if(e.local !== "Santuário") s.appendChild(el("small", "pnsub", e.local)); d.appendChild(s); if(e.funcao) d.appendChild(el("b", "", e.funcao)); w.appendChild(d); });
-      a.forEach(function(y){ w.appendChild(el("div", "pnaviso", (y.agora ? "Ausente agora" : "Vai se ausentar") + (y.motivo === "Ausência" ? ": de " : " (" + y.motivo.toLowerCase() + "): de ") + y.de + " até " + y.ate + ".")); });
+      a.forEach(function(y){ w.appendChild(el("div", "pnaviso", (y.agora ? "Ausente agora" : "Vai se ausentar") + (y.motivo === "Ausência" ? ": de " : " (" + y.motivo.toLowerCase() + "): de ").replace(/de $/, y.ate === AUS_SEM ? "desde " : "de ") + y.de + ausFim(y) + ".")); });
     });
   }
   // padrinho, veste, até quando serve e o Ministério do Acolhimento

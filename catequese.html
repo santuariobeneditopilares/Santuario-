@@ -505,6 +505,8 @@ body.vcon{overflow:hidden}
       <div class="priv hide" id="ausSaude" style="margin-top:6px">Não precisa dizer qual é a doença. Depois de enviar, você pode falar com um dos padres e pedir a comunhão em casa.</div>
       <label for="ausDe">Primeiro dia</label><input type="date" id="ausDe">
       <label for="ausAte">Último dia</label><input type="date" id="ausAte">
+      <label class="chk hide" id="ausSemL"><input type="checkbox" id="ausSem"><span>Sem data para voltar</span></label>
+      <div class="priv hide" id="ausSemN" style="margin-top:6px">A ausência termina sozinha quando você marcar presença num encontro. Se preferir, toque em Já voltei. A coordenação vê que você está sem data para voltar.</div>
       <label for="ausObs">Observação (se quiser)</label><textarea id="ausObs" rows="3" maxlength="300"></textarea>
       <div class="priv">A coordenação da Catequese vê só os dias da ausência. O motivo, só os padres veem.</div>
       <div class="msg" id="msgAus" role="alert"></div>
@@ -1296,11 +1298,18 @@ function corLiturgica(iso) {
   // ---- aviso de ausência do catequista (pedido do Pe. Rodrigo em 24/12/2026: "O mesmo vale pros catequistas") ----
   function cdPost(o, op){ return post(Object.assign({senha: $("senha").value.trim(), publico: "cateq"}, o), op || undefined); }
   function cdHoje(){ return new Date(Date.now() - 3*3600*1000).toISOString().slice(0,10); }
+  // ---- ausência por saúde sem data para voltar (Pe. Rodrigo, 28/12/2026; servidor: AusenciaSemData.gs). O servidor manda 31/12/9999 no lugar do último dia ----
+  var AUS_SEM = "31/12/9999", AUS_SD = false;
+  function ausDias(a, c){ var f = function(d){ return c ? d.slice(0, 5) : d; }; return a.de === a.ate ? f(a.de) : a.ate === AUS_SEM ? "desde " + f(a.de) + ", sem data para voltar" : f(a.de) + " a " + f(a.ate); }
+  function ausFim(a){ return a.ate === AUS_SEM ? ", sem data para voltar" : " até " + a.ate; }
+  function ausMarcou(){ return AUS_SD && $("ausMotivo").value === "Saúde" && $("ausSem").checked; }
+  function ausTela(){ var s = AUS_SD && $("ausMotivo").value === "Saúde"; if(!s) $("ausSem").checked = false; var x = ausMarcou(); $("ausSemL").classList.toggle("hide", !s); $("ausSemN").classList.toggle("hide", !x); $("ausAte").classList.toggle("hide", x); document.querySelector('label[for="ausAte"]').classList.toggle("hide", x); }
+  $("ausSem").addEventListener("change", ausTela); $("ausMotivo").addEventListener("change", ausTela);
   function cdVolta(){ cdPost({ver: "minhasAusencias"}, {quieto: true}).then(function(r){ if(r.ok && !$("cardAus").classList.contains("hide") && !$("cardAus").classList.contains("cdon")) semPular(function(){ auLista(r.avisos, r.cuidado); }); }).catch(function(){}); window.scrollTo(0, 0); }
   function auLista(l, c){
     var box = $("ausLista"); box.textContent = ""; $("ausBox").classList.toggle("hide", !l.length);
     l.forEach(function(a){
-      var li = el("div", "kli"), d = el("div", "", a.de === a.ate ? a.de : a.de + " a " + a.ate), volta = a.agora && a.de.split("/").reverse().join("-") < cdHoje(), b = el("button", "link tirar", volta ? "Já voltei" : "Desfazer"); d.appendChild(el("small", "", a.motivo + (a.obs ? " · " + a.obs : ""))); li.appendChild(d); b.type = "button";
+      var li = el("div", "kli"), d = el("div", "", ausDias(a).replace(/^d/, "D")), volta = a.agora && a.de.split("/").reverse().join("-") < cdHoje(), b = el("button", "link tirar", volta ? "Já voltei" : "Desfazer"); d.appendChild(el("small", "", a.motivo + (a.obs ? " · " + a.obs : ""))); li.appendChild(d); b.type = "button";
       b.addEventListener("click", function(){
         if(!window.confirm(volta ? "Terminar a ausência? O último dia passa a ser ontem." : "Desfazer este aviso?")) return; var m = $("msgAus"); msg(m, ""); b.disabled = true;
         cdPost({ver: volta ? "voltei" : "cancelarAusencia", linha: a.linha}).then(function(r){ b.disabled = false; if(!r.ok){ msg(m, r.erro); return; } auLista(r.avisos, r.cuidado); msg(m, volta ? "Que bom que você voltou!" : "Aviso desfeito.", true); }, function(){ b.disabled = false; falha(m)(); });
@@ -1315,7 +1324,7 @@ function corLiturgica(iso) {
     b.addEventListener("click", function(){
       cdPost({ver: "minhasAusencias"}).then(function(r){
         if(!r.ok){ msg($("msgPres"), /desconhecido/i.test(r.erro || "") ? "O aviso de ausência ainda está sendo ligado. Tente de novo mais tarde." : r.erro); return; }
-        ["ausDe", "ausAte"].forEach(function(i){ $(i).min = cdHoje(); $(i).value = ""; }); $("ausMotivo").value = ""; $("ausObs").value = ""; $("ausSaude").classList.add("hide"); msg($("msgAus"), ""); vista("cardAus"); auLista(r.avisos, r.cuidado);
+        ["ausDe", "ausAte"].forEach(function(i){ $(i).min = cdHoje(); $(i).value = ""; }); $("ausMotivo").value = ""; $("ausObs").value = ""; AUS_SD = !!r.semData; ausTela(); $("ausSaude").classList.add("hide"); msg($("msgAus"), ""); vista("cardAus"); auLista(r.avisos, r.cuidado);
       }, falha($("msgPres")));
     });
     $("ausVoltar").addEventListener("click", function(){ vista("cardIni"); }); $("sair").addEventListener("click", function(){ vista("cardIni"); });
@@ -1325,9 +1334,9 @@ function corLiturgica(iso) {
       var m = $("msgAus"), bt = this, saude = $("ausMotivo").value === "Saúde", de = $("ausDe").value; msg(m, "");
       if(!$("ausMotivo").value){ msg(m, "Escolha o motivo: saúde ou viagem."); return; } if(!de){ msg(m, "Escolha o primeiro dia da ausência."); return; }
       bt.disabled = true; bt.textContent = "Enviando…";
-      cdPost({ver: "ausencia", motivo: $("ausMotivo").value, de: de, ate: $("ausAte").value || de, obs: $("ausObs").value}).then(function(r){
+      cdPost({ver: "ausencia", motivo: $("ausMotivo").value, de: de, ate: ausMarcou() ? "" : $("ausAte").value || de, semData: ausMarcou(), obs: $("ausObs").value}).then(function(r){
         bt.disabled = false; bt.textContent = "Enviar o aviso"; if(!r.ok){ msg(m, r.erro); return; }
-        var t = "Aviso enviado: " + (r.de === r.ate ? r.de : r.de + " a " + r.ate) + "."; ["ausMotivo", "ausDe", "ausAte", "ausObs"].forEach(function(i){ $(i).value = ""; }); $("ausSaude").classList.add("hide"); auLista(r.avisos, r.cuidado);
+        var t = "Aviso enviado: " + ausDias(r) + "."; ["ausMotivo", "ausDe", "ausAte", "ausObs"].forEach(function(i){ $(i).value = ""; }); ausTela(); $("ausSaude").classList.add("hide"); auLista(r.avisos, r.cuidado);
         if(!(saude && r.cuidado && cdAbre(r.cuidado, r.de, t))) msg(m, t + " Não esqueça de avisar pessoalmente.", true);
       }, function(){ bt.disabled = false; bt.textContent = "Enviar o aviso"; falha(m)(); });
     });
@@ -1335,7 +1344,7 @@ function corLiturgica(iso) {
     var mostraA = mostra; mostra = function(r){
       mostraA(r); $("aAus").classList.toggle("hide", r.modo === "paroco"); var t = $("tAus"), l = r.ausencias; $("tAusTit").classList.toggle("hide", !l); t.textContent = ""; if(!l) return;
       if(!l.length){ var v = el("tr"); v.appendChild(el("td", "", "Nenhum aviso de ausência por agora.")); t.appendChild(v); }
-      l.forEach(function(a){ var tr = el("tr"), n = el("td", "", a.nome); if(a.motivo !== "Ausência") n.appendChild(el("div", "", a.motivo + (a.obs ? " · " + a.obs : ""))); else if(a.obs) n.appendChild(el("div", "", a.obs)); tr.appendChild(n); tr.appendChild(el("td", "", a.de === a.ate ? a.de : a.de + " a " + a.ate)); t.appendChild(tr); });
+      l.forEach(function(a){ var tr = el("tr"), n = el("td", "", a.nome); if(a.motivo !== "Ausência") n.appendChild(el("div", "", a.motivo + (a.obs ? " · " + a.obs : ""))); else if(a.obs) n.appendChild(el("div", "", a.obs)); tr.appendChild(n); tr.appendChild(el("td", "", ausDias(a))); t.appendChild(tr); });
     };
   })();
   // ---- aniversário dos catequistas (pedido do Pe. Rodrigo em 23/12/2026; servidor: AniversarioCateq.gs) ----
