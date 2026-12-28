@@ -350,6 +350,9 @@ button.app.girando:after{-webkit-mask:none;mask:none;background:none!important;b
 .ped .bts button{flex:1;margin:0}
 .tag{display:inline-block;font:500 12px Jost,Arial,sans-serif;border-radius:10px;padding:2px 8px;margin-top:4px}
 .pinfo{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff;border-left:3px solid #b3261e;font:14px/1.4 Jost,Arial,sans-serif;color:#3d0a07}
+.psvc{margin-top:8px;padding:8px 10px;border-radius:8px;background:#fffaf0;border-left:3px solid #b08a2e;font:15px/1.5 Jost,Arial,sans-serif;color:#2a1714}.psvc div{display:flex;gap:10px;justify-content:space-between}.psvc span{color:#6b574c}.psvc i{flex:none;max-width:62%;font-style:normal;text-align:right;overflow-wrap:anywhere}
+#aPed .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#fff;color:var(--red);border:2px solid var(--red);font:700 13px/20px var(--label);text-align:center;box-sizing:border-box}
+.psvl{display:grid;gap:8px;margin:8px 0;text-align:left}.psvl>div{border:1px solid #ead9b8;border-radius:12px;padding:10px 12px;background:#fff}.psvl b{display:block;font:600 18px/1.25 var(--label);color:#2a1714}.psvl span{display:block;font:15px/1.4 var(--label);color:var(--red)}.psvl small{display:block;font:14px/1.4 var(--label);color:#6b574c}
 .pinfo.novo{border-left-color:#b08a2e;background:#fffaf0;color:#2a1714}
 .mot{margin-top:10px;padding:10px 12px;border:2px solid #b3261e;border-radius:12px;background:#fdecea}
 .mot label{display:block;font:600 14px Jost,Arial,sans-serif;color:#b3261e;margin-bottom:6px}
@@ -803,7 +806,7 @@ function corLiturgica(iso) {
       bt.disabled = false; bt.textContent = "Entrar";
       if(!r.ok){ msg(m, r.erro); return; }
       try { if(!/^passe-/.test(s)){ if(!$("lembrar").checked) localStorage.removeItem("senhaCateq"); } } catch(e){}
-      ultimo = r; gdEntra(r.nome, s); bqMostra(r); mostra(r); if(r.modo !== "paroco" && r.funcoes && !r.funcao) perguntaFun(false); else vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
+      ultimo = r; gdEntra(r.nome, s); bqMostra(r); mostra(r); psvEntra(r); if(r.modo !== "paroco" && r.funcoes && !r.funcao) perguntaFun(false); else vista("cardIni"); $("fEnt").classList.add("hide"); $("vMenu").classList.remove("hide"); window.scrollTo(0,0);
     }, function(){ bt.disabled = false; bt.textContent = "Entrar"; falha(m)(); });
   }
   $("fEnt").addEventListener("submit", function(ev){ ev.preventDefault(); entrar(); });
@@ -832,9 +835,10 @@ function corLiturgica(iso) {
       c.appendChild(el("span", "tag " + (p.novoPedido ? "aguardando" : p.estado), p.novoPedido ? "Pediu nova avaliação" : rot));
       if(p.estado === "recusado" && (p.desde || p.motivo)) c.appendChild(el("div", "pinfo", "Não aprovado" + (p.desde ? " em " + p.desde + (p.dias ? " (há " + p.dias + (p.dias === 1 ? " dia)" : " dias)") : "") : "") + "." + (p.motivo ? " Motivo enviado ao catequizando: " + p.motivo : "")));
       if(p.novoPedido) c.appendChild(el("div", "pinfo novo", p.nome.split(" ")[0] + " pediu para apresentar outro pedido em " + p.novoPedido.em + "." + (p.novoPedido.mensagem ? " Mensagem: \u201C" + p.novoPedido.mensagem + "\u201D" : "")));
+      if(p.psv && psvPed(c, p)){ L.appendChild(c); return; }
       {
         var bx = el("div", "bts");
-        var a = el("button", "main", p.estado === "aprovado" ? "Renovar" : "Aprovar"); a.type = "button"; a.setAttribute("aria-label", a.textContent + " " + p.nome);
+        var a = el("button", "main", p.estado === "aprovado" && !p.psv ? "Renovar" : "Aprovar"); a.type = "button"; a.setAttribute("aria-label", a.textContent + " " + p.nome);
         var n = el("button", "sec", "Não aprovar"); n.type = "button"; n.setAttribute("aria-label", "Não aprovar " + p.nome);
         a.addEventListener("click", function(){ decide(p, "aprovar", a); });
         n.addEventListener("click", function(){ abreMotivo(c, p, bx); });
@@ -859,6 +863,38 @@ function corLiturgica(iso) {
       if(!(r.presencas || []).length){ var tr1 = document.createElement("tr"); tr1.appendChild(el("td", "", "Nenhuma presença ainda.")); tp.appendChild(tr1); }
     }
   }
+  // ==== PRÉ-INSCRIÇÃO E COMPROMISSO DE VOLTAR À PERSEVERANÇA (Pe. Rodrigo, 28/12/2026, 14h35: "o catequista não precisa aprovar a pré-inscrição. Ele precisa ser avisado"; 14h36: a aprovação "só pode ser dada depois que as aulas voltarem [...] o pedido volta automaticamente a aparecer"; servidor: Perseveranca.gs) ====
+  // Antes do primeiro encontro: só o aviso, sem botão de resposta. Do dia do primeiro encontro em diante, voltam sozinhos Aprovar e Não aprovar, o número e a janela.
+  // Os contatos só chegam do servidor para o catequista escolhido, para quem responde por ele e para os padres.
+  function psvPed(c, p){
+    var x = p.psv, n = p.nome.split(" ")[0], tg = c.querySelector(".tag"), d = el("div", "psvc"), k = x.contatos;
+    tg.className = "tag aguardando"; tg.textContent = x.chegou ? "Falta a sua aprovação" : x.fica ? "Vai voltar a frequentar" : "Pré-inscrição";
+    if(k){ [["Telefone", k.telefone || "não informado"], ["Responsável", k.responsavel || "não informado"], ["Contato do responsável", k.contato || "não informado"]].forEach(function(y){ var l = el("div"); l.appendChild(el("span", "", y[0])); l.appendChild(el("i", "", y[1])); d.appendChild(l); }); c.appendChild(d); }
+    c.appendChild(el("div", "pinfo novo", n + (x.fica ? " se comprometeu a voltar a frequentar esta turma" : " fez a pré-inscrição nesta turma") + ", em " + x.em + ". Primeiro encontro em " + x.primeiro + "." + (x.ate ? " Pode servir até " + x.ate + ", com a aprovação temporária." : "")));
+    if(x.chegou){ c.appendChild(el("div", "pinfo novo", "Os encontros voltaram. Se " + n + " está frequentando, toque em Aprovar.")); return false; }
+    c.appendChild(el("div", "priv", "Não precisa responder agora. Em " + x.primeiro + ", o pedido de aprovação aparece aqui sozinho.")); return true;
+  }
+  // O número no botão e, ao entrar, uma janela. Antes da volta: um aviso, uma vez só. Depois da volta: o pedido de aprovação; "Ver depois" volta no outro dia. O pároco não recebe a janela.
+  var PSV = {t: 0};
+  function psvNovas(r){ return (r.pedidos || []).filter(function(p){ return p.psv && p.psv.contatos && (p.psv.chegou || !p.psv.visto); }); }
+  function psvLi(l){ l = l.filter(function(p){ return !p.psv.chegou; }); if(!l.length) return; l.forEach(function(p){ p.psv.visto = true; }); psvNum(ultimo); post({ver: "perseveranca", senha: $("senha").value.trim(), lista: l.map(function(p){ return {grupo: p.grupo, linha: p.linha, nome: p.nome}; })}).then(function(){}, function(){}); }
+  function psvNum(r){ var b = $("aPed"), n = !r || r.modo === "paroco" ? 0 : psvNovas(r).length, x = b.querySelector(".apn"); if(x) x.remove(); if(n) b.appendChild(el("span", "apn", n)).setAttribute("aria-label", n + (n > 1 ? " novidades" : " novidade")); }
+  mostra = (function(a){ return function(r){ a(r); psvNum(r); }; })(mostra);
+  function psvEntra(r){
+    clearInterval(PSV.t); var l = r.modo === "paroco" ? [] : psvNovas(r), volta = l.filter(function(p){ return p.psv.chegou; }); try { if(volta.length && localStorage.getItem("psvDepois") === pcHoje()) volta = []; } catch(e){} l = volta.length ? volta : l.filter(function(p){ return !p.psv.chegou; }); if(!l.length) return; var fim = Date.now() + 900000;
+    PSV.t = setInterval(function(){
+      if(ultimo !== r || Date.now() > fim || !$("cardPed").classList.contains("hide")){ clearInterval(PSV.t); return; }
+      if(!gdVe($("cardIni")) || document.querySelector("[role=dialog]") || !gdCalmo(900) || !GD_ROT[0].pode()) return; clearInterval(PSV.t);
+      var um = l.length === 1, j = anJanela(volta.length ? "Os encontros voltaram" : um ? (l[0].psv.fica ? "Vai voltar a frequentar" : "Nova pré-inscrição") : "Novidades da sua turma"), k = j.corpo, d = el("div", "psvl"); k.parentNode.id = "psvJan";
+      if(volta.length) k.appendChild(el("p", "", um ? "Falta a sua aprovação:" : "Faltam " + l.length + " aprovações suas:"));
+      l.slice(0, 6).forEach(function(p){ var q = el("div"); q.appendChild(el("b", "", p.nome)); q.appendChild(el("span", "", volta.length ? (p.psv.ate ? "Pode servir até " + p.psv.ate : "Espera para servir") : p.psv.fica ? "Se comprometeu a voltar a frequentar" : "Fez a pré-inscrição na sua turma")); q.appendChild(el("small", "", p.turma.replace(/^Perseverança · /, "").replace(" · ", ", ") + (volta.length ? "" : " · primeiro encontro em " + p.psv.primeiro))); d.appendChild(q); }); k.appendChild(d);
+      if(l.length > 6) k.appendChild(el("p", "", "e mais " + (l.length - 6) + "."));
+      if(!volta.length) k.appendChild(el("p", "", "É só um aviso: não precisa aprovar agora."));
+      j.sai = function(){ if(volta.length) try { localStorage.setItem("psvDepois", pcHoje()); } catch(e){} else psvLi(l); j.fecha(); };
+      j.bt("main", "Ver agora", function(){ j.fecha(); psvLi(l); vista("cardPed"); }).id = "psvVer"; j.bt("link", volta.length ? "Ver depois" : "Eu li", j.sai).id = "psvDepois";
+    }, 500);
+  }
+  $("sair").addEventListener("click", function(){ clearInterval(PSV.t); });
   // "Não aprovar": o catequista pode escrever o motivo, que o coroinha lê no aviso da página Servos do Altar (pedido do Pe. Rodrigo em 22/12/2026).
   function abreMotivo(c, p, bx){
     if(c.querySelector(".mot")) return;

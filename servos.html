@@ -323,6 +323,11 @@ button.app:disabled{opacity:.55;cursor:default}
 .regdias b{flex:none;min-width:58px;height:58px;padding:0 8px;border-radius:14px;background:#b3261e;color:#fff;font:700 26px/58px var(--label);text-align:center}
 .regdias span{font:14px/1.35 var(--label);color:#5a0f0a}
 .regped{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff;font:14px/1.4 var(--label);color:var(--ink)}
+/* inscrição na Perseverança (Pe. Rodrigo, 28/12/2026) */
+#mPsv{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 7.5C10 5.8 6.8 5.3 3 5.5v13c3.8-.2 7 .3 9 2 2-1.7 5.2-2.2 9-2V12'/%3E%3Cpath d='M12 7.5v13'/%3E%3Cpath d='M18.5 2.5v6M15.5 5.5h6'/%3E%3C/svg%3E")}
+#cardPsv .psvd{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fffdfa;font:16px/1.45 var(--label);color:var(--ink)}#cardPsv .psvd>b{display:block;font-weight:600;margin-bottom:4px}#cardPsv .psvd div{display:flex;gap:10px;justify-content:space-between;padding:4px 0}#cardPsv .psvd span{color:var(--muted)}#cardPsv .psvd i{flex:none;max-width:62%;font-style:normal;text-align:right;overflow-wrap:anywhere}
+#cardPsv .chk{margin-top:18px;font-size:17px}#cardPsv .chk input{flex:none;width:24px;height:24px}
+#siG1 #mPsv{font-size:15px;letter-spacing:-.02em}
 .regop{display:block;width:100%;text-align:left;margin-top:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:600 16px/1.3 var(--label);color:var(--ink);cursor:pointer}
 .regop small{display:block;font:400 14px/1.35 var(--label);color:var(--muted);margin-top:3px}
 .regop[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
@@ -6974,6 +6979,66 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       m.textContent = "Pedido enviado para " + quem + ". Procure também conversar pessoalmente."; m.className = "msg"; m.style.display = "block"; m.style.background = "var(--ok)";
     }).catch(function(){ bt.disabled = false; bt.textContent = "Enviar o pedido"; erro(m, "Sem conexão. Tente de novo."); });
   });
+  // ==== INSCRIÇÃO NA PERSEVERANÇA (Pe. Rodrigo, 28/12/2026: "a opção de fazer uma inscrição na perseverança diretamente através do aplicativo dos servos"; servidor: Perseveranca.gs) ====
+  // Só para quem já fez a Primeira Comunhão e não está em dia na Perseverança: quem decide é o servidor (r.cateq.psv, na entrada). Quem não fez segue com o seu catequista, em Regularizar.
+  // A ficha vem do cadastro e não se escreve aqui. A turma vem da agenda. Enviada, a aprovação temporária sai na hora, até o segundo encontro da turma.
+  var PSV = {r: null, id: ""};
+  (function(){
+    var b = el("button", "app hide", "Perseverança"), c = el("div", "card hide"); b.type = "button"; b.id = "mPsv"; $("mReg").insertAdjacentElement("afterend", b); c.id = "cardPsv"; $("cardReg").insertAdjacentElement("afterend", c);
+    b.addEventListener("click", function(){ psvAbre(b, "cardMenu"); });
+    var mostra0 = mostraReg, desenha0 = desenhaReg;
+    mostraReg = function(cq){ mostra0(cq); psvMenu(cq); };
+    desenhaReg = function(r){ desenha0(r); psvOpcao((r && r.cateq) || regAtual || {}); };
+  })();
+  function psvQuem(t){ return t.catequista ? "Catequista " + t.catequista : "Catequista a confirmar"; }
+  function psvDia(d){ return {domingo: "Domingo", segunda: "Segunda-feira", "terça": "Terça-feira", quarta: "Quarta-feira", quinta: "Quinta-feira", sexta: "Sexta-feira", "sábado": "Sábado"}[d] || d; }
+  function psvMenu(cq){
+    var p = cq && cq.psv, m = $("menuCateq"), quem = cq && cq.catequista; $("mPsv").classList.toggle("hide", !p); if(!p || !p.temp) return;
+    m.textContent = cq.estado === "aprovado" ? "✓ Perseverança: você pode servir até " + cq.ate + ". Quando os encontros voltarem, o seu catequista aprova." : "A aprovação temporária terminou em " + cq.ate + ". Agora falta a aprovação de " + quem + ", na página da Catequese."; m.classList.remove("hide");
+  }
+  // em "Regularizar minha situação": para quem já fez a Primeira Comunhão, a inscrição vem antes do pedido ao catequista
+  function psvOpcao(cq){
+    var box = $("regOpcoes"), b;
+    if(cq.psv){ b = el("button", "regop", cq.psv.dentro ? "Voltar a frequentar a Perseverança" : "Fazer a pré-inscrição na Perseverança"); b.type = "button"; b.id = "regPsv"; b.appendChild(el("small", "", cq.psv.dentro ? "Comprometa-se a voltar à sua turma, ou escolha outra, e continue servindo." : "Escolha a sua turma, comprometa-se a frequentar e continue servindo.")); b.addEventListener("click", function(){ psvAbre(b, "cardReg"); }); box.insertBefore(b, box.firstChild); }
+    else if(cq.semComunhao) box.appendChild(el("div", "priv", "Quem ainda não fez a Primeira Comunhão precisa estar na Catequese e ter a aprovação do seu catequista. Se você já fez, marque em Meu cadastro."));
+  }
+  function psvAbre(b, de){
+    var m = $(de === "cardReg" ? "msgReg" : "msgMenu"); limpa(m); b.disabled = true;
+    post({acao: "regularizar", ver: "perseveranca", senha: $("senha").value.trim()}, {bt: b}).then(function(r){
+      b.disabled = false; if(!r.ok || !r.psvTela){ erro(m, r.ok ? "Esta parte ainda está sendo ligada. Tente mais tarde." : r.erro || "Não foi possível abrir."); return; }
+      psvDesenha(r); $("cardMenu").classList.add("hide"); $("cardReg").classList.add("hide"); $("cardPsv").classList.remove("hide"); window.scrollTo(0, 0);
+    }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function psvVolta(c){ var v = ppBotao(c, "sec", "Voltar", function(){ $("cardPsv").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0, 0); }); v.id = "psvVoltar"; }
+  function psvDesenha(r, trocar){
+    var c = $("cardPsv"), x = r.minha; PSV.r = r; PSV.id = ""; c.textContent = ""; c.appendChild(el("h2", "", r.enviada ? (x && x.fica ? "Compromisso enviado!" : "Pré-inscrição enviada!") : r.antes ? "Voltar à Perseverança" : "Pré-inscrição na Perseverança"));
+    if(x && !trocar){ psvFeita(c, r); return; }
+    if(!r.turmas.length){ c.appendChild(el("div", "aviso", "As turmas da Perseverança ainda não estão na agenda. Fale com a coordenação da Perseverança.")); psvVolta(c); return; }
+    var d = el("div", "psvd"), m = el("div", "msg"), box = el("div"), k = el("label", "chk"), i = el("input"), t = el("span"), nota = el("div", "priv"), bt;
+    d.appendChild(el("b", "", "Os seus dados")); [["Nome", r.dados.nome], ["Telefone", r.dados.telefone || "não informado"], ["Responsável", r.dados.responsavel || "falta"], ["Contato do responsável", r.dados.contato || "falta"]].forEach(function(y){ var l = el("div"); l.appendChild(el("span", "", y[0])); l.appendChild(el("i", "", y[1])); d.appendChild(l); });
+    ppBotao(d, "link", r.falta.length ? "Completar o meu cadastro" : "Corrigir no meu cadastro", function(){ $("cardPsv").classList.add("hide"); $("cardMenu").classList.remove("hide"); $("mAtu").click(); }).id = "psvCad"; c.appendChild(d);
+    if(r.falta.length){ c.appendChild(el("div", "aviso alerta", "ATENÇÃO: falta no seu cadastro " + r.falta.join(" e ") + ". Complete para fazer a inscrição.")); psvVolta(c); return; }
+    c.appendChild(el("div", "kmissa", r.antes && !x ? "Permanecer na sua turma ou escolher outra?" : "Escolha a sua turma")); c.appendChild(box);
+    var minha = r.turmas.filter(function(y){ return y.minha; }); if(r.antes && !minha.length) box.appendChild(el("div", "priv", "A turma do seu cadastro (" + r.antes.turma.replace(/^Perseverança · /, "") + ", com " + r.antes.catequista + ") não está na agenda. Escolha uma destas."));
+    minha.concat(r.turmas.filter(function(y){ return !y.minha; })).forEach(function(y){
+      var b = ppBotao(box, "regop", (y.minha ? "Permanecer: " : "") + psvDia(y.dia) + ", " + y.hora, function(){ [].forEach.call(box.querySelectorAll("button"), function(z){ z.setAttribute("aria-pressed", z === b ? "true" : "false"); }); PSV.id = y.id; limpa(m); t.textContent = "Eu me comprometo a frequentar os encontros da Perseverança, " + y.dia + " às " + y.hora + ", a partir de " + y.primeiro + "."; i.checked = false; if(!r.espera) nota.textContent = "Ao enviar, você recebe a aprovação temporária e pode servir até " + y.ate + ", dia do " + r.prazo + " encontro. O seu catequista é avisado. A aprovação dele vem depois que os encontros voltarem."; k.classList.remove("hide"); nota.classList.remove("hide"); });
+      b.setAttribute("aria-pressed", "false"); b.appendChild(el("small", "", psvQuem(y) + ". Primeiro encontro em " + y.primeiro + ".")); });
+    i.type = "checkbox"; i.id = "psvSim"; i.addEventListener("change", function(){ limpa(m); }); k.appendChild(i); k.appendChild(t); k.classList.add("hide"); c.appendChild(k);
+    nota.textContent = r.espera ? "Você já teve a aprovação temporária. Desta vez, é preciso esperar a aprovação do catequista, depois que os encontros voltarem." : ""; nota.classList.add("hide"); c.appendChild(nota);
+    m.id = "msgPsv"; m.setAttribute("role", "alert"); c.appendChild(m);
+    bt = ppBotao(c, "main", "Enviar", function(){
+      limpa(m); if(!PSV.id){ erro(m, "Toque na turma que você quer."); return; } if(!i.checked){ erro(m, "Marque o compromisso de frequentar os encontros."); return; } bt.disabled = true; bt.textContent = "Enviando…";
+      post({acao: "regularizar", ver: "perseverancaEnviar", turma: PSV.id, compromisso: true, senha: $("senha").value.trim()}, {bt: bt}).then(function(q){ bt.disabled = false; bt.textContent = "Enviar"; if(!q.ok){ erro(m, q.erro || "Não foi possível enviar."); return; } mostraReg(q.cateq || null); if(q.cateq && q.cateq.estado === "aguardando") $("menuCateq").textContent = "Aguardando a aprovação do seu catequista (" + q.cateq.catequista + ")."; psvDesenha(q); window.scrollTo(0, 0); })
+        .catch(function(){ bt.disabled = false; bt.textContent = "Enviar"; erro(m, "Sem conexão. Tente de novo."); });
+    }); bt.id = "psvOk"; psvVolta(c);
+  }
+  function psvFeita(c, r){
+    var x = r.minha, p = x.turma.split(" · "), a = el("div", "aviso"), quem = x.catequista;
+    a.appendChild(el("div", "de", psvDia(p[1]) + ", " + p[2])); a.appendChild(el("div", "tx", (/^Coordena/.test(quem) ? "Catequista a confirmar pela coordenação" : "Catequista " + quem) + ". Primeiro encontro em " + x.primeiro + ".")); c.appendChild(a);
+    c.appendChild(el("p", "", r.estado === "aprovado" ? "✓ Você pode continuar servindo até " + r.ate + (r.temp ? ", dia do " + r.prazo + " encontro." : ".") : "Agora falta a aprovação do catequista."));
+    c.appendChild(el("div", "priv", (/^Coordena/.test(quem) ? "A coordenação" : quem) + " recebe o aviso. A aprovação de 6 meses vem depois que os encontros voltarem e você participar."));
+    ppBotao(c, "link", "Trocar de turma", function(){ r.enviada = false; psvDesenha(r, true); window.scrollTo(0, 0); }).id = "psvTroca"; psvVolta(c);
+  }
   // "Sou casado(a) (na igreja)" só aparece para maiores de idade (pedido do Pe. Rodrigo em 22/12/2026) e não para quem é só coroinha.
   function ajustaMatr(){
     var sel = selGrupos(), soCor = sel.length > 0 && sel.every(function(k){ return COM_VESTE.indexOf(k) >= 0; }), i = idade();
@@ -12344,6 +12409,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     mCoPres: {m: "Na hora da Santa Missa, veja quem já chegou e dê presença a qualquer acolhedor.", u: 0},
     mCoEsc: {m: "Monte a escala do Acolhimento e escolha o líder de um dia.", u: [["#esmApps", "Toda semana: as equipes de sempre. Um dia só: para mudar uma data ou escolher outro líder. Listagem: quem já se cadastrou."]]},
     mCoTudo: {m: "Os cadastros, as presenças de cada dia, o painel do mês e os avisos para o grupo.", u: 0},
+    mPsv: {m: "Inscreva-se numa turma da Perseverança e continue servindo até a volta dos encontros.", u: [["#cardPsv .psvd", "Os seus dados já vêm do cadastro."], ["#cardPsv .regop", "Toque na turma. Depois marque o compromisso e envie."]]},
     mReg: {m: "O seu catequista não aprovou o seu nome. Aqui você vê o motivo e pede para conversar.", u: [["#regOpcoes", "Escolha o que você quer fazer. O seu catequista recebe o pedido e responde."]]},
     mOfert: {m: "Registre quem recolheu, quem entregou e quem recebeu o ofertório.", u: [["", "No horário da Santa Missa, registre aqui o ofertório."], ["#ofRec,#ofEnt", "Escolha quem recolheu e quem entregou."], ["#ofRecebeu", "Escreva o nome de quem recebeu. No fim, toque em Salvar."]]},
     mAssist: {m: "As fichas das pessoas que você visita.", u: [["#asNovo", "Toque aqui para fazer a ficha de cada pessoa que você visita."], ["#asLista", "As fichas ficam nesta lista. Toque num nome para abrir, corrigir ou avisar que a pessoa está sem receber visitas."], ["#cdDisp", "Diga aqui se você pode assistir mais enfermos."]]},
@@ -14409,7 +14475,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     ["menuFuncBox"].forEach(function(i){ siLeva(i, d.agora, d.ajuda); }); siLeva("mPres", d.agora, d.ajuda); siLeva("msgVez", d.agora, d.ajuda); ["boxLocal", "outraIgreja", "prx"].forEach(function(i){ siLeva(i, d.agora, i === "prx" ? $("menuFuncBox") : null); });
     ["mEsc", "mColoc", "mCart", "mPrep", "mPainel"].forEach(function(i){ siLeva(i, d.apps); });
     ["menuArr", "menuPend", "menuSanto"].forEach(function(i){ siLeva(i, d.av); }); if($("bqLk")) siLeva("bqLk", d.mais, $("siG3h"));
-    ["mAus", "irHist", "mVeste", "mRegras", "mJs"].forEach(function(i){ siLeva(i, $("siG1")); }); ["mQuem", "mAnv", "mGrat"].forEach(function(i){ siLeva(i, $("siG2")); }); ["mAtu", "mArroba", "mGuia", "mApp"].forEach(function(i){ siLeva(i, $("siG3")); });
+    ["mPsv", "mAus", "irHist", "mVeste", "mRegras", "mJs"].forEach(function(i){ siLeva(i, $("siG1")); }); ["mQuem", "mAnv", "mGrat"].forEach(function(i){ siLeva(i, $("siG2")); }); ["mAtu", "mArroba", "mGuia", "mApp"].forEach(function(i){ siLeva(i, $("siG3")); });
     siLeva("colLivro", d.pa); siLeva("igColoc", d.pa); siNome("colLivro", "Livro de pontos"); if($("epBox")) siEp();
     siNome("mEsc", "Minha escala"); siNome("mColoc", "Meus pontos"); siNome("mCart", "Minha carteirinha"); if(!$("mPainel").classList.contains("hide")) siNome("mPainel", "Coordenação");
     d.apps.classList.toggle("q4", ["mPrep", "mPainel"].some(function(i){ return $(i) && !$(i).classList.contains("hide"); }));
