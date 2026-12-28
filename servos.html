@@ -503,6 +503,15 @@ body.exr.exf #cardAgora,body.exr.exf #kPainel.emb,body.exr.exf #pvBox{display:no
 .altar.avat button.main{background:#fff!important;color:#8f0a13!important;border:0!important;border-bottom:3px solid #6e060d!important}.altar.avat button.sec{background:transparent!important;color:#fff!important;border:1.5px solid #fff!important}.altar.avat button.link{color:#fff!important}
 .altar.avat .thde{background:#fff;color:#2a1714;border-color:#fff}.altar.avat .thde *{color:#2a1714!important}.altar.avat .funcs button:not(:disabled){background:#fff;color:#8f0a13;border-color:#fff}.altar.avat .funcs button:not(:disabled) small{color:#5a3a36}.altar.avat .funcs button:disabled{background:#c9565d;color:#fff;border-color:#c9565d;opacity:1}.altar.avat .funcs button:disabled small{color:#fff}
 .altar.avat>button.avok{margin-top:12px;width:100%}
+/* o site dá a função dos coroinhas (Pe. Rodrigo, 27/12/2026) */
+.ral{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font:500 16px/1.3 var(--label);color:var(--ink);text-align:left}.ral>span{flex:1;min-width:0;overflow-wrap:anywhere}.ral small{display:block;font:14px/1.3 var(--label);color:var(--muted)}.ral>b{font-weight:600;color:var(--red);text-align:right;max-width:52%;overflow-wrap:anywhere}.ral>b.vz{color:var(--muted);font-weight:500}.ral.fora>span{opacity:.6}.ral .link{margin:0;min-height:44px;flex:none}
+#escRa{margin:12px 0 14px}#cardEscala.raso>#escAuto,#cardEscala.raso>#escPrio,#cardEscala.raso>#fpCx,#cardEscala.raso>#escRegra,#cardEscala.raso>#fsmCx,#cardEscala.raso0>#escSalvar{display:none}#cardEscala.racedo #fsmCx,#cardEscala.racedo .fsm{display:none}.ral .rasim{color:#1d6b3a}.ral .ranao{color:#8f0a13;font-weight:600}#raJan:not(.raat) .ragr{color:var(--red)}.raj .funcs{margin-top:10px}.raj .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
+/* os avisos importantes, em vermelho fixo, iguais aos de distribuicao-10-minutos: branco sobre #b0101a = 7,2 para 1 */
+.altar.raat{background:#b0101a!important;border:3px solid #6e060d!important;color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #b0101a}.altar.raat>b{color:#fff!important}.altar.raat>div:not(.msg){color:#fff!important;opacity:1!important}
+.raatn{display:table;margin:0 0 8px;padding:3px 12px 4px;border-radius:8px;background:#fff;color:#b0101a;font:800 21px/1.25 var(--label);letter-spacing:.06em}
+.altar.raat button.main{background:#fff!important;color:#8f0a13!important;border:0!important;border-bottom:3px solid #6e060d!important}
+#raJan.raat .fscard{border:4px solid #b0101a}#raJan.raat .fstopo{background:#b0101a!important;border-bottom-color:#6e060d}#raJan.raat .fstopo h2{color:#fff!important}#raJan.raat .raatn{margin:0 auto 10px;font-size:24px}#raJan.raat .fscorpo button.main{background:#b0101a!important;border-bottom-color:#6e060d!important;color:#fff!important}
+#raJan .ragr{font:600 28px/1.2 var(--label);color:#8f0a13;margin-bottom:8px;overflow-wrap:anywhere}#raJan .fscorpo p+p{margin-top:8px}
 /* Naveta, Cesta e Patena somadas a outra função (Pe. Rodrigo, 27/12/2026) */
 .fsm{margin-top:14px;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;text-align:left}.fsm>b{display:block;font:600 18px/1.25 var(--label);color:var(--ink)}.fsm>p{margin:3px 0 4px;font:15px/1.35 var(--label);color:var(--muted)}
 .fsmb{display:flex;width:100%;align-items:center;gap:10px;margin-top:8px;padding:7px 8px 7px 13px;min-height:58px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:left;cursor:pointer}.fsmb>span{flex:1;min-width:0}.fsmb span b{display:block;font:600 17px/1.2 var(--label)}.fsmb small{display:block;font:15px/1.25 var(--label);color:var(--muted)}
@@ -2701,6 +2710,8 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
         <div class="msg" id="msgSemK" role="alert"></div>
       </div>
       <button class="sec" type="button" id="kSair">Sair</button>
+      <button class="link hide" type="button" id="raAbre" aria-expanded="false" aria-controls="raBox">Dias de movimento</button>
+      <div class="hide" id="raBox"></div>
       <button class="link hide" type="button" id="tdAbre" aria-expanded="false" aria-controls="tdBox">Onde o site demora</button>
       <div class="hide" id="tdBox"></div>
     </div>
@@ -3086,7 +3097,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     var a = el("button", "sec", "Atualizar a lista"); a.type = "button"; a.addEventListener("click", tdDesenha); b.appendChild(a);
   }
-  function tdPainel(r){ var pode = TD_LIGADO && !!r && r.modo === "Modo pároco"; $("tdAbre").classList.toggle("hide", !pode); if(!pode) tdFecha(); }
+  function tdPainel(r){ var pode = TD_LIGADO && !!r && r.modo === "Modo pároco"; $("tdAbre").classList.toggle("hide", !pode); if(!pode) tdFecha(); raPainel(r); }
   function tdFecha(){ $("tdBox").classList.add("hide"); $("tdBox").textContent = ""; $("tdAbre").setAttribute("aria-expanded", "false"); }
   $("tdAbre").addEventListener("click", function(){ if(!$("tdBox").classList.contains("hide")){ tdFecha(); return; } tdDesenha(); $("tdBox").classList.remove("hide"); this.setAttribute("aria-expanded", "true"); });
   ["menuSair", "modoSair", "agSair", "kSair"].forEach(function(id){ $(id).addEventListener("click", function(){ TD.l = []; tdFecha(); }); });
@@ -5136,6 +5147,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- quando falta cerimoniário (pedido do Pe. Rodrigo em 22/12/2026) ----
   // Faltando 10 minutos: se só um cerimoniário marcou presença, ele distribui; se nenhum marcou, cada coroinha escolhe a sua função.
   // Quem decide é o servidor (ação "funcaoAltar"); a tela só pergunta de novo na hora da liberação e, depois, de tempos em tempos.
+  var RA_LIGADO = true; // o site dá a função dos coroinhas na chegada, e o 02 confere (Pe. Rodrigo, 27/12/2026); false = as telas de antes. O bloco fica perto de "irEscala"
   var FSM_LIGADO = true; // Naveta, Cesta e Patena somadas a outra função (Pe. Rodrigo, 27/12/2026); false = uma função só por pessoa. O bloco fica perto de "irEscala"
   function fsmTx(x){ return x && x.funcao ? junta([x.funcao].concat((FSM_LIGADO && x.tb) || [])) : ""; } // "Cruz e Cesta"
   var ALTAR = {t: null, r: null, n: 0, visto: "", ocupado: false, desligado: false};
@@ -5187,7 +5199,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // O 06 só aparece quando essa função existir no servidor.
   var DESCRICOES = {
     "Principal (01)": ["01", "Acompanha o padre em toda a celebração e cuida do microfone."],
-    "Secundário (02)": ["02", "Coordena o altar, distribui as funções e resolve o que for preciso."],
+    "Secundário (02)": ["02", RA_LIGADO ? "Coordena o altar, garante que todos marquem presença e saibam a sua função, e resolve o que for preciso." : "Coordena o altar, distribui as funções e resolve o que for preciso."],
     "Procissão (03)": ["03", "Conduz as procissões da Santa Missa."],
     "Turíbulo": ["04", "Cuida do turíbulo durante toda a celebração.", "Acender o carvão e conferir o incenso."],
     "Ambão": ["05", "Cuida da Liturgia da Palavra e ajuda nas leituras e no Evangelho."],
@@ -5241,11 +5253,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var r = ALTAR.r, onde = altarCartao(); if(!r || !onde) return;
     if(r.presente && r.papel){
       $("menuFuncBox").classList.remove("hide"); if(PT.vez && !ptJa().length && (estado.opcoes || []).length < 2 && !$("mPres").disabled){ PT.vez.ja.push(estado.servindo); ptBotoes(); } // a coordenação deu a presença
-      $("menuFunc").textContent = fsmTx(r) || (r.oc && r.oc.sem ? (r.oc.escolhe ? "Escolha a sua função" : "Sem função por enquanto") : r.faltaDizer ? "Falta você dizer" : r.modo === "cada" ? "Escolha a sua função" : r.modo === "unico" ? "Você distribui as funções" : r.papel === "coroinha" && !r.semCerimoniario && r.faltam <= 0 ? "Aguardando o cerimoniário distribuir" : "Aguardando o cerimoniário 02 distribuir");
+      $("menuFunc").textContent = fsmTx(r) || raMenu(r) || (r.oc && r.oc.sem ? (r.oc.escolhe ? "Escolha a sua função" : "Sem função por enquanto") : r.faltaDizer ? "Falta você dizer" : r.modo === "cada" ? "Escolha a sua função" : r.modo === "unico" ? "Você distribui as funções" : r.papel === "coroinha" && !r.semCerimoniario && r.faltam <= 0 ? "Aguardando o cerimoniário distribuir" : "Aguardando o cerimoniário 02 distribuir");
       $("menuFunc").classList.toggle("esp", !r.funcao); $("okFunc").textContent = r.funcao ? "Função: " + fsmTx(r) : ""; instrui(r.funcao, r);
       if(r.regra01){ $("irEscala").classList.toggle("hide", !(r.sou02 || (r.faltam > 0 && /\(02\)/.test(r.funcao)))); $("mudarFunc").classList.toggle("hide", r.sozinho && r.faltam <= 0); }
     }
-    var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || "", r.poucos, r.dizerFuncao, r.faltaDizer, r.coroinhas === undefined ? 9 : Math.min(r.coroinhas, 3), r.adoracao, r.esperaVela, r.faltaVela, r.velaSaiu, r.vez, r.interino, r.tb, r.soma]);
+    var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || "", r.poucos, r.dizerFuncao, r.faltaDizer, r.coroinhas === undefined ? 9 : Math.min(r.coroinhas, 3), r.adoracao, r.esperaVela, r.faltaVela, r.velaSaiu, r.vez, r.interino, r.tb, r.soma, r.ra && [r.ra.fase, r.ra.as, r.ra.por, r.ra.f, r.ra.tb, r.ra.dada, r.ra.cuida, r.ra.unico, Math.min(r.ra.n, 3)], r.pedido && [r.pedido.aberta, r.pedido.meu], r.raPedido && [r.raPedido.aberta, r.raPedido.meu]]);
     if(chave === ALTAR.visto && $("altar")) return;
     // o quadro entra e empurra os botões: por meio segundo o cartão não aceita toque, para ninguém acertar outro botão (ou uma função) sem querer
     var cx = $(onde); cx.style.pointerEvents = "none"; clearTimeout(ALTAR.pausa); ALTAR.pausa = setTimeout(function(){ ["cardMenu","ok"].forEach(function(id){ $(id).style.pointerEvents = ""; }); }, 500);
@@ -5261,15 +5273,20 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var bf = document.createElement("button"); bf.type = "button"; bf.className = "main"; bf.textContent = "Dizer a minha função";
       bf.addEventListener("click", function(){ ptMuda(bf); });
       d.appendChild(bf);
+    } else if(raOn(r) && raQuadro(r.raPedido ? Object.assign({}, r, {pedido: r.raPedido}) : r, d, tit, txt, onde)){
+    } else if(raOn(r) && !r.vez){
+      if(!r.erro) return;
+    } else if(r.modo === "poucos"){
+      raPoucos(r, tit, txt);
     } else if(r.modo === "acolito"){
       tit("Você é Acólito"); txt((r.coroinhas > 1 ? "Só dois coroinhas marcaram presença nesta celebração. Com um ou dois, todos são Acólitos." : "Só você marcou presença entre Tarcisinhos e Teresinhas nesta celebração. Com um ou dois coroinhas, a função é Acólito.") + " Se chegar mais alguém, a tela avisa.");
     } else if(r.modo === "unico" && r.regra01 && r.sozinho && r.poucos && !(r.adoracao && r.coroinhas)){
-      tit("Você é o 01"); txt("Só você marcou presença como cerimoniário nesta celebração. " + (r.coroinhas ? (r.coroinhas > 1 ? "Há dois coroinhas, e os dois são Acólitos." : "Há um coroinha, e ele é Acólito.") + " Não é preciso distribuir as funções." : "Nenhum coroinha marcou presença ainda."));
+      tit("Você é o 01"); txt("Só você marcou presença como cerimoniário nesta celebração. " + (r.coroinhas ? (RA_LIGADO ? (r.coroinhas > 1 ? "Há dois coroinhas, e o site divide as funções entre eles." : "Há um coroinha, e o site já deu as funções a ele.") : r.coroinhas > 1 ? "Há dois coroinhas, e os dois são Acólitos." : "Há um coroinha, e ele é Acólito.") + " Não é preciso distribuir as funções." : "Nenhum coroinha marcou presença ainda."));
     } else if(r.interino){
       tit((DZ_LIGADO && r.dz && r.dz.virou ? "Agora você" : "Você") + " é o 01 e distribui as funções"); if(DZ_LIGADO) dzAtencao(d); txt("Ainda não há 02. Até alguém assumir, as funções ficam com você."); altarDistribui(d, onde);
     } else if(r.modo === "unico"){
       tit("Você distribui as funções");
-      txt((r.sozinho ? "Só você marcou presença como cerimoniário nesta celebração" : "Você era o único cerimoniário na hora da liberação") + ". Por isso, as funções ficam com você" + (/\(01\)/.test(r.funcao) ? ", mesmo sendo o 01" : "") + "." + (r.poucos && r.adoracao ? " Com um ou dois coroinhas, todos são Acólitos. Por ser adoração, você pode passar um deles para o Turíbulo." : ""));
+      txt((r.sozinho ? "Só você marcou presença como cerimoniário nesta celebração" : "Você era o único cerimoniário na hora da liberação") + ". Por isso, as funções ficam com você" + (/\(01\)/.test(r.funcao) ? ", mesmo sendo o 01" : "") + "." + (r.poucos && r.adoracao ? (RA_LIGADO ? " Com um ou dois coroinhas, o site divide as funções entre eles." : " Com um ou dois coroinhas, todos são Acólitos.") + " Por ser adoração, você pode passar um deles para o Turíbulo." : ""));
       var bt = document.createElement("button"); bt.type = "button"; bt.className = "main"; bt.textContent = "Distribuir as funções";
       bt.addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = onde === "cardMenu" ? "menu" : ""; $(onde).classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
       d.appendChild(bt);
@@ -5292,7 +5309,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       });
       d.appendChild(g); fsmCada(d, r);
     } else if(r.presente && r.faltam > 0 && r.papel === "coroinha" && r.poucos){
-      d.className += " calmo"; txt("Se até " + r.liberaAs + " só houver um ou dois coroinhas, vocês ficam como Acólitos." + (r.semCerimoniario ? " Se chegar mais gente e nenhum cerimoniário vier, cada um escolhe a sua função aqui." : ""));
+      d.className += " calmo"; txt("Se até " + r.liberaAs + " só houver um ou dois coroinhas, " + (RA_LIGADO ? "o site divide as funções entre vocês." : "vocês ficam como Acólitos.") + (r.semCerimoniario ? " Se chegar mais gente e nenhum cerimoniário vier, cada um escolhe a sua função aqui." : ""));
     } else if(r.presente && r.faltam > 0 && r.papel === "coroinha" && r.semCerimoniario && !r.funcao){
       d.className += " calmo"; txt("Se nenhum cerimoniário marcar presença até " + r.liberaAs + ", você mesmo escolhe a sua função aqui.");
     } else if(r.presente && r.faltam > 0 && r.sozinho && !r.sou02){
@@ -5720,10 +5737,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     // Coroinhas: quais funções
     var n = cor.length, quais = [], quer = function(f, q){ q = Math.min(q, cabe(f) - quais.filter(function(y){ return y === f; }).length, n - quais.length); for(; q > 0; q--) quais.push(f); };
     var velas = function(){ var q = Math.max(0, 2 - cont("Vela")); if(q && q <= n - quais.length) quer("Vela", q); }, itens = (e.pedidos || []).filter(function(p){ return cor.some(function(x){ return x.ref === p.ref; }); });
-    if(todos.length && todos.length <= 2) quer("Acólito", n);
+    var novas = RA_LIGADO && !!(e.regras && e.regras.poucos); // Cruz, Velas e só depois os Acólitos; quem é Vela também faz o Acólito que faltar
+    if(todos.length && todos.length <= 2){ if(novas) quer("Cruz", 1); quer("Acólito", novas ? 1 : n); }
     else if(n){
       if(cont("Vela") === 1) velas(); // completa a dupla que já começou
-      if(tur && !ador){ quer("Cruz", 1); velas(); quer("Acólito", 2); } else { quer("Acólito", 2); quer("Cruz", 1); velas(); }
+      if((tur && !ador) || novas){ quer("Cruz", 1); velas(); quer("Acólito", 2); } else { quer("Acólito", 2); quer("Cruz", 1); velas(); }
       if(tur || (e.regras && !e.regras.naveta)) quer("Naveta", 1);
       // o que foi pedido vem antes das outras funções
       itens.slice().sort(function(a, b){ return a.fora - b.fora || (a.as < b.as ? -1 : a.as > b.as ? 1 : 0); }).forEach(function(p){ if(AF_ORDEM.indexOf(p.funcao) >= 0 && quais.filter(function(y){ return y === p.funcao; }).length < itens.filter(function(q){ return q.funcao === p.funcao; }).length) quer(p.funcao, 1); });
@@ -5789,7 +5807,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fpTem(x){ if(x.fixa) return x.funcao || ""; var s = fpSel(x.ref); return s ? s.value : x.funcao || ""; }
   function fpDono(f){ var e = escEsp.filter(function(x){ return x.funcao === f; })[0]; return e ? e.grupo : escEsp.length ? "" : escGeral; }
   function fpMostra(){
-    afMostra();
+    afMostra(); raArruma();
     if(!fpVale()) return;
     var box = $("escFun"), li = $("escLista"), bt = $("fpTroca"); if(!box){ box = el("div"); box.id = "escFun"; li.parentNode.insertBefore(box, li); bt = el("button", "link"); bt.type = "button"; bt.id = "fpTroca"; bt.addEventListener("click", function(){ FP.porServo = !FP.porServo; fpMostra(); }); var d = el("div"); d.style.cssText = "text-align:center;margin-top:12px"; d.appendChild(bt); $("escRegra").parentNode.insertBefore(d, $("escRegra")); }
     var on = !!(esc && esc.presentes.length && li.querySelector(".li")) && !FP.porServo; box.textContent = ""; li.classList.toggle("hide", on); box.classList.toggle("hide", !on); bt.classList.toggle("hide", !(esc && esc.presentes.length)); bt.textContent = FP.porServo ? "Distribuir pela função" : "Distribuir por Servo do Altar";
@@ -5798,8 +5816,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var cor = (esc.funcoes.coroinhas || []).slice().sort(function(a, b){ var i = FP_ORDEM.indexOf(a[0]), j = FP_ORDEM.indexOf(b[0]); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
     var cer = esc.presentes.filter(function(x){ return x.equipe === "cerimoniarios"; }), temCor = esc.presentes.some(function(x){ return x.equipe === "coroinhas"; });
     if(cer.length){ box.appendChild(el("h3", "", "Cerimoniários")); cer.filter(function(x){ return x.fixa; }).forEach(function(x){ var d = el("div", "fpn", x.funcao + ": "); d.style.marginTop = "4px"; d.appendChild(el("b", "", x.nome)); box.appendChild(d); }); if(cer.some(function(x){ return !x.fixa; })) fnLinhasCer(box); }
-    if(temCor){ box.appendChild(el("h3", "", "Coroinhas")); fnNotaBispo(box); cor.forEach(function(f){ fpFuncao(box, "coroinhas", f); }); }
-    var sem = esc.presentes.filter(function(x){ return !fpTem(x); }); box.appendChild(el("div", "fpn", sem.length ? "Ainda sem função: " + sem.map(function(x){ return x.nome; }).join(", ") + "." : "Todos os presentes têm função."));
+    if(temCor && raSoVe()){ box.appendChild(el("h3", "", "Coroinhas")); raLista(box); } else if(temCor){ box.appendChild(el("h3", "", "Coroinhas")); fnNotaBispo(box); cor.forEach(function(f){ fpFuncao(box, "coroinhas", f); }); }
+    var sem = esc.presentes.filter(function(x){ return !fpTem(x); }); if(raSoVe()) sem = sem.filter(function(x){ return x.equipe !== "coroinhas"; }); if(sem.length || !raSoVe()) box.appendChild(el("div", "fpn", sem.length ? "Ainda sem função: " + sem.map(function(x){ return x.nome; }).join(", ") + "." : "Todos os presentes têm função."));
   }
   function fpFuncao(box, eq, fn){
     var f = fn[0], lim = fn[1], k = eq + "|" + f, gente = esc.presentes.filter(function(x){ return x.equipe === eq; }), com = gente.filter(function(x){ return fpTem(x) === f; }), dono = eq === "coroinhas" ? fpDono(f) : "", ab = FP.aberta === k, escalado = eq === "cerimoniarios" ? (esc.escalados || {})[f] || "" : "";
@@ -5934,7 +5952,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = $("diPede"); if(!d) return; var nome = d.dataset.f, f = pfAcha(nome), meu = PF.r && PF.r.meu, pend = meu && meu.sit === "espera" && meu.funcao.replace(/ [12]$/, "") === nome.replace(/ [12]$/, ""), livre = f && !f.abre && (f.semLimite || f.vagas > 0);
     var q = pend ? "feito" : livre && !(meu && meu.sit === "espera") ? "pede" : f && f.abre ? "abre" + f.abre : d.dataset.livre && ALTAR.r && ALTAR.r.modo === "cada" ? "cada" : "depois"; if(d.dataset.q === q) return; d.dataset.q = q;
     semPular(function(){
-      d.textContent = ""; d.appendChild(el("p", "", q === "feito" ? "Você já fez este pedido. A resposta aparece aqui." : q === "pede" ? "Hoje ela ainda está livre. Peça aqui mesmo: quem distribui as funções confirma." : q === "cada" ? "Hoje ela ainda está livre. Escolha no quadro desta página." : f && f.abre ? "Às " + f.abre + ", se ela sobrar, você pode pedir." : "Numa próxima Santa Missa, peça esta função logo depois de marcar a presença."));
+      d.textContent = ""; d.appendChild(el("p", "", raOn(ALTAR.r) && ALTAR.r.ra.fase === "cedo" && q === "depois" ? "Para pedir esta função, toque em Gostaria de outra função, nesta página." : q === "feito" ? "Você já fez este pedido. A resposta aparece aqui." : q === "pede" ? "Hoje ela ainda está livre. Peça aqui mesmo: quem distribui as funções confirma." : q === "cada" ? "Hoje ela ainda está livre. Escolha no quadro desta página." : f && f.abre ? "Às " + f.abre + ", se ela sobrar, você pode pedir." : "Numa próxima Santa Missa, peça esta função logo depois de marcar a presença."));
       if(q === "pede") pfBt(d, "main", "Pedir esta função: " + nome, function(b){ var g = pfAcha(nome); if(g) pfManda({ver: "pedir", funcao: g.nome}, b); }), pfBt(d, "sec", "Pedir outra função", function(){ PF.aberta = true; PF.erro = ""; pfDesenha(); if($("pfLista")) $("pfLista").scrollIntoView({block: "nearest", behavior: "smooth"}); altarVe(); });
       if(nome === "Naveta") d.appendChild(el("p", "", "A Naveta acompanha o Turíbulo."));
     }); if(PF.r && $("pedido")) pfDesenha();
@@ -6145,6 +6163,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!esc || !esc.regras) return ""; // servidor sem as regras
     var c = {}; [].forEach.call(document.querySelectorAll("#escLista select"), function(s){ if(s.value) c[s.value] = (c[s.value] || 0) + 1; });
     esc.presentes.forEach(function(x){ if(x.fixa && x.funcao) c[x.funcao] = (c[x.funcao] || 0) + 1; });
+    if(RA_LIGADO) esc.presentes.forEach(function(x){ if(x.equipe === "coroinhas" && (x.tb || []).indexOf("Vela") >= 0 && fpTem(x) === "Acólito") c["Vela"] = (c["Vela"] || 0) + 1; });
     var v = c["Vela"] || 0, t = c["Turíbulo"] || 0, f = [];
     // a Vela que um coroinha escolheu e ainda espera a dupla não impede salvar o resto
     var espera = esc.presentes.some(function(x){ if(!x.espera) return false; var s = document.querySelector('#escLista select[data-ref="' + x.ref + '"]'); return s && s.value === "Vela"; });
@@ -6176,7 +6195,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var li = document.createElement("div"); li.className = "li";
       var nm = document.createElement("div"); nm.className = "nm2"; nm.textContent = x.nome;
       var sm = document.createElement("small"); sm.textContent = x.grupo + (thDe(x.nome) ? " · trocou com " + thDe(x.nome) : ""); nm.appendChild(sm); li.appendChild(nm);
-      if(x.fixa){ var f = document.createElement("div"); f.className = "fixa"; f.dataset.ref = x.ref; f.textContent = x.funcao; li.appendChild(f); }
+      if(x.fixa){ var f = document.createElement("div"); f.className = "fixa"; f.dataset.ref = x.ref; f.textContent = fsmTx(x); li.appendChild(f); }
       else {
         var s = document.createElement("select"); s.dataset.ref = x.ref; s.dataset.eq = x.equipe; s.setAttribute("aria-label", "Função de " + x.nome);
         var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Escolha a função"; s.appendChild(o0);
@@ -6232,7 +6251,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var p = E2.ped[x.ref], f = fpTem(x), sim = !!p && p.funcao === f, ab = E2.ab === x.ref && !x.fixa, motivo = E2.modo === "ped" && f && !E2.ok && !E2.nped, O = (esc.ordem && esc.ordem[x.ref]) || {}, novo = E2.novo[x.ref];
     var d = el("div", "e2x" + (sim ? " ped" : "") + (E2.mao[x.ref] ? " mao" : "") + (novo ? " novo" : "") + (f ? "" : " vazia") + (ab ? " ab" : "")), b = el("button", "e2p"), s = el("span"); b.type = "button"; b.dataset.ref = x.ref; b.setAttribute("aria-expanded", ab ? "true" : "false"); s.appendChild(el("b", "", e2Dois(x.nome)));
     if(novo) s.appendChild(el("small", "nao", "Chegou agora" + (O.as ? ", às " + pfHora(O.as) : ""))); if(O.niver) s.appendChild(el("small", "", "Faz aniversário hoje"));
-    if(p) s.appendChild(el("small", sim ? "sim" : motivo ? "nao" : "", (sim ? "✓ " : "") + "Pediu " + p.funcao + (!sim && motivo ? ": " + (E2.mao[x.ref] ? "você trocou" : e2Motivo(p)) : ""))); else if(E2.mao[x.ref]) s.appendChild(el("small", "", "Você trocou")); else if(thDe(x.nome)) s.appendChild(el("small", "", "Trocou com " + e2So(thDe(x.nome)))); else if(!novo) s.appendChild(el("small", "", "Não pediu"));
+    if(p) s.appendChild(el("small", sim ? "sim" : motivo ? "nao" : "", (sim ? "✓ " : "") + "Pediu " + p.funcao + (!sim && motivo ? ": " + (E2.mao[x.ref] ? "você trocou" : e2Motivo(p)) : ""))); else if(E2.mao[x.ref]) s.appendChild(el("small", "", "Você trocou")); else if(thDe(x.nome)) s.appendChild(el("small", "", "Trocou com " + e2So(thDe(x.nome)))); else if(!novo) s.appendChild(el("small", "", raMini(x)));
     b.appendChild(s); b.appendChild(el("em", "", fsmRot(x) || "Sem função")); b.disabled = !!x.fixa || E2.salva; b.addEventListener("click", function(){ E2.ab = ab ? "" : x.ref; e2Mostra(); }); d.appendChild(b); l.appendChild(d); if(!ab) return;
     var t = el("div", "e2t"), g = el("div", "e2g"), o = [], c = contagem(), or = function(z){ return (p && z[0] === p.funcao ? 0 : 100) + (z[2] ? 0 : 50) + FP_ORDEM.indexOf(z[0]); }; t.appendChild(el("p", "", "Que função " + e2So(x.nome) + " vai fazer?"));
     e2Cor().forEach(function(y){ var h = fpTem(y); if(y.ref !== x.ref && !y.fixa && h && h !== f && f && !e2Vaga(x, h, c)) o.push([h, "troca com " + e2So(y.nome), y]); });
@@ -6378,10 +6397,13 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fsmRot(x){ return [fpTem(x)].concat(fsmDe(x)).filter(Boolean).join(" + "); }
   function fsmSalva(x, f){ return (x.tb || []).indexOf(f) >= 0; }
   function fsmTur(){ return !(esc.regras && esc.regras.naveta) || esc.presentes.some(function(x){ return fpTem(x) === "Turíbulo"; }); }
+  function fsmNunca(f, x){ var n = (fsmR() || {}).nunca || [], tem = [fpTem(x)].concat(FSM.tb[x.ref] || []); return n.some(function(p){ return (p[0] === f && tem.indexOf(p[1]) >= 0) || (p[1] === f && tem.indexOf(p[0]) >= 0); }); }
+  function fsmMax(f){ var q = ((esc.funcoes && esc.funcoes.coroinhas) || []).filter(function(y){ return y[0] === f; })[0]; return q && q[1] ? Math.max(1, q[1] - e2Cor().filter(function(x){ return fpTem(x) === f; }).length) : 1; }
   function fsmZera(){ FSM.de = null; FSM.tb = {}; FSM.mao = {}; FSM.auto = false; FSM.ab = ""; }
   function fsmAcerta(){ // chamada antes de cada desenho da lista
     var R = fsmR(); if(!R){ fsmZera(); return; } var cor = e2Cor(), todos = cor.every(function(x){ return !!fpTem(x); }), tur = fsmTur();
     if(FSM.de !== esc){ var era = FSM.tb; FSM.de = esc; FSM.tb = {}; cor.forEach(function(x){ FSM.tb[x.ref] = (x.tb || []).filter(function(f){ return !(f in FSM.mao); }).concat((era[x.ref] || []).filter(function(f){ return f in FSM.mao; })); }); }
+    if(R.nunca) cor.forEach(function(x){ var p = fpTem(x); if(p !== x.funcao) FSM.tb[x.ref] = FSM.tb[x.ref].filter(function(f){ return f !== "Vela" && f !== "Acólito"; }); FSM.tb[x.ref] = FSM.tb[x.ref].filter(function(f){ return !R.nunca.some(function(n){ return n.indexOf(f) >= 0 && n.indexOf(p) >= 0; }); }); }); // o que o site somou por haver poucos vai com a função; a conta certa volta do servidor
     R.quais.forEach(function(f){
       if(FSM.mao[f] && !cor.some(function(x){ return x.ref === FSM.mao[f]; })) delete FSM.mao[f]; var mao = f in FSM.mao, q = ((esc.funcoes && esc.funcoes.coroinhas) || []).filter(function(y){ return y[0] === f; })[0];
       var com = cor.filter(function(x){ return fpTem(x) === f; }), novo = com.some(function(x){ return x.funcao !== f; }), cheia = !!q && q[1] > 0 && com.length >= q[1];
@@ -6389,12 +6411,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     });
     if(FSM.auto && todos) R.quais.forEach(function(f){ // uma pessoa em cada uma que ficou sem ninguém
       if(f in FSM.mao || (f === "Naveta" && !tur) || cor.some(function(x){ return fpTem(x) === f || FSM.tb[x.ref].indexOf(f) >= 0; })) return; var d = fpDono(f), O = esc.ordem || {};
-      var l = cor.map(function(x, i){ var o = O[x.ref] || {}; return {x: x, k: [FSM.tb[x.ref].length, d && d !== x.grupo ? 1 : 0, (o.v || {})[f] || 0, o.em || "", i]}; }).filter(function(y){ return (R.evita[f] || []).indexOf(fpTem(y.x)) < 0; });
+      var l = cor.map(function(x, i){ var o = O[x.ref] || {}; return {x: x, k: [FSM.tb[x.ref].length, d && d !== x.grupo ? 1 : 0, (o.v || {})[f] || 0, o.em || "", i]}; }).filter(function(y){ return (R.evita[f] || []).indexOf(fpTem(y.x)) < 0 && !fsmNunca(f, y.x); });
       l.sort(function(a, b){ for(var i = 0; i < 5; i++) if(a.k[i] !== b.k[i]) return a.k[i] < b.k[i] ? -1 : 1; return 0; }); if(l[0]) FSM.tb[l[0].x.ref] = FSM.tb[l[0].x.ref].concat([f]);
     });
   }
   function fsmMudou(){ return !fsmR() || FSM.de !== esc ? [] : e2Cor().filter(function(x){ return FSM.tb[x.ref].slice().sort().join() !== (x.tb || []).slice().sort().join(); }).map(function(x){ return {ref: x.ref, funcao: fpTem(x), tb: FSM.tb[x.ref]}; }); }
-  function fsmDa(f, x){ e2Cor().forEach(function(y){ FSM.tb[y.ref] = (FSM.tb[y.ref] || []).filter(function(z){ return z !== f; }); }); if(x) FSM.tb[x.ref] = FSM.tb[x.ref].concat([f]); FSM.mao[f] = x ? x.ref : ""; FSM.ab = ""; E2.ok = ""; limpa($("msgFuncoes")); ajustaOpcoes(); }
+  function fsmDa(f, x){ var ja = e2Cor().filter(function(y){ return (FSM.tb[y.ref] || []).indexOf(f) >= 0; }), mx = fsmMax(f), fica = x && mx > 1 ? ja.filter(function(y){ return y !== x; }).slice(0, mx - (ja.indexOf(x) >= 0 ? 0 : 1)) : []; if(x && mx > 1 && ja.indexOf(x) >= 0) x = fica.length ? null : x; if(!x && fica.length) x = fica.shift(); e2Cor().forEach(function(y){ if(fica.indexOf(y) < 0) FSM.tb[y.ref] = (FSM.tb[y.ref] || []).filter(function(z){ return z !== f; }); }); if(x) FSM.tb[x.ref] = FSM.tb[x.ref].concat([f]); FSM.mao[f] = x ? x.ref : ""; FSM.ab = ""; E2.ok = ""; limpa($("msgFuncoes")); ajustaOpcoes(); }
   function fsmCaixa(pai){ // o quadro, nas duas telas de distribuir
     var R = fsmR(); if(!R || FSM.de !== esc) return; var cor = e2Cor(), sem = cor.some(function(x){ return !fpTem(x); }), tem = function(f){ return cor.filter(function(x){ return FSM.tb[x.ref].indexOf(f) >= 0; }); };
     var l = R.quais.filter(function(f){ return tem(f).length || (!sem && cor.length && (f !== "Naveta" || fsmTur()) && !cor.some(function(x){ return fpTem(x) === f; })); }); if(!l.length) return;
@@ -6404,7 +6426,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       s.appendChild(el("small", "", q.length ? "junto com: " + junta(q.map(function(x){ return fpTem(x); }).filter(function(y, i, a){ return a.indexOf(y) === i; })) : "sem ninguém")); b.appendChild(s); b.appendChild(el("em", q.length ? "" : "vz", q.length ? junta(q.map(function(x){ return e2So(x.nome); })) : "Escolher"));
       b.addEventListener("click", function(){ FSM.ab = ab ? "" : f; fpMostra(); }); d.appendChild(b); if(!ab) return;
       var g = el("div", "fsmg"), ruim = function(x){ return (R.evita[f] || []).indexOf(fpTem(x)) >= 0 ? 1 : 0; };
-      cor.filter(function(x){ return fpTem(x) && fpTem(x) !== f; }).map(function(x, i){ return [ruim(x), i, x]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).forEach(function(z){
+      cor.filter(function(x){ return fpTem(x) && fpTem(x) !== f && (FSM.tb[x.ref].indexOf(f) >= 0 || !fsmNunca(f, x)); }).map(function(x, i){ return [ruim(x), i, x]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).forEach(function(z){
         var x = z[2], k = el("button", "", e2Dois(x.nome)), on = FSM.tb[x.ref].indexOf(f) >= 0; k.type = "button"; k.dataset.ref = x.ref; k.setAttribute("aria-pressed", on ? "true" : "false"); k.appendChild(el("small", "", fsmRot(x) + (z[0] ? ", no mesmo momento" : ""))); k.addEventListener("click", function(){ fsmDa(f, x); }); g.appendChild(k);
       });
       var n = el("button", "nin", "Ninguém"); n.type = "button"; n.setAttribute("aria-pressed", q.length ? "false" : "true"); n.addEventListener("click", function(){ fsmDa(f, null); }); g.appendChild(n); d.appendChild(g);
@@ -6434,6 +6456,154 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // As instruções da somada, abaixo das da principal
   function fsmInstr(c, r, tem){ var n = 0; if(!FSM_LIGADO || !r || !r.funcao) return n; (r.tb || []).forEach(function(f){ var tx = instrTexto(f, r); if(!tx) return; if(!tem && !n) c.textContent = ""; n++; c.classList.add("dsc"); c.appendChild(el("div", "ih", f)); c.appendChild(document.createTextNode(tx)); }); return n; }
+
+  // ==== O SITE DÁ A FUNÇÃO DOS COROINHAS NA CHEGADA (Pe. Rodrigo, 27/12/2026; servidor: RodizioAuto.gs) ====
+  // "A função dos coroinhas é distribuída automaticamente pelo programa em todos os casos. A função do 02 passa a ser garantir que todos deem presença e garantir que todos saibam das suas funções. [...] cada coroinha que entrar, ele vai recebendo as
+  // funções de acordo com a ordem de chegada, a começar pela regra." Até 10 minutos antes, a função é "por enquanto"; depois, é a definitiva. 
+  // "Não vamos mais deixar o 02 trocar a função. Ou [...] o coroinha troca um com o outro, ou ele cumpre a função que foi designada pelo site." (19h26): a lista do 02 é só para conferir, e a troca é a de sempre, entre os dois coroinhas ("Trocar de função").
+  // CHAVE: RA_LIGADO = false (perto de FSM_LIGADO) volta às telas de antes; junto, RA_LIGADO_ = false no servidor. Quem decide tudo é o servidor; aqui só se mostra o que ele responde em r.ra.
+  var RA = {t: null, vez: 0, v: null};
+  // "Os avisos importantes como agora vc é o 01: seja em vermelho chamando atencao. ATENÇÃO:" (17h40): só nos que mudam o que a pessoa faz ou pedem ação na hora. O mesmo desenho dos avisos dos Cerimoniários (distribuicao-10-minutos).
+  function raAtencao(e, t){ e.classList.add("raat"); var s = el("span", "raatn", "ATENÇÃO:"); t.insertBefore(document.createTextNode(" "), t.firstChild); t.insertBefore(s, t.firstChild); return e; }
+  function raOn(r){ return RA_LIGADO && !!r && !!r.ra; }
+  function raCor(r){ return raOn(r) && r.papel === "coroinha"; }
+  function raCedo(r){ return raCor(r) && r.ra.fase === "cedo"; }
+  function raPor(o){ return junta([o.f].concat(o.tb || [])); } // a função por enquanto
+  function raMarca(r){ var o = r.ra; altarMarca(o.fase === "cedo" ? Math.min((o.seg || 60) + 1 + Math.random() * 6, 300) : o.fase === "fazendo" ? 4 : o.fase === "espera" ? 15 : 60); }
+  function raMenu(r){ // o que aparece em "Função", no cartão
+    if(!raCor(r) || r.funcao) return ""; var o = r.ra; return o.fase === "cedo" ? (o.f ? raPor(o) : "Aguardando uma função vaga") : o.fase === "fazendo" ? "Um instante…" : o.fase === "espera" ? "Aguardando uma função vaga" : "Sem função";
+  }
+  function raQuadro(r, d, tit, txt, onde){
+    var o = r.ra, p = r.pedido, meu = p && p.meu && p.meu.sit === "espera" ? p.meu : null, bt = function(cls, t, fn){ var b = pfBt(d, cls, t, fn); b.style.marginTop = "10px"; return b; };
+    if(r.papel !== "coroinha"){ // o 02 ou quem está no lugar dele
+      if(!o.cuida || r.inicio < -7200) return false; tit("Você cuida dos coroinhas"); if(o.unico) txt("Você é o único Cerimoniário nesta celebração, e por isso é o 01."); if(!o.n){ txt("Nenhum coroinha marcou presença ainda."); return true; }
+      txt("O site dá a função de cada um. Veja se todos marcaram presença e se cada um sabe a sua função."); altarDistribui(d, onde); d.lastChild.textContent = "Ver os coroinhas"; return true;
+    }
+    if(o.fase === "cedo"){
+      if(!o.f){ tit("Todas as funções já estão dadas"); txt("Se uma ficar vaga, ela aparece aqui."); return true; }
+      if(o.dada){ tit("Esta função foi marcada para você"); txt("Às " + o.as + ", as funções fecham."); return true; }
+      tit("Ela pode mudar até " + o.as); txt(o.n === 1 ? "Por enquanto, você é o único coroinha. Se chegarem outros, o site divide as funções." : "Conforme chegam outros coroinhas, o site ajusta. Às " + o.as + ", volte aqui para ver a definitiva.");
+      if(meu){ txt("Você pediu: " + meu.funcao + "."); bt("link", "Mudar o pedido", function(){ raJanela(r); }); bt("link", "Retirar o pedido", function(b){ raManda({ver: "retirar"}, b); }); } else if(p && p.aberta) bt("link", "Gostaria de outra função", function(){ raJanela(r); });
+      return true;
+    }
+    if(r.funcao){
+      tit(o.por === "chegou" ? "Era a função que estava vaga" : o.n === 1 ? "Você é o único coroinha" : o.n === 2 ? "São só dois coroinhas" : "Esta é a sua função");
+      txt(o.n === 1 ? "Estas são as funções de quem serve sozinho." : o.n === 2 ? "O site dividiu as funções entre vocês, e a Cruz reveza." : "Se tiver dúvida do que fazer, pergunte ao " + (r.semCerimoniario ? "padre." : "Cerimoniário.")); return true;
+    }
+    if(o.fase === "fazendo"){ tit("Um instante"); txt("O site está fechando as funções."); return true; }
+    if(o.fase === "espera"){ tit("Todas as funções já estão dadas"); txt("Se uma ficar vaga antes do começo, ela aparece aqui."); return true; }
+    tit("A celebração já começou"); txt("Se precisar, fale com o " + (r.semCerimoniario ? "padre." : "Cerimoniário.")); return true;
+  }
+  // Com RA_LIGADO_ = false no servidor, 1 ou 2 coroinhas continuam com as funções divididas
+  function raPoucos(r, tit, txt){
+    if(!r.funcao){ tit("Um instante"); txt("O site está dividindo as funções."); return; } tit(r.coroinhas > 1 ? "São só dois coroinhas" : "Você é o único coroinha");
+    txt(r.coroinhas > 1 ? "O site dividiu as funções entre vocês, e a Cruz reveza." : "Estas são as funções de quem serve sozinho."); txt("Se chegar mais alguém, a tela avisa.");
+  }
+  function raManda(o, b, pronto, falhou){
+    clearTimeout(ALTAR.t); var n = ++ALTAR.n; ALTAR.ocupado = true; o.acao = "funcaoAltar"; o.senha = $("senha").value.trim(); o.local = estado.local; b.disabled = true;
+    var cai = function(t){ ALTAR.ocupado = false; b.disabled = false; if(falhou) falhou(t); else if(ALTAR.r){ ALTAR.r.erro = t; semPular(altarDesenha); ALTAR.r.erro = ""; } altarMarca(10); };
+    post(o, {bt: b}).then(function(r){ if(n !== ALTAR.n) return; if(!r.ok){ cai(r.erro || "Não foi possível agora. Tente de novo."); return; } ALTAR.ocupado = false; b.disabled = false; r.erro = ""; altarMostra(r); if(pronto) pronto(r); }).catch(function(){ if(n === ALTAR.n) cai("Sem conexão. Tente de novo."); });
+  }
+  // A janela do pedido: só pelo botão "Gostaria de outra função"
+  function raJanela(r){
+    if(FS.aberto || !r.pedido || !r.pedido.aberta) return false; var p = r.pedido, j = fsJanela("Qual função você gostaria de fazer?"), b = j.corpo, g = el("div", "funcs"), m = el("div", "msg"), n; m.setAttribute("role", "alert"); RA.v = j; b.classList.add("raj");
+    b.appendChild(el("p", "", "A ordem de chegada e o revezamento vêm primeiro. O seu pedido decide quando dá empate.")); if(p.niver) b.appendChild(el("p", "pfa", "Feliz aniversário! Hoje, o seu pedido vem antes do revezamento."));
+    p.funcoes.slice().sort(function(a, b){ return FP_ORDEM.indexOf(a.nome) - FP_ORDEM.indexOf(b.nome); }).forEach(function(f){
+      var meu = p.meu && p.meu.sit === "espera" && p.meu.funcao === f.nome, k = el("button", "", f.nome); k.type = "button"; k.setAttribute("aria-pressed", meu ? "true" : "false"); if(meu || f.turibulo || f.nome === "Vela") k.appendChild(el("small", "", meu ? "é o seu pedido" : f.turibulo ? "só se houver Turíbulo" : "sempre em dupla"));
+      k.addEventListener("click", function(){ if(j.cedo() || k.disabled) return; if(meu){ fecha(); return; } limpa(m); var bs = [].slice.call(b.querySelectorAll("button:not(:disabled)")); bs.forEach(function(x){ x.disabled = true; });
+        raManda({ver: "pedir", funcao: f.nome}, k, function(q){ var a = q.ra && q.ra.f; b.textContent = ""; b.appendChild(el("p", "", "Você pediu: " + f.nome + ".")); b.appendChild(el("p", "", a === f.nome ? "Por enquanto, ela é sua." : "Por enquanto, a sua função é " + raPor(q.ra) + ". Às " + q.ra.as + ", volte aqui para ver a definitiva.")); ppBotao(b, "main", "Fechar", fecha).id = "raFim"; }, function(t){ bs.forEach(function(x){ x.disabled = false; }); erro(m, t); });
+      }); g.appendChild(k);
+    });
+    function fecha(){ RA.v = null; j.fecha(); }
+    b.appendChild(g); b.appendChild(m); n = ppBotao(b, "link", "Deixar como está", function(){ if(!j.cedo()) fecha(); }); n.id = "raNao"; return true;
+  }
+  // o = {tit, gr: a função, em letra grande, l: [linhas], bt, calmo, b2: [texto, faz]}
+  function raDiz(o){
+    if(FS.aberto) return false; var j = fsJanela(o.tit), b = j.corpo, v = b.parentNode.parentNode, k; v.id = "raJan"; if(!o.calmo) raAtencao(v, v.querySelector("h2")); if(o.gr) b.appendChild(el("p", "ragr", o.gr)); o.l.forEach(function(t){ if(t) b.appendChild(el("p", "", t)); });
+    k = ppBotao(b, "main", o.bt, function(){ if(!j.cedo()){ j.fecha(); if(o.vai) o.vai(); } }); k.id = "raVi"; if(o.b2) ppBotao(b, "link", o.b2, function(){ if(!j.cedo()) j.fecha(); }).id = "raDepois"; setTimeout(function(){ try { k.focus({preventScroll: true}); } catch(e){} }, 500); return true;
+  }
+  function raVeLista(){ var b = document.querySelector("#altar button.main"); if(b) b.click(); }
+  // Que janela falta mostrar agora: [chave, abre]. Na chegada, a função por enquanto; quando fecha, a definitiva, em vermelho; e de novo se ela mudar
+  function raFalta(r){
+    if(!raOn(r) || !r.presente || r.fora || r.inicio < -600) return null; var o = r.ra, k = [hojeSP(), r.hora, estado.local, String(((estado.entrada || {}).nome) || "").split(" ").slice(0, 2).join(" ")].join("|");
+    if(r.papel !== "coroinha") return o.cuida && o.n && o.fase === "feito" && r.inicio > 0 ? [k + "|c", function(){ return raDiz({tit: "As funções dos coroinhas estão definidas", l: ["Confira se cada um sabe a sua e se falta alguém marcar presença."], bt: "Ver os coroinhas", vai: raVeLista, b2: "Agora não"}); }] : null;
+    if(o.fase === "cedo") return o.f ? [k + "|p", function(){ return raDiz({tit: "A sua função, por enquanto", gr: raPor(o), l: [o.dada ? "" : "Ela pode mudar até " + o.as + ", conforme chegam outros coroinhas."], bt: "Entendi", calmo: true}); }] : null;
+    if(!r.funcao) return null; var ja = raViu().filter(function(x){ return x.indexOf(k + "|f") === 0; })[0], era = ja ? ja.slice(k.length + 2) : ""; // a principal ou as somadas mudaram depois do primeiro aviso
+    return [k + "|f" + fsmTx(r), function(){ return raDiz({tit: era ? "A sua função mudou" : "A sua função nesta celebração", gr: fsmTx(r), l: [era ? "Antes: " + era + "." : ""], bt: "Eu vi"}); }];
+  }
+  function raViu(){ try { return JSON.parse(store.get("raViu") || "[]") || []; } catch(e){ return []; } }
+  function raAvisa(r){
+    clearInterval(RA.t); var vez = ++RA.vez, x = raFalta(r), ate = Date.now() + 300000; if(RA.v && !raCedo(r)){ try { RA.v.fecha(); } catch(e){} RA.v = null; } if(!x || raViu().indexOf(x[0]) >= 0) return;
+    RA.t = setInterval(function(){
+      if(vez !== RA.vez || Date.now() > ate || ALTAR.r !== r){ clearInterval(RA.t); return; } if(FS.aberto || ALTAR.ocupado || !altarCartao() || !gdCalmo(1200)) return;
+      clearInterval(RA.t); if(x[1]()) store.set("raViu", JSON.stringify([x[0]].concat(raViu()).slice(0, 12)));
+    }, 700);
+  }
+  if(RA_LIGADO){
+    altarMostra = (function(antes){ return function(r){
+      if(raCedo(r)){ var p = r.pedido; r.pedido = null; r.raPedido = p; antes(r); r.pedido = p; } else antes(r); // o quadro do pedido é o daqui
+      raBotao(r); raAvisa(r); if(raCor(r) && r.presente && !r.fora && r.inicio > -1800) raMarca(r); else if(raOn(r) && r.ra.cuida && r.ra.fase === "cedo") altarMarca(Math.min((r.ra.seg || 60) + 2 + Math.random() * 6, 300));
+    }; })(altarMostra);
+    altarDesenha = (function(antes){ return function(){ antes(); raRotulo(); }; })(altarDesenha);
+    altarTira = (function(antes){ return function(){ antes(); if(!ALTAR.r){ clearInterval(RA.t); RA.vez++; } }; })(altarTira);
+    e2Junta = (function(antes){ return function(r){ // a lista aberta do 02: chegou alguém, a função mudou, alguém viu
+      if(!raSoVe() || !r.ra){ antes(r); return; } if(pfMudou().length || JSON.stringify([r.presentes, r.ra]) === JSON.stringify([esc.presentes, esc.ra])) return; raTroca(r);
+    }; })(e2Junta);
+  }
+  function raRotulo(){ // antes de fechar, o título do quadro diz que a função é por enquanto
+    var r = ALTAR.r, c = !!r && raCedo(r) && r.presente && !!r.ra.f, k = $("menuFunc").parentNode.firstElementChild; if(k && k !== $("menuFunc")){ if(!k.dataset.ra) k.dataset.ra = k.textContent; var x = c ? "Sua função, por enquanto" : k.dataset.ra; if(k.textContent !== x) k.textContent = x; }
+    if(c){ $("menuFunc").classList.remove("esp"); $("okFunc").textContent = "Função, por enquanto: " + raPor(r.ra); }
+  }
+  function raTroca(r){ semPular(function(){ fnPrepara(r); esc = r; desenhaEscala(); $("escSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local + " · " + r.presentes.length + " presentes"; }); }
+  function raBotao(r){ var b = $("irEscala"), t = raOn(r) && r.papel !== "coroinha" ? "Ver os coroinhas" : "Distribuir as funções"; if(b.textContent !== t && !b.querySelector("*")) b.textContent = t; }
+  // ---- a lista do 02: quem falta, a função de cada um e quem já viu a sua. Só para conferir ----
+  function raSoVe(){ var c = e2Cor(); return RA_LIGADO && !!esc && !esc.paroco && (esc.ra ? true : c.length > 0 && c.every(function(x){ return x.fixa; }) && !!(esc.regras && esc.regras.poucos)); }
+  function raTopo(){ // o recado no alto da lista
+    var b = $("escRa"), o = esc && RA_LIGADO && esc.ra, n = o ? e2Cor().length : 0, v = o && o.fase === "feito" ? e2Cor().filter(function(x){ return x.viu === false; }).length : 0;
+    var t = !o ? "" : esc.paroco ? (o.fase === "cedo" ? "O site dá as funções dos coroinhas. Até " + o.as + ", elas podem mudar conforme chegam outros." : "O site já deu as funções dos coroinhas.") : !n ? "Nenhum coroinha marcou presença ainda." : o.fase === "cedo" ? "Até " + o.as + ", as funções podem mudar conforme chegam outros." : v ? "Funções definidas. " + (v === 1 ? "Falta 1 ver a sua: avise." : "Faltam " + v + " verem a sua: avise.") : "Funções definidas, e todos já viram a sua.";
+    if(!t){ if(b) b.remove(); return; } if(!b){ b = el("div", "altar"); b.id = "escRa"; b.setAttribute("role", "status"); $("cardEscala").insertBefore(b, $("escVez")); } b.textContent = ""; b.appendChild(el("b", "", t)); if(esc.paroco) b.appendChild(el("div", "", "O que o senhor mudar aqui fica."));
+  }
+  function raDarPresenca(){ var k = estado.voltaEsc === "menu" ? "clgMenu" : "clgOk", y = $(k).querySelector("button.crl"); if(!y) return null; return function(){ $("funcoesVoltar").click(); y.click(); }; }
+  function raLista(box){
+    if(!raSoVe()) return false; var o = esc.ra, l = e2Cor().slice(), pos = function(x){ var i = FP_ORDEM.indexOf(x.funcao); return i < 0 ? 99 : i; }, dar; l.sort(function(a, b){ return pos(a) - pos(b) || a.nome.localeCompare(b.nome); });
+    if(!o){ box.appendChild(el("div", "fpn", "Com um ou dois coroinhas, o site divide as funções entre eles.")); l.forEach(function(x){ raLinha(box, x, null); }); return true; }
+    if(l.length) box.appendChild(el("div", "fpn", o.fase === "feito" ? "Quem quiser trocar combina com outro coroinha, no próprio celular, até a Santa Missa começar." : "Confira se cada um sabe a sua.")); l.forEach(function(x){ raLinha(box, x, o); });
+    box.appendChild(el("h3", "", "Presença")); if((o.falta || []).length){ box.appendChild(el("div", "fpn", "O site esperava, e ainda não marcou:")); o.falta.forEach(function(x){ var d = el("div", "ral"), s = el("span", "", x.nome); s.appendChild(el("small", "", x.por)); d.appendChild(s); box.appendChild(d); }); }
+    box.appendChild(el("div", "fpn", "Viu alguém que não está na lista? Peça para marcar no celular" + ((dar = raDarPresenca()) ? ", ou dê você a presença." : "."))); if(dar) ppBotao(box, "sec", "Dar presença a um coroinha", dar).id = "raDar";
+    return true;
+  }
+  function raMini(x){ // na lista do pároco, embaixo do nome
+    var o = RA_LIGADO && esc && esc.ra; return !o ? "Não pediu" : x.viu === undefined ? curto(x.grupo) : x.viu ? "✓ Já viu a função" : "Ainda não viu a função";
+  }
+  function raLinha(box, x, o){
+    var d = el("div", "ral"), s = el("span", "", x.nome), q = curto(x.grupo); if(thDe(x.nome)) q += " · trocou com " + thDe(x.nome); s.appendChild(el("small", "", q));
+    if(o && x.viu !== undefined) s.appendChild(el("small", x.viu ? "rasim" : "ranao", x.viu ? "✓ já viu" : "ainda não viu")); d.appendChild(s); d.appendChild(el("b", x.funcao ? "" : "vz", fsmTx(x) || "sem função")); box.appendChild(d);
+  }
+  function raArruma(){
+    var so = raSoVe(), c = $("cardEscala"), h = c.querySelector("h2"), t = so && esc.ra ? "Coroinhas e funções" : "Distribuir as funções"; if(h && h.textContent !== t) h.textContent = t; raTopo(); c.classList.toggle("raso", so);
+    c.classList.toggle("raso0", so && !esc.presentes.some(function(x){ return !x.fixa; })); c.classList.toggle("racedo", !!(RA_LIGADO && esc && esc.ra && esc.ra.fase === "cedo"));
+  }
+  // ---- Modo pároco: "Dias de movimento" ----
+  function raDiaBr(iso){ return iso.split("-").reverse().join("/"); }
+  function raPainel(r){ var pode = RA_LIGADO && !!r && r.modo === "Modo pároco"; $("raAbre").classList.toggle("hide", !pode); if(!pode) raFecha(); }
+  function raFecha(){ $("raBox").classList.add("hide"); $("raBox").textContent = ""; $("raAbre").setAttribute("aria-expanded", "false"); }
+  function raPede(o, bt, m){
+    o.acao = "diasMovimento"; o.senha = coord.senha; if(m) limpa(m);
+    return post(o, {bt: bt}).then(function(r){ if(!r.ok){ if(m) erro(m, r.erro || "Não foi possível agora. Tente de novo."); else $("raBox").textContent = r.erro || "Não foi possível abrir."; return; } raDesenha(r); }).catch(function(){ if(m) erro(m, "Sem conexão. Tente de novo."); else $("raBox").textContent = "Sem conexão. Tente de novo."; });
+  }
+  function raDesenha(r){
+    var b = $("raBox"), m = el("div", "msg"), l1, dt = el("input"), l2, nm = el("input"); m.setAttribute("role", "alert"); b.textContent = ""; pnTitulo(b, "Dias de movimento");
+    b.appendChild(el("div", "priv", "Nestes dias, no Santuário, há 4 Patenas e 4 Cestas. Todo domingo já conta. Nos outros dias, a quantidade é menor."));
+    r.dias.forEach(function(x){
+      var d = el("div", "ral"), s = el("span", "", x.nome); s.appendChild(el("small", "", raDiaBr(x.data) + ", " + x.dia)); d.appendChild(s); if(x.fora) d.className += " fora";
+      ppBotao(d, "link", x.fora ? "Voltar a contar" : "Tirar", function(k){ raPede({ver: x.fora || x.meu ? "volta" : "nao", data: x.data}, k, m); }); b.appendChild(d);
+    });
+    l1 = el("label", "", "Outra data"); l1.htmlFor = "raData"; dt.type = "date"; dt.id = "raData"; dt.min = hojeSP(); l2 = el("label", "", "Que dia é"); l2.htmlFor = "raNome"; nm.type = "text"; nm.id = "raNome"; nm.maxLength = 60; nm.autocomplete = "off"; [l1, dt, l2, nm, m].forEach(function(e){ b.appendChild(e); });
+    var vai = function(ver){ return function(k){ if(!dt.value){ erro(m, "Escolha a data."); return; } raPede({ver: ver, data: dt.value, nome: nm.value.trim()}, k, m); }; };
+    ppBotao(b, "main", "Incluir esta data", vai("mais")).id = "raMais"; ppBotao(b, "sec", "Esta data não é de movimento", vai("nao")).id = "raTira";
+  }
+  $("raAbre").addEventListener("click", function(){ var b = $("raBox"); if(!b.classList.contains("hide")){ raFecha(); return; } b.classList.remove("hide"); this.setAttribute("aria-expanded", "true"); carregando(b, "Abrindo os dias…"); raPede({}, this); });
+  ["menuSair", "modoSair", "agSair", "kSair"].forEach(function(id){ $(id).addEventListener("click", raFecha); });
 
   $("irEscala").addEventListener("click", function(){ estado.voltaEsc = ""; $("ok").classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
   $("escAtualizar").addEventListener("click", carregaEscala);
@@ -14125,7 +14295,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     d.onde.textContent = fora ? "" : m[1] + ", " + (r.local || "Santuário"); d.hora.textContent = fora ? "Agora não há Santa Missa" : m[2]; d.hora.classList.toggle("txt", fora);
     d.agora.classList.toggle("ja", ja || !!fz); d.agora.classList.toggle("fora", fora); d.agora.classList.toggle("semf", !f); d.feita.classList.toggle("hide", !ja);
     var q = DC.d, diz = ja && !!q && q.hora === m[2] && String(q.dia).indexOf(hojeSP().slice(8, 10) + "/" + hojeSP().slice(5, 7)) >= 0; // esta Santa Missa já acabou, e o quadro pergunta em que função serviu
-    var pd = PF.r && (PF.r.aberta || PF.r.meu), esp = ja && !f && !cada && !diz && !pd; d.esp.classList.toggle("hide", !esp); d.esp.textContent = ""; if(esp) siEspera(d.esp, a);
+    var pd = PF.r && (PF.r.aberta || PF.r.meu), esp = ja && !f && !cada && !diz && !pd && !raOn(a); d.esp.classList.toggle("hide", !esp); d.esp.textContent = ""; if(esp) siEspera(d.esp, a);
     d.oke.classList.toggle("hide", !esp); d.oke.textContent = ""; if(esp) siEspera(d.oke, a);
     d.ajuda.textContent = ja || fz ? "" : fora ? "Quando a Santa Missa estiver perto, o botão verde aparece aqui." : "Chegou para servir? Toque no botão verde."; d.ajuda.classList.toggle("hide", !d.ajuda.textContent);
     if(fora && !ja) $("mPres").textContent = "Marcar em ensaio ou formação"; $("outraIgreja").classList.toggle("hide", ja);
