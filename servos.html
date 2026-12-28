@@ -2628,7 +2628,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
       </div>
       <div id="kBoxComp" class="hide">
         <div class="kmissa">Compromisso semanal dos Cerimoniários</div>
-        <div class="priv" style="margin-top:0">Cada um assume uma Santa Missa entre segunda e sábado de manhã. Vir em outro dia também cumpre a semana. Só os padres dispensam.</div>
+        <div class="priv" style="margin-top:0">Cada um assume uma Santa Missa entre segunda e sábado de manhã. Só conta o horário escolhido. Só os padres dispensam.</div>
         <div class="msg" id="msgCompK" role="alert"></div>
         <div id="cpkLista"></div>
         <button class="sec" type="button" id="cpkAtualizar">Atualizar</button>
@@ -9321,15 +9321,18 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function cpEsc(x){ return x.dia + ", " + cpHora(x.hora); }
   function cpErro(r, padrao){ return /Pedido desconhecido/.test(r.erro || "") ? "O compromisso semanal ainda está sendo ligado. Tente de novo mais tarde." : (r.erro || padrao); }
   function cpPts(n){ return n + (n === 1 ? " ponto" : " pontos"); }
-  // a semana em palavras: [texto, cumprida?]
-  function cpSemana(c){
+  // a semana em palavras: [texto, cumprida?]. Serviu em outro horário: não cumpre, só se diz (Padre, 28/12/2026, 11h29)
+  function cpSemana(c){ var t = cpSemana0(c), o = c.semana.outro; return o && t[0] ? ["Você serviu " + cpNo(o.data) + ", " + cpHora(o.hora) + (c.escolha ? ", que não é o seu horário. " : ". ") + t[0], t[1]] : t; }
+  function cpObs(x){ return x.data && x.estado !== "dia" && x.estado !== "outro" ? "Serviu " + (x.dia ? "em outro horário: " : "") + cpDia(x.data) + ", " + cpDm(x.data) + ", " + cpHora(x.horaVeio) : ""; }
+  function cpSemana0(c){
     var s = c.semana, d = c.escolha ? c.escolha.dia : "", r = s.restam || [];
     if(s.estado === "dia") return ["Esta semana está cumprida: você veio no seu horário, " + cpDm(s.data) + ". Mais " + cpPts(c.pontos) + "!", true];
     if(s.estado === "outro") return ["Esta semana está cumprida: você veio " + cpNo(s.data) + ".", true];
     if(s.estado === "dispensado") return ["Os padres dispensaram você " + (c.dispensa && c.dispensa.ate ? "até " + cpDm(c.dispensa.ate) : "deste compromisso") + ". Se puder vir, será uma alegria.", false];
     if(s.estado === "ausente") return ["Você avisou ausência. Esta semana está livre.", false];
-    if(s.estado === "semMissa") return ["Nesta semana não há Santa Missa de segunda a sábado de manhã. Semana livre.", false];
-    if(s.estado === "nao") return ["Nesta semana você não marcou presença. Na próxima, contamos com você.", false];
+    if(s.estado === "semMissa") return [c.escolha ? "Nesta semana não há a Santa Missa que você escolheu. Semana livre." : "Nesta semana não há Santa Missa de segunda a sábado de manhã. Semana livre.", false];
+    if(s.estado === "nao") return [c.escolha ? "O seu horário desta semana já passou. Na próxima, contamos com você." : "Nesta semana você não marcou presença. Na próxima, contamos com você.", false];
+    if(s.tarde) return ["O seu horário desta semana já tinha passado quando você escolheu. Começa na próxima.", false];
     if(s.estado === "antes") return [c.comeca ? "Começa a contar " + cpNo(c.comeca) + "." : "", false];
     if(!r.length) return ["As Santas Missas desta semana já terminaram. Na próxima, contamos com você.", false];
     var faltam = "Ainda há Santa Missa: " + esmJunta(r.map(function(x){ return cpDia(x.data) + " " + cpHora(x.hora); })) + ".";
@@ -9338,14 +9341,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(s.passou) return ["O seu horário já passou, mas ainda dá tempo de cumprir a semana. " + faltam, false];
     return ["Nesta semana, esperamos você " + cpNo(s.dele) + ", " + cpHora(c.escolha ? c.escolha.hora : "") + ".", false];
   }
-  var CP_ANTES = {dia: "veio no seu horário", outro: "cumprida em outro horário", dispensado: "dispensado", ausente: "avisou ausência", semMissa: "semana livre", nao: "sem presença"};
+  var CP_ANTES = {dia: "veio no seu horário", outro: "cumprida em outro horário", dispensado: "dispensado", ausente: "avisou ausência", semMissa: "semana livre", nao: "não veio no seu horário"};
   function cpCaixa(c){
     var box = $("cpBox"); box.textContent = ""; box.classList.toggle("hide", !c); CP.c = c; if(!c) return;
     var d = el("div", "cpc"), s = cpSemana(c); d.appendChild(el("h2", "", "A sua Santa Missa da semana"));
     if(c.escolha) d.appendChild(el("b", "", esmMai(cpEsc(c.escolha))));
     if(s[0]) d.appendChild(el("div", "cpe" + (s[1] ? " ok" : ""), s[0]));
     if(c.muda) d.appendChild(el("div", "cpe", "De " + cpDia(c.muda.desde) + ", " + cpDm(c.muda.desde) + ", em diante, o seu horário é " + cpEsc(c.muda) + "."));
-    d.appendChild(el("div", "priv", c.escolha ? "Vindo no dia e na hora que escolheu, você ganha " + cpPts(c.pontos) + ". Se não puder, venha em outro horário da semana, de segunda a sábado de manhã: o compromisso fica cumprido, sem o ponto." : "Todo Cerimoniário vem a uma Santa Missa entre segunda e sábado de manhã. Escolha a sua: quando você vier no dia e na hora escolhidos, ganha " + cpPts(c.pontos) + "."));
+    d.appendChild(el("div", "priv", c.escolha ? "Só conta o horário que você escolheu: vindo nele, a semana fica cumprida e você ganha " + cpPts(c.pontos) + "." : "Todo Cerimoniário vem a uma Santa Missa entre segunda e sábado de manhã. Escolha a sua: quando você vier no dia e na hora escolhidos, ganha " + cpPts(c.pontos) + "."));
     if(c.proximas.length) d.appendChild(el("div", "priv", "Próximas: " + esmJunta(c.proximas.map(function(m){ return cpDm(m.iso); })) + "."));
     ppBotao(d, c.escolha ? "sec" : "main", c.escolha ? "Trocar o horário" : "Escolher o meu horário", function(b){ cpAbre(b, dqMsg()); }).id = "cpTrocar";
     if(c.antes.length){ var a = el("div", "cpant"); c.antes.forEach(function(x){ var l = el("div", "rk"); l.appendChild(el("span", "", "De " + cpDm(x.ini) + " a " + cpDm(x.fim))); l.appendChild(el("span", "", CP_ANTES[x.estado] || "")); a.appendChild(l); }); d.appendChild(a); }
@@ -9363,7 +9366,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function cpOpcoes(r){
     var box = $("cpOpc"), ok = $("cpSalvar"), at = CP.c && $("senha").value.trim() ? CP.c.escolha : null, sel = null; box.textContent = ""; limpa($("msgComp")); ok.disabled = true; ok.textContent = "Escolha uma Santa Missa";
     $("cpTx").textContent = "Qual Santa Missa da semana você assume? No dia e na hora que escolher, você ganha " + cpPts(r.pontos) + " cada vez que vier.";
-    $("cpTx2").textContent = at ? "A troca vale a partir da próxima segunda-feira. É um ponto só por semana." : "Se algum dia não puder, venha em outro horário da mesma semana: cumpre, sem o ponto. Você pode trocar depois.";
+    $("cpTx2").textContent = at ? "A troca vale a partir da próxima segunda-feira. É um ponto só por semana." : "Só conta o horário que você escolher. Você pode trocar depois.";
     r.opcoes.forEach(function(o){
       var b = el("button", "ptsv"), i = el("i", "", "✓"), t = el("span", "", esmMai(cpEsc(o))), eu = at && at.dia === o.dia && at.hora === o.hora; b.type = "button"; i.setAttribute("aria-hidden", "true"); b.setAttribute("aria-pressed", "false");
       t.appendChild(el("small", "", (eu ? "É o seu horário hoje · " : "") + "próximas: " + o.proximas.join(" e "))); b.appendChild(i); b.appendChild(t);
@@ -9382,7 +9385,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("menuCompBt").addEventListener("click", function(){ CP.c = null; dqLeva(false); cpAbre(this, $("msgMenuComp")); });
   $("cpVoltar").addEventListener("click", function(){ $("cardComp").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   // depois de marcar a presença
-  function cpFeito(r){ var c = r.compromisso, d = $("okComp"); d.classList.toggle("hide", !c); d.textContent = !c ? "" : c.dia ? "Compromisso da semana cumprido no seu horário: mais " + cpPts(c.pontos) + "!" : "Compromisso da semana cumprido!"; }
+  function cpFeito(r){ var c = r.compromisso, d = $("okComp"), f = r.compromissoFalta; d.classList.toggle("hide", !c && !f); d.textContent = f && !c ? "O seu compromisso desta semana continua: " + cpEsc(f) + "." : !c ? "" : c.dia ? "Compromisso da semana cumprido no seu horário: mais " + cpPts(c.pontos) + "!" : "Compromisso da semana cumprido!"; }
   // painel da Santa Missa
   function cpAgora(r){
     var l = r.compromissos || [], b = $("agCp"); b.textContent = ""; $("agCpBox").classList.toggle("hide", !l.length);
@@ -9406,8 +9409,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cpSelo(x, r){
     if(x.estado === "dia") return ["No horário", "ok"]; if(x.estado === "outro") return ["Cumpriu: " + cpDia(x.data) + ", " + cpDm(x.data), "ok"];
-    if(x.estado === "dispensado") return ["Dispensado", ""]; if(x.estado === "ausente") return ["Avisou ausência", ""]; if(x.estado === "semMissa") return ["Semana livre", ""]; if(x.estado === "nao") return ["Sem presença", ""];
-    if(x.estado === "antes") return ["Começa depois", ""]; return x.resta ? [x.dia && !x.passou ? "Esperado" : "Ainda pode vir", "vem"] : ["Sem presença", ""];
+    if(x.estado === "dispensado") return ["Dispensado", ""]; if(x.estado === "ausente") return ["Avisou ausência", ""]; if(x.estado === "semMissa") return ["Semana livre", ""]; if(!x.dia && x.estado !== "antes") return ["Falta escolher", ""]; if(x.estado === "nao") return ["Não veio no horário", ""];
+    if(x.estado === "antes") return ["Começa depois", ""]; return x.resta ? [x.dia && !x.passou ? "Falta vir" : "Ainda pode vir", "vem"] : ["Sem presença", ""];
   }
   function cpDesenhaK(r){
     var box = $("cpkLista"), nav = el("div", "kdata"), q = el("div", "cpq", cpDm(r.ini) + " a " + cpDm(r.fim)), L = r.pessoas, fez = L.filter(function(x){ return x.estado === "dia" || x.estado === "outro"; }).length, cobra = L.filter(function(x){ return ["dispensado","ausente","semMissa","antes"].indexOf(x.estado) < 0; }).length; box.textContent = "";
@@ -9416,6 +9419,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     box.appendChild(el("div", "priv", r.comeca ? "Começa a contar " + cpNo(r.comeca) + ". Até lá, cada um escolhe o seu horário." : fez + " de " + cobra + (cobra === 1 ? " já cumpriu" : " já cumpriram") + " a semana."));
     L.forEach(function(x){
       var l = el("div", "cpl"), t = el("div"), e = el("div"), s = cpSelo(x, r); e.appendChild(el("b", "", x.nome)); e.appendChild(el("small", "", x.dia ? esmMai(cpEsc(x)) : "Ainda não escolheu o horário")); if(x.muda) e.appendChild(el("small", "", "De " + cpDm(x.muda.desde) + " em diante: " + cpEsc(x.muda)));
+      if(cpObs(x)) e.appendChild(el("small", "", cpObs(x)));
       if(x.dispensa) e.appendChild(el("small", "", "Dispensa " + (x.dispensa.ate ? "até " + cpDm(x.dispensa.ate) : "sem prazo") + ", dada por " + x.dispensa.por)); t.appendChild(e); if(!r.comeca || x.dispensa) t.appendChild(el("span", "cps " + s[1], x.dispensa && r.comeca ? "Dispensado" : s[0])); l.appendChild(t);
       if(r.podeDispensar){ var pd = el("div", "cpd hide"), bt = ppBotao(l, "link", x.dispensa ? "Mudar a dispensa" : "Dispensar", function(){ pd.classList.toggle("hide"); if(!pd.childNodes.length) cpDispensa(pd, x, r); }); bt.setAttribute("aria-label", bt.textContent + ": " + x.nome); l.appendChild(pd); }
       box.appendChild(l);
@@ -11785,7 +11789,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(tComp.classList.contains("hide")) return;
     svTit(q.d, "Compromisso semanal"); svChega(q.d, "comp", {acao: "compromisso", ver: "coord", semana: ""}, function(w, r){
       var y = r.pessoas.filter(function(z){ return svE(z.nome, q.nome); })[0]; if(!y){ w.appendChild(el("div", "svesp", "Não está na lista do compromisso.")); return; }
-      fiDl(w, [["Santa Missa da semana", y.dia ? esmMai(cpEsc(y)) : "Ainda não escolheu o horário"], ["Mudança", y.muda ? "De " + cpDm(y.muda.desde) + " em diante: " + cpEsc(y.muda) : ""], ["Esta semana", r.comeca ? "Começa a contar " + cpNo(r.comeca) : cpSelo(y, r)[0]], ["Dispensa", y.dispensa ? (y.dispensa.ate ? "Até " + cpDm(y.dispensa.ate) : "Sem prazo") + ", dada por " + y.dispensa.por : ""]]);
+      fiDl(w, [["Santa Missa da semana", y.dia ? esmMai(cpEsc(y)) : "Ainda não escolheu o horário"], ["Mudança", y.muda ? "De " + cpDm(y.muda.desde) + " em diante: " + cpEsc(y.muda) : ""], ["Esta semana", r.comeca ? "Começa a contar " + cpNo(r.comeca) : cpSelo(y, r)[0] + (cpObs(y) ? ". " + cpObs(y) : "")], ["Dispensa", y.dispensa ? (y.dispensa.ate ? "Até " + cpDm(y.dispensa.ate) : "Sem prazo") + ", dada por " + y.dispensa.por : ""]]);
       svIr(w, "Dispensar ou ver outras semanas", "comp", "tComp");
     });
   }
