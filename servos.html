@@ -2087,6 +2087,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
 
     <div class="card hide" id="cardDispo">
       <h2>Disponibilidade</h2>
+      <div id="dqBox"></div>
       <div class="priv" style="margin-top:0">Toque nas Santas Missas de que você vai participar e salve.</div>
       <div class="priv aviso">Isso não garante função. Serve para saber quem vai participar e ajudar a montar a escala.</div>
       <div id="dpLista"></div>
@@ -3874,7 +3875,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       b.disabled = false; b.textContent = SI.on || SG.on ? "Minha escala" : "Escala";
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a escala."); return; }
       var box = $("verEscLista"), instrV = {}; box.innerHTML = "";
-      cpCaixa(r.compromisso || null); hrCaixa(r.horarios || null); limpa($("msgVerEsc"));
+      dqLeva(false); cpCaixa(r.compromisso || null); hrCaixa(r.horarios || null); limpa($("msgVerEsc"));
       $("verEscTit").textContent = r.doGrupo ? "Escala do seu grupo" : r.semanal ? (r.todo ? "Escala " + (r.capelas ? "dos MESCs" : r.pastoral ? "do " + r.pastoral : "da Pastoral dos Sacristão") : "A sua escala") : r.todo === false ? "A sua escala" : "Escala dos Cerimoniários";
       $("verEscSub").textContent = r.doGrupo ? "As próximas Santas Missas em que " + (/Teresinhas/.test(r.grupo) ? "as Teresinhas" : "os Tarcisinhos") + " têm preferência nas funções. Nas outras, você também pode servir." : r.semanal ? (r.todo ? "Todas as Santas Missas até " + r.ate.slice(0,5) + ", com quem está escalado. O seu nome aparece em destaque." : "Os seus dias até " + r.ate.slice(0,5) + ".") + (r.pastoral ? lsSub(r) : "") + mscSub(r) : r.todo === false ? "As próximas Santas Missas em que você está escalado, com a sua função." : "Próximas Santas Missas escaladas. O seu nome aparece em destaque.";
       if(r.semanal || r.doGrupo){ esmDesenha(box, r); mscDesenha(box, r); $("cardMenu").classList.add("hide"); $("cardVerEsc").classList.remove("hide"); window.scrollTo(0,0); return; }
@@ -9346,7 +9347,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(c.muda) d.appendChild(el("div", "cpe", "De " + cpDia(c.muda.desde) + ", " + cpDm(c.muda.desde) + ", em diante, o seu horário é " + cpEsc(c.muda) + "."));
     d.appendChild(el("div", "priv", c.escolha ? "Vindo no dia e na hora que escolheu, você ganha " + cpPts(c.pontos) + ". Se não puder, venha em outro horário da semana, de segunda a sábado de manhã: o compromisso fica cumprido, sem o ponto." : "Todo Cerimoniário vem a uma Santa Missa entre segunda e sábado de manhã. Escolha a sua: quando você vier no dia e na hora escolhidos, ganha " + cpPts(c.pontos) + "."));
     if(c.proximas.length) d.appendChild(el("div", "priv", "Próximas: " + esmJunta(c.proximas.map(function(m){ return cpDm(m.iso); })) + "."));
-    ppBotao(d, c.escolha ? "sec" : "main", c.escolha ? "Trocar o horário" : "Escolher o meu horário", function(b){ cpAbre(b, $("msgVerEsc")); }).id = "cpTrocar";
+    ppBotao(d, c.escolha ? "sec" : "main", c.escolha ? "Trocar o horário" : "Escolher o meu horário", function(b){ cpAbre(b, dqMsg()); }).id = "cpTrocar";
     if(c.antes.length){ var a = el("div", "cpant"); c.antes.forEach(function(x){ var l = el("div", "rk"); l.appendChild(el("span", "", "De " + cpDm(x.ini) + " a " + cpDm(x.fim))); l.appendChild(el("span", "", CP_ANTES[x.estado] || "")); a.appendChild(l); }); d.appendChild(a); }
     box.appendChild(d);
   }
@@ -9374,11 +9375,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       post({acao: "compromisso", ver: "escolher", senha: sen, dia: sel.dia, hora: sel.hora}).then(function(q){
         ok.disabled = false; ok.textContent = t; if($("cardComp").classList.contains("hide")) return;
         if(!q.ok){ erro(m, cpErro(q, "Não foi possível salvar.")); return; }
-        $("menuComp").classList.add("hide"); $("cardComp").classList.add("hide"); $("cardMenu").classList.remove("hide"); $("mEsc").click(); // abre a Escala, com o compromisso no alto
+        $("menuComp").classList.add("hide"); $("cardComp").classList.add("hide"); $("cardMenu").classList.remove("hide"); dqVolta(); // abre a Escala (ou a Disponibilidade), com o compromisso no alto
       }).catch(function(){ ok.disabled = false; ok.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
     };
   }
-  $("menuCompBt").addEventListener("click", function(){ CP.c = null; cpAbre(this, $("msgMenuComp")); });
+  $("menuCompBt").addEventListener("click", function(){ CP.c = null; dqLeva(false); cpAbre(this, $("msgMenuComp")); });
   $("cpVoltar").addEventListener("click", function(){ $("cardComp").classList.add("hide"); $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   // depois de marcar a presença
   function cpFeito(r){ var c = r.compromisso, d = $("okComp"); d.classList.toggle("hide", !c); d.textContent = !c ? "" : c.dia ? "Compromisso da semana cumprido no seu horário: mais " + cpPts(c.pontos) + "!" : "Compromisso da semana cumprido!"; }
@@ -9443,8 +9444,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var HR = {falta: false, nome: ""}, HR_REGRA = "A escala já preparada não muda: a mudança vale para a próxima."; // regra do Padre, 28/12/2026, 11:24 UTC
   function hrMenu(r){ HR.falta = !!(r.horarios && r.horarios.falta); HR.nome = r.nome || ""; hrConta(); }
   // o número no ícone Escala é um só, com a Santa Missa da semana: dois números no mesmo botão ficariam se apagando sem parar
-  function hrConta(){ if(!BN_AREA.comp) return; var c = pjTem("menuComp"); BN_AREA.comp[1] = c ? "falta escolher a sua Santa Missa da semana" : "falta dizer os seus horários para a escala"; BN_AREA.comp[2] = "respostas faltando"; bnPoe("comp", (c ? 1 : 0) + (HR.falta ? 1 : 0)); }
-  function hrOnde(){ var t = gdRotulo($("mEsc")); return /escala/i.test(t) ? t : "Escala"; } // o ícone se chama "Minha escala" na tela simples
+  function hrConta(){ if(!BN_AREA.comp) return; var c = pjTem("menuComp"); BN_AREA.comp[1] = c ? "falta escolher a sua Santa Missa da semana" : "falta dizer os seus horários para a escala"; BN_AREA.comp[2] = "respostas faltando"; c = (c ? 1 : 0) + (HR.falta ? 1 : 0); bnPoe("comp", c); bnPoe("dispo", DP.faltam.length + c); }
+  function hrOnde(){ var t = gdRotulo($("mEsc")); return (/escala/i.test(t) ? t : "Escala") + " ou em Disponibilidade"; } // o ícone se chama "Minha escala" na tela simples
   function hrDiz(k){ var a = k.split("|"); return esmMai(a[0]) + ", " + cpHora(a[1]); }
   function hrPt(n){ return String(n).replace(".", ",") + (n < 2 ? " ponto" : " pontos"); }
   function hrErro(r, padrao){ return /Pedido desconhecido/.test(r.erro || "") ? "Esta pergunta ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
@@ -9484,7 +9485,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var sen = PJ.sen; post({acao: "disponibilidade", ver: "horarios", senha: sen}, {quieto: true}).then(function(r){
       if(!r.ok || !HR.falta || sen !== PJ.sen || $("senha").value.trim() !== sen || !pjPode() || fhMissa() || !gdVe($("cardMenu"))){ PJ.abriu = false; if(!r.ok) PJ.sem.hor = true; return; }
       if(r.respondeu){ HR.falta = false; hrConta(); PJ.abriu = false; return; } // já respondeu em outro celular
-      hrJanela(r, true); pjMarca("hor");
+      hrJanela(r, true, dqSegue); pjMarca("hor");
     }).catch(function(){ PJ.abriu = false; PJ.sem.hor = true; }); return true;
   }
   // no alto da tela Escala: a resposta de hoje e o botão para mudar
@@ -9494,8 +9495,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(h.respondeu && h.resposta.length) hrEtiq(d, h.resposta); else d.appendChild(el("div", "cpe", h.respondeu ? "Você disse que nenhum dos horários serve." : "Em quais Santas Missas de domingo, ou de sábado às 16h, você quer ser escalado? Quem responde ganha " + hrPt(h.pontos) + "."));
     if(h.respondeu) d.appendChild(el("div", "priv", "Isso não garante a escala. Você pode mudar quando quiser. " + HR_REGRA));
     ppBotao(d, h.respondeu ? "sec" : "main", h.respondeu ? "Mudar os horários" : "Responder", function(b){
-      var t = b.textContent, m = $("msgVerEsc"), sen = $("senha").value.trim(); limpa(m); b.disabled = true; b.textContent = "Abrindo…";
-      post({acao: "disponibilidade", ver: "horarios", senha: sen}).then(function(r){ b.disabled = false; b.textContent = t; if(FS.aberto || !gdVe($("cardVerEsc"))) return; if(!r.ok){ erro(m, hrErro(r, "Não foi possível abrir os horários.")); return; } hrJanela(r, false, function(){ if(gdVe($("cardVerEsc"))) $("mEsc").click(); }); })
+      var t = b.textContent, m = dqMsg(), sen = $("senha").value.trim(); limpa(m); b.disabled = true; b.textContent = "Abrindo…";
+      post({acao: "disponibilidade", ver: "horarios", senha: sen}).then(function(r){ b.disabled = false; b.textContent = t; if(FS.aberto || !dqVe()) return; if(!r.ok){ erro(m, hrErro(r, "Não foi possível abrir os horários.")); return; } hrJanela(r, false, function(){ if(dqVe()) dqVolta(); }); })
         .catch(function(){ b.disabled = false; b.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
     }).id = "hrMudar"; box.appendChild(d);
   }
@@ -9513,8 +9514,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function dpDia(m){ return m.dia + ", " + m.data.slice(0,5) + " · " + m.hora; }
   function dpSub(m){ return m.celebracao + (m.local === "Santuário" ? "" : " · " + m.local); }
   function dpErro(r, padrao){ return /Pedido desconhecido/.test(r.erro || "") ? "A disponibilidade ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
-  function dpFalta(l){ DP.faltam = l; bnPoe("dispo", l.length); $("menuDispo").classList.toggle("hide", !l.length); $("menuDispoTit").textContent = l.join(" · "); }
-  function dpMenu(r, denovo){ var d = r.disponibilidade; $("mDispo").classList.toggle("hide", !d); dpFalta(d ? d.faltam : []); if(!denovo) dpEntra(r); }
+  function dpFalta(l){ DP.faltam = l; hrConta(); $("menuDispo").classList.toggle("hide", !l.length); $("menuDispoTit").textContent = l.join(" · "); }
+  function dpMenu(r, denovo){ var d = r.disponibilidade; DQ.tem = !!(r.horarios || r.compromisso); $("mDispo").classList.toggle("hide", !d && !DQ.tem); dpFalta(d ? d.faltam : []); if(!denovo) dpEntra(r); }
   // Aviso ao abrir (pedido do Pe. Rodrigo em 22/12/2026: "Coloca aviso ao abrir"): enquanto faltar resposta, abre a cada entrada, uma vez.
   // Uma janela por vez: espera as outras fecharem, os avisos por ler e, durante uma celebração, a presença marcada e as funções dadas.
   function dpPode(){ return gdMarcada() && cqCalmo() && !CQ.aberto && !CQ.fila.length && !GD.aberto && gdVe($("cardMenu")) && !gdVe($("cardAvisos")) && !gdVe($("cardInBv")) && !gdVe(document.querySelector("#altar button:not(:disabled),#troca .main:not(:disabled),#trocaL .main:not(:disabled)")); }
@@ -9533,12 +9534,27 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     nao.addEventListener("click", function(){ if(!j.cedo()) j.fecha(); });
     setTimeout(function(){ try { sim.focus({preventScroll: true}); } catch(e){} }, 500);
   }
+  // As duas perguntas dos Cerimoniários também no ícone Disponibilidade (Padre, 28/12/2026, 13:29 UTC): "Repetir a pergunta na tela de quem nal respondeu (so depois de responder a lergunta da disponibilidade dominical). Eles podem responder as duas questoes tb no.icono disponibilidade".
+  // São os mesmos dois quadros do alto da Escala (hrBox e cpBox): vão para a tela que estiver aberta e voltam para casa quando a Escala abre.
+  var DQ = {tem: false, on: false, casa: null};
+  function dqLeva(sim){ var c = $("cpBox"), h = $("hrBox"); if(!DQ.casa){ DQ.casa = document.createComment("dq"); c.parentNode.insertBefore(DQ.casa, c); } DQ.on = sim; if(sim){ $("dqBox").appendChild(h); $("dqBox").appendChild(c); } else { DQ.casa.parentNode.insertBefore(c, DQ.casa); DQ.casa.parentNode.insertBefore(h, DQ.casa); } }
+  function dqMsg(){ return $(DQ.on ? "msgDispo" : "msgVerEsc"); }
+  function dqVe(){ return gdVe($(DQ.on ? "cardDispo" : "cardVerEsc")); }
+  function dqVolta(){ // respondeu: a mesma tela, com a resposta nova
+    if(!DQ.on || !gdVe($("cardDispo"))){ $(DQ.on ? "mDispo" : "mEsc").click(); return; } var s = $("senha").value.trim(); dqBusca(s).then(function(e){ if(e && dqVe() && DQ.on && $("senha").value.trim() === s) semPular(function(){ dqPoe(e); }); });
+  }
+  function dqBusca(s){ return DQ.tem ? post({acao: "historico", ver: "escala", senha: s}).then(function(e){ return e.ok ? e : null; }).catch(function(){ return null; }) : Promise.resolve(null); }
+  function dqPoe(e){ dqLeva(!!e); if(e){ hrCaixa(e.horarios || null); cpCaixa(e.compromisso || null); } }
+  // junta a disponibilidade e os dois quadros, para a tela já abrir pronta
+  function dqJunta(p, s){ return Promise.all([p, dqBusca(s)]).then(function(x){ x[0].dq = x[1]; return x[0]; }); }
+  // respondeu aos horários na janela da entrada: a Santa Missa da semana abre em seguida, se faltar
+  function dqSegue(){ setTimeout(function(){ if(FS.aberto || HR.falta || !gdVe($("cardMenu")) || $("senha").value.trim() !== PJ.sen || fhMissa()) return; var x = PJ_L.filter(function(y){ return y.id === "comp"; })[0]; if(x.deve() && x.abre()) pjMarca("comp"); }, 350); }
   function dpAbre(b, nome){
     clearInterval(DP.t); var m = $(b.id === "menuDispoBt" ? "msgMenuDispo" : "msgMenu"), sen = $("senha").value.trim(); limpa(m); b.disabled = true; b.textContent = "Abrindo…";
-    post({acao: "disponibilidade", ver: "minha", senha: sen}).then(function(r){
+    dqJunta(post({acao: "disponibilidade", ver: "minha", senha: sen}), sen).then(function(r){
       b.disabled = false; b.textContent = nome; if($("cardMenu").classList.contains("hide")) return;
       if(!r.ok){ erro(m, dpErro(r, "Não foi possível abrir a disponibilidade.")); return; }
-      limpa($("msgDispo")); dpDesenha(r.consultas); $("cardMenu").classList.add("hide"); $("cardDispo").classList.remove("hide"); window.scrollTo(0,0);
+      limpa($("msgDispo")); dqPoe(r.dq); dpDesenha(r.consultas); $("cardMenu").classList.add("hide"); $("cardDispo").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ b.disabled = false; b.textContent = nome; erro(m, "Sem conexão. Tente de novo."); });
   }
   $("mDispo").addEventListener("click", function(){ dpAbre(this, "Disponibilidade"); });
@@ -9546,7 +9562,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("dpVoltar").addEventListener("click", function(){ $("cardDispo").classList.add("hide"); $("dpLista").textContent = ""; $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); });
   function dpDesenha(l){
     var box = $("dpLista"); box.textContent = "";
-    if(!l.length) box.appendChild(el("div", "kvazio", "Não há nenhuma pergunta aberta agora."));
+    [].forEach.call(document.querySelectorAll("#cardDispo > .priv"), function(x){ x.classList.toggle("hide", DQ.on && !l.length); });
+    if(!l.length && !DQ.on) box.appendChild(el("div", "kvazio", "Não há nenhuma pergunta aberta agora."));
     l.forEach(function(c){ box.appendChild(dpSecao(c)); });
     dpFalta(l.filter(function(c){ return c.falta; }).map(function(c){ return c.nome; }));
   }
@@ -12322,7 +12339,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     tGrat: {m: "As mensagens para quem está se despedindo.", u: [["#gtkLista", "Quem tem a saída marcada, com as mensagens que já recebeu. Você também pode escrever a sua."]]},
     mPrep: {m: "O seu caminho para ser Cerimoniário: Treinador, provas e investidura.", u: [["#ppCorpo", "Siga esta tela: primeiro o seu Treinador, depois as datas e as provas."]]},
     irHist: {m: "Todas as vezes em que você serviu.", u: [["#cardHist .hnum", "Quantas vezes você serviu, no total e neste mês."], ["#histEscBox", "Os próximos dias em que você está na escala."], ["#histLista", "Cada presença sua, com o dia e a função."]]},
-    mDispo: {m: "Diga de quais Santas Missas você vai participar.", u: [["#dpLista .dpsec:first-child", "Toque nas Santas Missas de que você vai participar."], ["#dpLista .dpsec:first-child .dpok", "Depois toque aqui para salvar. Você pode mudar até a hora em que cada uma começa. Isso não garante função."]]},
+    mDispo: {m: "Diga de quais Santas Missas você vai participar.", u: [["#dqBox", "Os horários de fim de semana e a Santa Missa da semana. Responda ou mude aqui."], ["#dpLista .dpsec:first-child", "Toque nas Santas Missas de que você vai participar."], ["#dpLista .dpsec:first-child .dpok", "Depois toque aqui para salvar. Você pode mudar até a hora em que cada uma começa. Isso não garante função."]]},
     mJs: {m: "A sua história na pastoral em que você já serviu."},
     jsHist: {m: "Todas as vezes em que você serviu.", u: [["#jsvCorpo", "O tempo em que você serviu e cada presença guardada no app."]]},
     jsCart: {m: "A sua carteirinha, com o tempo em que você serviu.", u: [["#jsCartCheia", "Toque aqui para abrir a carteirinha na tela toda. Depois vire o celular."]]},
@@ -14708,7 +14725,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     {id: "dispo", deve: function(){ return DP.faltam.length > 0 && pjPrazo("dispo"); }, abre: function(){ return pjJanela("dispo", "", "De quais Santas Missas você vai participar?", DP.faltam.join(" · "), function(b){ b.appendChild(el("p", "", PJ.nome + ", a sua resposta ajuda a montar a escala.")); b.appendChild(el("small", "", "Isso não garante função.")); }, "Responder", pjVai(function(){ $("mDispo").click(); }, ["cardDispo"], ["msgMenu"])); }},
     {id: "hor", deve: function(){ return HR.falta && pjPrazo("hor"); }, abre: hrPergunta},
     {id: "esc", ok: true, deve: pjEsc, abre: pjFesta(function(){ escJanela(estado.entrada, PJ.sen, true); })},
-    {id: "comp", deve: function(){ return pjTem("menuComp") && pjPrazo("comp"); }, abre: function(){ return pjJanela("comp", "", "A sua Santa Missa da semana", "", pjP("Qual Santa Missa entre segunda e sábado você assume?"), "Escolher", pjVai(function(){ $("menuCompBt").click(); }, ["cardComp"], ["msgMenuComp"])); }},
+    {id: "comp", deve: function(){ return pjTem("menuComp") && !HR.falta && pjPrazo("comp"); }, abre: function(){ return pjJanela("comp", "", "A sua Santa Missa da semana", "", pjP("Qual Santa Missa entre segunda e sábado você assume?"), "Escolher", pjVai(function(){ $("menuCompBt").click(); }, ["cardComp"], ["msgMenuComp"])); }},
     {id: "arr", deve: function(){ var x = pjArr(); return !!x && pjPrazo("arr", x.chave); }, abre: pjNome},
     {id: "ld", ok: true, deve: function(){ var x = PJ.ld; return !!x && Date.now() - (Number(store.get(ldChave(String(x[1] || "").split(" ")[0], x[0]))) || 0) >= LD_ESPERA; }, abre: function(){ var x = PJ.ld; PJ.ld = null; PJ_FN.ld(x[0], x[1], x[2]); return true; }},
     {id: "pad", ok: true, deve: function(){ var e = fhEntrada(estado.entrada); return !!((e.padrinho || []).length || e.perguntaPadrinho || e.padrinhoCateq); }, abre: pjFesta(function(){ PJ_FN.pd(fhEntrada(estado.entrada), PJ.sen); })},
