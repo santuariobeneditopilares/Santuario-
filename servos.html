@@ -911,6 +911,8 @@ input[type=text].sdi{padding-left:44px;background-image:url("data:image/svg+xml,
 #crdFeito{margin-bottom:14px}#crdFeito b{display:block;font:700 26px/1.2 var(--display);color:var(--red)}#crdFeito span{display:block;margin-top:6px}
 #crdGuarda{margin:14px 0 4px}#crdGuarda .crdok{font:600 18px/1.35 var(--label);color:#1f5c3f;margin:12px 0 0}#crdGuarda ul{margin:8px 0 0;padding-left:20px;font:16px/1.45 var(--label)}
 .fsv{position:fixed;inset:0;z-index:9998;display:flex;padding:18px;background:rgba(20,8,6,.62);animation:cqFundo .35s ease-out both;overflow:auto}
+/* uma pergunta do cadastro no check-in (Pe. Rodrigo, 27/12/2026): a tela de trás não aparece até a resposta */
+.umqv{background:var(--paper,#f6efe2)}.umqv .fscorpo .umqt{font:700 24px/1.2 var(--display);color:var(--ink);margin:16px 0 4px}.umqv label{display:block;margin:12px 0 6px;text-align:left}.umqv input{width:100%;box-sizing:border-box}.umqv .umqo{display:grid;gap:8px;margin-top:14px}.umqv .umqo button{margin:0;width:100%}.umqv .dma{text-align:left}
 .fscard{width:100%;max-width:380px;margin:auto;border-radius:24px;overflow:hidden;background:#fffdf8;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.4);animation:fsEntra .45s ease-out both}
 .fstopo{padding:22px 20px 18px;color:var(--ht);background:linear-gradient(170deg,var(--h1),var(--h2) 55%,var(--h3));border-bottom:3px solid var(--gold)}
 .fstopo img{width:74px;height:74px;object-fit:contain;display:block;margin:0 auto 10px}
@@ -15236,6 +15238,42 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function crdBotao(){ var h = crdHora(), b = $("irCad"), s = b.querySelector("small"), d = enFechou(); if(!crdInfo().on) return; if(s) s.textContent = h ? "Cadastro rápido" : "Fazer o meu cadastro"; if(d && b.classList.contains("hide") === h) semPular(function(){ b.classList.toggle("hide", !h); b.parentNode.classList.toggle("dois", !h); }); }
   enInfo = (function(a){ return function(d){ a(d); crdBotao(); if(CRD.on && !crdInfo().on) crdPoe(false); }; })(enInfo);
   setInterval(function(){ if(document.hidden) return; crdBotao(); if(CRD.e && gdVe($("cardEnt"))){ var k = qmAbertas().map(function(c){ return c.id; }).join(); if(k !== CRD.k){ CRD.k = k; semPular(crdDesenha); } } }, 5000);
+
+  // ==== UMA PERGUNTA DO CADASTRO NO CHECK-IN DA SEMANA (Pe. Rodrigo, 27/12/2026: "quem fizer o check-in com até 10 minutos de antecedência, só dá seguimento depois de responder um item que está pendente do cadastro" / "Sim, presença primeiro"; servidor: UmaPergunta.gs) ====
+  // Qual pergunta, a ordem e os dias: quem manda é o servidor (r.umaPergunta, na entrada). A presença já está gravada quando a janela abre; a função e os pontos aparecem depois da resposta.
+  // Uma por check-in. Sem internet, ou se a gravação falhar, aparece "Continuar sem responder agora": ninguém fica sem ver a função. UMQ_LIGADO = false: como antes.
+  var UMQ_LIGADO = true, UMQ = {v: null, feita: "", seg: 0};
+  // depois da resposta, primeiro a função; os distintivos novos esperam por ela, no máximo 12 segundos
+  function umqEspera(){ if(!UMQ.seg || performance.now() > UMQ.seg) return false; var r = ALTAR.r, x; if(!r || (raCedo(r) && UMQ.passou)) return true; x = raFalta(r); return !!x && raViu().indexOf(x[0]) < 0; }
+  if(RA_LIGADO){ lcSegura = (function(a){ return function(){ return umqEspera() || a(); }; })(lcSegura); raDiz = (function(a){ return function(o){ var x = a(o); if(x) UMQ.seg = 0; return x; }; })(raDiz); }
+  function umqVale(r){ var e = estado.entrada || {}, q = e.umaPergunta; return !!(UMQ_LIGADO && q && PT.primeira && !r.fora && !e.contato && !FS.aberto && window.name !== "vcComo" && UMQ.feita !== q.cel + "|" + e.nome && (!r.cel || r.cel === q.cel) && Date.now() + QM.dif <= q.ate); }
+  ptGuarda = (function(a){ return function(r){ var vale = umqVale(r); a(r); if(vale) umqAbre(estado.entrada.umaPergunta, $("senha").value.trim()); }; })(ptGuarda);
+  function umqAbre(q, s){
+    var j = fsJanela("Presença marcada!"), b = j.corpo, m = el("div", "msg"), cx = el("div"), nao, seg = el("div", "hide"), ok = null, bts = [], i, d; UMQ.feita = q.cel + "|" + estado.entrada.nome; b.parentNode.parentNode.classList.add("umqv"); b.parentNode.parentNode.id = "umqJan";
+    if(typeof PJ === "object") PJ.abriu = true; // uma janela por entrada
+    b.appendChild(el("p", "", "Só uma pergunta para o seu cadastro, e você segue.")); b.appendChild(el("p", "umqt", q.tit)); if(q.sub) b.appendChild(el("small", "", q.sub)); b.appendChild(cx); m.setAttribute("role", "alert"); b.appendChild(m);
+    function salvar(pega){ ok = ppBotao(b, "main", "Salvar e continuar", function(){ var v = pega(); if(v !== null) manda({valor: v}, ok); }); ok.id = "umqOk"; bts.push(ok); }
+    if(q.t === "opcoes"){ cx.className = "umqo"; q.ops.forEach(function(t){ bts.push(ppBotao(cx, "sec", t, function(x){ manda({valor: t}, x); })); }); }
+    else if(q.t === "data"){ d = cerCampos(cx, "umq"); $("umqano").placeholder = ""; salvar(function(){ if(d.vazio()){ erro(m, "Escreva o ano" + (q.nao ? ", ou toque em Não lembro." : ".")); return null; } var e = d.erro(); if(e){ erro(m, e.replace(/ da investidura/g, "")); return null; } return d.valor(); }); }
+    else if(q.t === "missa") umqMissas();
+    else { i = el("input"); i.id = "umqTx"; i.type = q.t === "tel" ? "tel" : "text"; if(q.t === "tel") i.inputMode = "numeric"; i.maxLength = q.t === "tel" ? 16 : 80; i.autocomplete = "off"; i.placeholder = q.t === "tel" ? "(21) 98765-4321" : q.ex || ""; i.setAttribute("aria-label", q.tit); cx.style.marginTop = "14px"; cx.appendChild(i);
+      salvar(function(){ var v = i.value.replace(/\s+/g, " ").trim(); if(q.t === "tel" ? v.replace(/\D/g, "").length < 10 : v.length < 3){ erro(m, q.t === "tel" ? "Escreva o celular com DDD." : "Escreva a resposta."); return null; } return q.t === "nome" ? nomePadrao(v) : v; }); }
+    if(q.nao){ nao = ppBotao(b, "link", q.nao, function(){ manda({nao: 1}, nao); }); nao.id = "umqNao"; bts.push(nao); }
+    b.appendChild(seg); ppBotao(seg, "sec", "Continuar sem responder agora", function(){ sai(); }).id = "umqSeg";
+    function sai(){ UMQ.passou = Date.now() + QM.dif > q.ate; UMQ.seg = performance.now() + 12000; if(UMQ.passou && ALTAR.r) altarMarca(0); j.fecha(); }
+    // faltando 10 minutos as funções fecham: quem ainda não respondeu pode seguir, para ver a sua
+    var hora = setInterval(function(){ if(!seg.isConnected){ clearInterval(hora); return; } if(Date.now() + QM.dif > q.ate){ clearInterval(hora); seg.classList.remove("hide"); } }, 1000);
+    function manda(o, bt){
+      if(j.cedo() || bts.some(function(x){ return x.disabled && x !== ok; })) return; limpa(m); var t = bt.textContent; bts.forEach(function(x){ x.disabled = true; }); bt.textContent = "Salvando…"; o.acao = "umaPergunta"; o.senha = s; o.item = q.id;
+      var volta = function(txt, livre){ bts.forEach(function(x){ x.disabled = false; }); bt.textContent = t; erro(m, txt); if(livre) seg.classList.remove("hide"); };
+      post(o, {bt: bt}).then(function(r){ if(r.ok){ estado.entrada.umaPergunta = null; if(q.id === "missa") $("menuComp").classList.add("hide"); sai(); return; } volta(r.erro || "Não foi possível salvar agora.", !/^(Escreva|Confira|Toque|A data|A outra|Escolha)/.test(r.erro || "")); }).catch(function(){ volta("Sem conexão. Tente de novo.", true); });
+    }
+    function umqMissas(){
+      var esp = el("div", "priv", "Abrindo as Santas Missas…"); cx.className = "umqo"; cx.appendChild(esp); var solta = setTimeout(function(){ seg.classList.remove("hide"); }, 8000);
+      post({acao: "compromisso", ver: "opcoes", senha: s}, {quieto: true}).then(function(r){ clearTimeout(solta); esp.remove(); if(!r.ok || !r.opcoes.length){ erro(m, r.ok ? "Não há Santa Missa de semana na agenda dos próximos dias." : r.erro || "Não foi possível abrir."); seg.classList.remove("hide"); return; }
+        r.opcoes.forEach(function(o){ var x = ppBotao(cx, "sec", esmMai(cpEsc(o)), function(y){ manda({dia: o.dia, hora: o.hora}, y); }); bts.push(x); }); }).catch(function(){ clearTimeout(solta); esp.remove(); erro(m, "Sem conexão."); seg.classList.remove("hide"); });
+    }
+  }
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
