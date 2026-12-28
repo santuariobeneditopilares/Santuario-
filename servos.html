@@ -969,6 +969,9 @@ body.sg .pjj .fstopo h2{font-size:32px}body.sg .pjj .fscorpo p,body.sg .pjj .fsc
 .cpq{align-self:center;text-align:center;font:600 16px/1.3 var(--label)}.cpq small{display:block;font-weight:400;color:var(--muted);font-size:13.5px}
 .cpok{margin:12px 0 2px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1.5px solid var(--gold-soft);font:600 16px/1.4 var(--label);color:var(--ink)}
 #cpOpc .ptsv i{border-radius:50%}#cpOpc .ptsv small{display:block;font:14px/1.35 var(--label);color:var(--muted);margin-top:2px}
+/* em quais horários de fim de semana o Cerimoniário quer ser escalado (pedido do Pe. Rodrigo em 28/12/2026) */
+.hro .ptsv{min-height:56px;margin-top:9px;padding:9px 14px}.hro .hrn{margin-top:16px;border-style:dashed}.hrq{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hrq span{padding:7px 14px;border-radius:999px;border:1.5px solid var(--gold);background:#fff;font:600 17px/1.2 var(--label);color:var(--ink)}
+.hrg{margin-top:12px;padding:10px 14px;border-radius:12px;background:#fff7e6;border:1.5px solid var(--gold-soft);font:600 17px/1.4 var(--label);color:var(--ink)}.hrm{margin:8px 0 2px;padding:9px 12px;border-radius:10px;background:#fff7e6;border:1px solid var(--gold-soft);font:15px/1.4 var(--label);color:var(--ink)}
 /* disponibilidade dos Cerimoniários em ocasiões especiais (pedido do Pe. Rodrigo em 22/12/2026) */
 #mDispo{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M4 10h16M8.5 3v4M15.5 3v4'/%3E%3Cpath d='m8.8 15.2 2.3 2.3 4.2-4.4'/%3E%3C/svg%3E")}
 #cardMenu #mDispo{font-size:12.5px;letter-spacing:-.015em}
@@ -2102,6 +2105,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
     </div>
     <div class="card hide" id="cardVerEsc">
       <div id="cpBox" class="hide"></div>
+      <div id="hrBox" class="hide"></div>
       <h2 id="verEscTit">Escala dos Cerimoniários</h2>
       <div class="priv" style="margin-top:0" id="verEscSub">Próximas Santas Missas escaladas. O seu nome aparece em destaque.</div>
       <div id="verEscLista"></div>
@@ -2630,7 +2634,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
       </div>
       <div id="kBoxDispo" class="hide">
         <div class="kmissa">Disponibilidade dos Cerimoniários</div>
-        <div class="priv" style="margin-top:0">De quais Santas Missas cada um disse que vai participar. A resposta não garante função.</div>
+        <div class="priv" style="margin-top:0">O que cada um respondeu, para ajudar a montar a escala. A resposta não garante função.</div>
         <div class="msg" id="msgDispoK" role="alert"></div>
         <div id="dpkLista"></div>
         <button class="sec" type="button" id="dpkAtualizar">Atualizar</button>
@@ -3809,7 +3813,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       altarLiga(r.ja && !r.fora); RV.d = null; RV.r = RV_LIGADO && r.revisao || null; dcLiga(r.declara); rvLiga(r.revisao);
       epMenu(r);
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
-      $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); sdMenu(r); bnMenu(r);
+      $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); hrMenu(r); sdMenu(r); bnMenu(r);
       limpa($("msgMenu")); $("fPres").classList.add("hide");
       clgEntra(r); lsMenu(r); siTenta(siMenu, r); sgTenta(sgMenu, r); if(!r.temCoord || semEscolha || lsSimples(r) || exServe(r)){ $("cardMenu").classList.remove("hide"); window.scrollTo(0,0); } exEntra(r, senha);
       qmChegou();
@@ -3870,7 +3874,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       b.disabled = false; b.textContent = SI.on || SG.on ? "Minha escala" : "Escala";
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir a escala."); return; }
       var box = $("verEscLista"), instrV = {}; box.innerHTML = "";
-      cpCaixa(r.compromisso || null); limpa($("msgVerEsc"));
+      cpCaixa(r.compromisso || null); hrCaixa(r.horarios || null); limpa($("msgVerEsc"));
       $("verEscTit").textContent = r.doGrupo ? "Escala do seu grupo" : r.semanal ? (r.todo ? "Escala " + (r.capelas ? "dos MESCs" : r.pastoral ? "do " + r.pastoral : "da Pastoral dos Sacristão") : "A sua escala") : r.todo === false ? "A sua escala" : "Escala dos Cerimoniários";
       $("verEscSub").textContent = r.doGrupo ? "As próximas Santas Missas em que " + (/Teresinhas/.test(r.grupo) ? "as Teresinhas" : "os Tarcisinhos") + " têm preferência nas funções. Nas outras, você também pode servir." : r.semanal ? (r.todo ? "Todas as Santas Missas até " + r.ate.slice(0,5) + ", com quem está escalado. O seu nome aparece em destaque." : "Os seus dias até " + r.ate.slice(0,5) + ".") + (r.pastoral ? lsSub(r) : "") + mscSub(r) : r.todo === false ? "As próximas Santas Missas em que você está escalado, com a sua função." : "Próximas Santas Missas escaladas. O seu nome aparece em destaque.";
       if(r.semanal || r.doGrupo){ esmDesenha(box, r); mscDesenha(box, r); $("cardMenu").classList.add("hide"); $("cardVerEsc").classList.remove("hide"); window.scrollTo(0,0); return; }
@@ -9433,6 +9437,76 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   $("cpkAtualizar").addEventListener("click", function(){ cpCarrega(); });
 
+  // ---- em quais horários de fim de semana o Cerimoniário quer ser escalado (pedido do Pe. Rodrigo em 28/12/2026; servidor: HorariosDomingo.gs) ----
+  // A pergunta abre numa janela por cima (PJ_L), com responder na hora ou depois. Depois, a resposta fica no alto da tela Escala, com "Mudar os horários", que abre a mesma janela.
+  // Quem responde é só o Cerimoniário. Os padres veem na aba Disponibilidade e na Escala do mês. Quem confere é o servidor.
+  var HR = {falta: false, nome: ""}, HR_REGRA = "A escala já preparada não muda: a mudança vale para a próxima."; // regra do Padre, 28/12/2026, 11:24 UTC
+  function hrMenu(r){ HR.falta = !!(r.horarios && r.horarios.falta); HR.nome = r.nome || ""; hrConta(); }
+  // o número no ícone Escala é um só, com a Santa Missa da semana: dois números no mesmo botão ficariam se apagando sem parar
+  function hrConta(){ if(!BN_AREA.comp) return; var c = pjTem("menuComp"); BN_AREA.comp[1] = c ? "falta escolher a sua Santa Missa da semana" : "falta dizer os seus horários para a escala"; BN_AREA.comp[2] = "respostas faltando"; bnPoe("comp", (c ? 1 : 0) + (HR.falta ? 1 : 0)); }
+  function hrOnde(){ var t = gdRotulo($("mEsc")); return /escala/i.test(t) ? t : "Escala"; } // o ícone se chama "Minha escala" na tela simples
+  function hrDiz(k){ var a = k.split("|"); return esmMai(a[0]) + ", " + cpHora(a[1]); }
+  function hrPt(n){ return String(n).replace(".", ",") + (n < 2 ? " ponto" : " pontos"); }
+  function hrErro(r, padrao){ return /Pedido desconhecido/.test(r.erro || "") ? "Esta pergunta ainda está sendo ligada. Tente de novo mais tarde." : (r.erro || padrao); }
+  function hrEtiq(pai, l){ var d = el("div", "hrq"); l.forEach(function(k){ d.appendChild(el("span", "", hrDiz(k))); }); pai.appendChild(d); }
+  // os horários para marcar e o botão que diz o que vai ser salvo. feito(resposta do servidor)
+  function hrMarca(pai, r, cedo, feito){
+    var d = el("div", "hro"), m = el("div", "msg"), at = r.resposta, nada = !!r.respondeu && !(at || []).length, ok, bts = [], nn; m.setAttribute("role", "alert"); pai.appendChild(d);
+    function on(b){ return b.getAttribute("aria-pressed") === "true"; } function poe(b, s){ b.setAttribute("aria-pressed", s ? "true" : "false"); }
+    function linha(k, txt, s){ var b = el("button", "ptsv"), i = el("i", "", "✓"); b.type = "button"; b.dataset.id = k; i.setAttribute("aria-hidden", "true"); b.appendChild(i); b.appendChild(el("span", "", txt)); poe(b, s); d.appendChild(b); return b; }
+    function quero(){ return on(nn) ? ["nenhum"] : bts.filter(on).map(function(b){ return b.dataset.id; }); }
+    function botao(){ var q = quero(); ok.disabled = !q.length; ok.textContent = !q.length ? "Marque pelo menos um" : q[0] === "nenhum" ? "Responder: nenhum destes" : "Responder: " + q.length + (q.length === 1 ? " horário" : " horários"); }
+    r.opcoes.forEach(function(k){ var b = linha(k, hrDiz(k), !!at && at.indexOf(k) >= 0); bts.push(b); b.addEventListener("click", function(){ if(cedo()) return; poe(b, !on(b)); poe(nn, false); limpa(m); botao(); }); });
+    nn = linha("nenhum", "Nenhum destes", nada); nn.classList.add("hrn"); nn.addEventListener("click", function(){ if(cedo()) return; var s = !on(nn); poe(nn, s); if(s) bts.forEach(function(b){ poe(b, false); }); limpa(m); botao(); });
+    pai.appendChild(m); ok = ppBotao(pai, "main", "", function(){
+      if(cedo()) return; var sen = $("senha").value.trim(), q = quero(), todos = bts.concat(nn, ok); limpa(m); todos.forEach(function(b){ b.disabled = true; }); ok.textContent = "Salvando…";
+      post({acao: "disponibilidade", ver: "horariosResponder", senha: sen, quero: q}).then(function(z){
+        todos.forEach(function(b){ b.disabled = false; }); botao(); if($("senha").value.trim() !== sen) return; if(!z.ok){ erro(m, hrErro(z, "Não foi possível salvar.")); return; }
+        HR.falta = false; hrConta(); feito(z);
+      }).catch(function(){ todos.forEach(function(b){ b.disabled = false; }); botao(); erro(m, "Sem conexão. Tente de novo."); });
+    }); ok.id = "hrOk"; botao();
+  }
+  // a janela. depois = a pergunta que abre sozinha na entrada; sem ele, a pessoa abriu pela Escala
+  function hrJanela(r, depois, fim){
+    var j = fsJanela("Em quais horários você quer ser escalado?", "Santas Missas de fim de semana"), b = j.corpo, sai = function(){ if(j.cedo()) return; if(depois) pjGuarda("hor", "d"); j.fecha(); }, n; j.corpo.closest(".fsv").id = "hrJan";
+    b.appendChild(el("p", "", (HR.nome ? HR.nome + ", marque" : "Marque") + " todos os que servem para você. A resposta ajuda a montar as escalas."));
+    if(!r.respondeu) b.appendChild(el("div", "hrg", "Quem responde ganha " + hrPt(r.pontos) + "."));
+    hrMarca(b, r, j.cedo, function(z){ hrFeito(j, z, fim); });
+    n = ppBotao(b, "link", depois ? "Responder depois" : "Voltar", sai); n.id = depois ? "pjNao" : "hrNao"; b.appendChild(el("small", "", "Isso não garante a escala. Você pode mudar quando quiser, em " + hrOnde() + ". " + HR_REGRA));
+  }
+  function hrFeito(j, z, fim){
+    var b = j.corpo, l = z.resposta || []; b.textContent = ""; $("fsTit").textContent = "Resposta guardada";
+    b.appendChild(el("p", "", "Obrigado" + (HR.nome ? ", " + HR.nome : "") + "! " + (l.length ? "Você quer ser escalado em:" : "Você disse que nenhum destes horários serve."))); if(l.length) hrEtiq(b, l);
+    if(z.ganhou) b.appendChild(el("div", "hrg", "Você ganhou " + hrPt(z.ganhou) + ". Entra na sua Pontuação na próxima atualização. Se você ainda não serviu neste mês, entra quando servir."));
+    ppBotao(b, "main", "Fechar", function(){ j.fecha(); if(fim) fim(); }).id = "hrFecha"; b.appendChild(el("small", "", "Para mudar: toque em " + hrOnde() + " e depois em Mudar os horários. " + HR_REGRA)); var v = b.closest(".fsv"); v.scrollTop = 0;
+  }
+  function hrPergunta(){ // em PJ_L: busca os horários antes de abrir, para a janela já vir pronta
+    var sen = PJ.sen; post({acao: "disponibilidade", ver: "horarios", senha: sen}, {quieto: true}).then(function(r){
+      if(!r.ok || !HR.falta || sen !== PJ.sen || $("senha").value.trim() !== sen || !pjPode() || fhMissa() || !gdVe($("cardMenu"))){ PJ.abriu = false; if(!r.ok) PJ.sem.hor = true; return; }
+      if(r.respondeu){ HR.falta = false; hrConta(); PJ.abriu = false; return; } // já respondeu em outro celular
+      hrJanela(r, true); pjMarca("hor");
+    }).catch(function(){ PJ.abriu = false; PJ.sem.hor = true; }); return true;
+  }
+  // no alto da tela Escala: a resposta de hoje e o botão para mudar
+  function hrCaixa(h){
+    var box = $("hrBox"), d; box.textContent = ""; box.classList.toggle("hide", !h); if(!h) return; HR.falta = !h.respondeu; hrConta();
+    d = el("div", "cpc"); d.appendChild(el("h2", "", "Os seus horários de fim de semana"));
+    if(h.respondeu && h.resposta.length) hrEtiq(d, h.resposta); else d.appendChild(el("div", "cpe", h.respondeu ? "Você disse que nenhum dos horários serve." : "Em quais Santas Missas de domingo, ou de sábado às 16h, você quer ser escalado? Quem responde ganha " + hrPt(h.pontos) + "."));
+    if(h.respondeu) d.appendChild(el("div", "priv", "Isso não garante a escala. Você pode mudar quando quiser. " + HR_REGRA));
+    ppBotao(d, h.respondeu ? "sec" : "main", h.respondeu ? "Mudar os horários" : "Responder", function(b){
+      var t = b.textContent, m = $("msgVerEsc"), sen = $("senha").value.trim(); limpa(m); b.disabled = true; b.textContent = "Abrindo…";
+      post({acao: "disponibilidade", ver: "horarios", senha: sen}).then(function(r){ b.disabled = false; b.textContent = t; if(FS.aberto || !gdVe($("cardVerEsc"))) return; if(!r.ok){ erro(m, hrErro(r, "Não foi possível abrir os horários.")); return; } hrJanela(r, false, function(){ if(gdVe($("cardVerEsc"))) $("mEsc").click(); }); })
+        .catch(function(){ b.disabled = false; b.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
+    }).id = "hrMudar"; box.appendChild(d);
+  }
+  // ---- os padres ----
+  function hrPadres(box, r){
+    var h = r.horarios, d = el("div", "dpsec"); d.id = "hrkBox"; d.appendChild(el("h3", "", "Horários de fim de semana")); d.appendChild(el("div", "dpv", h.responderam + " de " + h.total + " já responderam · " + r.em));
+    h.horarios.forEach(function(x){ var y = el("div", "dpm"), q = el("div", "dpq", hrDiz(x.id)); q.appendChild(el("b", "", x.nomes.length ? String(x.nomes.length) : "ninguém ainda")); y.appendChild(q); if(x.nomes.length) y.appendChild(el("div", "dpv", x.nomes.join(", "))); d.appendChild(y); });
+    dpNomes(d, "Nenhum destes horários", h.nenhum); dpNomes(d, "Ainda não responderam", h.faltam); box.appendChild(d);
+  }
+  function hrFicha(r, tem){ var h = r.horarios; if(!h) return []; var l = h.horarios.filter(function(x){ return tem(x.nomes); }).map(function(x){ return hrDiz(x.id); }); return [["Horários de fim de semana", l.length ? l.join("; ") : tem(h.nenhum) ? "Nenhum serve" : tem(h.faltam) ? "Ainda não respondeu" : ""]]; }
+  function hrMes(d, ms){ var l = (escM.querem || {})[ms.dia + "|" + ms.hora]; if(l) d.appendChild(el("div", "hrm", l.length ? "Querem este horário: " + l.join(", ") + "." : "Ninguém pediu este horário ainda.")); }
   // ---- disponibilidade dos Cerimoniários (pedido do Pe. Rodrigo em 22/12/2026; servidor: Disponibilidade.gs) ----
   // Só aparece quando há consulta aberta. Quem falta responder vê o quadro no alto do menu; o ícone fica para mudar a resposta depois.
   var DP = {senha: "", k: null, vez: 0, faltam: [], t: 0};
@@ -9523,7 +9597,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function dpDesenhaK(r){
     var box = $("dpkLista"); box.textContent = "";
-    if(!r.consultas.length) box.appendChild(el("div", "kvazio", "Não há nenhuma pergunta aberta agora."));
+    if(r.horarios) hrPadres(box, r); else if(!r.consultas.length) box.appendChild(el("div", "kvazio", "Não há nenhuma pergunta aberta agora."));
     r.consultas.forEach(function(c){
       var d = el("div", "dpsec"); d.appendChild(el("h3", "", c.nome)); d.appendChild(el("div", "dpv", c.responderam + " de " + c.total + " já responderam · " + r.em));
       c.missas.forEach(function(m){
@@ -11166,7 +11240,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var m = $("msgEscM"); limpa(m); carregando($("eInfo"), "Carregando as Santas Missas do mês…"); $("eLista").innerHTML = ""; $("eSalvar").classList.add("hide");
     post({acao:"escalaMes", senha: coord.senha, grupo: $("eGrupo").value, mes: $("eMes").value, local: $("eLocal").value}).then(function(r){
       if(!r.ok){ $("eInfo").textContent = ""; erro(m, r.erro || "Não foi possível abrir a escala."); return; }
-      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}, porFuncao: !!r.porFuncao, sempre: r.sempre || [], solene: r.solene || [], prio: r.prio || "", gruposPrio: r.gruposPrio || [], semanal: r.semanal || null, semCadastro: r.semCadastro || [], comResponsavel: !!r.comResponsavel, responsaveis: r.responsaveis || {}, preferencia: !!r.preferencia, funcoesCor: r.funcoesCor || [], pref: {}, travadas: r.travadas || {}, souParoco: !!r.souParoco, todasFuncoes: r.todasFuncoes || []};
+      escM = {grupo: $("eGrupo").value, mes: r.mes, local: $("eLocal").value, missas: r.missas, pessoas: r.pessoas, escala: r.escala || {}, porFuncao: !!r.porFuncao, sempre: r.sempre || [], solene: r.solene || [], prio: r.prio || "", gruposPrio: r.gruposPrio || [], semanal: r.semanal || null, semCadastro: r.semCadastro || [], comResponsavel: !!r.comResponsavel, responsaveis: r.responsaveis || {}, preferencia: !!r.preferencia, funcoesCor: r.funcoesCor || [], pref: {}, travadas: r.travadas || {}, souParoco: !!r.souParoco, todasFuncoes: r.todasFuncoes || [], querem: r.querem || null};
       Object.keys(r.pref || {}).forEach(function(id){ var x = r.pref[id] || {}; var fs = x.funcoes || {}; escM.pref[id] = {geral: x.geral || "", especial: Object.keys(fs).length > 0, funcoes: Object.assign({}, fs)}; });
       desenhaEscalaMes(r);
     }).catch(function(){ $("eInfo").textContent = ""; erro(m, "Sem conexão. Tente de novo."); });
@@ -11230,6 +11304,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var t = document.createElement("div"); t.className = "t"; t.textContent = ms.dia + ", " + ms.data.slice(0,5) + " · " + ms.hora + " ";
     var sm = document.createElement("small"); sm.textContent = ms.titulo + (ms.solene ? " · domingo/solenidade" : ""); t.appendChild(sm); d.appendChild(t);
     if(escM.travadas[ms.id]) d.appendChild(trvNota(trvSo(escM)));
+    hrMes(d, ms);
     var funcs = trvFuncs(escM.sempre.concat(ms.solene ? escM.solene : [], ms.prioritaria && escM.prio ? [escM.prio] : []), ms);
     var item = escM.escala[ms.id] = (escM.escala[ms.id] && !Array.isArray(escM.escala[ms.id])) ? escM.escala[ms.id] : {};
     funcs.forEach(function(f){
@@ -11699,7 +11774,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function svDispo(q){
     if(tDispo.classList.contains("hide")) return; svTit(q.d, "Disponibilidade"); svChega(q.d, "dispo", {acao: "disponibilidade", ver: "coord"}, function(w, r){
-      var tem = function(l){ return l.some(function(n){ return svE(n, q.nome); }); }, l = r.consultas.map(function(c){ var m = c.missas.filter(function(y){ return tem(y.vao); }); return [c.nome, m.length ? m.map(function(y){ return y.data.slice(0,5) + " " + y.hora; }).join(", ") : tem(c.nenhuma) ? "Disse que não vai" : tem(c.faltam) ? "Ainda não respondeu" : ""]; }).filter(function(y){ return y[1]; });
+      var tem = function(l){ return l.some(function(n){ return svE(n, q.nome); }); }, l = r.consultas.map(function(c){ var m = c.missas.filter(function(y){ return tem(y.vao); }); return [c.nome, m.length ? m.map(function(y){ return y.data.slice(0,5) + " " + y.hora; }).join(", ") : tem(c.nenhuma) ? "Disse que não vai" : tem(c.faltam) ? "Ainda não respondeu" : ""]; }).concat(hrFicha(r, tem)).filter(function(y){ return y[1]; });
       if(l.length) fiDl(w, l); else w.appendChild(el("div", "svesp", "Nada perguntado a esta pessoa agora.")); svIr(w, "Ver todos em Disponibilidade", "dispo", "tDispo");
     });
   }
@@ -12259,7 +12334,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     jsPad: {m: "O seu Padrinho de investidura e de quem você foi padrinho.", u: [["#jsvCorpo", "Um informa e o outro confirma. Quem foi padrinho ganha um distintivo."]]},
     tPad: {m: "Quem foi o Padrinho de investidura de cada coroinha e Cerimoniário.", u: [["#pdkLista", "O nome do padrinho e se já foi confirmado. Quem não tem cadastro fica como Registrado. O catequista confirma na página da Catequese. Toque em Falta informar para ver quem ainda não disse."]]},
     jsTreino: {m: "O Tarcisinho que você acompanha na preparação.", u: [["#jsvCorpo", "As datas e as provas de quem você acompanha."]]},
-    mEsc: {m: "A escala das próximas Santas Missas.", u: [["#cpBox .cpc", "A Santa Missa da semana que você assumiu. No seu dia, você ganha mais pontos. Aqui também se troca o dia."], ["#verEscLista", "Veja aqui o dia, a hora e, se houver, a função."], ["#mscCap", "A capela em que você também serve."]]},
+    mEsc: {m: "A escala das próximas Santas Missas.", u: [["#cpBox .cpc", "A Santa Missa da semana que você assumiu. No seu dia, você ganha mais pontos. Aqui também se troca o dia."], ["#hrBox .cpc", "Os horários de fim de semana em que você quer ser escalado. Pode mudar quando quiser: vale para a próxima escala."], ["#verEscLista", "Veja aqui o dia, a hora e, se houver, a função."], ["#mscCap", "A capela em que você também serve."]]},
     mPadres: {m: "Qual padre celebra e quem atende confissões nos próximos 7 dias.", u: [["#epCorpo", "Cada padre tem uma cor. A lista começa hoje e mostra 7 dias."]]},
     mAus: {m: "Vai viajar ou está doente? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo: saúde ou viagem."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Nesses dias você sai da escala. Avise também pessoalmente."]]},
     mRegras: {m: "As regras da sua pastoral.", u: [["#rgLista", "Leia com calma. Quando uma regra muda, a data aparece aqui."]]},
@@ -12276,7 +12351,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     tCart: {m: "Para aprovar as fotos e ver as carteirinhas que vão vencer.", u: [["#kFotos", "As fotos enviadas esperam aqui a aprovação."], ["#kRenov", "As carteirinhas que venceram ou vão vencer."], ["#kAssFile,#kAssOk", "Aqui entra a foto da sua assinatura, feita numa folha branca."]]},
     tVeste: {m: "Investidura, trocas, consertos e devolução das vestes.", u: [["#vsPend", "Registros que esperam a sua confirmação."], ["#kBoxVeste .vsapps", "Cada ícone abre uma lista. O número diz quantas pessoas há nela."]]},
     tComp: {m: "A Santa Missa da semana que cada Cerimoniário assumiu.", u: [["#cpkLista .kdata", "Escolha a semana pelas setas."], ["#cpkLista .cpl", "O dia de cada um e se já cumpriu a semana."]]},
-    tDispo: {m: "Quem vai participar de cada Santa Missa, para ajudar a montar a escala.", u: [["#dpkLista .dpsec:first-child", "Os nomes de quem vai, por Santa Missa, e quem ainda não respondeu."]]},
+    tDispo: {m: "O que os Cerimoniários responderam, para ajudar a montar a escala.", u: [["#dpkLista .dpsec:first-child", "Os nomes, por horário ou por Santa Missa, e quem ainda não respondeu."]]},
     tJs: {m: "Quem já serviu na pastoral, desde quando e até quando.", u: [["#jskApps", "Cada ícone abre uma lista. O número diz quantos há nela."], ["#jskLista", "Os nomes, com o tempo de serviço de cada um."]]},
     tPrep: {m: "Os Tarcisinhos que se preparam para ser Cerimoniários.", u: [["#ppkLista", "Aqui aparecem o Treinador, as provas e as datas de cada um."], ["#ppkAprBox", "Aqui se aprova quem vai começar a preparação."]]},
     tAprov: {m: "Quem já foi aprovado pelo catequista e quem ainda falta.", u: [["#kBoxAprov .apapps", "Cada ícone abre uma lista. O número diz quantos há nela."]]},
@@ -14587,7 +14662,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // A ordem é a de PJ_L: primeiro o que tem alguém esperando ou prazo curto. O que já apareceu hoje vai para o fim da fila. Com a presença de uma celebração aberta nada abre (FH, acima), menos o convite para levar a comunhão, e só depois da presença marcada.
   // PJ_DIAS: em quantos dias "Responder depois" volta a perguntar (0 = na próxima entrada, 1 = no dia seguinte). Os que já tinham prazo próprio continuam com ele.
   // UM PEDIDO NOVO: uma linha em PJ_L ({id, deve, abre}) e, se tiver quadro no menu, o id em PJ_QUADROS. PJ_LIGADO = false: tudo como antes.
-  var PJ_LIGADO = true, PJ_QUADROS = ["menuPend", "menuArr", "menuComp", "menuDispo"], PJ_DIAS = {dispo: 0, comp: 1, arr: 7, santo: 7, cad: 7};
+  var PJ_LIGADO = true, PJ_QUADROS = ["menuPend", "menuArr", "menuComp", "menuDispo"], PJ_DIAS = {dispo: 0, hor: 1, comp: 1, arr: 7, santo: 7, cad: 7};
   var PJ = {on: false, sen: "", nome: "", abriu: false, calmo: 0, desde: 0, sem: {}, prep: false, ld: null, conv: null, cd: true, eu: false};
   function pjServe(){ var e = estado.entrada; return PJ_LIGADO && !!e && !!e.nome && !e.coordenacao && !e.seminarista && !e.presLivre; } // quem tem menu; quem já serviu e o pároco continuam como antes
   function pjLe(){ try { return (JSON.parse(store.get("pjDepois") || "{}") || {})[PJ.nome] || {}; } catch(e){ return {}; } }
@@ -14631,6 +14706,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     {id: "enf", missa: true, ok: true, deve: function(){ return !!(PJ.conv && PJ.conv.convites.length); }, abre: pjEnf},
     {id: "prep", ok: true, deve: function(){ return PJ.prep; }, abre: pjFesta(function(){ var x = Object.create(estado.entrada); x.preparo = PP.dados; PJ_FN.pp(x, PJ.sen, false); })},
     {id: "dispo", deve: function(){ return DP.faltam.length > 0 && pjPrazo("dispo"); }, abre: function(){ return pjJanela("dispo", "", "De quais Santas Missas você vai participar?", DP.faltam.join(" · "), function(b){ b.appendChild(el("p", "", PJ.nome + ", a sua resposta ajuda a montar a escala.")); b.appendChild(el("small", "", "Isso não garante função.")); }, "Responder", pjVai(function(){ $("mDispo").click(); }, ["cardDispo"], ["msgMenu"])); }},
+    {id: "hor", deve: function(){ return HR.falta && pjPrazo("hor"); }, abre: hrPergunta},
     {id: "esc", ok: true, deve: pjEsc, abre: pjFesta(function(){ escJanela(estado.entrada, PJ.sen, true); })},
     {id: "comp", deve: function(){ return pjTem("menuComp") && pjPrazo("comp"); }, abre: function(){ return pjJanela("comp", "", "A sua Santa Missa da semana", "", pjP("Qual Santa Missa entre segunda e sábado você assume?"), "Escolher", pjVai(function(){ $("menuCompBt").click(); }, ["cardComp"], ["msgMenuComp"])); }},
     {id: "arr", deve: function(){ var x = pjArr(); return !!x && pjPrazo("arr", x.chave); }, abre: pjNome},
@@ -14662,7 +14738,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // os números nos ícones: só o que a página já sabe
   function pjConta(){
-    if(!pjServe()) return; var s = pjTem("menuSanto") && $("menuSanto").classList.contains("pjq") ? 1 : 0; bnPoe("cad", (pjTem("menuPend") ? $("menuPendLista").children.length : 0) + s); bnPoe("comp", pjTem("menuComp") ? 1 : 0);
+    if(!pjServe()) return; var s = pjTem("menuSanto") && $("menuSanto").classList.contains("pjq") ? 1 : 0; bnPoe("cad", (pjTem("menuPend") ? $("menuPendLista").children.length : 0) + s); hrConta();
     var p = PP.dados; bnPoe("prep", !p ? 0 : p.eu && p.escolher ? 1 : (p.convites || []).length); bnPoe("enf", PJ.conv ? PJ.conv.convites.length : 0);
   }
   if(PJ_LIGADO){
