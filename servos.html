@@ -7740,13 +7740,22 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return post(o, {quieto: !!quieto}).then(function(r){
       if(coord.senha !== sen || (o.ver === "lista" && vez !== IN.vez)) return null;
       if(!r.ok){ if(!IN.k) $("inKLista").textContent = ""; if(m) erro(m, inErro(r, "Não foi possível abrir.")); return null; }
-      IN.k = r; semPular(inDesenha); return r;
+      var primeira = !IN.k; IN.k = r; if(primeira && IN.vista === "pad" && !inQuais("pad").length && inQuais("cat").length) IN.vista = "cat"; // "Para aprovar" vazia escondia quem espera o catequista (pedido do Pe. Rodrigo, 28/12/2026)
+      semPular(inDesenha); return r;
     }).catch(function(){ if(coord.senha === sen && m){ if(!IN.k) $("inKLista").textContent = ""; erro(m, "Sem conexão. Tente de novo."); } return null; });
   }
   var IN_ABAS = {pad: ["inKPad", "Para aprovar"], cat: ["inKCat", "Com o catequista"], nao: ["inKNao", "Não aprovadas"], sim: ["inKSim", "Aprovadas"]};
   function inQuais(k){ return k === "sim" ? IN.k.aprovadas : IN.k.pessoas.filter(function(x){ var pronta = x.cateq === "aprovado" || x.cateq === "dispensado"; return k === "nao" ? x.naoAprovada : !x.naoAprovada && (k === "pad") === pronta; }); }
+  // "Autorizar o coordenador da pastoral acompanhar os pedidos de novos coroinhas" (Pe. Rodrigo, 28/12/2026): em que pé está, o que falta e há quanto tempo. Quem aprova não muda
+  function inFalta(x){
+    var quem = x.cerimoniario ? "a aprovação de um dos padres" : "a aprovação do coordenador ou de um dos padres";
+    return x.cateq === "recusado" ? "Parada: só segue se o catequista aprovar." : x.cateq === "aprovado" || x.cateq === "dispensado" ? "Falta " + quem + "." : (x.cateq === "vencida" ? "Falta o catequista aprovar de novo e, depois, " : "Depois da resposta, falta ") + quem + ".";
+  }
+  function inDias(x){ var n = Math.round((Date.parse(IN.k.hoje) - Date.parse(x.em.slice(0,10))) / 864e5); return n > 0 ? " · há " + n + (n === 1 ? " dia" : " dias") : n === 0 ? " · hoje" : ""; }
+  // para o quadro da primeira tela: quem ainda espera o catequista
+  function inAcomp(){ return IN.k && IN.kSenha === coord.senha && coord.senha ? inQuais("cat") : []; }
   function inDesenha(){
-    if(!IN.k) return; var dec = IN.k.decide || !!IN.k.aprova, n = dec ? inQuais("pad").filter(function(x){ return IN.k.decide || x.pode; }).length : 0, box = $("inKLista"); $("tIns").textContent = "Novos coroinhas"; pvPoe("inscricoes", n);
+    if(!IN.k) return; var ac = inAcomp().length; if(IN.ac !== ac){ IN.ac = ac; if(PV.on) semPular(pvDesenha); } var dec = IN.k.decide || !!IN.k.aprova, n = dec ? inQuais("pad").filter(function(x){ return IN.k.decide || x.pode; }).length : 0, box = $("inKLista"); $("tIns").textContent = "Novos coroinhas"; pvPoe("inscricoes", n);
     Object.keys(IN_ABAS).forEach(function(k){ var b = $(IN_ABAS[k][0]); b.textContent = k === "pad" && !dec ? "Com os padres" : IN_ABAS[k][1]; b.setAttribute("aria-pressed", k === IN.vista ? "true" : "false"); if(k !== "sim") b.appendChild(el("span", "apn", inQuais(k).length)); });
     $("inKTx").textContent = (IN.k.decide ? "O coordenador aprova os coroinhas do seu grupo; os padres aprovam todos. Cerimoniário, só os padres, e passa pelas duas provas." : dec ? "Os coroinhas do seu grupo esperam aqui a sua aprovação ou a de um dos padres. Cerimoniário, só os padres aprovam." : "Só para acompanhar: quem aprova são os padres e, nos coroinhas, o coordenador do grupo.") + " A pré-inscrição aprovada já vira o cadastro.";
     box.textContent = ""; var l = inQuais(IN.vista);
@@ -7754,9 +7763,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     l.forEach(function(x){
       var d = el("div", "inli", x.nome); box.appendChild(d);
       if(IN.vista === "sim"){ d.appendChild(el("small", "", x.para + " · aprovada em " + pnIsoBr(x.em.slice(0,10)) + (x.por ? " por " + x.por : ""))); return; }
-      d.appendChild(el("small", "", x.idade + " anos · " + x.para + " · enviada em " + pnIsoBr(x.em.slice(0,10))));
+      d.appendChild(el("small", "", x.idade + " anos · " + x.para + " · enviada em " + pnIsoBr(x.em.slice(0,10)) + (x.naoAprovada ? "" : inDias(x))));
       if(x.naoAprovada) d.appendChild(el("small", "", "Não aprovada em " + pnIsoBr(x.decididaEm.slice(0,10)) + (x.decididaPor ? " por " + x.decididaPor : "") + (x.recado ? ". Recado: " + x.recado : "")));
       else d.appendChild(el("small", "", {aprovado: "✓ " + x.catequista + " (catequista) aprovou", dispensado: "✓ Já fez a Primeira Comunhão; não está na Catequese nem na Perseverança", aguardando: "Esperando a resposta de " + x.catequista, recusado: x.catequista + " não aprovou" + (x.cateqMotivo ? ": " + x.cateqMotivo : ""), vencida: "A aprovação de " + x.catequista + " venceu"}[x.cateq]));
+      if(!x.naoAprovada) d.appendChild(el("small", "", inFalta(x)));
       if(x.mesmoCelular.length) d.appendChild(el("div", "apnota novo", "O celular é o mesmo de " + x.mesmoCelular.join(", ") + ". Pode ser da mesma família ou a mesma pessoa."));
       var b = el("button", "sec", IN.aberta === x.id ? "Fechar a ficha" : "Ver a ficha"); b.type = "button"; b.setAttribute("aria-expanded", IN.aberta === x.id ? "true" : "false"); b.setAttribute("aria-label", b.textContent + " de " + x.nome);
       b.addEventListener("click", function(){ IN.aberta = IN.aberta === x.id ? "" : x.id; semPular(inDesenha); }); d.appendChild(b);
@@ -13210,13 +13220,17 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   if(window.MutationObserver) ["cardAgora", "kPainel"].forEach(function(id){ new MutationObserver(pvLugar).observe($(id), {attributes: true, attributeFilter: ["class"]}); });
   function pvDesenha(){
-    var b = $("pvBox"), l = PV.on ? Object.keys(PV_AREA).filter(function(k){ return PV.n[k] > 0; }) : []; if(b) b.remove(); if(!l.length && !(PV.on && PV.falhou)) return;
+    var b = $("pvBox"), l = PV.on ? Object.keys(PV_AREA).filter(function(k){ return PV.n[k] > 0; }) : []; ac = PV.on ? inAcomp() : []; if(b) b.remove(); if(!l.length && !ac.length && !(PV.on && PV.falhou)) return;
     var r = coord.dados || estado.entrada || {}, padre = !r.rotulo && /^Modo (pároco|administrativo)$/.test(r.modo || r.modoEspecial || "");
     b = el("div"); b.id = "pvBox"; if(l.length) b.appendChild(el("h3", "", padre ? "Esperando o senhor" : "Esperando você"));
     l.forEach(function(k){
       var a = PV_AREA[k], n = PV.n[k], x = el("button", "pvl"), t = el("span", "", a.t[n === 1 ? 0 : 1]), sub = [a.onde ? "Em " + a.onde : "", PV.d[k] ? "desde\u00a0" + PV.d[k].slice(0, 5) : ""].filter(Boolean).join(" · ");
       x.type = "button"; x.id = "pv_" + k; x.appendChild(el("span", "pvq", n > 99 ? "99+" : n)); if(sub) t.appendChild(el("small", "", sub.charAt(0).toUpperCase() + sub.slice(1))); x.appendChild(t); x.addEventListener("click", function(){ pvIr(k); }); b.appendChild(x);
     });
+    if(ac.length){ // só para acompanhar: não entra na conta das pendências
+      b.appendChild(el("h3", "", "Para acompanhar")); var y = el("button", "pvl"), z = el("span", "", ac.length === 1 ? "Novo coroinha em andamento" : "Novos coroinhas em andamento"), de = ac.map(function(x){ return x.em.slice(0,10); }).sort()[0]; y.type = "button"; y.id = "pvAcomp";
+      y.appendChild(el("span", "pvq", ac.length)); z.appendChild(el("small", "", "Com o catequista · desde\u00a0" + pnIsoBr(de).slice(0,5))); y.appendChild(z); y.addEventListener("click", function(){ if(FI.on) fiFecha(); IN.vista = "cat"; IN.aberta = ""; pvAbre("tIns", "#kBoxIns"); }); b.appendChild(y);
+    }
     if(PV.falhou) b.appendChild(el("div", "priv", "Não consegui ver todas as áreas agora. Pode haver mais."));
     $("kGrupos").insertAdjacentElement("afterend", b); pvLugar();
   }
