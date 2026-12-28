@@ -14550,7 +14550,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // horário de formação ou de ensaio, não tem o que marcar. Aparece o fazer o quiz do padre. Isso serve para todas as pastorais."
   // Tudo depende do servidor: sem r.convoca (programa antigo, ou CVC_LIGADO = false lá), a página fica como era. Quem pode convocar, e quem, é conferido lá em cada pedido.
   var CVC = {on: false, l: [], dif: 0, sem: "", foi: "", abriu: false, k: null, ed: null, ver: null, sen: "", vez: 0};
-  function cvcNo(x){ return x.tipo === "Ensaio" ? "no ensaio" : "na formação"; }
+  function cvcNo(x){ return x.tipo === "Ensaio" ? "no ensaio" : x.tipo === "Atividade" ? "na atividade" : "na formação"; }
   function cvcAgora(){ return Date.now() + CVC.dif; }
   function cvcAberta(x){ var t = cvcAgora(); return !x.cancelado && t >= x.de && t <= x.fecha; }
   // não há celebração com a presença aberta. Sem a lista de hoje para saber, o botão fica, e quem responde é o servidor
@@ -14603,15 +14603,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   ptBotoes = (function(a){ return function(){ a.apply(this, arguments); cvcTela(); }; })(ptBotoes);
   siPinta = (function(a){ return function(){ a.apply(this, arguments); cvcTela(); }; })(siPinta);
   smDesenha = (function(a){ return function(){ a.apply(this, arguments); cvcTela(); }; })(smDesenha);
-  GD_ROT[0].itens.unshift(["cvcBox", "#cvcBox .cvcc", "Ensaio ou formação", "Quando o seu grupo é convocado, o dia, a hora e o lugar aparecem aqui. Na hora do encontro, aparece o botão para marcar a presença."]);
+  GD_ROT[0].itens.unshift(["cvcBox", "#cvcBox .cvcc", "Ensaio, formação ou atividade", "Quando o seu grupo é convocado, o dia, a hora e o lugar aparecem aqui. Na hora do encontro, aparece o botão para marcar a presença."]);
 
   // ---- quem convoca: o ícone ao lado de "Servos do Altar" e "Ranking", na área da coordenação ----
   var tCvc = el("button", "hide", "Ensaio e formação"), kCvc = el("div", "hide"); tCvc.type = "button"; tCvc.id = "tCvc"; tCvc.setAttribute("role", "tab"); tCvc.setAttribute("aria-selected", "false"); tAnv.insertAdjacentElement("afterend", tCvc); kCvc.id = "kBoxCvc"; $("kBoxAnv").insertAdjacentElement("afterend", kCvc);
-  GD_TX.pcCvc = {m: "Convoque para um ensaio ou uma formação e veja quem marcou presença.", u: [["#cvcNovo", "Toque aqui e diga o dia, a hora e o lugar. Quem é convocado vê ao entrar no app e marca a presença na hora do encontro."]]};
+  GD_TX.pcCvc = {m: "Convoque para um ensaio, uma formação ou uma atividade e veja quem marcou presença.", u: [["#cvcNovo", "Toque aqui e diga o dia, a hora e o lugar. Quem é convocado vê ao entrar no app e marca a presença na hora do encontro."]]};
   pcPainel = (function(a){ return function(){
     a.apply(this, arguments); var p = $("pcApps"), b = $("pcCvc"), pode = !!(p && coord.dados && coord.dados.convoca); if(CVC.sen !== coord.senha){ CVC.sen = coord.senha; CVC.k = CVC.ed = CVC.ver = null; kCvc.textContent = ""; }
     if(!pode){ if(b) b.remove(); if(tCvc.getAttribute("aria-selected") === "true") aba("pres"); return; }
-    if(!b){ b = fiBt("app", "Convocar para ensaio ou formação", function(){ CVC.ed = CVC.ver = null; aba("cvc"); }); b.id = "pcCvc"; p.insertBefore(b, $("pcVis")); }
+    if(!b){ b = fiBt("app", "Convocar para ensaio, formação ou atividade", function(){ CVC.ed = CVC.ver = null; aba("cvc"); }); b.id = "pcCvc"; p.insertBefore(b, $("pcVis")); }
   }; })(pcPainel);
   aba = (function(a){ return function(q){
     a.apply(this, arguments); var on = q === "cvc"; tCvc.setAttribute("aria-selected", on ? "true" : "false"); kCvc.classList.toggle("hide", !on); if(!on) return;
@@ -14629,7 +14629,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function cvcM(){ var m = el("div", "msg"); m.id = "msgCvcK"; m.setAttribute("role", "alert"); return m; }
   function cvcDesenha(diz){
-    if(CVC.ver) return cvcQuem(); if(CVC.ed) return; var k = CVC.k; kCvc.textContent = ""; kCvc.appendChild(el("div", "kmissa", "Ensaio e formação"));
+    if(CVC.ver) return cvcQuem(); if(CVC.ed) return; var k = CVC.k; kCvc.textContent = ""; kCvc.appendChild(el("div", "kmissa", "Ensaio, formação e atividade"));
     ppBotao(kCvc, "main", "Fazer uma convocação", function(){ cvcForma({}); }).id = "cvcNovo"; kCvc.appendChild(cvcM()); if(typeof diz === "string") vsOk($("msgCvcK"), diz);
     if(!k.proximas.length) kCvc.appendChild(el("div", "kvazio", "Nenhum encontro marcado.")); k.proximas.forEach(function(x){ kCvc.appendChild(cvcItem(x)); });
     if(k.passadas.length){ kCvc.appendChild(el("div", "kmissa", "Já aconteceram")); k.passadas.forEach(function(x){ kCvc.appendChild(cvcItem(x)); }); }
@@ -14649,7 +14649,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     kCvc.appendChild(el("div", "kmissa", novo ? "Nova convocação" : "Mudar o encontro"));
     function campo(t, e, id){ var l = el("label", "", t); l.htmlFor = e.id = id; kCvc.appendChild(l); kCvc.appendChild(e); return e; }
     function op(cx, t, on, fn){ var b = el("button", "ptsv"), i = el("i", "", "✓"); b.type = "button"; i.setAttribute("aria-hidden", "true"); b.appendChild(i); b.appendChild(el("span", "", t)); b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", function(){ fn(b); limpa($("msgCvcK")); }); cx.appendChild(b); return b; }
-    kCvc.appendChild(el("label", "", "O que é?")); var tt = kCvc.appendChild(el("div", "cvc2")); ["Ensaio", "Formação"].forEach(function(t){ op(tt, t, tipo === t, function(b){ tipo = t; [].forEach.call(tt.children, function(y){ y.setAttribute("aria-pressed", y === b ? "true" : "false"); }); }); });
+    kCvc.appendChild(el("label", "", "O que é?")); var tt = kCvc.appendChild(el("div", "cvc2")); ["Ensaio", "Formação", "Atividade"].forEach(function(t){ op(tt, t, tipo === t, function(b){ tipo = t; [].forEach.call(tt.children, function(y){ y.setAttribute("aria-pressed", y === b ? "true" : "false"); }); }); });
     kCvc.appendChild(el("label", "", "Quem é convocado?")); if(k.grupos.length === 1) kCvc.appendChild(el("b", "", k.grupos[0].nome)); else { kCvc.appendChild(el("div", "priv", "Pode marcar mais de uma pastoral.")).style.marginTop = "0"; k.grupos.forEach(function(y){ op(kCvc, y.nome, g.indexOf(y.id) >= 0, function(b){ var i = g.indexOf(y.id); if(i < 0) g.push(y.id); else g.splice(i, 1); b.setAttribute("aria-pressed", i < 0 ? "true" : "false"); }); }); }
     var d = el("input"), a = el("input"), z = el("input"), s = el("select"), o = el("input"), r = el("textarea"), h = kCvc.appendChild(el("div", "cvc2")); d.type = "date"; a.type = z.type = "time"; d.min = k.hoje; r.rows = 2; r.maxLength = 200; o.maxLength = 80;
     kCvc.insertBefore(el("label", "", "Que dia?"), h).htmlFor = d.id = "cvcDia"; kCvc.insertBefore(d, h); [["Começa", a, "cvcIni"], ["Termina", z, "cvcFim"]].forEach(function(y){ var q = h.appendChild(el("div")), l = q.appendChild(el("label", "", y[0])); l.htmlFor = y[1].id = y[2]; q.appendChild(y[1]); });
@@ -14657,9 +14657,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     d.value = x.iso || ""; a.value = x.hi || ""; z.value = x.hf || ""; s.value = lo; o.value = lo === "outro" ? x.onde : ""; r.value = x.obs || "";
     function lugar(){ [o, o.previousSibling].forEach(function(e){ e.classList.toggle("hide", s.value !== "outro"); }); } lugar(); s.addEventListener("change", lugar); z.addEventListener("input", function(){ tocou = true; });
     a.addEventListener("change", function(){ var m = /^(\d\d):(\d\d)$/.exec(a.value); if(m && (!tocou || !z.value)) z.value = +m[1] < 23 ? ("0" + (+m[1] + 1)).slice(-2) + ":" + m[2] : "23:59"; }); // uma hora de duração, até a pessoa dizer outra
-    kCvc.appendChild(el("div", "priv", "A presença abre 30 minutos antes de começar e fecha 30 minutos depois de terminar. Ela não vale ponto.")); if(cvcReit()){ var av = kCvc.appendChild(el("div", "aviso", novo ? "Avise também na reitoria, para agendar o evento." : "Se mudar o dia, a hora ou o lugar, avise também na reitoria.")); av.id = "cvcReit"; } kCvc.appendChild(cvcM());
+    kCvc.appendChild(el("div", "priv", "A presença abre 30 minutos antes de começar e fecha 30 minutos depois de terminar. Na atividade, abre e fecha nas horas escritas. Ela não vale ponto.")); if(cvcReit()){ var av = kCvc.appendChild(el("div", "aviso", novo ? "Avise também na reitoria, para agendar o evento." : "Se mudar o dia, a hora ou o lugar, avise também na reitoria.")); av.id = "cvcReit"; } kCvc.appendChild(cvcM());
     ppBotao(kCvc, "main", novo ? "Convocar" : "Salvar a mudança", function(b){
-      var m = $("msgCvcK"), f = !tipo ? "Escolha se é ensaio ou formação." : !g.length ? "Escolha a pastoral que vai ser convocada." : !d.value ? "Escolha o dia." : !a.value || !z.value ? "Diga a hora em que começa e a hora em que termina." : z.value <= a.value ? "A hora em que termina precisa ser depois da hora em que começa." : s.value === "outro" && !o.value.trim() ? "Escreva o lugar." : ""; limpa(m); if(f){ erro(m, f); return; }
+      var m = $("msgCvcK"), f = !tipo ? "Escolha se é ensaio, formação ou atividade." : !g.length ? "Escolha a pastoral que vai ser convocada." : !d.value ? "Escolha o dia." : !a.value || !z.value ? "Diga a hora em que começa e a hora em que termina." : z.value <= a.value ? "A hora em que termina precisa ser depois da hora em que começa." : s.value === "outro" && !o.value.trim() ? "Escreva o lugar." : ""; limpa(m); if(f){ erro(m, f); return; }
       cvcBusca({ver: "salvar", id: x.id || "", tipo: tipo, grupos: g, dia: d.value, ini: a.value, fim: z.value, local: s.value, outro: o.value, obs: r.value}, b, function(q){
         var n = q.proximas.filter(function(y){ return y.id === q.salvo; })[0] || {}, muda = novo || n.iso !== x.iso || n.hi !== x.hi || n.hf !== x.hf || n.onde !== x.onde; CVC.ed = null; // só o recado mudou: a reitoria não precisa saber
         cvcDesenha((novo ? "Convocado! " : "Mudança salva. ") + "Quem foi convocado vê ao entrar no app. O app não manda mensagem: avise também no grupo" + (muda && cvcReit() ? " e na reitoria" + (novo ? ", para agendar o evento." : ".") : ".") + (q.aviso ? " " + q.aviso : "")); cvcPos(); });
