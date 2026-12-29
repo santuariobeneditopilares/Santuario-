@@ -506,12 +506,13 @@ body.vcon{overflow:hidden}
       <label for="ausMotivo">Motivo</label>
       <select id="ausMotivo"><option value="">Escolha</option><option value="Saúde">Saúde</option><option value="Viagem">Viagem</option></select>
       <div class="priv hide" id="ausSaude" style="margin-top:6px">Não precisa dizer qual é a doença. Depois de enviar, você pode falar com um dos padres e pedir a comunhão em casa.</div>
+      <div class="priv hide" id="ausOuN" style="margin-top:6px">Os padres e a coordenação da sua pastoral vão ler a sua explicação. Se for doença, escolha Saúde.</div>
       <label for="ausDe">Primeiro dia</label><input type="date" id="ausDe">
       <label for="ausAte">Último dia</label><input type="date" id="ausAte">
       <label class="chk hide" id="ausSemL"><input type="checkbox" id="ausSem"><span>Sem data para voltar</span></label>
       <div class="priv hide" id="ausSemN" style="margin-top:6px">A ausência termina sozinha quando você marcar presença num encontro. Se preferir, toque em Já voltei. A coordenação vê que você está sem data para voltar.</div>
       <label for="ausObs">Observação (se quiser)</label><textarea id="ausObs" rows="3" maxlength="300"></textarea>
-      <div class="priv">A coordenação da Catequese vê só os dias da ausência. O motivo, só os padres veem.</div>
+      <div class="priv" id="ausQuem">A coordenação da Catequese vê só os dias da ausência. O motivo, só os padres veem.</div>
       <div class="msg" id="msgAus" role="alert"></div>
       <button class="main" type="button" id="ausOk">Enviar o aviso</button>
       <div id="ausBox" class="hide"><div class="kmissa">Seus avisos</div><div id="ausLista"></div></div>
@@ -1339,7 +1340,22 @@ function corLiturgica(iso) {
   function ausDias(a, c){ var f = function(d){ return c ? d.slice(0, 5) : d; }; return a.de === a.ate ? f(a.de) : a.ate === AUS_SEM ? "desde " + f(a.de) + ", sem data para voltar" : f(a.de) + " a " + f(a.ate); }
   function ausFim(a){ return a.ate === AUS_SEM ? ", sem data para voltar" : " até " + a.ate; }
   function ausMarcou(){ return AUS_SD && $("ausMotivo").value === "Saúde" && $("ausSem").checked; }
-  function ausTela(){ var s = AUS_SD && $("ausMotivo").value === "Saúde"; if(!s) $("ausSem").checked = false; var x = ausMarcou(); $("ausSemL").classList.toggle("hide", !s); $("ausSemN").classList.toggle("hide", !x); $("ausAte").classList.toggle("hide", x); document.querySelector('label[for="ausAte"]').classList.toggle("hide", x); }
+  function ausTela(){ ausOutro(); var s = AUS_SD && $("ausMotivo").value === "Saúde"; if(!s) $("ausSem").checked = false; var x = ausMarcou(); $("ausSemL").classList.toggle("hide", !s); $("ausSemN").classList.toggle("hide", !x); $("ausAte").classList.toggle("hide", x); document.querySelector('label[for="ausAte"]').classList.toggle("hide", x); }
+  // ---- "Outro motivo", com a explicação obrigatória (Pe. Rodrigo, 29/12/2026; servidor: AusenciaOutro.gs). A opção só aparece se o servidor disser que está ligada ----
+  var AUS_OU = false, AUS_OUTRO = "Outro motivo", AUS_QUEM = "";
+  function ausDiz(t){ var s = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), j = s.replace(/ /g, ""); return j.length >= 3 && !/^(.)\1*$/.test(j) && !/^((um |por )?outros?( motivos?)?|(o )?motivos?|nao sei|nada|nenhum)$/.test(s); }
+  function ausOutro(){
+    var s = $("ausMotivo"), o = [].filter.call(s.options, function(k){ return k.value === AUS_OUTRO; })[0], t = $("ausObs"), l = document.querySelector('label[for="ausObs"]'), n = $("ausOuN"), q = $("ausQuem");
+    if(AUS_OU && !o){ o = document.createElement("option"); o.value = o.textContent = AUS_OUTRO; s.appendChild(o); } else if(!AUS_OU && o) s.removeChild(o);
+    var x = s.value === AUS_OUTRO; AUS_QUEM = AUS_QUEM || q.textContent;
+    q.textContent = x ? AUS_QUEM.replace(/vê só os dias da ausência\. O motivo, só os padres veem\./, "e os padres veem os dias e a sua explicação.") : AUS_QUEM + (AUS_OU ? " O que você escrever em Viagem ou em Outro motivo, a coordenação também lê." : ""); // em Viagem já era assim (cdVe_)
+    if(x === !!t.required) return;
+    t.required = x; l.textContent = x ? "Explique o motivo (obrigatório)" : "Observação (se quiser)"; n.classList.toggle("hide", !x);
+    if(x) n.after(l, t); else q.before(l, t); // a explicação fica logo abaixo do motivo
+  }
+  function ausFalta(){ return AUS_OU && $("ausMotivo").value === AUS_OUTRO && !ausDiz($("ausObs").value); }
+  function ausPede(){ return AUS_OU ? "Escolha o motivo: saúde, viagem ou outro motivo." : "Escolha o motivo: saúde ou viagem."; }
+  function ausEx(a){ return a.motivo === AUS_OUTRO && a.obs ? " Explicação: " + a.obs : ""; }
   $("ausSem").addEventListener("change", ausTela); $("ausMotivo").addEventListener("change", ausTela);
   function cdVolta(){ cdPost({ver: "minhasAusencias"}, {quieto: true}).then(function(r){ if(r.ok && !$("cardAus").classList.contains("hide") && !$("cardAus").classList.contains("cdon")) semPular(function(){ auLista(r.avisos, r.cuidado); }); }).catch(function(){}); window.scrollTo(0, 0); }
   function auLista(l, c){
@@ -1355,12 +1371,12 @@ function corLiturgica(iso) {
   }
   (function(){
     var b = el("button", "app", "Aviso de ausência"); b.type = "button"; b.id = "aAus"; $("aPed").insertAdjacentElement("afterend", b);
-    GD_TX.aAus = {m: "Vai viajar ou está doente? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo: saúde ou viagem."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Avise também a coordenação e as famílias, pessoalmente."]]};
+    GD_TX.aAus = {m: "Não vai poder vir? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo. Em Outro motivo, é preciso explicar qual é."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Avise também a coordenação e as famílias, pessoalmente."]]};
     var vistaA = vista; vista = function(id){ $("cardAus").classList.toggle("hide", id !== "cardAus"); if(id !== "cardAus"){ cdFecha(); $("ausLista").textContent = ""; } vistaA(id); };
     b.addEventListener("click", function(){
       cdPost({ver: "minhasAusencias"}).then(function(r){
         if(!r.ok){ msg($("msgPres"), /desconhecido/i.test(r.erro || "") ? "O aviso de ausência ainda está sendo ligado. Tente de novo mais tarde." : r.erro); return; }
-        ["ausDe", "ausAte"].forEach(function(i){ $(i).min = cdHoje(); $(i).value = ""; }); $("ausMotivo").value = ""; $("ausObs").value = ""; AUS_SD = !!r.semData; ausTela(); $("ausSaude").classList.add("hide"); msg($("msgAus"), ""); vista("cardAus"); auLista(r.avisos, r.cuidado);
+        ["ausDe", "ausAte"].forEach(function(i){ $(i).min = cdHoje(); $(i).value = ""; }); $("ausMotivo").value = ""; $("ausObs").value = ""; AUS_SD = !!r.semData; AUS_OU = !!r.outro; ausTela(); $("ausSaude").classList.add("hide"); msg($("msgAus"), ""); vista("cardAus"); auLista(r.avisos, r.cuidado);
       }, falha($("msgPres")));
     });
     $("ausVoltar").addEventListener("click", function(){ vista("cardIni"); }); $("sair").addEventListener("click", function(){ vista("cardIni"); });
@@ -1368,7 +1384,7 @@ function corLiturgica(iso) {
     $("ausDe").addEventListener("change", function(){ if(!$("ausAte").value || $("ausAte").value < this.value) $("ausAte").value = this.value; $("ausAte").min = this.value || cdHoje(); });
     $("ausOk").addEventListener("click", function(){
       var m = $("msgAus"), bt = this, saude = $("ausMotivo").value === "Saúde", de = $("ausDe").value; msg(m, "");
-      if(!$("ausMotivo").value){ msg(m, "Escolha o motivo: saúde ou viagem."); return; } if(!de){ msg(m, "Escolha o primeiro dia da ausência."); return; }
+      if(!$("ausMotivo").value){ msg(m, ausPede()); return; } if(ausFalta()){ msg(m, "Explique qual é o motivo."); $("ausObs").focus(); return; } if(!de){ msg(m, "Escolha o primeiro dia da ausência."); return; }
       bt.disabled = true; bt.textContent = "Enviando…";
       cdPost({ver: "ausencia", motivo: $("ausMotivo").value, de: de, ate: ausMarcou() ? "" : $("ausAte").value || de, semData: ausMarcou(), obs: $("ausObs").value}).then(function(r){
         bt.disabled = false; bt.textContent = "Enviar o aviso"; if(!r.ok){ msg(m, r.erro); return; }

@@ -1904,12 +1904,13 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
       <label for="ausMotivo">Motivo</label>
       <select id="ausMotivo"><option value="">Escolha</option><option value="Saúde">Saúde</option><option value="Viagem">Viagem</option></select>
       <div class="priv hide" id="ausSaude" style="margin-top:6px">Não precisa dizer qual é a doença. Depois de enviar, você pode falar com um dos padres e pedir a comunhão em casa.</div>
+      <div class="priv hide" id="ausOuN" style="margin-top:6px">Os padres e a coordenação da sua pastoral vão ler a sua explicação. Se for doença, escolha Saúde.</div>
       <label for="ausDe">Primeiro dia</label><input type="date" id="ausDe">
       <label for="ausAte">Último dia</label><input type="date" id="ausAte">
       <label class="chk hide" id="ausSemL"><input type="checkbox" id="ausSem"><span>Sem data para voltar</span></label>
       <div class="priv hide" id="ausSemN" style="margin-top:6px">A ausência termina sozinha quando você marcar presença. Se preferir, toque em Já voltei. A coordenação vê que você está sem data para voltar.</div>
       <label for="ausObs">Observação (se quiser)</label><textarea id="ausObs" rows="3" maxlength="300"></textarea>
-      <div class="priv">Nesses dias você sai da escala. A coordenação da sua pastoral vê só os dias da ausência. O motivo, só os padres veem.</div>
+      <div class="priv" id="ausQuem">Nesses dias você sai da escala. A coordenação da sua pastoral vê só os dias da ausência. O motivo, só os padres veem.</div>
       <div class="msg" id="msgAus" role="alert"></div>
       <button class="main" type="button" id="ausOk">Enviar o aviso</button>
       <div id="ausBox" class="hide"><div class="kmissa">Seus avisos</div><div id="ausLista"></div></div>
@@ -4560,7 +4561,22 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function ausDias(a, c){ var f = function(d){ return c ? d.slice(0, 5) : d; }; return a.de === a.ate ? f(a.de) : a.ate === AUS_SEM ? "desde " + f(a.de) + ", sem data para voltar" : f(a.de) + " a " + f(a.ate); }
   function ausFim(a){ return a.ate === AUS_SEM ? ", sem data para voltar" : " até " + a.ate; }
   function ausMarcou(){ return AUS_SD && $("ausMotivo").value === "Saúde" && $("ausSem").checked; }
-  function ausTela(){ var s = AUS_SD && $("ausMotivo").value === "Saúde"; if(!s) $("ausSem").checked = false; var x = ausMarcou(); $("ausSemL").classList.toggle("hide", !s); $("ausSemN").classList.toggle("hide", !x); $("ausAte").classList.toggle("hide", x); document.querySelector('label[for="ausAte"]').classList.toggle("hide", x); }
+  function ausTela(){ ausOutro(); var s = AUS_SD && $("ausMotivo").value === "Saúde"; if(!s) $("ausSem").checked = false; var x = ausMarcou(); $("ausSemL").classList.toggle("hide", !s); $("ausSemN").classList.toggle("hide", !x); $("ausAte").classList.toggle("hide", x); document.querySelector('label[for="ausAte"]').classList.toggle("hide", x); }
+  // ---- "Outro motivo", com a explicação obrigatória (Pe. Rodrigo, 29/12/2026; servidor: AusenciaOutro.gs). A opção só aparece se o servidor disser que está ligada ----
+  var AUS_OU = false, AUS_OUTRO = "Outro motivo", AUS_QUEM = "";
+  function ausDiz(t){ var s = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), j = s.replace(/ /g, ""); return j.length >= 3 && !/^(.)\1*$/.test(j) && !/^((um |por )?outros?( motivos?)?|(o )?motivos?|nao sei|nada|nenhum)$/.test(s); }
+  function ausOutro(){
+    var s = $("ausMotivo"), o = [].filter.call(s.options, function(k){ return k.value === AUS_OUTRO; })[0], t = $("ausObs"), l = document.querySelector('label[for="ausObs"]'), n = $("ausOuN"), q = $("ausQuem");
+    if(AUS_OU && !o){ o = document.createElement("option"); o.value = o.textContent = AUS_OUTRO; s.appendChild(o); } else if(!AUS_OU && o) s.removeChild(o);
+    var x = s.value === AUS_OUTRO; AUS_QUEM = AUS_QUEM || q.textContent;
+    q.textContent = x ? AUS_QUEM.replace(/vê só os dias da ausência\. O motivo, só os padres veem\./, "e os padres veem os dias e a sua explicação.") : AUS_QUEM + (AUS_OU ? " O que você escrever em Viagem ou em Outro motivo, a coordenação também lê." : ""); // em Viagem já era assim (cdVe_)
+    if(x === !!t.required) return;
+    t.required = x; l.textContent = x ? "Explique o motivo (obrigatório)" : "Observação (se quiser)"; n.classList.toggle("hide", !x);
+    if(x) n.after(l, t); else q.before(l, t); // a explicação fica logo abaixo do motivo
+  }
+  function ausFalta(){ return AUS_OU && $("ausMotivo").value === AUS_OUTRO && !ausDiz($("ausObs").value); }
+  function ausPede(){ return AUS_OU ? "Escolha o motivo: saúde, viagem ou outro motivo." : "Escolha o motivo: saúde ou viagem."; }
+  function ausEx(a){ return a.motivo === AUS_OUTRO && a.obs ? " Explicação: " + a.obs : ""; }
   $("ausSem").addEventListener("change", ausTela); $("ausMotivo").addEventListener("change", ausTela);
   function textoEspecial(lista){ var gs = []; lista.forEach(function(x){ if(gs.indexOf(x.grupo) < 0) gs.push(x.grupo); }); return gs.map(function(g){ return curto(g) + ": " + junta(lista.filter(function(x){ return x.grupo === g; }).map(function(x){ return fnPar(x.funcao); })); }).join(". "); } // por pastoral, não por função (23/12/2026)
   function fnPar(f){ return f === "Vela" ? "as duas Velas" : f === "Acólito" ? "os dois Acólitos" : f; } // "Sao 2 acólitos" (Pe. Rodrigo, 23/12/2026)
@@ -4595,7 +4611,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     post({acao:"historico", ver:"minhasAusencias", senha: $("senha").value.trim()}).then(function(r){
       bt.disabled = false; bt.textContent = t;
       if(!r.ok){ erro(m, r.erro || "Não foi possível abrir o aviso de ausência."); return; }
-      var h = hojeLocal(); $("ausDe").min = h; $("ausAte").min = h; $("ausDe").value = ""; $("ausAte").value = ""; $("ausObs").value = ""; $("ausMotivo").value = ""; AUS_SD = !!r.semData; ausTela();
+      var h = hojeLocal(); $("ausDe").min = h; $("ausAte").min = h; $("ausDe").value = ""; $("ausAte").value = ""; $("ausObs").value = ""; $("ausMotivo").value = ""; AUS_SD = !!r.semData; AUS_OU = !!r.outro; ausTela();
       $("ausTit").textContent = "Aviso de ausência · " + r.nome; limpa($("msgAus")); cdFecha(); $("ausSaude").classList.add("hide"); desenhaMeusAvisos(r.avisos, r.cuidado);
       $("cardMenu").classList.add("hide"); $("cardAus").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ bt.disabled = false; bt.textContent = t; erro(m, "Sem conexão. Tente de novo."); });
@@ -4603,7 +4619,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   $("ausDe").addEventListener("change", function(){ if(!$("ausAte").value || $("ausAte").value < this.value) $("ausAte").value = this.value; $("ausAte").min = this.value || hojeLocal(); });
   $("ausOk").addEventListener("click", function(){
     var m = $("msgAus"); limpa(m);
-    if(!$("ausMotivo").value){ erro(m, "Escolha o motivo: saúde ou viagem."); return; }
+    if(!$("ausMotivo").value){ erro(m, ausPede()); return; }
+    if(ausFalta()){ erro(m, "Explique qual é o motivo."); $("ausObs").focus(); return; }
     if(!$("ausDe").value){ erro(m, "Escolha o primeiro dia da ausência."); return; }
     var bt = this, saude = $("ausMotivo").value === "Saúde"; bt.disabled = true; bt.textContent = "Enviando…";
     post({acao:"historico", ver:"ausencia", senha: $("senha").value.trim(), motivo: $("ausMotivo").value, de: $("ausDe").value, ate: ausMarcou() ? "" : $("ausAte").value || $("ausDe").value, semData: ausMarcou(), obs: $("ausObs").value}).then(function(r){
@@ -11296,7 +11313,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pnFim(box, r);
     pnVeste(box, r);
     pnKpis(box, [[r.noMes, "presenças neste mês"], [r.total, "presenças no total"], [r.sequencia, r.sequencia === 1 ? "dia seguido (maior sequência)" : "dias seguidos (maior sequência)"], [r.primeira ? pnIsoBr(r.primeira).slice(0, 5) + "/" + r.primeira.slice(2, 4) : "–", "primeira presença"]]);
-    r.ausencias.forEach(function(a){ box.appendChild(el("div", "pnaviso", (a.agora ? "Ausente agora" : "Vai se ausentar") + (a.motivo === "Ausência" ? ": de " : " (" + a.motivo.toLowerCase() + "): de ").replace(/de $/, a.ate === AUS_SEM ? "desde " : "de ") + a.de + ausFim(a) + ".")); });
+    r.ausencias.forEach(function(a){ box.appendChild(el("div", "pnaviso", (a.agora ? "Ausente agora" : "Vai se ausentar") + (a.motivo === "Ausência" ? ": de " : " (" + a.motivo.toLowerCase() + "): de ").replace(/de $/, a.ate === AUS_SEM ? "desde " : "de ") + a.de + ausFim(a) + "." + ausEx(a))); });
     pnTitulo(box, "Últimos 12 meses", "presenças");
     pnColunas(box, r.porMes.map(function(m){ return {rot: MES_PT[Number(m.mes.slice(5,7)) - 1].slice(0, 1).toUpperCase(), valor: m.total, titulo: MES_PT[Number(m.mes.slice(5,7)) - 1] + "/" + m.mes.slice(0,4) + ": " + pnPlural(m.total, "presença", "presenças")}; }), 1);
     }
@@ -12024,7 +12041,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function svProximas(q){
     svQuando(q.d, function(w, p){ if(!p) return; var l = p.escalas.filter(function(e){ return e.grupo === q.x.nome && e.funcao !== "Compromisso da semana"; }).slice(0, 5), a = p.ausencias.filter(function(y){ return y.grupo === q.x.nome; }); if(!l.length && !a.length) return;
       if(l.length) svTit(w, "Próximos dias na escala"); l.forEach(function(e){ var d = el("div", "rk"), s = el("span", "", DIA_PT[pnDow(e.iso)] + ", " + e.iso.slice(8,10) + "/" + e.iso.slice(5,7) + " · " + e.hora); if(e.local !== "Santuário") s.appendChild(el("small", "pnsub", e.local)); d.appendChild(s); if(e.funcao) d.appendChild(el("b", "", e.funcao)); w.appendChild(d); });
-      a.forEach(function(y){ w.appendChild(el("div", "pnaviso", (y.agora ? "Ausente agora" : "Vai se ausentar") + (y.motivo === "Ausência" ? ": de " : " (" + y.motivo.toLowerCase() + "): de ").replace(/de $/, y.ate === AUS_SEM ? "desde " : "de ") + y.de + ausFim(y) + ".")); });
+      a.forEach(function(y){ w.appendChild(el("div", "pnaviso", (y.agora ? "Ausente agora" : "Vai se ausentar") + (y.motivo === "Ausência" ? ": de " : " (" + y.motivo.toLowerCase() + "): de ").replace(/de $/, y.ate === AUS_SEM ? "desde " : "de ") + y.de + ausFim(y) + "." + ausEx(y))); });
     });
   }
   // padrinho, veste, até quando serve e o Ministério do Acolhimento
@@ -12608,7 +12625,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     jsTreino: {m: "O Tarcisinho que você acompanha na preparação.", u: [["#jsvCorpo", "As datas e as provas de quem você acompanha."]]},
     mEsc: {m: "A escala das próximas Santas Missas.", u: [["#cpBox .cpc", "A Santa Missa da semana que você assumiu. No dia e na hora que escolheu, você ganha mais pontos. Aqui também se troca o horário."], ["#hrBox .cpc", "Os horários de fim de semana em que você quer ser escalado. Pode mudar quando quiser: vale para a próxima escala."], ["#verEscLista", "Veja aqui o dia, a hora e, se houver, a função."], ["#mscCap", "A capela em que você também serve."]]},
     mPadres: {m: "Qual padre celebra e quem atende confissões nos próximos 7 dias.", u: [["#epCorpo", "Cada padre tem uma cor. A lista começa hoje e mostra 7 dias."]]},
-    mAus: {m: "Vai viajar ou está doente? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo: saúde ou viagem."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Nesses dias você sai da escala. Avise também pessoalmente."]]},
+    mAus: {m: "Não vai poder vir? Avise os dias em que não vem.", u: [["#ausMotivo", "Escolha o motivo. Em Outro motivo, é preciso explicar qual é."], ["#ausDe,#ausAte", "Diga o primeiro e o último dia em que você não vem."], ["#ausOk", "Toque aqui para enviar. Nesses dias você sai da escala. Avise também pessoalmente."]]},
     mRegras: {m: "As regras da sua pastoral.", u: [["#rgLista", "Leia com calma. Quando uma regra muda, a data aparece aqui."]]},
     mVeste: {m: "Trocou, consertou ou devolveu a veste? Registre aqui.", u: [["#mvTipo", "Diga o que aconteceu com a sua veste."], ["#mvAtend", "Escolha quem da coordenação resolveu com você."], ["#mvEnviar", "Toque aqui para enviar. O registro vale quando essa pessoa confirmar."]]},
     mAtu: {m: "Mudou o celular ou outro dado? Corrija aqui.", u: [["#cTel", "Confira os seus dados e corrija o que mudou."], ["#boxDatas", "Se você lembrar, guarde aqui as datas dos seus sacramentos. Não é obrigatório."], ["#boxSanto", "Busque o seu Santo de Devoção: comece a digitar o nome e toque nele quando aparecer. Não é obrigatório."], ["#boxPad", "Aqui fica o seu Padrinho de investidura e de quem você foi padrinho. Um informa e o outro confirma."], ["#btCad", "No fim, toque em Salvar alterações. A sua senha continua a mesma."]]},
