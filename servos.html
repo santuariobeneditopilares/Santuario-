@@ -1087,6 +1087,7 @@ body.vcon{overflow:hidden}
 .cvcsem #mPres,.cvcsem #smMarcar,.cvcsem #pgNota{display:none!important}
 .cvcc{margin:14px 0;padding:14px;border:2px solid var(--red);border-radius:14px;background:#fff;font:16px/1.4 var(--label);color:var(--ink)}
 .cvcc .cvk{display:block;font-weight:600;font-size:14px;color:var(--red)}.cvcc .q{display:block;margin:2px 0;font:700 22px/1.25 var(--display)}.cvcc .tt{display:block;margin:2px 0 4px;font:700 23px/1.25 var(--display);overflow-wrap:anywhere}.cvcc .tt+.q{font-size:18px}.cvcc.canc .tt{text-decoration:line-through;color:var(--muted)}.cvcc .o{display:block}.cvcc .r{display:block;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--paper)}.cvcc small{display:block;margin-top:8px;font-size:14px;color:var(--muted)}
+.cvcc.gua{border-color:#0f5753}.cvcc.gua .cvk{color:#0f5753}.cvcc.gua.ja{border-color:#2e8b57}.guab{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.cvcc .guab .main,.cvcc .guab .sec{margin:0;width:100%;height:100%}.cvcc .guan{font-size:15px;text-align:left}.guas{display:flex;gap:12px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.guas svg{display:block;width:68px;height:68px;flex:none}.guas b{display:block;line-height:1.25}.cvcc .guas small{margin-top:3px}.guad{padding:8px 10px;margin:6px 0;border-radius:8px;background:var(--paper);font:15px/1.35 var(--label)}.guav span{color:#1f6b41}.guav span small{color:var(--muted)}#kBoxGua label{display:block;margin-top:4px}#kBoxGua select{min-width:0;max-width:100%;box-sizing:border-box}#kBoxGua .cvc2{grid-template-columns:5.5em 1fr}
 .cvcc .main{margin-top:12px}.cvcc.ja{border-color:#2e8b57;background:#f3fbf5}.cvcc .f{display:block;margin-top:10px;font-weight:700;color:#1f6b41}.cvcc.canc{border-color:var(--line);background:var(--paper)}.cvcc.canc .q{text-decoration:line-through;color:var(--muted)}
 #pcCvc{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.500' y='5' width='17' height='15.500' rx='2'/%3E%3Cpath d='M3.500 10h17M8 3v4M16 3v4M12 12.500v5.500M9.250 15.250h5.500'/%3E%3C/svg%3E")}
 #pcApps #pcCvc{grid-column:1/-1}.cvc2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cvc2 .ptsv{margin-top:6px;min-width:0;padding:10px 12px;gap:10px}#kBoxCvc label{display:block;margin-top:16px}#kBoxCvc input,#kBoxCvc select,#kBoxCvc textarea{min-width:0;max-width:100%;box-sizing:border-box}#kBoxCvc input[type=time]{width:100%;font:18px var(--body);padding:12px 10px;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:#fffdfa;color:var(--ink)}.cvcb{display:flex;flex-wrap:wrap;gap:0 18px}
@@ -8327,7 +8328,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   // ---- distintivos ----
   var SV_HOSTIA = '<circle cx="50" cy="45" r="15" fill="#f1cf6b" stroke="#fff3cf" stroke-width="1.6"/><circle cx="50" cy="45" r="11.6" fill="none" stroke="#a87a17" stroke-width="1.1"/><path d="M50 37.5V52.500M44.200 42.800H55.800" stroke="#7a5410" stroke-width="3.200" stroke-linecap="round"/>', SV_MAO = '<path d="M25 60Q32 58 37 62L45 66Q50 67.500 55 66L70 58.500Q75 57 75.500 60.500Q75 63 71 65.500L56 74.500Q50 77 43 75L33 71.500H25Z" fill="#fbf1d9" stroke="#1d4033" stroke-width="1.300" stroke-linejoin="round"/><path d="M45 66Q51 68 57 65.500" stroke="#1d4033" stroke-width="1.300" fill="none" stroke-linecap="round"/>', SV_LAMP = '<path d="M70 33Q77.500 42 70 48.500Q62.500 42 70 33Z" fill="#ffc928" stroke="#fff3cf" stroke-width="1"/><path d="M70 40Q73 44 70 47.300Q67 44 70 40Z" fill="#fff6da"/><path d="M33 52Q24 47 23.500 54Q24 61.500 34 60" fill="none" stroke="#f1cf6b" stroke-width="3.200" stroke-linecap="round"/><path d="M31 51H55Q64 51 67 48.800H73.500Q73 57 63 63Q56 67.500 47 67.500Q34 66.500 31 51Z" fill="#f1cf6b" stroke="#fff3cf" stroke-width="1.300" stroke-linejoin="round"/><path d="M38.500 51Q46 43.500 53.500 51Z" fill="#e0b545" stroke="#fff3cf" stroke-width="1.200"/><circle cx="46" cy="45.500" r="2" fill="#fff3cf"/><path d="M47 54.500V62.500M43.500 57.500H50.500" stroke="#7a5410" stroke-width="2.200" stroke-linecap="round"/><path d="M41.500 67H53L57 73.500H37.500Z" fill="#e0b545" stroke="#fff3cf" stroke-width="1.200" stroke-linejoin="round"/>'; // Servo Bom e Servo Fiel (desenhos aprovados em 25/12/2026)
-  var PIN = {oitava:["#17305c","oitava"],dogmas:["#143a70","colunas"],credo:["#7c1531","creio"],solenidades:["#17563c","coroaano"],servobom:["#1f5a45","talento","","#e3bf4a"],servofiel:["#5b1f3a","lamparina","","#e3bf4a"],servofiel_cer:["#5b1f3a","lamparina","","#e3bf4a"],horarios:["#1f4e5f","relogio"],espsolenidade:["#9a6e1f","coroa","","#e3bf4a"],espfesta:["#7a2f52","sol"],variado:["#2c5d4a","quatro"],todasfuncoes:["#24406e","roda","","#e3bf4a"],
+  var PIN = {gd_guardiao:["#0f5753","guarda"],ge_guardiao:["#0f5753","guarda"],rf_guardiao:["#0f5753","guarda"],oitava:["#17305c","oitava"],dogmas:["#143a70","colunas"],credo:["#7c1531","creio"],solenidades:["#17563c","coroaano"],servobom:["#1f5a45","talento","","#e3bf4a"],servofiel:["#5b1f3a","lamparina","","#e3bf4a"],servofiel_cer:["#5b1f3a","lamparina","","#e3bf4a"],horarios:["#1f4e5f","relogio"],espsolenidade:["#9a6e1f","coroa","","#e3bf4a"],espfesta:["#7a2f52","sol"],variado:["#2c5d4a","quatro"],todasfuncoes:["#24406e","roda","","#e3bf4a"],
     rf_01:["#4a1f2b","num","01","#f1cf6b"],rf_02:["#4a1f2b","num","02","#f1cf6b"],rf_03:["#4a1f2b","num","03","#f1cf6b"],rf_turibulo:["#4a1f2b","turibulo","","#f1cf6b"],rf_ambao:["#4a1f2b","ambao","","#f1cf6b"],rf_06:["#4a1f2b","num","06","#f1cf6b"],rf_baculo:["#1f3d4a","cajado","","#f1cf6b"],rf_mitra:["#1f3d4a","mitra","","#f1cf6b"],rf_seguidas:["#3b2f7a","seguidas","","#f1cf6b"],rf_tabor_cer:["#4a2468","tabor","","#f1cf6b"],rf_tabor_tar:["#4a2468","tabor","","#f1cf6b"],rf_tabor_ter:["#4a2468","tabor","","#f1cf6b"],rf_batismo:["#1f5f8b","gota"],rf_casamento:["#93365a","aliancas"],rf_adoracao:["#8a6214","sol"],rf_acolito:["#1f3d4a","galhetas","","#f1cf6b"],rf_cruz:["#1f3d4a","cruz","","#f1cf6b"],rf_vela:["#5b2a4a","vela","","#f1cf6b"],
     rf_naveta:["#1f3d4a","naveta","","#f1cf6b"],rf_lavabo:["#1f3d4a","gota","","#f1cf6b"],rf_cesta:["#1f3d4a","cesta","","#f1cf6b"],rf_patena:["#1f3d4a","patena","","#f1cf6b"],rf_carrilhao:["#1f3d4a","carrilhao","","#f1cf6b"],rf_sino:["#1f3d4a","sino","","#f1cf6b"],
     aco_primeiro:["#2e7d4f","star"],aco_porta:["#5a6b2e","porta"],aco_maos:["#3b6d8f","maos"],aco_tenda:["#8a5a1c","tenda"],aco_betania:["#7a1f2b","casa"],aco_coracao:["#8a6214","coracao","","#e3bf4a"],aco_bat1:["#2a7fb8","gota"],aco_bat5:["#1f5f8b","gota"],aco_bat15:["#17496b","gota"],aco_cas1:["#b5476b","aliancas"],aco_cas5:["#93365a","aliancas"],aco_cas15:["#702646","aliancas"],aco_fiel:["#2a6f6a","star"],
@@ -8542,7 +8543,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var N = k.de, P = 360 / N, v = 2.6, s = "", f = PIN["rf_" + id.slice(3)] || ["#555", "star"], cor = /^es_/.test(id) ? f[0] === "#4a1f2b" ? "#6b2436" : "#2a5d73" : f[0], pt = function(t){ t = t * Math.PI / 180; return (50 + 44 * Math.sin(t)).toFixed(2) + " " + (50 - 44 * Math.cos(t)).toFixed(2); };
     for(var i = 0; i < N; i++){ var d = '<path d="M' + pt(i * P + v) + ' A44 44 0 0 1 ' + pt(i * P + P - v) + '" fill="none" stroke="', on = i < k.n; s += d + (on ? '#a8750c' : '#bdb6aa') + '" stroke-width="10"/>' + d + (on ? '#f5b91f' : '#e4dfd6') + '" stroke-width="7.4"/>'; }
     PIN.cfx = [cor, f[1], f[2]]; var g = pinSvg("cfx", 0, 0, null).replace(/^.*?stroke="#f3e7c2" stroke-width="1.5"\/>/, "").replace(/<\/svg>$/, "");
-    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + s + (k.est || k.n > 1 ? "<g>" : '<g opacity=".42" style="filter:grayscale(1)">') + '<circle cx="50" cy="50" r="36" fill="' + cor + '"/><circle cx="50" cy="50" r="32.500" fill="none" stroke="#f3e7c2" stroke-width="1.300"/><g transform="' + (k.est ? "translate(50 43.500) scale(.76)" : "translate(50 50) scale(.92)") + ' translate(-50 -50)">' + g + '</g></g>' + (k.est ? cfEstrelas(k.est) : "") + '</svg>';
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + s + (k.est || k.n > 1 || k.on ? "<g>" : '<g opacity=".42" style="filter:grayscale(1)">') + '<circle cx="50" cy="50" r="36" fill="' + cor + '"/><circle cx="50" cy="50" r="32.500" fill="none" stroke="#f3e7c2" stroke-width="1.300"/><g transform="' + (k.est ? "translate(50 43.500) scale(.76)" : "translate(50 50) scale(.92)") + ' translate(-50 -50)">' + g + '</g></g>' + (k.est ? cfEstrelas(k.est) : "") + '</svg>';
   }
   function cfCurto(d){ var k = d.coroa; return k.est ? pnPlural(d.vezes, "vez", "vezes") : d.ganho ? k.n + " de " + k.de : "falta 1 vez"; }
   function cfDiz(ex, d){
@@ -8560,7 +8561,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(df && df.b){ c = "#74401f"; w = "#ffe3cb"; p[3] = "#c8824c"; } // recorde passado: o mesmo desenho, em bronze
     if(ic==="lastdance") return LD_SVG; // dourado especial: Last Dance, a última Santa Missa como servo
     var star = function(cx,cy,r,col){ var pts=[]; for(var i=0;i<10;i++){ var rr=i%2?r*0.45:r, a=(-90+i*36)*Math.PI/180; pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); } return '<polygon points="'+pts.join(" ")+'" fill="'+col+'"/>'; };
-    if((g = lsPino(ic, w, c, star))) ; else if(ic==="star") g = star(50,51,24,w);
+    if((g = lsPino(ic, w, c, star))) ; else if(ic==="guarda"){ g = '<path d="M50 21 L72 29 V49 C72 64 62 73 50 78 C38 73 28 64 28 49 V29 Z" fill="'+w+'"/><path d="M50 25.500 L68 32 V49 C68 61.500 60 69.500 50 73.800 C40 69.500 32 61.500 32 49 V32 Z" fill="'+c+'"/>'; for(var q=0;q<12;q++){ var z=q*30*Math.PI/180; g += '<line x1="'+(50+10*Math.cos(z)).toFixed(1)+'" y1="'+(44+10*Math.sin(z)).toFixed(1)+'" x2="'+(50+(q%2?13:15.5)*Math.cos(z)).toFixed(1)+'" y2="'+(44+(q%2?13:15.5)*Math.sin(z)).toFixed(1)+'" stroke="#f1cf6b" stroke-width="2.200" stroke-linecap="round"/>'; } g += '<circle cx="50" cy="44" r="8.500" fill="#fff" stroke="#f1cf6b" stroke-width="2.200"/><path d="M50 39.500V48.500M46.500 42.800H53.500" stroke="#a87a17" stroke-width="1.700" stroke-linecap="round"/><path d="M48.300 55 H51.700 V63.500 H57 V67 H43 V63.500 H48.300 Z" fill="#f1cf6b"/>'; } else if(ic==="star") g = star(50,51,24,w);
     else if(ic==="num") g = '<text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="'+(p[2].length>2?24:32)+'" fill="'+w+'">'+p[2]+'</text>';
     else if(ic==="medalha") g = '<path d="M36 22 H47 L52 38 H43 Z M64 22 H53 L48 38 H57 Z" fill="#f3e7c2"/><circle cx="50" cy="55" r="19" fill="'+w+'"/><circle cx="50" cy="55" r="15.5" fill="none" stroke="'+c+'" stroke-width="1.5"/><text x="50" y="56" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="24" fill="'+c+'">'+p[2]+'</text>';
     else if(ic==="calice") g = '<path d="M34 36 H66 A16 16 0 0 1 34 36 Z" fill="'+w+'"/><rect x="47.5" y="50" width="5" height="16" fill="'+w+'"/><ellipse cx="50" cy="68" rx="12" ry="3.5" fill="'+w+'"/><circle cx="50" cy="29" r="6" fill="'+w+'"/>';
@@ -15338,6 +15339,102 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   aba = (function(a){ return function(q){ a(q); if(!SK.on) return; var v = q !== "pres" ? q : SK.quer; SK.quer = ""; skTenta(skVer, v); }; })(aba);
   pvAbre = (function(a){ return function(q, alvo){ if(SK.on && q === "tPres") SK.quer = "pres"; a(q, alvo); }; })(pvAbre);
   pvMarca = (function(a){ return function(){ a(); skTenta(skConta); }; })(pvMarca);
+
+  // ==== GUARDIÕES DO SANTÍSSIMO: o check-in e o distintivo (Pe. Rodrigo, 30/12/2026: "Criar o check-in para quem vier", "so os servos que estiverem na escala", "Pode ganhar um distintivo de guardião [...] e pontos so pelo distintivo"; servidor: GuardaSantissimo.gs) ====
+  // Tudo depende do servidor: sem r.guarda (programa antigo, ou GUA_LIGADO = false lá), a página fica como era.
+  var GUA = {l: [], dist: null, dif: 0, foi: "", novo: null, msg: "", k: null, sen: "", vez: 0};
+  var guaBox = el("div", "hide"), guaMsg = el("div", "msg"); guaBox.id = "guaBox"; guaMsg.id = "msgGua"; guaMsg.setAttribute("role", "alert");
+  function guaAgora(){ return Date.now() + GUA.dif; }
+  function guaAberta(x){ var t = guaAgora(); return t >= x.de && t <= x.fecha; }
+  function guaRecebe(g){ if(!g || !g.l) return; GUA.l = g.l; GUA.dist = g.dist || null; GUA.dif = g.ms ? g.ms - Date.now() : 0; }
+  function guaHora(t){ return t.replace(/^0/, "").replace(":", "h").replace(/h00$/, "h"); }
+  function guaCurto(d){ var c = d.coroa; return !c ? "" : c.est ? pnPlural(c.est, "estrela azul", "estrelas azuis") + ". A coroa de agora: " + c.n + " de " + c.de + "." : "A coroa: " + c.n + " de " + c.de + "."; }
+  function guaCartao(x){
+    var ab = guaAberta(x), c = el("div", "cvcc gua" + (x.ja ? " ja" : "")), q; c.dataset.id = x.id;
+    c.appendChild(el("span", "cvk", "Guardiões do Santíssimo" + (ab && !x.ja ? " · agora" : ""))); c.appendChild(el("b", "q", cvcQuando(x))); c.appendChild(el("span", "o", "Santuário · até " + x.ate));
+    if(x.eh){
+      c.appendChild(el("span", "r", "Na escala está o nome \u201c" + x.como + "\u201d. É você?")); q = c.appendChild(el("div", "guab"));
+      ppBotao(q, "main", "Sim, sou eu", function(b){ guaPede("sim", x, b); }); ppBotao(q, "sec", "Não sou eu", function(b){ guaPede("nao", x, b); }); return c;
+    }
+    if(x.past) c.appendChild(el("span", "r", "Na escala desta hora: " + x.como + "."));
+    if(x.ja){
+      c.appendChild(el("b", "f", "✓ A sua presença está marcada, às " + guaHora(x.ja))); if(GUA.dist && GUA.dist.ganho) c.appendChild(guaSelo(x));
+      if(ab) ppBotao(c, "link", "Desmarcar", function(b){ guaPede("desmarcar", x, b); }); return c;
+    }
+    if(ab) ppBotao(c, "main", "Vim guardar o Santíssimo", function(b){ guaMarca(x, b); }).dataset.gua = x.id;
+    else c.appendChild(el("small", "", (x.iso === hojeSP() ? "A presença abre às " : "No dia, a presença abre às ") + x.abre + "."));
+    if(x.k) ppBotao(c, "link guan", "Na escala está \u201c" + x.como + "\u201d. Não sou eu", function(b){ guaPede("nao", x, b); });
+    return c;
+  }
+  function guaSelo(x){ // o distintivo e a coroa, no próprio cartão: o MESC não tem a tela dos distintivos
+    var d = GUA.dist, s = el("div", "guas"), i = s.appendChild(el("span")), t = s.appendChild(el("span")), n = GUA.novo && GUA.novo.id === x.id ? GUA.novo.t : ""; i.innerHTML = pinSvg(d.id, d.vezes, 0, {k: d.coroa});
+    t.appendChild(el("b", "", n === "primeira" ? "Você ganhou o distintivo Guardião do Santíssimo!" : n === "estrela" ? "Você completou a coroa e ganhou uma estrela azul!" : d.nome)); t.appendChild(el("small", "", guaCurto(d))); return s;
+  }
+  function guaTela(){
+    var l = GUA.l.filter(function(x){ return guaAgora() <= x.fecha; }).slice(0, 4), ab = l.some(guaAberta), mp = $("mPres"), alvo = cvcBox.nextSibling === mp ? cvcBox : mp;
+    if(ab || cvcFora()) alvo.parentNode.insertBefore(guaBox, alvo); else $("msgVez").insertAdjacentElement("afterend", guaBox); // fora da hora, a Santa Missa aberta vem primeiro
+    guaBox.classList.toggle("hide", !l.length); guaMsg.remove(); guaBox.textContent = ""; l.forEach(function(x){ var c = guaCartao(x); guaBox.appendChild(c); if(!guaMsg.parentNode && (GUA.msg ? GUA.msg === x.id : guaAberta(x) || x.eh)) c.appendChild(guaMsg); }); GUA.foi = guaSinal();
+  }
+  function guaSinal(){ return GUA.l.map(function(x){ return guaAgora() > x.fecha ? "x" : guaAberta(x) ? "a" : "-"; }).join(""); }
+  function guaErro(x, t){ GUA.msg = x.id; semPular(guaTela); erro(guaMsg, t); }
+  function guaMarca(x, b){
+    var g = geoAtual && Date.now() - geoAtual.t < 120000 ? geoAtual : null; if(!x.local || g) return guaPede("marcar", x, b, g || {});
+    var volta = ptTexto(b, "Vendo onde você está…"); limpa(guaMsg);
+    return espera(pegaLocal(), {bt: b}).then(function(r){ volta(); if(r.lat === undefined){ guaErro(x, "A presença ainda não foi marcada. " + (r.erro || "Não foi possível ver onde você está.") + " Se não der certo, peça à coordenação."); return; } return guaPede("marcar", x, b, r); });
+  }
+  function guaPede(ver, x, b, o){
+    var volta = ptTexto(b, ver === "marcar" ? "Marcando… aguarde" : ver === "desmarcar" ? "Desmarcando…" : "Um momento…"), s = $("senha").value.trim(); limpa(guaMsg); o = o || {};
+    return post({acao: "guardiao", ver: ver, id: x.id, senha: s, lat: o.lat || "", lng: o.lng || "", prec: o.prec || ""}, {bt: b}).then(function(r){
+      volta(); if($("senha").value.trim() !== s) return; if(r.longe) geoAtual = null; if(!r.ok){ guaErro(x, r.erro || "Tente de novo."); return; }
+      GUA.msg = ""; GUA.novo = ver === "marcar" && r.guarda.novo ? {id: x.id, t: r.guarda.novo} : null; guaRecebe(r.guarda); semPular(guaTela); if(GUA.novo && GUA.novo.t !== "mais") cqProcura();
+    }).catch(function(){ volta(); guaErro(x, "Sem conexão. Toque de novo para conferir."); });
+  }
+  // na Adoração, quem está na escala desta hora diz se veio guardar ou servir ao altar: a mesma hora não conta duas vezes
+  function guaDaHora(){ return GUA.l.filter(function(x){ return !x.ja && !x.eh && guaAberta(x) && guaAgora() >= x.de && guaAgora() < x.fecha - 1800000; })[0]; }
+  document.addEventListener("click", function(ev){
+    var b = ev.target.closest && ev.target.closest("#mPres"), x = b && !GUA.passa && !ptJa().length && guaDaHora(); if(!x || !qmAbertas().some(function(c){ return /adora/i.test(c.titulo || ""); })) return;
+    ev.stopImmediatePropagation(); ev.preventDefault(); var j = fsJanela("O que você veio fazer?", "Adoração, " + x.das);
+    j.corpo.appendChild(el("p", "", "Você está na escala dos guardiões desta hora. Cada hora conta uma vez só."));
+    ppBotao(j.corpo, "main", "Guardar o Santíssimo", function(){ if(j.cedo()) return; j.fecha(); var c = guaBox.querySelector("[data-gua=\"" + x.id + "\"]"); if(c){ c.scrollIntoView({block: "center"}); c.click(); } });
+    ppBotao(j.corpo, "sec", "Servir ao altar", function(){ if(j.cedo()) return; j.fecha(); GUA.passa = true; b.click(); GUA.passa = false; });
+    ppBotao(j.corpo, "link", "Voltar", function(){ if(!j.cedo()) j.fecha(); });
+  }, true);
+  setInterval(function(){ if(!GUA.l.length || document.hidden || !(gdVe($("cardMenu")) || gdVe($("smBox"))) || guaBox.querySelector("button[aria-busy],button:disabled")) return; if(guaSinal() !== GUA.foi) semPular(guaTela); }, 5000);
+  bqMostra = (function(a){ return function(r){ GUA.l = []; GUA.dist = GUA.novo = null; GUA.msg = ""; limpa(guaMsg); if(r && r.guarda) guaRecebe(r.guarda); a.apply(this, arguments); guaTela(); }; })(bqMostra);
+  cvcTela = (function(a){ return function(){ a.apply(this, arguments); guaTela(); }; })(cvcTela);
+  GD_ROT[0].itens.unshift(["guaBox", "#guaBox .cvcc", "Guardiões do Santíssimo", "Quando você está na escala da Adoração, a sua hora aparece aqui. Ao chegar ao Santuário, toque em \u201cVim guardar o Santíssimo\u201d."]);
+  // ---- a coordenação e os padres: quem veio ----
+  var tGua = el("button", "hide", "Guardiões do Santíssimo"), kGua = el("div", "hide"); tGua.type = "button"; tGua.id = "tGua"; tGua.setAttribute("role", "tab"); tGua.setAttribute("aria-selected", "false"); tCvc.insertAdjacentElement("afterend", tGua); tGua.addEventListener("click", function(){ aba("gua"); });
+  kGua.id = "kBoxGua"; kCvc.insertAdjacentElement("afterend", kGua); SK_G[0][1].splice(SK_G[0][1].indexOf("pcCvc") + 1, 0, "tGua"); GD_TX.tGua = {m: "Quem está na escala da Adoração e quem já veio.", u: []};
+  desenhaPainel = (function(a){ return function(){ tGua.classList.toggle("hide", !(coord.dados && coord.dados.guarda)); a.apply(this, arguments); }; })(desenhaPainel);
+  aba = (function(a){ return function(q){
+    a.apply(this, arguments); var on = q === "gua"; tGua.setAttribute("aria-selected", on ? "true" : "false"); kGua.classList.toggle("hide", !on); if(SK.on) skTenta(skTit); if(!on) return;
+    if(GUA.sen !== coord.senha){ GUA.sen = coord.senha; GUA.k = null; } if(!GUA.k) carregando(kGua, "Abrindo a escala…"); else guaLista(); guaBusca({ver: "lista", iso: GUA.k ? GUA.k.iso : ""});
+  }; })(aba);
+  function guaBusca(o, b, bom){
+    var s = coord.senha, v = ++GUA.vez, falha = function(t){ if(!GUA.k) kGua.textContent = ""; var m = $("msgGuaK"); if(!m){ m = el("div", "msg"); m.id = "msgGuaK"; m.setAttribute("role", "alert"); kGua.insertBefore(m, kGua.firstChild); } erro(m, t); if(!GUA.k) ppBotao(kGua, "sec", "Tentar de novo", function(){ aba("gua"); }); }; o.acao = "guardiao"; o.senha = s;
+    return post(o, b ? {bt: b} : {quieto: !!GUA.k}).then(function(r){ if(coord.senha !== s || v !== GUA.vez) return; if(!r.ok) return falha(r.erro || "Tente de novo."); GUA.k = r; semPular(guaLista); if(bom) vsOk($("msgGuaK"), bom); }).catch(function(){ if(coord.senha === s && v === GUA.vez) falha("Sem conexão. Tente de novo."); });
+  }
+  function guaLista(){
+    var r = GUA.k, m = el("div", "msg"), s, n; kGua.textContent = ""; m.id = "msgGuaK"; m.setAttribute("role", "alert"); if(!SK.on) kGua.appendChild(el("div", "kmissa", "Guardiões do Santíssimo"));
+    if(!r.iso){ kGua.appendChild(m); kGua.appendChild(el("div", "kvazio", "Nenhuma adoração na escala.")); return; }
+    if(r.dias.length > 1){ s = el("label", "", "Adoração de"); s.htmlFor = "guaDia"; kGua.appendChild(s); s = kGua.appendChild(el("select")); s.id = "guaDia"; r.dias.slice().reverse().forEach(function(d){ var o = el("option", "", d.br); o.value = d.iso; s.appendChild(o); }); s.value = r.iso; s.addEventListener("change", function(){ guaBusca({ver: "lista", iso: s.value}); }); } else kGua.appendChild(el("b", "", "Adoração de " + r.dias[0].br));
+    n = kGua.appendChild(el("div", "hnum")); [[r.tot.veio, r.tot.veio === 1 ? "veio" : "vieram"], [r.tot.falta, r.iso < r.hoje ? "sem presença" : "na escala, por vir"]].forEach(function(y){ var q = n.appendChild(el("div")); q.appendChild(el("b", "", String(y[0]))); q.appendChild(el("span", "", y[1])); }); kGua.appendChild(m);
+    if(!r.horas.length) kGua.appendChild(el("div", "kvazio", "Ninguém " + (r.tudo ? "" : "da sua pastoral ") + "na escala deste dia."));
+    r.horas.forEach(function(h){
+      kGua.appendChild(el("div", "kmissa", h.das)); h.past.forEach(function(p){ kGua.appendChild(el("div", "priv", p + ": a pastoral inteira está nesta hora.")).style.marginTop = "0"; });
+      h.gente.forEach(function(y){ var q = kGua.appendChild(el("div", "kli")), a = q.appendChild(el("span", "", (y.as ? "✓ " : "") + y.n)), t = [y.g.join(" e "), y.as ? "às " + y.as : h.passou ? "sem presença" : "", y.nota || "", y.disse ? "confirmou que é \u201c" + y.como + "\u201d" : ""].filter(String).join(" · "); if(t) a.appendChild(el("small", "", t)); if(y.as) q.classList.add("guav");
+        if(r.mexe && h.abriu) ppBotao(q, "link tirar", y.as ? "Tirar" : "Dar presença", function(b){ guaBusca({ver: y.as ? "tirar" : "dar", iso: r.iso, h: h.h, nome: y.n}, b); }).setAttribute("aria-label", (y.as ? "Tirar a presença de " : "Dar presença a ") + y.n); });
+      h.duvida.forEach(function(y){ kGua.appendChild(el("div", "guad", "\u201c" + y.como + "\u201d: o app perguntou a " + pnLista(y.n) + " e espera a resposta.")); });
+      if(h.sem.length) kGua.appendChild(el("div", "guad", "Sem cadastro reconhecido: " + pnLista(h.sem) + "."));
+    });
+    if(r.mexe && r.horas.some(function(h){ return h.abriu; })) guaOutro(r);
+  }
+  function guaOutro(r){ // quem veio e o app não reconheceu na escala
+    kGua.appendChild(el("div", "kmissa", "Dar presença a outra pessoa")); var c = kGua.appendChild(el("div", "cvc2")), h = c.appendChild(el("select")), p = el("select"); h.setAttribute("aria-label", "Hora"); p.setAttribute("aria-label", "Nome"); h.id = "guaH"; p.id = "guaN"; c.appendChild(p);
+    r.abertas.forEach(function(x){ var o = el("option", "", x + "h"); o.value = x; h.appendChild(o); }); [""].concat(r.pessoas).forEach(function(x){ var o = el("option", "", x || "Escolha o nome"); o.value = x; p.appendChild(o); });
+    ppBotao(kGua, "sec", "Dar presença", function(b){ if(!p.value){ erro($("msgGuaK"), "Escolha o nome."); return; } guaBusca({ver: "dar", iso: r.iso, h: Number(h.value), nome: p.value}, b, "Presença dada a " + p.value + "."); }).id = "guaDar";
+  }
 
   // ==== O QUIZ PELO APP: 3 pontos e um distintivo (Pe. Rodrigo, 29/12/2026: "criar um controle de quem acessou o quiz via servos e conceder 3 pontos no servos e um distintivo no quiz", "Uma vez só"; servidor: QuizPeloApp.gs) ====
   // Depois da entrada, a página pede por trás o endereço com o passe desta pessoa e o põe no botão que já existe. O toque é que conta: ele vai ao servidor com a senha dela.
