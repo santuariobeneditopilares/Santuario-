@@ -15742,6 +15742,49 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }
   }
 
+  // ==== A CHAMADA DO DESAFIO DA VIRADA, ao abrir o app (Pe. Rodrigo, 29/12/2026: "Quero que essa chamada também apareça ao abrir o app dos servos até o dia 1/1") ====
+  // Sai sozinha: depois de 1/1 nada disto roda, nem a imagem é pedida. Uma vez por dia em cada aparelho; quem já foi participar não vê mais. Serve para todas as pastorais, antes ou depois da senha.
+  // Com o check-in de uma Santa Missa aberto, não aparece (Pe. Rodrigo, 26/12/2026: "nao apareça qdo for horario de missa"; a mesma conta do convite do Quiz). Passa na frente só do convite antigo do Quiz, que espera estes dias.
+  // Não fala com o servidor. DV_LIGADO = false desliga.
+  var DV_LIGADO = true, DV_ABRE = "2026-12-31", DV_ATE = "2027-01-01", DV_URL = "https://padredoquiz.com.br/", DV = {t: 0, im: null, calmo: 0, ini: 0, tela: null, j: null, dia: "", viu: null};
+  function dvEpoca(){ var h = hojeSP(); return DV_LIGADO && h >= "2026-12-29" && h <= DV_ATE && window.name !== "vcComo"; }
+  function dvLe(){ if(DV.viu) return DV.viu; try { return JSON.parse(store.get("desafioVirada") || "{}") || {}; } catch(x){ return {}; } }
+  function dvGuarda(o){ DV.viu = o; store.set("desafioVirada", JSON.stringify(o)); }
+  function dvFalta(){ var v = dvLe(); return dvEpoca() && !v.foi && v.dia !== hojeSP(); }
+  // na tela da senha, só parada: sem ninguém escrevendo nem entrando. Depois dela, com a tela à vista e os pedidos à pessoa na frente
+  function dvPode(){
+    var s = $("senha"); if(bcMissa() || lcSegura() || !gdCalmo(1200) || document.querySelector(".fsv,.cqv,.gdv,.anf,.ctv,.bdv,#vcJan") || gdVe(document.querySelector("#kPainel.carregando"))) return false;
+    if(gdVe($("fPres"))) return !FC.indo && !$("btPres").disabled && s.value === (store.get("presencaSenha") || "") && !gdVe($("msgPres"));
+    if(gdVe($("cardAvisos")) || !["cardMenu", "cardModo", "cardAgora", "kPainel"].some(function(i){ return gdVe($(i)); })) return false;
+    return !(pjServe() && PJ.on && !PJ.abriu && pjDevidos().length);
+  }
+  function dvComeca(){
+    clearInterval(DV.t); if(!dvFalta()) return; DV.ini = Date.now(); DV.calmo = 0; DV.tela = null;
+    if(!DV.im){ DV.im = new Image(); DV.im.width = 720; DV.im.height = 830; DV.im.alt = "Padre do Quiz: Desafio da Virada. Até onde você consegue ir sem errar? 31/12 e 1º/1."; DV.im.src = "icones/desafio-virada.jpg"; }
+    DV.t = setInterval(function(){
+      if(document.hidden) return; var f = gdVe($("fPres")); if(f !== DV.tela){ DV.tela = f; DV.ini = Date.now(); DV.calmo = 0; } // entrou ou saiu: começa a contar de novo
+      if(!dvFalta()){ clearInterval(DV.t); return; } if(Date.now() - DV.ini > 120000) return; // é só na chegada: não interrompe quem já está usando
+      DV.calmo = DV.im.complete && DV.im.naturalWidth && dvPode() ? DV.calmo + 1 : 0; if(DV.calmo < 3) return;
+      clearInterval(DV.t); dvAbre();
+    }, 400);
+  }
+  function dvAbre(){
+    var h = hojeSP(), ja = h >= DV_ABRE, j = fsJanela(""), b = j.corpo, c = b.parentNode, v = c.parentNode, a = el("a", "", ja ? "Participar do desafio" : "Fazer o meu cadastro"), nao = el("button", "link", "Agora não");
+    DV.j = j; DV.dia = h; dvGuarda({dia: h}); if(!gdVe($("fPres"))) PJ.abriu = true; // uma janela por entrada
+    v.id = "dvJan"; v.removeAttribute("aria-labelledby"); v.setAttribute("aria-label", "Desafio da Virada, do Padre do Quiz"); c.removeChild(c.firstChild); c.insertBefore(DV.im, b); c.style.maxWidth = "min(380px, calc((100vh - 255px) * .86))"; c.style.minWidth = "270px"; b.style.paddingTop = "14px";
+    DV.im.setAttribute("style", "display:block;width:100%;height:auto");
+    var p = el("p", "", ja ? "Já está aberto, até sexta, 1º/1, às 23h59. Faça primeiro o Quiz Senha do dia." : "Abre na quinta, 31/12, à 0h. Faça antes o seu cadastro, de graça."); p.style.cssText = "margin:0 0 12px;font:500 17px/1.35 var(--label)"; b.appendChild(p);
+    if(h === DV_ATE) p.textContent = "É só até hoje, 1º/1, às 23h59. Faça primeiro o Quiz Senha do dia.";
+    a.id = "dvSim"; a.href = DV_URL; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("style", "display:block;padding:15px;border-radius:12px;background:#14225f;color:#fff;text-align:center;font:600 18px var(--label);text-decoration:none"); nao.id = "dvNao"; nao.type = "button"; b.appendChild(a); b.appendChild(nao);
+    a.addEventListener("click", function(ev){ if(j.cedo()){ ev.preventDefault(); return; } if(ja) dvGuarda({dia: h, foi: 1}); setTimeout(dvFecha, 0); }); // quem só foi se cadastrar ainda é chamado quando abrir
+    nao.addEventListener("click", function(){ if(!j.cedo()) dvFecha(); });
+    setTimeout(function(){ try { a.focus({preventScroll: true}); } catch(e){} }, 500);
+  }
+  function dvFecha(){ var j = DV.j; if(!j) return; DV.j = null; if($("dvJan")) j.fecha(); }
+  bcAbre = (function(a){ return function(nome, url, im){ if(dvEpoca()) return; a(nome, url, im); }; })(bcAbre); // não conta como visto: volta depois de 1/1
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) return; if(DV.j && DV.dia !== hojeSP()) dvFecha(); if(!DV.j) dvComeca(); }); // o app que ficou aberto de um dia para o outro
+  dvComeca();
+
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
   (function(){
