@@ -781,7 +781,7 @@ button.app .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:2
 .insexo .app[aria-pressed=false]:before{opacity:.55}
 .qcn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.qcn button{min-height:88px;padding:9px 5px;border:2px solid var(--line);border-radius:14px;background:#fffdfa;color:var(--ink);font:600 14px/1.2 var(--label);cursor:pointer}.qcn b{display:block;font:700 30px/1.1 var(--label)}.qcn .ainda b{color:#9a5b00}.qcn .sim b{color:var(--green)}.qcn .espera b{color:var(--muted)}.qcn button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff}.qcn button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .qcl{padding:12px 0;border-bottom:1px solid var(--line);font:600 17px/1.3 var(--label)}.qcl .qct{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.qcl .qct span:first-child{min-width:0;overflow-wrap:anywhere}.qcl small{display:block;margin-top:3px;font:400 15px/1.4 var(--label);color:var(--muted)}.qcl .sec{min-height:44px;padding:8px;margin-top:8px;font-size:15px}.qcs{flex:none;max-width:48%;padding:4px 10px;border-radius:999px;font:600 13px/1.3 var(--label);text-align:center;background:#eee9e2;color:#5b5148}.qcs.sim{background:var(--ok);color:var(--green)}.qcs.ainda{background:#fff0cc;color:#7a4700}
-.inkapps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qal{padding:12px 0;border-bottom:1px solid var(--line);font:600 17px/1.3 var(--label);overflow-wrap:anywhere}.qal b{font-weight:600}.qal small{display:block;margin-top:3px;font:400 15px/1.4 var(--label);color:var(--muted)}.inkapps{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ingr{margin-top:14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--gold);background:#fffaf0;font:15px/1.45 var(--label)}
 .ingr span{display:block;font:600 12px var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--red)}.ingr b{display:block;font:700 23px/1.15 var(--display);margin:3px 0}
 .ingr.nao{border-color:#b3261e;background:#fdecea;color:#3d0a07}
@@ -3849,7 +3849,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var b = $("bqLk"), u = null; if(b) b.remove();
     try { u = r && r.ok && (!r.coordenacao || r.presLivre) && r.quiz ? new URL(String(r.quiz)) : null; } catch(x){}
     if(!u || u.protocol !== "https:" || (u.host !== "padredoquiz.com.br" && (u.host !== "perodrigodias-alt.github.io" || u.pathname.indexOf("/Quiz/") !== 0)) || u.username || u.password) return;
-    b = document.createElement("a"); b.id = "bqLk"; b.href = u.href; b.target = "_blank"; b.rel = "noopener"; b.textContent = "Jogar o Quiz do Padre Rodrigo";
+    b = document.createElement("a"); b.id = "bqLk"; b.href = u.href; b.target = "_blank"; b.rel = "noopener"; b.textContent = "Participar do Quiz do Padre\u00a0Rodrigo";
     b.setAttribute("style", "display:block;margin:14px 0;padding:14px;border-radius:12px;background:#1f3a5f;color:#fff;text-align:center;font-weight:700;text-decoration:none");
     $("msgVez").insertAdjacentElement("afterend", b); if(!estado.semEscolha) bcEntra(r.nome, u.href);
   }
@@ -3874,7 +3874,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     }, 400);
   }
   function bcAbre(nome, url, im){
-    var j = fsJanela(""), b = j.corpo, c = b.parentNode, v = c.parentNode, a = el("a", "", "Jogar o Quiz"), nao = el("button", "link", "Agora não"), l = bcViu().filter(function(x, i, t){ return t.indexOf(x) === i; });
+    var j = fsJanela(""), b = j.corpo, c = b.parentNode, v = c.parentNode, a = el("a", "", "Participar do Quiz"), nao = el("button", "link", "Agora não"), l = bcViu().filter(function(x, i, t){ return t.indexOf(x) === i; });
     BC.viu.push(nome); l.push(nome); store.set("quizConvite", JSON.stringify(l));
     v.id = "bcJan"; v.removeAttribute("aria-labelledby"); v.setAttribute("aria-label", "Convite para o Quiz do Padre Rodrigo"); c.removeChild(c.firstChild); c.insertBefore(im, b); c.style.maxWidth = "min(380px, calc((100vh - 190px) * .8))"; c.style.minWidth = "250px";
     im.setAttribute("style", "display:block;width:100%;height:auto"); a.id = "bcSim"; a.href = url; a.target = "_blank"; a.rel = "noopener"; nao.id = "bcNao"; nao.type = "button";
@@ -15338,6 +15338,52 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   aba = (function(a){ return function(q){ a(q); if(!SK.on) return; var v = q !== "pres" ? q : SK.quer; SK.quer = ""; skTenta(skVer, v); }; })(aba);
   pvAbre = (function(a){ return function(q, alvo){ if(SK.on && q === "tPres") SK.quer = "pres"; a(q, alvo); }; })(pvAbre);
   pvMarca = (function(a){ return function(){ a(); skTenta(skConta); }; })(pvMarca);
+
+  // ==== O QUIZ PELO APP: 3 pontos e um distintivo (Pe. Rodrigo, 29/12/2026: "criar um controle de quem acessou o quiz via servos e conceder 3 pontos no servos e um distintivo no quiz", "Uma vez só"; servidor: QuizPeloApp.gs) ====
+  // Depois da entrada, a página pede por trás o endereço com o passe desta pessoa e o põe no botão que já existe. O toque é que conta: ele vai ao servidor com a senha dela.
+  // A linha pequena só aparece quando o passe chegou. Com o servidor antigo, ou desligado lá, o botão fica como antes. QA_LIGADO = false: a página como antes.
+  var QA_LIGADO = true, QA = {sen: "", r: null, vez: 0, foi: false};
+  if(QA_LIGADO){
+    MV_DEPOIS.push("quizApp/passe"); // com muita gente marcando presença, espera a vez
+    bqMostra = (function(a){ return function(r){ a.apply(this, arguments); if(!r){ QA.sen = ""; QA.r = null; QA.vez++; } else if($("bqLk")) qaPede(); }; })(bqMostra);
+    bcAbre = (function(a){ return function(nome, url, im){ a(nome, qaVale() ? QA.r.u : url, im); }; })(bcAbre);
+    document.addEventListener("click", function(ev){ var x = ev.target.closest && ev.target.closest("#bqLk,#bcSim"); if(x && !ev.defaultPrevented && qaVale() && x.href === QA.r.u) qaFoi(); });
+    // a lista, em "As pessoas"
+    var tQa = el("button", "", "Quem entrou no Quiz"), kQa = el("div", "hide"); tQa.type = "button"; tQa.id = "tQa"; tQa.setAttribute("role", "tab"); tQa.setAttribute("aria-selected", "false"); $("tGrat").insertAdjacentElement("beforebegin", tQa); tQa.addEventListener("click", function(){ aba("qa"); });
+    kQa.id = "kBoxQa"; $("kBoxIns").insertAdjacentElement("beforebegin", kQa); SK_G[1][1].splice(SK_G[1][1].indexOf("tGrat"), 0, "tQa");
+    GD_TX.tQa = {m: "Quem já entrou no Quiz do Padre Rodrigo pelo botão do app.", u: []};
+    aba = (function(a){ return function(q){ a.apply(this, arguments); var on = q === "qa"; tQa.setAttribute("aria-selected", on ? "true" : "false"); kQa.classList.toggle("hide", !on); if(SK.on) skTenta(skTit); if(on) qaLista(); }; })(aba);
+  }
+  function qaVale(){ return QA_LIGADO && !!QA.r && QA.sen === $("senha").value.trim(); }
+  function qaGuarda(nome, tira){ var l = []; try { l = JSON.parse(store.get("quizPelo") || "[]"); } catch(x){} if(nome === undefined) return l; l = l.filter(function(n){ return n !== nome; }); if(!tira) l.push(nome); store.set("quizPelo", JSON.stringify(l)); }
+  function qaPede(){
+    var s = $("senha").value.trim(); if(qaVale()) return qaPinta(); QA.r = null; QA.sen = s; var vez = ++QA.vez; if(!s) return;
+    post({acao: "quizApp", ver: "passe", senha: s}, {quieto: true}).then(function(r){
+      if(vez !== QA.vez || !r || !r.ok || !/^https:\/\/padredoquiz\.com\.br\/[^#]*#app=\d{1,4}(\.[0-9a-f]+){2}$/.test(r.u || "")) return; QA.r = r; if(!qaVale()) return;
+      semPular(qaPinta); if($("bcSim")) $("bcSim").href = r.u;
+      if(r.ja) qaGuarda(qaNome(), true); else if(qaGuarda().indexOf(qaNome()) >= 0) qaFoi(); // tocou da outra vez, mas o aviso não chegou ao servidor
+    }).catch(function(){});
+  }
+  function qaNome(){ return String((estado.entrada || {}).nome || ""); }
+  function qaPinta(){
+    var b = $("bqLk"), r = QA.r, s; if(!b || !r) return; b.href = r.u; s = b.querySelector("small"); if(!s){ s = el("small"); s.id = "qaLin"; s.setAttribute("style", "display:block;margin-top:3px;font:500 15px/1.35 var(--label);color:#ffe3a3"); b.appendChild(s); }
+    s.textContent = r.ja ? (r.pontos ? "✓ Você ganhou os seus " + r.pontos + " pontos" : "") : r.pontos ? "Entre por aqui: " + r.pontos + " pontos e um distintivo" : "Entre por aqui e ganhe um distintivo"; s.classList.toggle("hide", !s.textContent);
+  }
+  function qaFoi(){
+    if(!qaVale() || QA.r.ja || QA.foi) return; var s = QA.sen, n = qaNome(); QA.foi = true; qaGuarda(n);
+    post({acao: "quizApp", ver: "fui", senha: s}, {quieto: true}).then(function(r){ QA.foi = false; if(!r || !r.ok || !r.ja) return; qaGuarda(n, true); if(qaVale() && QA.sen === s){ QA.r.ja = true; semPular(qaPinta); } }).catch(function(){ QA.foi = false; });
+  }
+  function qaLista(){
+    var sen = coord.senha, m = function(t){ if(kQa.classList.contains("hide")) return; kQa.textContent = ""; var e = el("div", "msg"); e.setAttribute("role", "alert"); kQa.appendChild(e); erro(e, t); ppBotao(kQa, "sec", "Tentar de novo", function(){ qaLista(); }); };
+    carregando(kQa, "Abrindo a lista…");
+    post({acao: "quizApp", ver: "lista", senha: sen}).then(function(r){
+      if(coord.senha !== sen) return; if(!r.ok){ m("Não foi possível abrir agora."); return; } var n = r.pessoas.length; kQa.textContent = "";
+      if(!SK.on) kQa.appendChild(el("div", "kmissa", "Quem entrou no Quiz")); kQa.appendChild(el("div", "priv", "Quem tocou no botão do Quiz depois de entrar com a senha. Conta uma vez só por pessoa.")).style.marginTop = "0";
+      kQa.appendChild(el("div", "kmissa", n ? n === 1 ? "1 pessoa já entrou" : n + " pessoas já entraram" : "Ninguém entrou ainda"));
+      r.pessoas.forEach(function(x){ var d = el("div", "qal"); d.appendChild(el("b", "", x.nome)); d.appendChild(el("small", "", x.past.join(" e ") + " · " + pnIsoBr(x.em) + ", às " + x.em.slice(11).replace(":", "h") + (x.pontos ? " · " + x.pontos + " pontos" : ""))); kQa.appendChild(d); });
+      if(r.pessoas.some(function(x){ return x.pontos; })) kQa.appendChild(el("div", "priv", "Os pontos entram no mês em que a pessoa serve."));
+    }).catch(function(){ m("Sem conexão. Tente de novo."); });
+  }
 
   // ==== QUEM SE INSCREVEU PARA COMEÇAR, E SE JÁ COMEÇOU A SERVIR (Pe. Rodrigo, 29/12/2026: "Preciso que apareça de modo fácil e rápido para os coordenadores os que fizeram a inscrição para começar na pastoral, com as indicações se já começaram a servir"; servidor: QuemComecou.gs) ====
   // Na primeira tela de quem coordena, uma linha em "Para acompanhar" já diz quantos começaram; um toque abre a lista. Também em "As pessoas": "Inscritos para começar".
