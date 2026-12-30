@@ -785,7 +785,7 @@ button.app .apn{position:absolute;top:-6px;left:50%;margin-left:16px;min-width:2
 .fmlv .fscorpo .fmld{color:var(--muted);font-size:16px}.fmlo .ptsv{min-height:56px;padding:10px 14px;margin-top:10px;font-size:17px}.fmlo .ptsv small{display:block;margin-top:2px;font:400 14px/1.3 var(--label);color:var(--muted)}.fmlo.uma .ptsv i{border-radius:50%}
 .fmlb{display:block}.fmlb svg{display:block;width:100%;height:auto}.fmlq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 4px;font:500 12.5px/1.2 var(--label)}.fmlq .fmlb{max-width:78px;margin:0 auto 6px}
 .fmlg{margin-top:14px;padding:16px;border:2px solid var(--c);border-radius:16px;background:#fffaf0}.fmlg .fmlb{width:118px;margin:0 auto 6px}.fmlx{font:700 31px/1.1 var(--display);color:var(--c)}.fmlg>b{display:block;margin-top:14px;font:600 16px/1.3 var(--label);text-align:left}.fmlg ul{margin:6px 0 0;padding-left:20px;font:16px/1.4 var(--label);text-align:left}
-.fmla{margin-bottom:14px;padding:11px 13px;border-radius:12px;background:#fff0cc;color:#5f3a00;font:500 16px/1.4 var(--label);text-align:left}.fmlv .fscorpo>small{display:block;margin-top:12px;font:15px/1.4 var(--label);color:var(--muted)}.fmlv button:disabled{opacity:.55}
+.fmla{margin-bottom:14px;padding:11px 13px;border-radius:12px;background:#fff0cc;color:#5f3a00;font:500 16px/1.4 var(--label);text-align:left}.fmla.fmlpt{margin:16px 0 0;font-weight:600}.fmlv .fscorpo>small{display:block;margin-top:12px;font:15px/1.4 var(--label);color:var(--muted)}.fmlv button:disabled{opacity:.55}
 .fmlc{margin-top:14px;padding:14px;border:1.5px solid var(--c);border-radius:16px;background:#fff;text-align:left}.fmlct{display:flex;align-items:center;gap:12px}.fmlct .fmlb{flex:none;width:66px}.fmlct .fmlx{font-size:27px}.fmlct small{display:block;margin-top:2px;font:15px/1.3 var(--label);color:var(--muted)}.fmlh{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;background:var(--ok);color:var(--green);font:600 14px/1.2 var(--label)}.fmlv .fscorpo .fmlc p{font-size:16px;margin-top:8px}.fmlc p b{font-weight:600;color:var(--c)}
 .selo.ou.fm{background-size:19px 22px;padding:4px 10.5px}#menuTit .selo.ou.fm,#modoTit .selo.ou.fm{background-size:25px 29px;padding:6px 14px;margin-left:9px}.setip div>i.fm{border-radius:0;background-size:auto 34px}
 .fmln4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}.fmln4 button{padding:9px 2px;border:2px solid var(--line);border-radius:14px;background:#fffdfa;color:var(--ink);font:500 12px/1.2 var(--label);cursor:pointer}.fmln4 .fmlb{width:44px;margin:0 auto}.fmln4 b{display:block;font:700 24px/1.2 var(--label)}.fmln4 button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#fff}.fmln4 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -15513,6 +15513,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   };
   function fmlBrasao(k){ var s = el("span", "fmlb"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<svg viewBox="0 0 140 160">' + FML_B[k].g + "</svg>"; return s; }
   function fmlNome(k){ return (FML.d || FML.k).familias[k].n; }
+  // "+5 pontos por entrar na familia" (Pe. Rodrigo, 30/12/2026). O valor vem do servidor (FML_PONTOS_); servidor antigo não manda, e nada aparece
+  function fmlPt(){ var n = FML.d && Number(FML.d.pontos) || 0; return n > 0 ? n + (n === 1 ? " ponto" : " pontos") : ""; }
+  function fmlAviso(b, t){ if(fmlPt()) b.appendChild(el("div", "fmla fmlpt", t)); }
   // ---- o brasão ao lado do nome: entra pelo mesmo caminho dos selos (seFaz, acima), sempre o primeiro, logo depois do nome ----
   if(FML_LIGADO){
     Object.keys(FML_B).forEach(function(k){ SE_IC["fml_" + k] = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 28">' + FML_B[k].p + "</svg>") + '")'; });
@@ -15560,7 +15563,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(FML.d.familia.falta === "escolher"){ fmlSugestao(); return; } if(FML.passo > 0){ fmlPergunta(); return; }
     var b = fmlNova(), g = el("div", "fmlq"), n = fmlPerguntas().length; fmlTit(b, "Qual é a sua família?"); b.appendChild(el("p", "", FML.d.nome + ", os Servos do Altar se dividem em quatro famílias. Cada uma tem um jeito próprio de servir."));
     ["a", "m", "d", "s"].forEach(function(k){ var d = el("div"); d.appendChild(fmlBrasao(k)); d.appendChild(document.createTextNode(fmlNome(k))); g.appendChild(d); }); b.appendChild(g);
-    b.appendChild(el("p", "", "Responda a " + n + " perguntas, e o app sugere a sua. Depois disso, o app segue."));
+    b.appendChild(el("p", "", "Responda a " + n + " perguntas, e o app sugere a sua. Depois disso, o app segue.")); fmlAviso(b, "Ao entrar na família, você ganha " + fmlPt() + ".");
     ppBotao(b, "main", "Começar", function(){ if(FML.j.cedo()) return; FML.passo = 1; fmlTela(); }).id = "fmlVai"; fmlSair(b);
   }
   function fmlPergunta(){
@@ -15592,7 +15595,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(f.nao) b.appendChild(el("div", "fmla", "A coordenação não aprovou o pedido para os " + fmlNome(f.nao) + ". Aceite a família sugerida ou peça outra.")); fmlTit(b, "A sugestão para você");
     d = el("div", "fmlg"); d.style.setProperty("--c", FML_B[s.f].c); d.appendChild(fmlBrasao(s.f)); d.appendChild(el("div", "fmlx", fmlNome(s.f))); d.appendChild(el("p", "", FML.d.familias[s.f].q)); if(s.por.length){ u = el("ul"); s.por.forEach(function(t){ u.appendChild(el("li", "", t)); }); d.appendChild(el("b", "", "Por que esta família")); d.appendChild(u); } b.appendChild(d);
     b.appendChild(m); ok = ppBotao(b, "main", "Aceito, sou dos " + fmlNome(s.f), function(){ if(!FML.j.cedo()) fmlManda({ver: "aceitar"}, ok, "Guardando…", m, fmlFim); }); ok.id = "fmlAceita";
-    ppBotao(b, "sec", "Conhecer as quatro famílias", fmlQuatro).id = "fmlVer"; b.appendChild(el("small", "", "Ao aceitar, você já entra na família. Se preferir outra, a coordenação responde ao seu pedido.")); fmlSair(b);
+    ppBotao(b, "sec", "Conhecer as quatro famílias", fmlQuatro).id = "fmlVer"; b.appendChild(el("small", "", "Ao aceitar, você já entra na família" + (fmlPt() ? " e ganha " + fmlPt() : "") + ". Se preferir outra, a coordenação responde ao seu pedido" + (fmlPt() ? ", e os pontos vêm com a aprovação." : "."))); fmlSair(b);
   }
   function fmlQuatro(){
     var b = fmlNova(), s = FML.d.sug.f; fmlTit(b, "As quatro famílias"); b.appendChild(el("p", "", "Conheça cada uma. A sugerida você só aceita. Para outra, a coordenação responde ao seu pedido."));
@@ -15605,12 +15608,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function fmlConfirma(k){
     var b = fmlNova(), d = el("div", "fmlg"), m = el("div", "msg"), ok; m.setAttribute("role", "alert"); fmlTit(b, "Pedir a família dos " + fmlNome(k) + "?"); d.style.setProperty("--c", FML_B[k].c); d.appendChild(fmlBrasao(k)); d.appendChild(el("div", "fmlx", fmlNome(k))); b.appendChild(d);
-    b.appendChild(el("p", "", "O pedido vai para a coordenação. O app segue logo, sem esperar a resposta. O brasão aparece ao lado do seu nome quando o pedido for aprovado.")); b.appendChild(m);
+    b.appendChild(el("p", "", "O pedido vai para a coordenação. O app segue logo, sem esperar a resposta. O brasão aparece ao lado do seu nome quando o pedido for aprovado." + (fmlPt() ? " Os " + fmlPt() + " vêm junto." : ""))); b.appendChild(m);
     ok = ppBotao(b, "main", "Enviar o pedido", function(){ fmlManda({ver: "pedir", familia: k}, ok, "Enviando…", m, fmlFim); }); ok.id = "fmlPedir"; ppBotao(b, "link", "Voltar", fmlQuatro).id = "fmlVolta";
   }
   function fmlFim(){
     var f = FML.d.familia, k = f.minha || f.pediu, b, d; if(!k){ fmlSolta(); return; } b = fmlNova(); fmlTit(b, f.minha ? "Agora você é da família!" : "Pedido enviado"); d = el("div", "fmlg"); d.style.setProperty("--c", FML_B[k].c); d.appendChild(fmlBrasao(k)); d.appendChild(el("div", "fmlx", fmlNome(k))); d.appendChild(el("p", "", f.minha ? "“" + FML.d.familias[k].l + "”" : "Aguardando a coordenação")); b.appendChild(d);
-    b.appendChild(el("p", "", f.minha ? "O brasão fica ao lado do seu nome no app." : "A coordenação vai responder. Quando aprovar, o brasão aparece ao lado do seu nome.")); if(f.minha) sePede(FML.sen, true);
+    b.appendChild(el("p", "", f.minha ? "O brasão fica ao lado do seu nome no app." : "A coordenação vai responder. Quando aprovar, o brasão aparece ao lado do seu nome.")); if(f.minha){ sePede(FML.sen, true); fmlAviso(b, "Você ganhou " + fmlPt() + ". Se ainda não serviu neste mês, eles esperam o primeiro mês em que você servir."); }
     ppBotao(b, "main", "Entrar no app", function(){ if(typeof PJ === "object") PJ.abriu = true; FML.d = null; fmlFecha(); }).id = "fmlFim"; // uma janela por entrada
   }
 
