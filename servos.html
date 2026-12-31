@@ -8772,8 +8772,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return '<svg viewBox="0 0 32 32" aria-hidden="true">' + (t === "l" ? '<path d="M15 28 C5 25 3 15 7 5 M17 28 C27 25 29 15 25 5" fill="none" stroke="#3f8f4f" stroke-width="2.500" stroke-linecap="round"/><path d="M4 9 l6 2 M3 15 l7 1 M5 21 l7 -1 M28 9 l-6 2 M29 15 l-7 1 M27 21 l-7 -1" stroke="#3f8f4f" stroke-width="4" stroke-linecap="round"/>' : dfEstrela(16, 16, 14, t, star)) + '</svg>';
   }
   function dfLinha(t, x){ var l = el("div", "dfl"); l.insertAdjacentHTML("beforeend", /^m/.test(t) ? rcMini(t) : dfMini(t)); l.appendChild(typeof x === "string" ? el("span", "", x) : x); return l; }
-  function mtPts(n){ return String(n).replace(".", ",") + (n === 1 ? " ponto" : " pontos"); }
-  function dfQtd(d, n){ return mtEh(d.id) ? mtPts(n) : d.id === "rf_seguidas" ? pnPlural(n, "Santa Missa seguida", "Santas Missas seguidas") : d.id === "recorde" ? pnPlural(n, "dia seguido", "dias seguidos") : pnPlural(n, "vez", "vezes"); }
+  function mtPts(n, o){ return ptTotal(n, o ? ptCasas([n, o])[0] : 0); } // o: a outra marca na mesma frase; as casas só surgem se as duas ficarem iguais sem elas
+  function dfQtd(d, n, o){ return mtEh(d.id) ? mtPts(n, o) : d.id === "rf_seguidas" ? pnPlural(n, "Santa Missa seguida", "Santas Missas seguidas") : d.id === "recorde" ? pnPlural(n, "dia seguido", "dias seguidos") : pnPlural(n, "vez", "vezes"); }
   function dfCom(l){ return l && l.length ? ", empatado com " + pnLista(l) : ""; }
   function dfDias(n){ return pnPlural(n, "dia", "dias"); }
   function dfCurto(d){ // embaixo do desenho
@@ -8781,9 +8781,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     return d.esp ? dfQtd(d, d.recorde) + (d.empate && d.empate.length ? " · empatado" : "") : d.foi ? d.foi.tempo + " como recordista" : d.prata.length ? (d.prata.length > 1 ? "prata em " + d.prata.length + " meses" : "prata em " + d.prata[0]) : d.mencao ? dfDias(d.mencao.dias) + " com o recorde" : d.meuRecorde ? "você: " + dfQtd(d, d.meuRecorde) : "ainda não";
   }
   function mtDetalhe(ex, d, outro){
-    var eu = d.meuRecorde ? (outro ? "O melhor mês até agora: " : "O seu melhor mês: ") + mtPts(d.meuRecorde) + ", em " + d.meuMes + "." : "";
+    var eu = d.meuRecorde ? (outro ? "O melhor mês até agora: " : "O seu melhor mês: ") + mtPts(d.meuRecorde, d.recorde) + ", em " + d.meuMes + "." : "";
     if(d.esp){ ex.appendChild(dfLinha(d.verde ? "v" : "o", "Recordista " + d.dePast + ": " + mtPts(d.recorde) + " em " + d.mesRec + dfCom(d.empate) + ".")); if(d.verde) ex.appendChild(el("div", "priv", "É também a maior pontuação entre as três pastorais.")); }
-    else ex.appendChild(el("div", "priv", (d.recorde ? "O recorde " + d.dePast + " é de " + mtPts(d.recorde) + ", em " + d.mesRec + ". " : "Ainda sem recordista. O primeiro sai em " + d.primeiro + ". ") + eu));
+    else ex.appendChild(el("div", "priv", (d.recorde ? "O recorde " + d.dePast + " é de " + mtPts(d.recorde, d.meuRecorde) + ", em " + d.mesRec + ". " : "Ainda sem recordista. O primeiro sai em " + d.primeiro + ". ") + eu));
   }
   function dfDetalhe(ex, d, outro){ // o que ele ganhou e o que falta. outro = quem lê não é a própria pessoa
     var min = d.min || (d.id === "recorde" ? 2 : 1), u = outro ? "Serviu " : "Você: ", sq = d.id === "recorde" || d.id === "rf_seguidas", meu = sq ? "a maior sequência é de " + dfQtd(d, d.meuRecorde || 0) : dfQtd(d, d.meuRecorde || 0);
@@ -8855,11 +8855,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function dfLista0(gr, lista){
     var bx = el("div", "dflst"); gr.appendChild(bx); // os seus primeiro, depois os que têm dono, depois os que ainda não têm
     lista.map(function(d, i){ return {d: d, o: (d.ganho ? 0 : (d.quem && d.quem.length) || d.de ? 1000 : 2000) + i}; }).sort(function(a, b){ return a.o - b.o; }).map(function(x){ return x.d; }).forEach(function(d){
-      var w = el("div", "pnmissa"), bt = el("button"), tx = el("div"), det = el("div", "pndet hide"), geral = !!d.quem, tem = geral ? d.quem.length > 0 : !!d.de || d.ganho, meu = d.rec ? d.meuTxt : dfTem(d) && d.meuRecorde ? dfQtd(d, d.meuRecorde) : ""; bt.type = "button"; bt.setAttribute("aria-expanded", "false"); if(!tem) w.classList.add("dfsem");
+      var w = el("div", "pnmissa"), bt = el("button"), tx = el("div"), det = el("div", "pndet hide"), geral = !!d.quem, tem = geral ? d.quem.length > 0 : !!d.de || d.ganho, meu = d.rec ? d.meuTxt : dfTem(d) && d.meuRecorde ? dfQtd(d, d.meuRecorde, d.recorde) : ""; bt.type = "button"; bt.setAttribute("aria-expanded", "false"); if(!tem) w.classList.add("dfsem");
       bt.insertAdjacentHTML("beforeend", pinSvg(d.id, d.ganho && !dfTem(d) ? dVezes(d) : 0, d.id === "recorde" && d.recorde >= 2 ? d.recorde : 0, d.foi ? dfMarca(d) : geral && tem ? {o: !d.verde, v: d.verde} : d.de && DF_MES.test(d.id) ? {p: true, f: d.ganho ? bfSinal(d) : ""} : dfMarca(d)));
       tx.appendChild(el("b", "", d.geral || d.nome));
       if(geral) tx.appendChild(tem ? el("div", "dfdono", dfNoms(d.quem)) : el("small", "", "Ainda sem recordista"));
-      if(geral && tem) tx.appendChild(el("small", "", (d.rec ? d.recTxt : dfQtd(d, d.recorde)) + (d.quem.length > 1 ? ", empatados" : "")));
+      if(geral && tem) tx.appendChild(el("small", "", (d.rec ? d.recTxt : dfQtd(d, d.recorde, d.meuRecorde)) + (d.quem.length > 1 ? ", empatados" : "")));
       if(d.de) tx.appendChild(geral ? dfLinha("p", "Em " + d.de.per + ": " + dfNoms(d.de.quem)) : el("div", "dfdono", dfNoms(d.de.quem))); if(d.de && !geral) tx.appendChild(el("small", "", "em " + d.de.per)); if(d.de === null && !geral) tx.appendChild(el("small", "", /^(espbatismo|espadoracao|sac_espbc)$/.test(d.id) ? "Ninguém no semestre passado" : /^esp/.test(d.id) ? "Ninguém no ano passado" : "Ninguém no mês passado"));
       if(d.foi) tx.appendChild(dfLinha("b", "Você: " + d.foi.tempo + " como recordista")); else if(d.esp || (d.rec && d.ganho)) tx.appendChild(el("small", "dfeu", d.quem && d.quem.length > 1 ? "Você também tem!" : "É seu!"));
       else if(geral){ if(meu || tem) tx.appendChild(el("small", "", "Você: " + (meu ? meu + (d.rcf && tem && d.meuRecorde === d.recorde ? ", igual ao recorde. Com mais uma, ele é seu." : "") : "ainda não"))); } else tx.appendChild(el("small", d.ganho ? "dfeu" : "", d.ganho ? "Você ganhou: " + (dDatas(d).length > 1 ? dDatas(d).length + " vezes" : dDatas(d)[0] || dQd(d)) : "Você: ainda não"));
@@ -8916,7 +8916,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     (r.distintivos || []).forEach(pinEsp);
     $("distTit").textContent = "Distintivos de " + r.nome; var prN = (r.distintivos || []).filter(function(d){ return d.ganho && prEh(d.id); }).length, prT = (r.distintivos || []).some(function(d){ return prEh(d.id); }); $("distGanhos").textContent = r.ganhos - prN; $("distPrim").textContent = prN; $("distPrimBox").classList.toggle("hide", !prT); $("distTotal").textContent = r.total;
     $("distTotRot").textContent = r.rotuloTotal || "celebrações servidas";
-    var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); $("distLivroBox").classList.toggle("hide", !temPts); LP.dist = r.grupo || ""; if(temPts){ $("distPontos").textContent = String(r.pontos).replace(".", ","); $("distPontosRot").textContent = r.rotuloPontos || "pontos de preparo"; }
+    var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); $("distLivroBox").classList.toggle("hide", !temPts); LP.dist = r.grupo || ""; if(temPts){ $("distPontos").textContent = ptCorta(r.pontos); $("distPontosRot").textContent = r.rotuloPontos || "pontos de preparo"; }
     if(temPts) $("distPontos").nextElementSibling.textContent = r.rotuloPontos || "pontos de preparo"; $("distNota").textContent = r.nota || ""; $("distNota").classList.toggle("hide", !r.nota);
     var gr = $("distGrade"), ex = $("distExp"); gr.innerHTML = ""; ex.classList.add("hide");
     cfNota(r); var parte = dfAbas(r), lista = (parte === "d" ? evFalta(r.distintivos) : r.distintivos).filter(function(d){ return dfParte(d.id) === parte; }).sort(function(a,b){ return (b.pd ? 4 : 0) - (a.pd ? 4 : 0) + (b.ganho?2:0) + (b.coroa?1:0) - (a.ganho?2:0) - (a.coroa?1:0) || (a.coroa && b.coroa ? b.vezes - a.vezes : 0); });
@@ -9326,6 +9326,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function poNum(n){ return String(n).replace(".", ","); }
   function poUm(n){ n = Math.abs(n); return n > 0 && n < 2; } // meio ponto, 1 ponto, 1,5 ponto; de 2 em diante, pontos
   function poTotal(n){ return (n < 0 ? "−" : "") + poNum(Math.abs(n)) + (poUm(n) ? " ponto" : " pontos"); }
+  // a soma do mês sem casas decimais (pedido do Pe. Rodrigo em 31/12/2026): cortada, nunca arredondada. As casas continuam valendo na conta e surgem, uma a uma, só entre os empatados de uma lista.
+  // O extrato ("A soma do dia (extrato) pode aparecer as casas decimais normalmente") não passa por aqui. O servidor manda sempre o valor inteiro, com três casas no máximo.
+  function ptMil(n){ return Math.round((Number(n) || 0) * 1000); }
+  function ptCorta(n, c){ c = c || 0; var k = ptMil(n), p = Math.pow(10, c), t = Math.floor(Math.abs(k) * p / 1000); return (k < 0 && t ? "−" : "") + Math.floor(t / p) + (c ? "," + ("00" + t % p).slice(-c) : ""); }
+  function ptCasas(l){ return l.map(function(n){ for(var c = 0; c < 3; c++) if(!l.some(function(o){ return ptMil(o) !== ptMil(n) && ptCorta(o, c) === ptCorta(n, c); })) return c; return 3; }); }
+  function ptTotal(n, c){ var t = ptCorta(n, c); return t + (poUm(Number(t.replace("−", "-").replace(",", "."))) ? " ponto" : " pontos"); }
+  // no ranking: empate é entre quem concorre, ou entre quem não concorre, como na ordem dos lugares
+  function ptLista(g){ [true, false].forEach(function(q){ var l = g.lista.filter(function(x){ return !!x.concorre === q; }), c = ptCasas(l.map(function(x){ return x.pontos; })); l.forEach(function(x, i){ x.casas = c[i]; }); }); }
   function poDia(iso){ return ["domingo","segunda","terça","quarta","quinta","sexta","sábado"][new Date(iso + "T12:00:00Z").getUTCDay()] + ", " + iso.slice(8) + "/" + iso.slice(5,7); }
   function poLista(box, g, hoje){
     g.itens.forEach(function(x){
@@ -9342,7 +9350,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       semPular(function(){
         box.textContent = ""; box.appendChild(el("div", "kmissa", "Os seus pontos")); var atual = r.hoje.slice(0,7), ant = poAnterior(atual);
         if(ant >= "2026-12"){ var ch = el("div", "pnchips"); [[atual, "Este mês"], [ant, "Mês passado"]].forEach(function(x){ var b = ppBotao(ch, "servir", x[1], function(){ poMeus(x[0]); }); b.setAttribute("aria-pressed", x[0] === r.mes ? "true" : "false"); }); box.appendChild(ch); }
-        r.grupos.forEach(function(g){ var t = el("div", "poz"); t.appendChild(el("b", "", poTotal(g.pontos))); t.appendChild(el("small", "", "em " + r.mesNome + (r.grupos.length > 1 ? " · " + g.nome : "") + " · " + (g.dias === 1 ? "1 dia servido" : g.dias + " dias servidos"))); box.appendChild(t); poLista(box, g, r.hoje); });
+        r.grupos.forEach(function(g){ var t = el("div", "poz"); t.appendChild(el("b", "", ptTotal(g.pontos))); t.appendChild(el("small", "", "em " + r.mesNome + (r.grupos.length > 1 ? " · " + g.nome : "") + " · " + (g.dias === 1 ? "1 dia servido" : g.dias + " dias servidos"))); box.appendChild(t); poLista(box, g, r.hoje); });
         if(!r.grupos.length) box.appendChild(el("div", "kvazio", "Nenhum ponto em " + r.mesNome + " ainda."));
       });
     }).catch(function(){ if(v === PO.vez){ box.textContent = ""; erro(box.appendChild(el("div", "msg")), "Sem conexão. Tente de novo."); } });
@@ -11122,8 +11130,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     pzPoe(box, r, pzRk(P, r)); pzPede(r, pzRk(P, r)); lpCoord(box, g.id);
     if(!g.lista.length){ box.appendChild(el("div", "kvazio", "Ninguém deste grupo marcou presença neste mês.")); return; }
     rkfPoe(box, P ? "P" : "C", [(r.encerrado ? "Primeiro vem quem cumpriu a regra; depois, os outros." : "Primeiro vem quem ainda concorre ao destaque; depois, os outros.") + " A regra é servir em " + (r.minimo === 1 ? "" : "3 dias de Santa Missa e em ") + "todos os fins de semana e dias de preceito do mês. A Celebração da Palavra também conta.", r.nota]);
-    g.lista.forEach(function(x){
-      var l = el("div", "pnrk" + (x.concorre ? "" : " fora")), lu = el("div", "lu", x.lugar + "º"), me = el("div"), pt = el("div", "pt", pnPlural(x.pontos, "ponto", "pontos")); if(x.empate) lu.appendChild(el("small", "", "empate"));
+    ptLista(g); g.lista.forEach(function(x){
+      var l = el("div", "pnrk" + (x.concorre ? "" : " fora")), lu = el("div", "lu", x.lugar + "º"), me = el("div"), pt = el("div", "pt", ptTotal(x.pontos, x.casas)); if(x.empate) lu.appendChild(el("small", "", "empate"));
       me.appendChild(pnNome(x.nome));
       var pin = {destaque: "Ganhou o Destaque ouro", destaque_prata: "Ganhou o Destaque prata", destaque_bronze: "Ganhou o Destaque bronze"}[x.distintivo];
       var si = el("div", "si" + (pin || (x.concorre && !x.faltam) ? " ok" : x.concorre ? " falta" : "")); if(pin) si.insertAdjacentHTML("beforeend", pinSvg(x.distintivo));
@@ -12343,9 +12351,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(!k.ok){ erro(c.appendChild(el("div", "msg")), k.erro || "Não foi possível abrir a colocação."); return; }
       var g = k.grupos[0], x = g && g.lista.filter(function(y){ return pnChave(y.nome) === pnChave(r.nome); })[0]; pnTitulo(c, g ? g.nome : "Colocação", MES_PT[Number(k.mes.slice(5,7)) - 1] + "/" + k.mes.slice(0,4));
       if(!x){ c.appendChild(el("div", "kvazio", "Ainda não marcou presença neste mês, por isso não está na colocação.")); return; }
-      pnKpis(c, [[x.lugar + "º", "lugar entre " + g.lista.length + (x.empate ? ", empatado" : "")], [poNum(x.pontos), poUm(x.pontos) ? "ponto" : "pontos"], [x.dias, x.dias === 1 ? "dia servido" : "dias servidos"], [x.concorre ? "Sim" : "Não", "concorre ao destaque"]]);
+      ptLista(g); pnKpis(c, [[x.lugar + "º", "lugar entre " + g.lista.length + (x.empate ? ", empatado" : "")], ptTotal(x.pontos, x.casas).split(" "), [x.dias, x.dias === 1 ? "dia servido" : "dias servidos"], [x.concorre ? "Sim" : "Não", "concorre ao destaque"]]);
       pzPoe(c, k); if(x.concorre && x.faltam) c.appendChild(el("div", "priv", (x.faltam === 1 ? "Falta 1 dia" : "Faltam " + x.faltam + " dias") + " de Santa Missa para cumprir a regra do mês.")); if(k.nota) c.appendChild(el("div", "priv", k.nota));
-      if(typeof poPainel === "function"){ var li = el("div", "pnrk"), me = el("div", "", "Pontos do mês"), pt = el("div", "pt", pnPlural(x.pontos, "ponto", "pontos")); li.appendChild(el("div", "lu", "")); li.appendChild(me); li.appendChild(pt); c.appendChild(li); poPainel(li, pt, {nome: r.nome}, r.ranking[i], k.mes); }
+      if(typeof poPainel === "function"){ var li = el("div", "pnrk"), me = el("div", "", "Pontos do mês"), pt = el("div", "pt", ptTotal(x.pontos, x.casas)); li.appendChild(el("div", "lu", "")); li.appendChild(me); li.appendChild(pt); c.appendChild(li); poPainel(li, pt, {nome: r.nome}, r.ranking[i], k.mes); }
     });
   }
   // ---- Ajustar cadastro ----
@@ -13242,14 +13250,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var b = $("qvCorpo"); $("qvTit").textContent = r.nome; b.textContent = "";
     b.appendChild(el("div", "priv", (r.afilhado ? "Você é o Padrinho de investidura. " : "") + (r.restrito ? "Contado até o último domingo, " : "Contado até ontem, ") + r.ate + ".")).style.marginTop = "0";
     r.coloc.forEach(function(g){
-      var c = el("div", "colg"), lg = el("div", "lg", g.lugar ? g.lugar + "º" : "–"), id = g.anterior && {ouro: "destaque", prata: "destaque_prata", bronze: "destaque_bronze"}[g.anterior.distintivo]; c.appendChild(el("div", "gr", g.nome)); lg.appendChild(el("small", "", (g.lugar ? "lugar em " : "") + g.mes)); c.appendChild(lg); c.appendChild(g.lugar ? el("div", "qvpt", poTotal(g.pontos)) : el("div", "tx", "Ainda sem colocação neste mês."));
-      if(g.anterior){ var a = el("div", "ant"); if(id) a.insertAdjacentHTML("beforeend", pinSvg(id)); a.appendChild(document.createTextNode(g.anterior.mes.charAt(0).toUpperCase() + g.anterior.mes.slice(1) + ": " + g.anterior.lugar + "º lugar, com " + poTotal(g.anterior.pontos) + ".")); c.appendChild(a); } b.appendChild(c);
+      var c = el("div", "colg"), lg = el("div", "lg", g.lugar ? g.lugar + "º" : "–"), id = g.anterior && {ouro: "destaque", prata: "destaque_prata", bronze: "destaque_bronze"}[g.anterior.distintivo]; c.appendChild(el("div", "gr", g.nome)); lg.appendChild(el("small", "", (g.lugar ? "lugar em " : "") + g.mes)); c.appendChild(lg); c.appendChild(g.lugar ? el("div", "qvpt", ptTotal(g.pontos)) : el("div", "tx", "Ainda sem colocação neste mês."));
+      if(g.anterior){ var a = el("div", "ant"); if(id) a.insertAdjacentHTML("beforeend", pinSvg(id)); a.appendChild(document.createTextNode(g.anterior.mes.charAt(0).toUpperCase() + g.anterior.mes.slice(1) + ": " + g.anterior.lugar + "º lugar, com " + ptTotal(g.anterior.pontos) + ".")); c.appendChild(a); } b.appendChild(c);
     });
     var n = r.partes.reduce(function(a, p){ return a + p.dist.filter(function(d){ return !prEh(d.id); }).length; }, 0), nt = r.partes.some(function(p){ return p.dist.length; }), D = el("div"); D.id = "qvDist"; b.appendChild(D); D.appendChild(el("h3", "", "Distintivos e recordes" + (n ? " · " + n : "")));
     if(!nt) D.appendChild(el("div", "kvazio", "Nenhum distintivo para mostrar ainda.")); else if(!r.restrito) D.appendChild(el("div", "priv", "Toque num deles para ver o que significa.")).style.marginTop = "8px";
     r.partes.forEach(function(p){
-      if(r.partes.length > 1 || p.pontos) D.appendChild(el("div", "kmissa", p.nome + (p.pontos ? " · " + poNum(p.pontos) + " " + p.rotulo : "")));
-      var l = p.dist.map(function(d){ var q = Object.assign({}, d, {ganho: true}); if(typeof d.esp === "boolean"){ q.prata = d.prata ? [""] : []; q.mencao = d.mencao ? {dias: 0} : null; } return q; }), g = dfGrades(D, l), ex = el("div", "dexp hide");
+      if(r.partes.length > 1 || p.pontos) D.appendChild(el("div", "kmissa", p.nome + (p.pontos ? " · " + ptCorta(p.pontos) + " " + p.rotulo : "")));
+      var l = p.dist.map(function(d){ var q = Object.assign({}, d, {ganho: true}); if(typeof d.esp === "boolean"){ q.prata = d.prata ? [""] : []; q.mencao = d.mencao ? {dias: 0} : null; } if(mtEh(d.id) && d.q) q.q = d.q.replace(/^(\d+)[.,]\d+(?= pontos em )/, "$1"); return q; }), g = dfGrades(D, l), ex = el("div", "dexp hide");
       l.forEach(function(d){
         var bt = el(r.restrito ? "div" : "button", "dpin"); bt.innerHTML = pinSvg(d.id, d.n, d.num || 0, dfMarca(d)); bt.appendChild(el("b", "", d.nome)); if(d.n > 1) bt.appendChild(el("small", "", d.n + " vezes")); else if(d.q && d.q.length < 24) bt.appendChild(el("small", "", d.q));
         if(!r.restrito){ bt.type = "button"; bt.addEventListener("click", function(){ dfSolta(D); bt.classList.add("sel"); ex.textContent = ""; ex.appendChild(el("b", "", d.nome)); ex.appendChild(el("div", "", d.x)); if(d.q) ex.appendChild(el("div", "priv", d.q.charAt(0).toUpperCase() + d.q.slice(1) + ".")); ex.classList.remove("hide"); bt.parentNode.insertAdjacentElement("afterend", ex); ex.scrollIntoView({block: "nearest"}); }); } g[dfParte(d.id)].appendChild(bt);
@@ -14850,7 +14858,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     [].forEach.call($("cardColoc").querySelectorAll("#siPt button,#siComo button"), function(b){ b.setAttribute("aria-expanded", "false"); });
     var g = r.grupos[0], t = $("colLista").querySelector(".tx"); if(g && t && g.lugar && !g.concorre) t.textContent = "Continue servindo! No mês que vem, a contagem recomeça."; if($("colLista").querySelector(".gr")) $("colLista").querySelector(".gr").textContent = "O seu lugar";
   }
-  function siSoma(r){ if(!SI.on || !r || !r.ok) return; var g = r.grupos[0] || {pontos: 0, dias: 0}; siCaixas(SI.cx.pn, [[String(g.pontos).replace(".", ","), "pontos em " + r.mesNome.replace(/ de \d+$/, "")], [g.dias, g.dias === 1 ? "dia servido" : "dias servidos"]]); }
+  function siSoma(r){ if(!SI.on || !r || !r.ok) return; var g = r.grupos[0] || {pontos: 0, dias: 0}; siCaixas(SI.cx.pn, [[ptCorta(g.pontos), "pontos em " + r.mesNome.replace(/ de \d+$/, "")], [g.dias, g.dias === 1 ? "dia servido" : "dias servidos"]]); }
   function siPins(){ // os últimos ganhos, com o que já veio; se ainda não veio, busca com calma
     var c = SI.cx.pins, poe = function(r){ if(!SI.on || !r || !r.ok) return; semPular(function(){ (r.distintivos || []).forEach(pinEsp); c.textContent = ""; c.appendChild(el("div", "sitt", "Meus distintivos")); var l = r.distintivos.filter(function(d){ return d.ganho; }), g = el("div", "dgrid");
       if(!l.length) c.appendChild(el("div", "priv", "O primeiro está chegando. Continue servindo!")); l.slice(0, 6).forEach(function(d){ var b = el("button", "dpin" + (prEh(d.id) ? " prim" : "")); b.type = "button"; b.innerHTML = pinSvg(d.id, dVezes(d), d.id === "recorde" && d.recorde >= 2 ? d.recorde : 0, dfMarca(d)); b.appendChild(el("b", "", prEh(d.id) ? prCurto(d.nome) : d.nome)); b.addEventListener("click", function(){ siAbreDist(prEh(d.id) ? "dfAPri" : ""); }); g.appendChild(b); }); if(l.length) c.appendChild(g); }); };
