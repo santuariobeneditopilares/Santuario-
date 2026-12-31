@@ -2210,7 +2210,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
       <div class="obcel hide" data-obcel role="note"></div>
       <div class="funcs" id="funcs" style="grid-template-columns:1fr"></div>
       <div class="obcel obcl hide" data-obcel="longa" role="note"></div>
-      <div class="priv aviso" id="funcAviso">Quem está na escala tem o lugar guardado até 10 minutos antes do início da celebração. Se o 01 ou o 02 não chegar, o lugar passa a outro presente, nesta ordem: o 02, o 03, os outros da escala e, depois, quem marcou presença primeiro. Do 03 em diante, a função vazia passa a quem está numa função abaixo ou sem função. O Turíbulo é de quem está na escala ou de quem o escolher.</div>
+      <div class="priv aviso" id="funcAviso">Quem está na escala tem o lugar guardado até 10 minutos antes do início da celebração. Se o Principal ou o Secundário não chegar, o lugar passa a outro presente. A ordem das funções é Principal, Secundário, Ambão e Procissão, e nenhuma fica vazia com alguém numa função abaixo. O Turíbulo é de quem está na escala ou de quem o escolher.</div>
       <div class="msg" id="msgFunc" role="alert"></div>
       <div style="text-align:center;margin-top:6px"><button class="link" type="button" id="funcVoltar">Voltar</button></div>
       <div class="ptfim hide" id="funcFim">Tocou sem querer?<button class="link" type="button" data-desmarca>Desmarcar a minha presença</button></div>
@@ -3118,7 +3118,24 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function mvAcaso(a, b){ return (a + Math.random() * (b - a)) * 1000; }
   function mvNome(o){ return o.acao + (o.ver ? "/" + o.ver : ""); }
   function mvCheio(){ return MV_LIGADO && (Date.now() < MV.ate || qmAbertas().length > 0); }
-  function mvPede(o){ var ea = eaUsa(o); return ea || tdMede(o, function(q){ return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: q}).then(function(r){return r.json()}); }); }
+  function mvPede(o){ var ea = eaUsa(o); return ea || tdMede(o, function(q){ return fetch(API, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: nmPoe(q)}).then(function(r){ return r.text(); }).then(function(x){ return JSON.parse(nmTira(x)); }); }); }
+  // ---- os nomes das funções dos Cerimoniários, sem números (Pe. Rodrigo, 30/12/2026, 21h33: "Nao usar mais os números. Usar os nomes") ----
+  // Na planilha e no servidor a função continua gravada como sempre, "Principal (01)", para nada do que já foi registrado mudar. O número sai do que chega e volta no que vai, só aqui.
+  var NM_N = {"Principal": "01", "Secundário": "02", "Procissão": "03", "Instrutor de coroinhas": "06"}, NM_CAMPO = {funcao: 1, funcoes: 1, f: 1};
+  function nmTira(x){ return x.replace(/(Principal|Secundário|Procissão|Instrutor de coroinhas) \(0[1236]\)/g, "$1"); }
+  function nmCom(f){ return NM_N.hasOwnProperty(f) ? f + " (" + NM_N[f] + ")" : f; }
+  function nmPoe(q){
+    if(!/Principal|Secundário|Procissão|Instrutor de coroinhas/.test(q)) return q;
+    function anda(v, k){
+      if(typeof v === "string") return k === "chave" || k === "viu" || k === "visto" ? v.replace(/(Principal|Secundário|Procissão|Instrutor de coroinhas)(?! \()/g, nmCom) : NM_CAMPO[k] ? nmCom(v) : v;
+      if(Array.isArray(v)) return v.map(function(y){ return anda(y, k); });
+      if(!v || typeof v !== "object") return v; var o = {};
+      Object.keys(v).forEach(function(c){ o[k === "escala*" ? nmCom(c) : c] = anda(v[c], k === "escala" ? "escala*" : c); }); return o; // escala: {dia: {função: nome}}
+    }
+    return JSON.stringify(anda(JSON.parse(q), ""));
+  }
+  function nmO(f){ return (f === "Procissão" ? "a " : "o ") + f; } // "o Principal", "a Procissão"
+  function nmA(l, o, a){ return [].concat(l).every(function(f){ return f === "Procissão"; }) ? a : o; } // vago ou vaga
   // ---- onde o site demora (26/12/2026) ----
   // Guarda só na memória desta tela, e só dos últimos 20 pedidos: o que foi pedido, a que horas, o tempo total e o tempo do programa. Nenhum nome, nenhuma senha. Some ao sair ou atualizar.
   // Só o Modo pároco vê, no fim do painel. TD_LIGADO = false desliga tudo.
@@ -3612,7 +3629,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       if(r.precisaFuncao){
         estado.mudar = true; $("funcJa").classList.toggle("hide", !r.gravou); $("funcFim").classList.toggle("hide", !r.gravou || !r.cel);
         $("funcVoltar").textContent = r.gravou ? "Responder depois" : "Voltar";
-        $("funcTit").textContent = r.mudando && !PT.primeira ? r.nome + ", qual é a sua função certa?" : r.nome + ", você é o 01 ou o 02?";
+        $("funcTit").textContent = r.mudando && !PT.primeira ? r.nome + ", qual é a sua função certa?" : r.nome + ", qual é a sua função?";
         $("funcSub").textContent = r.celebracao + " das " + r.hora + " · " + r.local;
         limpa($("msgFunc")); if((r.falhou || []).length) erro($("msgFunc"), ptFalhas(r)); mostraFuncoes(r.funcoes); ptSo("cardFunc"); ptSobe("cardFunc");
         return;
@@ -3745,9 +3762,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var box = $("funcs"); box.innerHTML = "";
     lista.forEach(function(f){
       var b = document.createElement("button"); b.type = "button"; b.disabled = !f.livre || !!f.trava;
-      b.appendChild(document.createTextNode(f.nome));
+      b.appendChild(document.createTextNode(f.nome.replace(/ \(o 02 indica\)$/, "")));
       var sm = document.createElement("small"); if(f.fila || f.trava) b.style.cssText = "opacity:.8;text-decoration:none";
-      sm.textContent = f.trava ? (/^O 01 e o 02 não deixam/.test(f.aviso || "") ? "só trocando com outro Servo do Altar" : "você está na escala em outra função") : f.guarda ? "guardado para quem está na escala" : f.fila ? "a sua vez é às " + f.as + ", se ainda estiver vago" : f.vez ? "está vago, e é a sua vez" : f.escalado ? ("escala de " + f.escalado + "; fica livre 10 min antes, se ele não chegar") : !f.livre ? "já escolhido" : f.minhaEscala ? "você está na escala" : (f.nome.indexOf("Outra") === 0 ? "o 02 vai indicar" : f.nome === "Turíbulo" ? "está vago" : "");
+      sm.textContent = f.trava ? (/^O (01|Principal) e o (02|Secundário) não deixam/.test(f.aviso || "") ? "só trocando com outro Servo do Altar" : "você está na escala em outra função") : f.guarda ? "guardado para quem está na escala" : f.fila ? "a sua vez é às " + f.as + ", se ainda estiver vago" : f.vez ? "está vago, e é a sua vez" : f.escalado ? ("escala de " + f.escalado + "; fica livre 10 min antes, se ele não chegar") : !f.livre ? "já escolhido" : f.minhaEscala ? "você está na escala" : (f.nome.indexOf("Outra") === 0 ? "o Secundário vai indicar" : f.nome === "Turíbulo" ? "está vago" : "");
       b.appendChild(sm);
       b.addEventListener("click", function(){ enviaPresenca(f.nome); });
       box.appendChild(b);
@@ -3842,9 +3859,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
         : r.prioridade ? ("Escala prioritária desta Santa Missa: " + r.prioridade + (ehCoroinha ? (r.grupo === r.prioridade ? ". O seu grupo tem prioridade nas funções." : ". O seu grupo completa as funções que sobrarem.") : ".")) : "";
       var temFunc = r.ja && !r.fora && SEM_FUNCAO.indexOf(r.grupo) < 0;
       $("menuFuncBox").classList.toggle("hide", !temFunc);
-      $("menuFunc").textContent = fsmTx(r) || "Aguardando o cerimoniário 02 distribuir"; instrui(temFunc ? r.funcao : "", r);
+      $("menuFunc").textContent = fsmTx(r) || "Aguardando o Cerimoniário Secundário"; instrui(temFunc ? r.funcao : "", r);
       $("menuFunc").classList.toggle("esp", !r.funcao);
-      altarLiga(r.ja && !r.fora); RV.d = null; RV.r = RV_LIGADO && r.revisao || null; dcLiga(r.declara); rvLiga(r.revisao);
+      altarLiga(r.ja && !r.fora); RV.d = null; RV.r = RV_LIGADO && r.revisao || null; dcLiga(r.declara); rvLiga(r.revisao); qfMostra(r);
       epMenu(r);
       PT.vez = r.vez || {id: "", ja: r.ja ? [r.servindo] : [], local: false}; limpa($("msgVez")); ptBotoes(); if(PT.vez.ja.length && !r.fora) $("menuSub").textContent = "Presença já marcada · " + r.local;
       $("mEsc").classList.toggle("hide", !(r.cerimoniario || ESM_GRUPOS.concat(["tarcisinhos","teresinhas"]).indexOf(r.servindo) >= 0)); dpMenu(r, semEscolha); cpMenu(r); hrMenu(r); sdMenu(r); bnMenu(r);
@@ -5266,7 +5283,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   document.addEventListener("click", function(){ setTimeout(function(){ var d = $("qs"), c = altarCartao(); if(ALTAR.r && ALTAR.r.qs && c && (!d || !$(c).contains(d))) semPular(qsPoe); }, 0); }); // passou de um cartão para o outro
   function altarMostra(r){
-    ALTAR.r = r; vpChega(r.vp); dcChegou(r.declara); semPular(altarDesenha); diFuncao(r.funcao); vezLista(); ocMostra(r); dzMostra(r); thMostra(r); semPular(qsPoe);
+    ALTAR.r = r; vpChega(r.vp); dcChegou(r.declara); semPular(altarDesenha); diFuncao(r.funcao); vezLista(); ocMostra(r); qfMostra(r, true); dzMostra(r); thMostra(r); semPular(qsPoe);
     pfMostra(r); if(r.fora || !r.presente || (r.sou02 && !r.temVez) || r.inicio < -1800) return;
     // antes da hora, volta a perguntar quando os 10 minutos chegam (alguns segundos espalhados, para não irem todos juntos)
     altarMarca(r.vez && r.faltam <= 0 ? 20 : r.faltam > 0 ? Math.min(r.faltam + 1 + Math.random() * 6, 300) : r.modo !== "acolito" && !r.esperaVela && (r.funcao || r.inicio < 0) ? 60 : 25); dzAcorda(r);
@@ -5279,10 +5296,10 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       solene: "Ajudar o padre a receber as ofertas e levar para o altar.\nAjudar o padre durante as orações do ofertório e durante a purificação.",
       semana: "Ajudar o padre no ofertório e na purificação."
     },
-    "Principal (01)": {missa: "Separar os paramentos e escolher a casula."},
-    "Secundário (02)": {missa: "Conferir a pasta e as intenções."},
-    "Procissão (03)": {missa: "Combinar com o 02 a ordem de cada procissão."},
-    "Instrutor de coroinhas (06)": {missa: "Conferir as vestes e o lugar de cada um."},
+    "Principal": {missa: "Separar os paramentos e escolher a casula."},
+    "Secundário": {missa: "Conferir a pasta e as intenções."},
+    "Procissão": {missa: "Combinar com o Secundário a ordem de cada procissão."},
+    "Instrutor de coroinhas": {missa: "Conferir as vestes e o lugar de cada um."},
     "Ambão": {
       solene: "Conferir as leituras e colocar o evangeliário.",
       semana: "Conferir as leituras."
@@ -5292,18 +5309,18 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // O que é cada função dos Cerimoniários (textos aprovados pelo Pe. Rodrigo em 23/12/2026; ele numera Turíbulo = 04 e Ambão = 05). Quem tem a função lê isto primeiro e, embaixo, o texto de INSTRUCOES. Só na Santa Missa.
   // O 06 só aparece quando essa função existir no servidor.
   var DESCRICOES = {
-    "Principal (01)": ["01", "Acompanha o padre em toda a celebração e cuida do microfone."],
-    "Secundário (02)": ["02", RA_LIGADO ? "Coordena o altar, garante que todos marquem presença e saibam a sua função, e resolve o que for preciso." : "Coordena o altar, distribui as funções e resolve o que for preciso."],
-    "Procissão (03)": ["03", "Conduz as procissões da Santa Missa."],
-    "Turíbulo": ["04", "Cuida do turíbulo durante toda a celebração.", "Acender o carvão e conferir o incenso."],
-    "Ambão": ["05", "Cuida da Liturgia da Palavra e ajuda nas leituras e no Evangelho."],
-    "Instrutor de coroinhas (06)": ["06", "Acompanha e orienta os coroinhas durante a Santa Missa."]
+    "Principal": ["o Principal", "Acompanha o padre em toda a celebração e cuida do microfone."],
+    "Secundário": ["o Secundário", RA_LIGADO ? "Coordena o altar, garante que todos marquem presença e saibam a sua função, e resolve o que for preciso." : "Coordena o altar, distribui as funções e resolve o que for preciso."],
+    "Procissão": ["quem está na Procissão", "Conduz as procissões da Santa Missa."],
+    "Turíbulo": ["quem está no Turíbulo", "Cuida do turíbulo durante toda a celebração.", "Acender o carvão e conferir o incenso."],
+    "Ambão": ["quem está no Ambão", "Cuida da Liturgia da Palavra e ajuda nas leituras e no Evangelho."],
+    "Instrutor de coroinhas": ["o Instrutor de coroinhas", "Acompanha e orienta os coroinhas durante a Santa Missa."]
   };
   // dc: descrição ou nada (a terceira parte é o que preparar, para quem já tem um aviso em toda celebração, como o Turíbulo); tx: orientação ou nada
   function instrPoe(d, funcao, dc, tx){
     d.textContent = dc ? "" : tx; d.classList.toggle("dsc", !!dc); if(!dc) return;
     var parte = function(t, x){ if(x){ d.appendChild(el("div", "ih", t)); d.appendChild(document.createTextNode(x)); } }, aviso = typeof INSTRUCOES[funcao] === "string";
-    parte("O que faz o " + dc[0], dc[1]); parte("Antes da Santa Missa", dc[2] || (aviso ? "" : tx)); parte("Instruções", aviso ? tx : "");
+    parte("O que faz " + dc[0], dc[1]); parte("Antes da Santa Missa", dc[2] || (aviso ? "" : tx)); parte("Instruções", aviso ? tx : "");
   }
   function instrMissa(r){ return !!r && !r.fora && instrMin(r.hora) >= 0 && /missa|ceia do senhor|vig[ií]lia pascal/i.test(r.celebracao || ""); }
   // Orientação que depende do tipo de Santa Missa (Pe. Rodrigo, 23/12/2026): {solene: "...", semana: "..."}. A página descobre o tipo na hora:
@@ -5347,9 +5364,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var r = ALTAR.r, onde = altarCartao(); if(!r || !onde) return;
     if(r.presente && r.papel){
       $("menuFuncBox").classList.remove("hide"); if(PT.vez && !ptJa().length && (estado.opcoes || []).length < 2 && !$("mPres").disabled){ PT.vez.ja.push(estado.servindo); ptBotoes(); } // a coordenação deu a presença
-      $("menuFunc").textContent = fsmTx(r) || raMenu(r) || (r.oc && r.oc.sem ? (r.oc.escolhe ? "Escolha a sua função" : "Sem função por enquanto") : r.faltaDizer ? "Falta você dizer" : r.modo === "cada" ? "Escolha a sua função" : r.modo === "unico" ? "Você distribui as funções" : r.papel === "coroinha" && !r.semCerimoniario && r.faltam <= 0 ? "Aguardando o cerimoniário distribuir" : "Aguardando o cerimoniário 02 distribuir");
+      $("menuFunc").textContent = fsmTx(r) || raMenu(r) || (r.qual ? "Falta você dizer" : r.qualEspera ? "Falta confirmar" : r.oc && r.oc.sem ? (r.oc.escolhe ? "Escolha a sua função" : "Sem função por enquanto") : r.faltaDizer ? "Falta você dizer" : r.modo === "cada" ? "Escolha a sua função" : r.modo === "unico" ? "Você distribui as funções" : r.papel === "coroinha" && !r.semCerimoniario && r.faltam <= 0 ? "Aguardando o cerimoniário distribuir" : "Aguardando o Cerimoniário Secundário");
       $("menuFunc").classList.toggle("esp", !r.funcao); $("okFunc").textContent = r.funcao ? "Função: " + fsmTx(r) : ""; instrui(r.funcao, r);
-      if(r.regra01){ $("irEscala").classList.toggle("hide", !(r.sou02 || (r.faltam > 0 && /\(02\)/.test(r.funcao)))); $("mudarFunc").classList.toggle("hide", r.sozinho && r.faltam <= 0); }
+      if(r.regra01){ $("irEscala").classList.toggle("hide", !(r.sou02 || (r.faltam > 0 && r.funcao === "Secundário"))); $("mudarFunc").classList.toggle("hide", r.sozinho && r.faltam <= 0); }
     }
     var chave = onde + JSON.stringify([r.modo, r.funcao, r.funcoes, r.papel, r.sozinho, r.semCerimoniario, r.faltam > 0, r.erro || "", r.poucos, r.dizerFuncao, r.faltaDizer, r.coroinhas === undefined ? 9 : Math.min(r.coroinhas, 3), r.adoracao, r.esperaVela, r.faltaVela, r.velaSaiu, r.vez, r.interino, r.tb, r.soma, r.ra && [r.ra.fase, r.ra.as, r.ra.por, r.ra.f, r.ra.tb, r.ra.dada, r.ra.cuida, r.ra.unico, Math.min(r.ra.n, 3)], r.pedido && [r.pedido.aberta, r.pedido.meu], r.raPedido && [r.raPedido.aberta, r.raPedido.meu]]);
     if(chave === ALTAR.visto && $("altar")) return;
@@ -5363,7 +5380,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       vezQuadro(r, d);
     } else if(r.dizerFuncao || r.faltaDizer){
       if(r.dizerFuncao){ tit("Chegou outro cerimoniário"); txt("Você não é mais o único. Diga qual é a sua função agora."); }
-      else { tit("Falta dizer a sua função"); txt("A sua presença já está marcada. Diga se você é o 01, o 02 ou se tem outra função."); }
+      else { tit("Falta dizer a sua função"); txt("A sua presença já está marcada. Diga se você é o Principal, o Secundário ou se tem outra função."); }
       var bf = document.createElement("button"); bf.type = "button"; bf.className = "main"; bf.textContent = "Dizer a minha função";
       bf.addEventListener("click", function(){ ptMuda(bf); });
       d.appendChild(bf);
@@ -5375,12 +5392,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     } else if(r.modo === "acolito"){
       tit("Você é Acólito"); txt((r.coroinhas > 1 ? "Só dois coroinhas marcaram presença nesta celebração. Com um ou dois, todos são Acólitos." : "Só você marcou presença entre Tarcisinhos e Teresinhas nesta celebração. Com um ou dois coroinhas, a função é Acólito.") + " Se chegar mais alguém, a tela avisa.");
     } else if(r.modo === "unico" && r.regra01 && r.sozinho && r.poucos && !(r.adoracao && r.coroinhas)){
-      tit("Você é o 01"); txt("Só você marcou presença como cerimoniário nesta celebração. " + (r.coroinhas ? (RA_LIGADO ? (r.coroinhas > 1 ? "Há dois coroinhas, e o app divide as funções entre eles." : "Há um coroinha, e o app já deu as funções a ele.") : r.coroinhas > 1 ? "Há dois coroinhas, e os dois são Acólitos." : "Há um coroinha, e ele é Acólito.") + " Não é preciso distribuir as funções." : "Nenhum coroinha marcou presença ainda."));
+      tit("Você é o Principal"); txt("Só você marcou presença como cerimoniário nesta celebração. " + (r.coroinhas ? (RA_LIGADO ? (r.coroinhas > 1 ? "Há dois coroinhas, e o app divide as funções entre eles." : "Há um coroinha, e o app já deu as funções a ele.") : r.coroinhas > 1 ? "Há dois coroinhas, e os dois são Acólitos." : "Há um coroinha, e ele é Acólito.") + " Não é preciso distribuir as funções." : "Nenhum coroinha marcou presença ainda."));
     } else if(r.interino){
-      tit((DZ_LIGADO && r.dz && r.dz.virou ? "Agora você" : "Você") + " é o 01 e distribui as funções"); if(DZ_LIGADO) dzAtencao(d); txt("Ainda não há 02. Até alguém assumir, as funções ficam com você."); altarDistribui(d, onde);
+      tit((DZ_LIGADO && r.dz && r.dz.virou ? "Agora você" : "Você") + " é o Principal e distribui as funções"); if(DZ_LIGADO) dzAtencao(d); txt("Ainda não há Secundário. Até alguém assumir, as funções ficam com você."); altarDistribui(d, onde);
     } else if(r.modo === "unico"){
       tit("Você distribui as funções");
-      txt((r.sozinho ? "Só você marcou presença como cerimoniário nesta celebração" : "Você era o único cerimoniário na hora da liberação") + ". Por isso, as funções ficam com você" + (/\(01\)/.test(r.funcao) ? ", mesmo sendo o 01" : "") + "." + (r.poucos && r.adoracao ? (RA_LIGADO ? " Com um ou dois coroinhas, o app divide as funções entre eles." : " Com um ou dois coroinhas, todos são Acólitos.") + " Por ser adoração, você pode passar um deles para o Turíbulo." : ""));
+      txt((r.sozinho ? "Só você marcou presença como cerimoniário nesta celebração" : "Você era o único cerimoniário na hora da liberação") + ". Por isso, as funções ficam com você" + (r.funcao === "Principal" ? ", mesmo sendo o Principal" : "") + "." + (r.poucos && r.adoracao ? (RA_LIGADO ? " Com um ou dois coroinhas, o app divide as funções entre eles." : " Com um ou dois coroinhas, todos são Acólitos.") + " Por ser adoração, você pode passar um deles para o Turíbulo." : ""));
       var bt = document.createElement("button"); bt.type = "button"; bt.className = "main"; bt.textContent = "Distribuir as funções";
       bt.addEventListener("click", function(){ estado.senhaEscala = $("senha").value.trim(); estado.voltaEsc = onde === "cardMenu" ? "menu" : ""; $(onde).classList.add("hide"); $("cardEscala").classList.remove("hide"); window.scrollTo(0,0); carregaEscala(); });
       d.appendChild(bt);
@@ -5407,7 +5424,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     } else if(r.presente && r.faltam > 0 && r.papel === "coroinha" && r.semCerimoniario && !r.funcao){
       d.className += " calmo"; txt("Se nenhum cerimoniário marcar presença até " + r.liberaAs + ", você mesmo escolhe a sua função aqui.");
     } else if(r.presente && r.faltam > 0 && r.sozinho && !r.sou02){
-      d.className += " calmo"; txt("Se até " + r.liberaAs + " você for o único cerimoniário, " + (r.regra01 ? "fica como 01 e distribui as funções aqui." : "vai poder distribuir as funções aqui."));
+      d.className += " calmo"; txt("Se até " + r.liberaAs + " você for o único cerimoniário, " + (r.regra01 ? "fica como Principal e distribui as funções aqui." : "vai poder distribuir as funções aqui."));
     } else if(r.vez){
       d.className += " calmo"; txt(vezCalmo(r));
     } else if(!r.erro) return;
@@ -5544,9 +5561,77 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Quem dá a função é o servidor, no check-in. Aqui aparecem a escolha do 3º, o convite para subir, a nova ordem pronta para confirmar e a passagem para o Turíbulo. Ninguém vê o nome de quem faltou.
   // O escalado que chega com o lugar já dado a outro responde se assume ou abre mão.
   var OC = {r: null, visto: "", aberta: false, nao: "", erro: ""};
-  function ocO(f){ return /\(0\d\)/.test(f) ? "o " + /\((0\d)\)/.exec(f)[1] : "o " + f; }
+  function ocO(f){ return nmO(f); }
   function ocM(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
   function ocE(l){ return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1]; }
+  // ---- quem marca a presença depois do começo diz em que função serviu (Pe. Rodrigo, 30/12/2026, 21h53; servidor: FuncaoTarde.gs) ----
+  // "Qm marca depois do inicio primeiro vc pergunta qual funcao a pessoa esta. Pq normalmente a pessoa esta marcando atrasado. E ja teve a funcao na missa".
+  // A presença já está gravada. A janela abre uma vez; quem fecha continua com o quadro no menu, e a pergunta volta ao abrir o app, até a meia-noite. Só com r.qual ou r.qualAviso do servidor.
+  // Se a função está com outro, "Basta alguem confirmar" (22h24): a pergunta vai a quem está com ela e aos outros Cerimoniários daquela celebração (r.qualPede). Enquanto isso, quem pediu vê r.qualEspera.
+  var QF = {q: null, p: null, e: null, a: null, abriu: {}, visto: ""};
+  TD_NOME["funcaoAltar/oqDizer"] = "Dizer em que função serviu"; TD_NOME["funcaoAltar/oqConfirma"] = "Confirmar a função de outro"; TD_NOME["funcaoAltar/oqVi"] = "Aviso de função mudada";
+  function qfEm(f){ return f === "Procissão" ? "na Procissão" : f === "Ambão" || f === "Turíbulo" ? "no " + f : "como " + f; }
+  function qfNome(n){ return n.split(" ").slice(0, 2).join(" "); }
+  function qfMissa(x){ return /missa/i.test(x.cel) ? "Santa Missa" : "celebração"; }
+  function qfMostra(r, agora){
+    var x = QF.q || QF.p || QF.e || QF.a, tem = r.qual || r.qualPede || r.qualEspera || r.qualAviso; if((FS.aberto && $("qfJan")) || (agora && !tem && (!r.presente || (x && x.hora !== r.hora)))) return; // a resposta da celebração de agora não apaga a pergunta de outra
+    QF.q = r.qual || null; QF.p = r.qualPede || null; QF.e = r.qualEspera || null; QF.a = r.qualAviso || null; semPular(qfDesenha); if(tem) setTimeout(function(){ semPular(qfDesenha); }, 0); /* o menu novo se arruma no fim da entrada */ qfVe();
+  }
+  function qfVe(){ var x = QF.q || QF.p, k = x && (x.id || x.c); if(x && !QF.abriu[k]) qfTenta(k, 0); }
+  function qfTenta(k, n){ var x = QF.q || QF.p; if(!x || (x.id || x.c) !== k || QF.abriu[k]) return; var outra = [].some.call(document.querySelectorAll(".fsv,.cqcard,.gdv"), function(e){ return e.getClientRects().length > 0; }); if(!FS.aberto && !outra && altarCartao()){ if(QF.q) qfAbre(x); else qfPergunta(x); } else if(n < 600) setTimeout(function(){ qfTenta(k, n + 1); }, 1500); } // espera a janela que estiver aberta
+  function qfDesenha(){
+    var box = $("qfBox"), onde = altarCartao() || "cardMenu", ch = JSON.stringify([onde, QF.q, QF.p, QF.e, QF.a]); if(!(QF.q || QF.p || QF.e || QF.a)){ if(box) box.remove(); QF.visto = ""; return; }
+    if(!box){ box = el("div"); box.id = "qfBox"; box.setAttribute("aria-live", "polite"); QF.visto = ""; }
+    var rf = onde === "cardMenu" ? $("menuFuncBox") : $("irEscala"); if(box.nextSibling !== rf) rf.parentNode.insertBefore(box, rf); if(ch === QF.visto) return; QF.visto = ch; box.textContent = "";
+    var x, d, novo = function(t, calmo){ var q = el("div", "altar" + (calmo ? " calmo" : "")); q.appendChild(el("b", "", t)); box.appendChild(q); return q; }, tx = function(q, t){ q.appendChild(el("div", "", t)); };
+    if((x = QF.q)){ d = novo(qfTit(x)); tx(d, "A sua presença está marcada." + (x.sua ? " Por enquanto, você aparece " + qfEm(x.sua) + "." : "")); pfBt(d, "main", "Dizer a minha função", function(){ if(!FS.aberto) qfAbre(QF.q); }); return; }
+    if((x = QF.p)){ d = novo(qfQuem(x)); tx(d, "Basta um Cerimoniário confirmar."); pfBt(d, "main", "Responder", function(){ if(!FS.aberto) qfPergunta(QF.p); }); }
+    if((x = QF.e)){
+      d = novo("Falta confirmar a sua função", true); tx(d, "Você disse que " + (x.acabou ? "serviu " : "está ") + qfEm(x.f) + "." + (x.com ? " No app, esta função está com " + qfNome(x.com) + "." : "") + (x.sua ? " Por enquanto, você aparece " + qfEm(x.sua) + "." : ""));
+      tx(d, (x.negou ? "Alguém respondeu que não. Outro Cerimoniário desta " + qfMissa(x) + " ainda pode confirmar." : "Basta um Cerimoniário desta " + qfMissa(x) + " confirmar.") + " Sem confirmação, o coordenador ou um dos padres decide" + (x.acabou ? "." : " depois do fim.")); pfBt(d, "sec", "Mudar a minha resposta", function(){ if(!FS.aberto) qfAbre(QF.e, false, true); });
+    } else if((x = QF.a)){
+      var m = el("div", "msg"); m.setAttribute("role", "alert"); d = novo("O app mudou a sua função");
+      tx(d, x.t === "cedeu" ? (x.meu ? "Você confirmou que " : qfNome(x.por || x.quem) + " confirmou que ") + qfNome(x.quem) + " ficou " + qfEm(x.f) + ". " + (x.sua ? "Agora você aparece " + qfEm(x.sua) + "." : "Agora você está sem função.") + (x.meu ? "" : " Se não foi assim, peça a revisão" + (x.acabou ? " até a meia-noite." : " depois do fim.")) : "Você estava " + qfEm(x.f) + ". A " + qfMissa(x) + " não pode ficar sem Principal nem Secundário, e agora você aparece " + qfEm(x.sua) + ".");
+      pfBt(d, "main", "Entendi", function(b){ limpa(m); b.disabled = true; qfLeu(x, b).then(function(){ semPular(qfDesenha); }).catch(function(){ b.disabled = false; erro(m, "Não foi possível agora. Tente de novo."); }); });
+      if(x.t === "cedeu") pfBt(d, "sec", x.acabou ? "Servi em outra função" : "Estou em outra função", function(){ if(!FS.aberto) qfAbre(QF.a, true); }); d.appendChild(m);
+    }
+  }
+  function qfFica(r){ var t = r.tela || {}; QF.q = t.qual || null; QF.p = t.qualPede || null; QF.e = t.qualEspera || null; QF.a = t.qualAviso || null; }
+  function qfLeu(x, b){ return qfPost({ver: "oqVi", c: x.c}, b).then(function(r){ if(!r.ok) throw 0; QF.a = null; }); }
+  function qfQuem(x){ return qfNome(x.quem) + " ficou " + qfEm(x.f) + " nesta " + qfMissa(x) + "?"; }
+  // "Confirmar que fulano ficou como principal ?"
+  function qfPergunta(x){
+    QF.abriu[x.id] = 1; var j = fsJanela(qfQuem(x)), b = j.corpo, m = el("div", "msg"); b.id = "qfJan"; m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", x.cel + ", às " + x.hora + ". No app, esta função está com " + (x.com ? qfNome(x.com) : "você") + "."));
+    if(!x.com) b.appendChild(el("p", "", "Se você confirmar, recebe a primeira função vazia.")); b.appendChild(m);
+    var vai = function(resp, bt){ if(j.cedo()) return; limpa(m); var bs = [].slice.call(b.querySelectorAll("button")); bs.forEach(function(y){ y.disabled = true; }); qfPost({ver: "oqConfirma", c: x.c, id: x.id, resp: resp}, bt).then(function(r){ if(!r.ok) throw r; qfFica(r); fim(resp, r); }).catch(function(e){ bs.forEach(function(y){ y.disabled = false; }); erro(m, e && e.erro || "Sem conexão. Tente de novo."); }); };
+    pfBt(b, "main", "Sim, ficou", function(bt){ vai("sim", bt); }); pfBt(b, "sec", "Não ficou", function(bt){ vai("nao", bt); }); pfBt(b, "sec", "Não sei", function(bt){ vai("naosei", bt); }); pfBt(b, "link", "Responder depois", function(){ if(j.cedo()) return; j.fecha(); semPular(qfDesenha); });
+    function fim(resp, r){
+      var p = r.passou, h = b.parentNode.querySelector("h2"), sai = function(){ j.fecha(); semPular(qfDesenha); altarVe(); }; b.textContent = ""; h.textContent = p ? "Função confirmada" : "Resposta anotada";
+      b.appendChild(el("p", "", p ? qfNome(p.quem) + " agora aparece " + qfEm(p.f) + (p.eu ? ", e você " + (p.nova ? qfEm(p.nova) : "fica sem função") : p.outro ? ", e " + qfNome(p.outro) + " " + (p.nova ? qfEm(p.nova) : "fica sem função") : "") + "." : r.ja ? "Este pedido já foi respondido." : resp === "nao" ? "Se ninguém confirmar, o coordenador ou um dos padres decide" + (x.acabou ? "." : " depois do fim.") : "Outro Cerimoniário pode confirmar."));
+      if(p && p.eu){ if(p.nova) $("menuFunc").textContent = p.nova; pfBt(b, "main", "Entendi", function(bt){ bt.disabled = true; qfLeu(x, bt).then(sai, sai); }); pfBt(b, "sec", x.acabou ? "Servi em outra função" : "Estou em outra função", function(){ j.fecha(); qfAbre(x, true); }); } else pfBt(b, "main", "Entendi", sai);
+    }
+  }
+  function qfTit(x){ return x.acabou ? "Em que função você serviu?" : "Em que função você está?"; }
+  function qfPost(o, b){ o.acao = "funcaoAltar"; o.senha = $("senha").value.trim(); o.local = estado.local; return post(o, {bt: b}); }
+  function qfAbre(x, soLista, muda){
+    QF.abriu[x.c] = 1; var j = fsJanela(qfTit(x)), b = j.corpo, f = "", g = el("div", "funcs"), m = el("div", "msg"), ok; b.id = "qfJan"; b.classList.add("rvf"); m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", "A sua presença já está marcada: " + x.cel + ", às " + x.hora + "."));
+    x.funcoes.forEach(function(y){ var k = el("button", "", y); k.type = "button"; k.addEventListener("click", function(){ if(j.cedo()) return; f = y; [].forEach.call(g.children, function(z){ z.setAttribute("aria-pressed", z === k ? "true" : "false"); }); ok.disabled = false; ok.textContent = "Confirmar: " + y; limpa(m); }); g.appendChild(k); }); b.appendChild(g); b.appendChild(m);
+    var vai = function(fn, bt){ limpa(m); var bs = [].slice.call(b.querySelectorAll("button:not(:disabled)")); bs.forEach(function(y){ y.disabled = true; }); qfPost({ver: "oqDizer", c: x.c, funcao: fn}, bt).then(function(r){ if(!r.ok) throw r; qfFica(r); qfFim(b, j, x, fn, r); }).catch(function(e){ bs.forEach(function(y){ y.disabled = false; }); erro(m, e && e.erro || "Sem conexão. Tente de novo."); }); };
+    ok = pfBt(b, "main", "Confirmar", function(bt){ if(!j.cedo() && f) vai(f, bt); }); ok.disabled = true; ok.id = "qfOk";
+    if(!x.acabou && !soLista){ pfBt(b, "sec", "Cheguei agora", function(bt){ if(!j.cedo()) vai("agora", bt); }); b.appendChild(el("p", "priv", "Quem chegou agora recebe a primeira função vazia.")); }
+    pfBt(b, "link", soLista || muda ? "Voltar" : "Responder depois", function(){ if(j.cedo()) return; j.fecha(); semPular(qfDesenha); });
+  }
+  function qfFim(b, j, x, fn, r){
+    var p = function(t){ b.appendChild(el("p", "", t)); }, h = b.parentNode.querySelector("h2"); b.textContent = ""; h.textContent = r.espera ? "Falta confirmar" : r.funcao ? "Anotado: " + (r.disse || r.funcao) : "Presença marcada";
+    if(r.espera){ p("No app, " + r.espera.f + " está com " + qfNome(r.espera.com) + ". Basta " + qfNome(r.espera.com) + " ou outro Cerimoniário desta " + qfMissa(x) + " confirmar que você ficou " + qfEm(r.espera.f) + "."); p("Sem confirmação, o coordenador ou um dos padres decide" + (x.acabou ? "." : " depois do fim.") + (r.funcao ? " Até lá, você aparece " + qfEm(r.funcao) + "." : "")); }
+    else if(r.disse) p("Enquanto só você marcou presença, o app mostra você como Principal.");
+    else if(!r.funcao) p("As funções já têm dono. A sua presença conta do mesmo jeito.");
+    if(r.subiu) p("Você disse que serviu " + qfEm(r.subiu) + ". A " + qfMissa(x) + " não pode ficar sem Principal nem Secundário, e por isso você aparece " + qfEm(r.funcao) + ".");
+    pfBt(b, "main", "Entendi", function(){ j.fecha(); semPular(qfDesenha); altarVe(); }); if(r.funcao) $("menuFunc").textContent = r.funcao;
+  }
+  document.addEventListener("click", function(){ setTimeout(function(){ if((QF.q || QF.p || QF.e || QF.a) && altarCartao()) semPular(qfDesenha); }, 0); });
   function ocMostra(r){ OC.r = r && !r.fora && r.presente && r.oc ? r : null; semPular(ocDesenha); }
   function ocDesenha(){
     var r = OC.r, lista = !$("cardEscala").classList.contains("hide"), onde = altarCartao() || (lista ? "cardEscala" : ""), box = $("ocBox"); if(!onde) return; if(onde === "cardEscala" && r && !r.oc.ordem) r = r.oc.assumi && r.oc.assumi.dois && r.oc.assumi.dois.faltam ? {oc: {herda: r.oc.assumi}} : null; // na lista de distribuir, só a nova ordem e o que o 02 da escala encontra feito
@@ -5559,7 +5644,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var bt = function(d, c, t, fn){ var b = el("button", c, t); b.type = "button"; b.addEventListener("click", function(){ fn(b); }); d.appendChild(b); return b; };
     var curto = function(n){ return n.split(" ").slice(0, 2).join(" "); }, recebeu = function(n, f){ return f ? curto(n) + " agora faz: " + f + "." : curto(n) + " ficou sem função, porque não há outra em aberto."; }, falta = function(n){ return n > 1 ? "Falta dar função a " + n + " coroinhas." : n ? "Falta dar função a 1 coroinha." : ""; };
     if(o.pede){ // o escalado chegou, e o lugar já é de outro: "Ele pode reivindicar. Se sim, ele assume, mas pode abrir mao." (25/12/2026)
-      var q = o.pede, dq = quadro("Na escala, " + ocO(q.f) + " é seu"); dq.id = "ocPede";
+      var q = o.pede, dq = quadro("Na escala, " + ocO(q.f) + nmA(q.f, " é seu", " é sua")); dq.id = "ocPede";
       var qn = q.com ? curto(q.com) : "", se = qn + " recebe outra que estiver em aberto.";
       if(!qn) tx(dq, "Esta função ficou vaga.");
       else if(q.quando === "tarde"){ tx(dq, "Você chegou faltando menos de 10 minutos para a " + (/missa/i.test(r.celebracao) ? "Santa Missa" : "celebração") + ". Por isso, " + qn + " assumiu esta função, para o altar não ficar sem ninguém nela."); tx(dq, "Você ainda pode assumir. Se assumir, " + se); }
@@ -5575,14 +5660,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(o.herda){ var dh = quadro("", true); dh.id = "ocHerda"; tx(dh, "As funções que já estavam dadas continuam valendo. " + falta(o.herda.dois.faltam)); }
     if(o.reiv) o.reiv.forEach(function(x){ var dr = quadro("", true); dr.className += " ocReiv"; tx(dr, curto(x.quem) + " chegou e assumiu " + ocO(x.f) + ", da escala. " + recebeu(x.cedeu, x.agora)); });
     if(o.ordem){
-      var d0 = quadro(o.ordem.vazias.length > 1 ? "Funções de cima vazias" : "Função de cima vazia"); d0.id = "ocOrdem"; tx(d0, ocM(ocE(o.ordem.vazias.map(ocO))) + (o.ordem.vazias.length > 1 ? " estão vazios" : " está vazio") + ", com alguém numa função abaixo. A nova ordem fica assim:");
+      var d0 = quadro(o.ordem.vazias.length > 1 ? "Funções de cima vazias" : "Função de cima vazia"); d0.id = "ocOrdem"; tx(d0, ocM(ocE(o.ordem.vazias.map(ocO))) + (o.ordem.vazias.length > 1 ? " estão vazios" : nmA(o.ordem.vazias, " está vazio", " está vazia")) + ", com alguém numa função abaixo. A nova ordem fica assim:");
       var ls = el("div", "ocl"); o.ordem.passos.forEach(function(x){ var i = el("div"); i.appendChild(el("span", "", x.para)); i.appendChild(document.createTextNode(": " + (x.eu ? "você" : x.nome))); i.appendChild(el("small", "", "agora em " + x.de)); ls.appendChild(i); }); d0.appendChild(ls);
-      bt(d0, "main", "Confirmar a nova ordem", function(b){ ocManda("", b, o.ordem.chave); }); tx(d0, "O 02, o 01 ou o coordenador confirma: vale quem agir primeiro, até " + o.ordem.ate + ".");
+      bt(d0, "main", "Confirmar a nova ordem", function(b){ ocManda("", b, o.ordem.chave); }); tx(d0, "O Secundário, o Principal ou o coordenador confirma: vale quem agir primeiro, até " + o.ordem.ate + ".");
     }
     if(o.mudou){ var d5 = quadro("A sua função mudou"); d5.id = "ocMudou"; tx(d5, "Agora você faz: " + o.mudou.para + ". Antes era: " + o.mudou.de + ". Quem confirmou: " + o.mudou.quem + "."); }
     if(o.feita){ var d6 = quadro("", true); d6.id = "ocFeita"; tx(d6, o.feita.quem ? "A nova ordem já foi confirmada por " + o.feita.quem + ", às " + o.feita.as + "." : "Nova ordem confirmada às " + o.feita.as + "."); }
     if(oferece){
-      var d1 = quadro(ocM(ocE(of.map(ocO))) + (of.length > 1 ? " estão vagos" : " está vago"));
+      var d1 = quadro(ocM(ocE(of.map(ocO))) + (of.length > 1 ? " estão vagos" : nmA(of, " está vago", " está vaga")));
       tx(d1, (o.sem ? "Quem está na escala não chegou. Quer servir nessa função?" : "Uma função de cima não deve ficar vazia. Quer subir?") + " Fica com o primeiro que aceitar.");
       if(o.sem && o.padrao) tx(d1, "Se ninguém aceitar até " + o.ate + ", " + ocO(o.padrao) + " fica com você."); else if(o.deixa) tx(d1, "Se aceitar, você deixa: " + o.deixa + ".");
       of.forEach(function(f){ bt(d1, "main", "Ficar com " + ocO(f), function(b){ ocManda(f, b); }); });
@@ -5634,6 +5719,8 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function dzDe(r){ return DZ_LIGADO && r && !r.fora && r.presente && r.dz || null; }
   function dzCel(r){ return [r.celebracao, r.hora, r.local, new Date().toDateString()].join("|"); }
   function dzVai(k, r, sim){ var c = dzCel(r), v = store.get("dz_" + k); if(sim) store.set("dz_" + k, c); return v === c; } // já respondeu ou já leu, neste aparelho, nesta celebração
+  function dzSou(f){ return /^(Procissão|Ambão)$/.test(f) ? "quem está " + (f === "Ambão" ? "no " : "na ") + f : nmO(f); } // "o Principal", "quem está no Ambão"
+  function dzDono(f){ return /^(Procissão|Ambão)$/.test(f) ? "Quem está " + (f === "Ambão" ? "no " : "na ") + f : ocM(nmO(f)); }
   function dzFica(r){ var f = r.dz.deixa || r.funcao; return f ? "Continuar com " + ocO(f) : "Continuar sem função"; }
   function dzSegundos(n){ return n > 75 ? "1 minuto e meio" : n > 45 ? "1 minuto" : n > 20 ? "meio minuto" : "alguns segundos"; }
   function dzCoro(d){ return d ? (d.dadas ? "As funções já dadas aos coroinhas continuam valendo. " : "") + (d.faltam > 1 ? "Falta dar função a " + d.faltam + " coroinhas." : d.faltam ? "Falta dar função a 1 coroinha." : "") : ""; }
@@ -5654,15 +5741,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var d = r.dz, eb = $("epBox"), al = r.interino && $("altar"), fb = al && al.parentNode === $("menuFuncBox").parentNode ? al : $("menuFuncBox"), por = onde === "cardEscala" ? $("escVez") : onde === "ok" ? (eb && eb.parentNode.id === "ok" ? eb : $("irEscala")) : fb.nextSibling; if(!box.parentNode || (por !== box && box.nextSibling !== por)) (por ? por.parentNode : fb.parentNode).insertBefore(box, por);
     var q = function(t, calmo, id){ var e = el("div", "altar" + (calmo ? " calmo" : "")); if(id) e.id = id; if(t) e.appendChild(el("b", "", t)); box.appendChild(e); return e; }, tx = function(e, t){ if(t) e.appendChild(el("div", "", t)); }, e;
     if(d.virou){ // se ele também distribui, o aviso vermelho é um só, no quadro de cima
-      var ja = r.interino && onde !== "cardEscala"; e = q(ja ? "" : "Agora você é " + ocO(d.virou.f), ja, "dzVirou"); if(!ja) dzAtencao(e); tx(e, d.virou.por === "reserva" ? "O lugar ficou vago, e a sua reserva valeu às " + d.h10 + "." : "Você aceitou às " + d.virou.as + "."); if(d.virou.de) tx(e, "Antes: " + d.virou.de + "."); tx(e, dzCoro(d.virou.dois)); }
-    if(d.tarde){ e = q("Você chegou depois das " + d.h10, false, "dzTarde"); dzAtencao(e); tx(e, ocM(ocO(d.tarde.f)) + " é seu na escala, mas já ficou com " + d.tarde.com.split(" ").slice(0, 2).join(" ") + ", para o altar não ficar sem ninguém nesta função."); tx(e, r.funcao ? "Nesta celebração, você faz: " + r.funcao + "." : "Se outra função ficar em aberto, ela aparece aqui."); }
-    if(d.caiu && (d.caiu.por === "chegou" || d.caiu.por === "dado")){ e = q("", true, "dzCaiu"); tx(e, (d.caiu.por === "chegou" ? ocM(ocO(d.caiu.f)) + " da escala chegou a tempo." : ocM(ocO(d.caiu.f)) + " já tinha sido dado a outro Cerimoniário.") + (r.funcao ? " Você continua com: " + r.funcao + "." : "")); }
+      var ja = r.interino && onde !== "cardEscala"; e = q(ja ? "" : "Agora você é " + dzSou(d.virou.f), ja, "dzVirou"); if(!ja) dzAtencao(e); tx(e, d.virou.por === "reserva" ? "O lugar ficou vago, e a sua reserva valeu às " + d.h10 + "." : "Você aceitou às " + d.virou.as + "."); if(d.virou.de) tx(e, "Antes: " + d.virou.de + "."); tx(e, dzCoro(d.virou.dois)); }
+    if(d.tarde){ e = q("Você chegou depois das " + d.h10, false, "dzTarde"); dzAtencao(e); tx(e, ocM(ocO(d.tarde.f)) + nmA(d.tarde.f, " é seu", " é sua") + " na escala, mas já ficou com " + d.tarde.com.split(" ").slice(0, 2).join(" ") + ", para o altar não ficar sem ninguém nesta função."); tx(e, r.funcao ? "Nesta celebração, você faz: " + r.funcao + "." : "Se outra função ficar em aberto, ela aparece aqui."); }
+    if(d.caiu && (d.caiu.por === "chegou" || d.caiu.por === "dado")){ e = q("", true, "dzCaiu"); tx(e, (d.caiu.por === "chegou" ? dzDono(d.caiu.f) + " na escala chegou a tempo." : ocM(ocO(d.caiu.f)) + nmA(d.caiu.f, " já tinha sido dado", " já tinha sido dada") + " a outro Cerimoniário.") + (r.funcao ? " Você continua com: " + r.funcao + "." : "")); }
     if(d.fase === "cedo"){
       e = q("Alguém da escala ainda não chegou", false, "dzCedo"); tx(e, "Abra o app de novo nestas duas horas:"); var l = el("div", "dzh"); [[d.h20, "Você pode reservar o lugar de quem ainda não chegou."], [d.h10, "O app mostra se alguma função ficou vaga."]].forEach(function(h){ var k = el("div"); k.appendChild(el("b", "", h[0])); k.appendChild(el("span", "", h[1])); l.appendChild(k); }); e.appendChild(l); tx(e, "O celular não toca. A sua função continua a mesma até você escolher outra.");
     } else if(d.fase === "reserva"){
-      if(d.chegou){ e = q("", true, "dzChegou"); tx(e, ocM(ocO(d.chegou)) + " da escala chegou. A sua reserva não é mais necessária."); }
+      if(d.chegou){ e = q("", true, "dzChegou"); tx(e, dzDono(d.chegou) + " na escala chegou. A sua reserva não é mais necessária."); }
       if(d.minha){
-        e = q("Você reservou " + ocO(d.minha.f), false, "dzMinha"); tx(e, ocM(ocO(d.minha.f)) + " da escala tem até " + d.h10 + " para chegar. Se não chegar, a função passa a você, sem precisar abrir o app de novo."); tx(e, d.deixa ? "Até lá, você continua com: " + d.deixa + "." : "");
+        e = q("Você reservou " + ocO(d.minha.f), false, "dzMinha"); tx(e, dzDono(d.minha.f) + " na escala tem até " + d.h10 + " para chegar. Se não chegar, a função passa a você, sem precisar abrir o app de novo."); tx(e, d.deixa ? "Até lá, você continua com: " + d.deixa + "." : "");
         d.livres.slice(0, 2).forEach(function(f){ dzBt(e, "sec", "Trocar para " + ocO(f), function(b){ dzManda("dzReservar", f, b); }); }); dzBt(e, "link", "Desistir da reserva", function(b){ dzManda("dzDesistir", "", b); });
       } else if(d.livres.length){
         e = q("Reservar o lugar de quem não chegou", false, "dzLivres"); tx(e, "Se a pessoa da escala não chegar até " + d.h10 + ", a função passa a você."); if(d.outros.length) tx(e, ocM(ocE(d.outros.map(ocO))) + " já " + (d.outros.length > 1 ? "têm" : "tem") + " reserva de outro Cerimoniário.");
@@ -5670,9 +5757,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       } else if(d.outros.length){ e = q("", true); tx(e, ocM(ocE(d.outros.map(ocO))) + " já " + (d.outros.length > 1 ? "têm" : "tem") + " reserva de outro Cerimoniário. Volte às " + d.h10 + " para ver se alguma função ficou vaga."); }
     } else if(d.fase === "vez"){
       if((d.propostas || []).length){
-        e = q(d.propostas.length > 1 ? "Há lugares vagos para você" : ocM(ocO(d.propostas[0])) + " está vago", false, "dzProp"); dzAtencao(e); tx(e, "Você quer assumir?" + (d.deixa ? " Você deixa: " + d.deixa + "." : ""));
+        e = q(d.propostas.length > 1 ? "Há lugares vagos para você" : ocM(ocO(d.propostas[0])) + nmA(d.propostas[0], " está vago", " está vaga"), false, "dzProp"); dzAtencao(e); tx(e, "Você quer assumir?" + (d.deixa ? " Você deixa: " + d.deixa + "." : ""));
         d.propostas.forEach(function(f, i){ dzBt(e, i ? "sec" : "main", "Assumir " + ocO(f), function(b){ dzManda("dzAceitar", f, b); }); }); dzBt(e, "sec", dzFica(r), function(b){ dzManda("dzRecusar", d.propostas[0], b); });
-      } else if(d.espera){ e = q("", true, "dzEspera"); tx(e, ocM(ocO(d.espera)) + " está vago. O app pergunta a um Cerimoniário de cada vez, primeiro a quem voltou antes. Deixe esta tela aberta: se for a sua vez, a pergunta aparece aqui."); }
+      } else if(d.espera){ e = q("", true, "dzEspera"); tx(e, ocM(ocO(d.espera)) + nmA(d.espera, " está vago", " está vaga") + ". O app pergunta a um Cerimoniário de cada vez, primeiro a quem voltou antes. Deixe esta tela aberta: se for a sua vez, a pergunta aparece aqui."); }
     }
     if(!box.firstChild){ box.remove(); return; }
     var m = el("div", "msg"); m.id = "msgDz"; m.setAttribute("role", "alert"); box.lastChild.appendChild(m); if(DZ.erro) erro(m, DZ.erro);
@@ -5703,16 +5790,16 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function dzTroca(t, x){ var j = DZ.j; j.fim = true; var b = j.corpo; $("fsTit").textContent = t; var sb = document.querySelector("#dzJan .fstopo small"); if(sb) sb.remove(); b.parentNode.classList.remove("dzat"); b.textContent = ""; b.appendChild(el("p", "", x)); var nasceu = Date.now(); dzBt(b, "main", "Entendi", function(){ if(Date.now() - nasceu > 500) j.fecha(); }).id = "dzFim"; }
   function dzAbre(k){
-    var r = DZ.r, d = r.dz, f = k === "r" ? d.livres[0] : k === "virou" ? d.virou.f : d.propostas[0], n = ocO(f), ts = k === "r" ? "Se " + n + " faltar, você quer assumir?" : k === "virou" ? "Agora você é " + n : "Você quer assumir " + n + "?";
+    var r = DZ.r, d = r.dz, f = k === "r" ? d.livres[0] : k === "virou" ? d.virou.f : d.propostas[0], n = ocO(f), ts = k === "r" ? "Se " + (/^(Procissão|Ambão)$/.test(f) ? dzDono(f).replace("Quem", "quem") : n) + " faltar, você quer assumir?" : k === "virou" ? "Agora você é " + dzSou(f) : "Você quer assumir " + n + "?";
     var j = fsJanela(ts, k === "r" ? "Reserva até " + d.h10 : ""), b = j.corpo, fecha0 = j.fecha, nasceu = Date.now(), pode = function(){ return Date.now() - nasceu > 600; }; b.parentNode.parentNode.id = "dzJan"; if(k !== "r") dzAtencao(b.parentNode, $("fsTit"));
     DZ.j = {k: k, f: f, corpo: b, fecha: function(){ if(DZ.j !== this) return; DZ.j = null; fecha0(); }}; var J = DZ.j, p = function(t){ if(t) b.appendChild(el("p", "", t)); }, bt = function(c, t, fn){ return dzBt(b, c, t, function(x){ if(pode()) fn(x); }); };
     if(k === "virou"){ p("O lugar ficou vago, e a sua reserva valeu às " + d.h10 + "." + (d.virou.de ? " Antes, você estava com: " + d.virou.de + "." : "")); p(dzCoro(d.virou.dois)); bt("main", "Entendi", function(){ dzVai("leu", r, true); J.fecha(); }); }
     else if(k === "r"){
-      p(ocM(n) + " da escala ainda não chegou. Se não chegar até " + d.h10 + ", a função passa a você, sem precisar abrir o app de novo."); p(d.deixa ? "Até lá, você continua com: " + d.deixa + "." : "");
+      p(dzDono(f) + " na escala ainda não chegou. Se não chegar até " + d.h10 + ", a função passa a você, sem precisar abrir o app de novo."); p(d.deixa ? "Até lá, você continua com: " + d.deixa + "." : "");
       bt("main", "Sim, quero " + n, function(x){ dzManda("dzReservar", f, x); }); d.livres.slice(1, 3).forEach(function(g){ bt("sec", "Prefiro " + ocO(g), function(x){ dzManda("dzReservar", g, x); }); });
       bt("sec", d.deixa ? "Não, continuo com a minha função" : "Não, obrigado", function(){ dzVai("nao", r, true); J.fecha(); }); bt("link", "Responder depois", function(){ DZ.dep.r = 1; J.fecha(); }); b.appendChild(el("small", "", "Você pode desistir até " + d.h10 + ". Para responder depois, use o quadro na página."));
     } else {
-      p((d.faltou ? "Quem estava na escala não chegou." : "O lugar está vago.") + (d.deixa ? " Se aceitar, você deixa: " + d.deixa + "." : "")); if(f === "Secundário (02)"){ p("Quem é o 02 distribui as funções. " + dzCoro(d.dois)); }
+      p((d.faltou ? "Quem estava na escala não chegou." : "O lugar está vago.") + (d.deixa ? " Se aceitar, você deixa: " + d.deixa + "." : "")); if(f === "Secundário"){ p("O Secundário distribui as funções. " + dzCoro(d.dois)); }
       bt("main", "Assumir " + n, function(x){ dzManda("dzAceitar", f, x); }); bt("sec", dzFica(r), function(x){ dzManda("dzRecusar", f, x); }); bt("link", "Responder depois", function(){ DZ.dep[k] = 1; J.fecha(); });
       J.prazo = el("small", "dzp", d.seg ? "Você tem " + dzSegundos(d.seg) + " para responder. Depois, o app pergunta também ao próximo." : "O app também perguntou ao próximo. O lugar é de quem aceitar primeiro."); b.appendChild(J.prazo);
     }
@@ -5727,7 +5814,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       var e = r.ok ? "" : r.erro || ""; r.erro = ""; DZ.visto = "";
       if(naJ && DZ.j === naJ){
         if(e){ dzTroca("Não foi possível", e); }
-        else if(ver === "dzReservar" && r.dz && r.dz.minha) dzTroca("Reserva feita: " + ocO(f), ocM(ocO(f)) + " da escala tem até " + r.dz.h10 + " para chegar. Se não chegar, a função passa a você, sem precisar abrir o app de novo. O celular não toca: às " + r.dz.h10 + ", vale abrir para confirmar.");
+        else if(ver === "dzReservar" && r.dz && r.dz.minha) dzTroca("Reserva feita: " + ocO(f), dzDono(f) + " na escala tem até " + r.dz.h10 + " para chegar. Se não chegar, a função passa a você, sem precisar abrir o app de novo. O celular não toca: às " + r.dz.h10 + ", vale abrir para confirmar.");
         else naJ.fecha();
       } else DZ.erro = e;
       if(r.dz && r.dz.fase === "reserva" && ver === "dzDesistir") DZ.dep.r = 1; altarMostra(r); DZ.erro = ""; if(ver === "dzAceitar" && r.ok && lista) ocLista();
@@ -5774,14 +5861,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
 
   // ---- quem assume quando o 01 ou o 02 não aparece (pedido do Pe. Rodrigo em 22/12/2026; VezDo01.gs no servidor) ----
   // Quem decide a vez é o servidor. A tela oferece o lugar a quem tem a vez e nunca diz o nome de quem faltou nem de quem está na frente.
-  function vezN(f){ return /\(01\)/.test(f) ? "01" : "02"; }
+  function vezN(f){ return f === "Principal" ? "Principal" : "Secundário"; }
   function vezQuadro(r, d){
     var v = r.vez, f = v.funcoes[0], n = vezN(f), dois = v.funcoes.length > 1, tx = function(t){ d.appendChild(el("div", "", t)); };
     d.appendChild(el("b", "", v.minha ? "Você é o " + n + " da escala" : r.dizerFuncao ? "Chegou outro cerimoniário" : v.faltou ? "O " + n + " da escala não chegou" : "Falta o " + n));
-    tx(v.minha ? "O lugar está guardado para você. Confirme a sua função nesta celebração." : r.sou02 ? "Você está de 02, e a prioridade é sua. Quer ficar de 01? Você continua distribuindo as funções até haver outro 02." : r.dizerFuncao && dois ? "Você chegou primeiro e escolhe primeiro. Qual é a sua função agora?" : dois ? "É a sua vez de escolher. Quer assumir?" : "É a sua vez de assumir o " + n + ". Quer ficar no lugar?");
+    tx(v.minha ? "O lugar está guardado para você. Confirme a sua função nesta celebração." : r.sou02 ? "Você está de Secundário, e a prioridade é sua. Quer ficar de Principal? Você continua distribuindo as funções até haver outro Secundário." : r.dizerFuncao && dois ? "Você chegou primeiro e escolhe primeiro. Qual é a sua função agora?" : dois ? "É a sua vez de escolher. Quer assumir?" : "É a sua vez de assumir o " + n + ". Quer ficar no lugar?");
     v.funcoes.forEach(function(g, i){ var b = el("button", i ? "sec" : "main", "Assumir o " + vezN(g)); b.type = "button"; b.addEventListener("click", function(){ vezManda({ver: "assumir", funcao: g}, b, d); }); d.appendChild(b); });
     if(v.minha && r.troca && r.troca.cumpre) return;
-    var nao = el("button", "sec", r.sou02 ? "Continuar como 02" : "Agora não"); nao.type = "button"; nao.addEventListener("click", function(){ vezManda({ver: "passar", funcoes: v.funcoes}, nao, d); }); d.appendChild(nao);
+    var nao = el("button", "sec", r.sou02 ? "Continuar como Secundário" : "Agora não"); nao.type = "button"; nao.addEventListener("click", function(){ vezManda({ver: "passar", funcoes: v.funcoes}, nao, d); }); d.appendChild(nao);
     if(v.ate){ var p = el("div", "", "Se você não responder, às " + v.ate + " o seguinte na ordem também pode assumir."); p.style.cssText = "margin-top:10px;font-size:14px;color:var(--muted)"; d.appendChild(p); }
   }
   function vezCalmo(r){
@@ -5841,7 +5928,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     (e.funcoes.coroinhas || []).forEach(function(f){ lim[f[0]] = f[1] || 999; });
     var cabe = function(f){ return Math.max(0, (lim[f] || 0) - cont(f)); }, faltaCV = function(){ return (cont("Cruz") ? 0 : 1) + Math.max(0, 2 - cont("Vela")); };
     // Cerimoniários: a escala do pároco. Função sem escalado, ou que já ficou livre, vai para quem não tem função, por ordem de chegada.
-    var esc = e.escalados || {}, cers = ["Turíbulo", "Procissão (03)", "Ambão"].filter(function(f){ return (e.funcoes.cerimoniarios || []).some(function(y){ return y[0] === f; }) && !cont(f); });
+    var esc = e.escalados || {}, cers = ["Turíbulo", "Ambão", "Procissão"].filter(function(f){ return (e.funcoes.cerimoniarios || []).some(function(y){ return y[0] === f; }) && !cont(f); });
     var tur = cont("Turíbulo") > 0, podeTur = tur || (ador ? 0 : lim["Cruz"] && lim["Vela"] ? faltaCV() : 999) + (cont("Naveta") ? 0 : 1) <= cor.length, vagas = [];
     cers.forEach(function(f){
       var n = esc[f], x = n && g.filter(function(y){ return y.equipe === "cerimoniarios" && y.nome === n; })[0];
@@ -6101,7 +6188,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(k) d2Quadro(k, quadro, onde);
     if(k && k.quantos){ var q = quadro(k.quantos === 1 ? "1 pedido de função" : k.quantos + " pedidos de função", k.quantos === 1 ? "Um coroinha pediu uma função e espera a sua confirmação." : "Coroinhas pediram uma função e esperam a sua confirmação."); altarDistribui(q, onde); q.lastChild.textContent = k.quantos === 1 ? "Ver o pedido" : "Ver os pedidos"; }
     if(meu && !PF.aberta){
-      var s = meu.sit, d = s === "espera" ? quadro("Você pediu: " + meu.funcao, "Pedido feito às " + pfHora(meu.as) + ". " + (r.valeJa ? "Se a função continuar livre, ela fica com você." : r.haCer ? "O cerimoniário que distribui as funções precisa confirmar." + (r.valeAs ? " Se ele não responder até " + r.valeAs + ", vale o seu pedido." : "") : "O cerimoniário 02 confirma quando chegar. Se nenhum cerimoniário chegar até " + r.liberaAs + ", vale quem pediu primeiro."))
+      var s = meu.sit, d = s === "espera" ? quadro("Você pediu: " + meu.funcao, "Pedido feito às " + pfHora(meu.as) + ". " + (r.valeJa ? "Se a função continuar livre, ela fica com você." : r.haCer ? "O cerimoniário que distribui as funções precisa confirmar." + (r.valeAs ? " Se ele não responder até " + r.valeAs + ", vale o seu pedido." : "") : "O Cerimoniário Secundário confirma quando chegar. Se nenhum cerimoniário chegar até " + r.liberaAs + ", vale quem pediu primeiro."))
         : s === "semvaga" ? quadro(meu.funcao + ": não há mais vaga", r.aberta ? "A função ficou com outra pessoa. Se quiser, peça outra." : "A função ficou com outra pessoa.")
         : s === "passou" ? quadro("O pedido não foi confirmado", "A celebração já começou. Veja com o cerimoniário qual é a sua função.")
         : s === "sim" ? quadro("Pedido confirmado", "A sua função nesta celebração é: " + meu.funcao + ".")
@@ -6221,11 +6308,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fnAbre(f){ return !(esc && esc.f06 && f === esc.f06.nome) || fnCer().some(function(x){ return fpTem(x) === f; }) || (!fnFaltam().length && fnCer().some(function(x){ return !fpTem(x); })); }
   function fnFalta06(){
     if(!esc || !esc.f06 || !fnCer().some(function(x){ return fpTem(x) === esc.f06.nome && x.funcao !== esc.f06.nome; })) return ""; var l = fnFaltam();
-    return l.length ? "O 06 é para quando sobra Cerimoniário. Falta escolher antes: " + junta(l) + "." : "";
+    return l.length ? "O Instrutor de coroinhas é para quando sobra Cerimoniário. Falta escolher antes: " + junta(l) + "." : "";
   }
   function fnLinhasCer(box){
     var n = esc.f06 && esc.f06.nome; (esc.funcoes.cerimoniarios || []).forEach(function(f){ if(f[0] !== n){ fpFuncao(box, "cerimoniarios", f); return; } if(!fnAbre(n)) return;
-      if(!fnCer().some(function(x){ return fpTem(x) === n; })) box.appendChild(el("div", "fpn fn06", "Sobrou Cerimoniário: abriu a vaga de 06.")); fpFuncao(box, "cerimoniarios", f); });
+      if(!fnCer().some(function(x){ return fpTem(x) === n; })) box.appendChild(el("div", "fpn fn06", "Sobrou Cerimoniário: abriu a vaga de Instrutor de coroinhas.")); fpFuncao(box, "cerimoniarios", f); });
   }
   function fnNotaBispo(box){ if(esc.bispo && (esc.funcoes.coroinhas || []).some(function(f){ return FN_BISPO.indexOf(f[0]) >= 0; })) box.appendChild(el("div", "fpn fnb", "Santa Missa com Bispo: há também Báculo e Mitra.")); }
   // escala especial do mês: as duas entram depois da Vela, só na Santa Missa com Bispo (ou se já estão gravadas)
@@ -6409,7 +6496,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   }
   function e2Mais(q, cer){
     var ml = el("div", "e2ml"), ha = function(eq, f){ return (esc.funcoes[eq] || []).some(function(y){ return y[0] === f; }); }, it = function(t, s, fn){ var z = pfBt(ml, "", t, fn); if(s) z.appendChild(el("small", "", s)); };
-    if(cer.some(function(x){ return !x.fixa; })){ if(ha("cerimoniarios", "Turíbulo")) it("Turíbulo", "quem não está na escala", function(){ e2Sai("cerimoniarios|Turíbulo"); }); it("Outros Cerimoniários", "Procissão (03), Ambão" + (esc.f06 ? " e 06" : ""), function(){ e2Sai(""); }); }
+    if(cer.some(function(x){ return !x.fixa; })){ if(ha("cerimoniarios", "Turíbulo")) it("Turíbulo", "quem não está na escala", function(){ e2Sai("cerimoniarios|Turíbulo"); }); it("Outros Cerimoniários", (esc.f06 ? "Ambão, Procissão e Instrutor de coroinhas" : "Ambão e Procissão"), function(){ e2Sai(""); }); }
     if(ha("coroinhas", FN_BISPO[0])) it("Báculo e Mitra", "Santa Missa com Bispo", function(){ e2Sai("coroinhas|" + FN_BISPO[0]); });
     it("Distribuir por função ou por pessoa", "a tela completa", function(){ e2Sai(""); }); it("Atualizar a lista", "", function(){ carregaEscala(); }); q.appendChild(ml);
   }
@@ -6462,11 +6549,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   var AV_L = [
     [/^(O|A) .+ est(á|ão) vag|^Há lugares vagos para você$/, "age", 1, "dzProp"], // a proposta aos 10 minutos (DezMinutos)
     [/ quer trocar com você$/, "age", 2],
-    [/^Falta dizer a sua função$|^Chegou outro [Cc]erimoniário$|^Escolha a sua função$/, "age", 3],
-    [/^(Você|Agora você) é o 01 e distribui as funções$|^Você distribui as funções$/, "dist", 4],
+    [/^Em que função você (está|serviu)\?$|^O app mudou a sua função$|^.+ ficou (como|na|no) .+ nesta .+\?$/, "age", 0.5], [/^Falta dizer a sua função$|^Chegou outro [Cc]erimoniário$|^Escolha a sua função$/, "age", 3],
+    [/^(Você|Agora você) é o Principal e distribui as funções$|^Você distribui as funções$/, "dist", 4],
     [/ coroinhas? ainda sem função$/, "age", 5], [/^Falta .+ para o Turíbulo$/, "age", 5.5],
     [/^Agora você é /, "le", 3.5, "dzVirou"], [/^Hoje é um dia de muito movimento/, "le", 6, "altar"], [/^Você chegou depois das /, "le", 6, "dzTarde"],
-    [/^A sua função mudou$|^Quem está na escala chegou$|^Você recebeu outra função$|^Você é o 01$/, "le", 6]
+    [/^A sua função mudou$|^Quem está na escala chegou$|^Você recebeu outra função$|^Você é o Principal$/, "le", 6]
   ];
   function avCel(){ var r = ALTAR.r || {}; return [r.celebracao, r.hora, r.local, new Date().toDateString()].join("|"); }
   function avEu(){ return avCel() + "|" + ((estado.entrada || {}).nome || ""); }
@@ -6474,7 +6561,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function avTudo(){ var r = ALTAR.r || {}, x = {}; try { x = JSON.parse(store.get("av_dist") || "{}"); } catch(e){} return x.c === avCel() && x.n >= (r.coroinhas || 0); } // todos os coroinhas presentes já têm função; chegou mais um, volta
   function avLido(e, t){ return e.id === "dzVirou" && store.get("dz_leu") === avCel() || /^Hoje é um dia/.test(t) && avRod() || (store.get("av_lido") || "").split("\n").indexOf(avEu() + "|" + avMsg(e, t)) >= 0; }
   function avRod(){ var r = ALTAR.r || {}; return (store.get("raViu") || "").indexOf([hojeSP(), r.hora, estado.local, String(((estado.entrada || {}).nome) || "").split(" ").slice(0, 2).join(" ")].join("|") + "|a") >= 0; } // já leu a janela do rodízio automático: não repete em vermelho na página
-  function avMsg(e, t){ var d = [].filter.call(e.children, function(x){ return x.nodeName === "DIV" && !x.classList.contains("msg"); })[0]; return t === "Você é o 01" || !d ? t : t + "|" + d.textContent.slice(0, 160); } // o "Entendi" vale para este aviso; outro igual com conteúdo novo volta a ser vermelho
+  function avMsg(e, t){ var d = [].filter.call(e.children, function(x){ return x.nodeName === "DIV" && !x.classList.contains("msg"); })[0]; return t === "Você é o Principal" || !d ? t : t + "|" + d.textContent.slice(0, 160); } // o "Entendi" vale para este aviso; outro igual com conteúdo novo volta a ser vermelho
   function avQual(e){
     var t = avTit(e), q = t && AV_L.filter(function(x){ return x[0].test(t) && (!x[3] || e.id === x[3]); })[0]; if(!q) return null; if(!gdVe(e) || e.closest("#trocaL")) return null;
     if(q[1] === "le" && avLido(e, t)) return null;
@@ -6598,7 +6685,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function raQuadro(r, d, tit, txt, onde){
     var o = r.ra, p = r.pedido, meu = p && p.meu && p.meu.sit === "espera" ? p.meu : null, bt = function(cls, t, fn){ var b = pfBt(d, cls, t, fn); b.style.marginTop = "10px"; return b; };
     if(r.papel !== "coroinha"){ // o 02 ou quem está no lugar dele
-      if(!o.cuida || r.inicio < -7200) return false; tit("Você cuida dos coroinhas"); if(o.unico) txt("Você é o único Cerimoniário nesta celebração, e por isso é o 01."); if(!o.n){ txt("Nenhum coroinha marcou presença ainda."); return true; }
+      if(!o.cuida || r.inicio < -7200) return false; tit("Você cuida dos coroinhas"); if(o.unico) txt("Você é o único Cerimoniário nesta celebração, e por isso é o Principal."); if(!o.n){ txt("Nenhum coroinha marcou presença ainda."); return true; }
       txt("O app dá a função de cada um. Veja se todos marcaram presença e se cada um sabe a sua função."); altarDistribui(d, onde); d.lastChild.textContent = "Ver os coroinhas"; return true;
     }
     if(o.fase === "cedo"){
@@ -8340,7 +8427,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- distintivos ----
   var SV_HOSTIA = '<circle cx="50" cy="45" r="15" fill="#f1cf6b" stroke="#fff3cf" stroke-width="1.6"/><circle cx="50" cy="45" r="11.6" fill="none" stroke="#a87a17" stroke-width="1.1"/><path d="M50 37.5V52.500M44.200 42.800H55.800" stroke="#7a5410" stroke-width="3.200" stroke-linecap="round"/>', SV_MAO = '<path d="M25 60Q32 58 37 62L45 66Q50 67.500 55 66L70 58.500Q75 57 75.500 60.500Q75 63 71 65.500L56 74.500Q50 77 43 75L33 71.500H25Z" fill="#fbf1d9" stroke="#1d4033" stroke-width="1.300" stroke-linejoin="round"/><path d="M45 66Q51 68 57 65.500" stroke="#1d4033" stroke-width="1.300" fill="none" stroke-linecap="round"/>', SV_LAMP = '<path d="M70 33Q77.500 42 70 48.500Q62.500 42 70 33Z" fill="#ffc928" stroke="#fff3cf" stroke-width="1"/><path d="M70 40Q73 44 70 47.300Q67 44 70 40Z" fill="#fff6da"/><path d="M33 52Q24 47 23.500 54Q24 61.500 34 60" fill="none" stroke="#f1cf6b" stroke-width="3.200" stroke-linecap="round"/><path d="M31 51H55Q64 51 67 48.800H73.500Q73 57 63 63Q56 67.500 47 67.500Q34 66.500 31 51Z" fill="#f1cf6b" stroke="#fff3cf" stroke-width="1.300" stroke-linejoin="round"/><path d="M38.500 51Q46 43.500 53.500 51Z" fill="#e0b545" stroke="#fff3cf" stroke-width="1.200"/><circle cx="46" cy="45.500" r="2" fill="#fff3cf"/><path d="M47 54.500V62.500M43.500 57.500H50.500" stroke="#7a5410" stroke-width="2.200" stroke-linecap="round"/><path d="M41.500 67H53L57 73.500H37.500Z" fill="#e0b545" stroke="#fff3cf" stroke-width="1.200" stroke-linejoin="round"/>'; // Servo Bom e Servo Fiel (desenhos aprovados em 25/12/2026)
   var PIN = {gd_guardiao:["#0f5753","guarda"],ge_guardiao:["#0f5753","guarda"],rf_guardiao:["#0f5753","guarda"],oitava:["#17305c","oitava"],dogmas:["#143a70","colunas"],credo:["#7c1531","creio"],solenidades:["#17563c","coroaano"],servobom:["#1f5a45","talento","","#e3bf4a"],servofiel:["#5b1f3a","lamparina","","#e3bf4a"],servofiel_cer:["#5b1f3a","lamparina","","#e3bf4a"],horarios:["#1f4e5f","relogio"],espsolenidade:["#9a6e1f","coroa","","#e3bf4a"],espfesta:["#7a2f52","sol"],variado:["#2c5d4a","quatro"],todasfuncoes:["#24406e","roda","","#e3bf4a"],
-    rf_01:["#4a1f2b","num","01","#f1cf6b"],rf_02:["#4a1f2b","num","02","#f1cf6b"],rf_03:["#4a1f2b","num","03","#f1cf6b"],rf_turibulo:["#4a1f2b","turibulo","","#f1cf6b"],rf_ambao:["#4a1f2b","ambao","","#f1cf6b"],rf_06:["#4a1f2b","num","06","#f1cf6b"],rf_baculo:["#1f3d4a","cajado","","#f1cf6b"],rf_mitra:["#1f3d4a","mitra","","#f1cf6b"],rf_seguidas:["#3b2f7a","seguidas","","#f1cf6b"],rf_tabor_cer:["#4a2468","tabor","","#f1cf6b"],rf_tabor_tar:["#4a2468","tabor","","#f1cf6b"],rf_tabor_ter:["#4a2468","tabor","","#f1cf6b"],rf_batismo:["#1f5f8b","gota"],rf_casamento:["#93365a","aliancas"],rf_adoracao:["#8a6214","sol"],rf_acolito:["#1f3d4a","galhetas","","#f1cf6b"],rf_cruz:["#1f3d4a","cruz","","#f1cf6b"],rf_vela:["#5b2a4a","vela","","#f1cf6b"],
+    rf_01:["#4a1f2b","paramento","","#f1cf6b"],rf_02:["#4a1f2b","credencia","","#f1cf6b"],rf_03:["#4a1f2b","cruz","","#f1cf6b"],rf_turibulo:["#4a1f2b","turibulo","","#f1cf6b"],rf_ambao:["#4a1f2b","ambao","","#f1cf6b"],rf_06:["#4a1f2b","padrinho","","#f1cf6b"],rf_baculo:["#1f3d4a","cajado","","#f1cf6b"],rf_mitra:["#1f3d4a","mitra","","#f1cf6b"],rf_seguidas:["#3b2f7a","seguidas","","#f1cf6b"],rf_tabor_cer:["#4a2468","tabor","","#f1cf6b"],rf_tabor_tar:["#4a2468","tabor","","#f1cf6b"],rf_tabor_ter:["#4a2468","tabor","","#f1cf6b"],rf_batismo:["#1f5f8b","gota"],rf_casamento:["#93365a","aliancas"],rf_adoracao:["#8a6214","sol"],rf_acolito:["#1f3d4a","galhetas","","#f1cf6b"],rf_cruz:["#1f3d4a","cruz","","#f1cf6b"],rf_vela:["#5b2a4a","vela","","#f1cf6b"],
     rf_naveta:["#1f3d4a","naveta","","#f1cf6b"],rf_lavabo:["#1f3d4a","gota","","#f1cf6b"],rf_cesta:["#1f3d4a","cesta","","#f1cf6b"],rf_patena:["#1f3d4a","patena","","#f1cf6b"],rf_carrilhao:["#1f3d4a","carrilhao","","#f1cf6b"],rf_sino:["#1f3d4a","sino","","#f1cf6b"],
     aco_primeiro:["#2e7d4f","star"],aco_porta:["#5a6b2e","porta"],aco_maos:["#3b6d8f","maos"],aco_tenda:["#8a5a1c","tenda"],aco_betania:["#7a1f2b","casa"],aco_coracao:["#8a6214","coracao","","#e3bf4a"],aco_bat1:["#2a7fb8","gota"],aco_bat5:["#1f5f8b","gota"],aco_bat15:["#17496b","gota"],aco_cas1:["#b5476b","aliancas"],aco_cas5:["#93365a","aliancas"],aco_cas15:["#702646","aliancas"],aco_fiel:["#2a6f6a","star"],
     natal:["#1b2a55","star"],missaonatal:["#8c1f2e","belem"],anonovo:["#2b3f7a","num","31"],comunhao:["#b8862b","calice"],batismo:["#2a7fb8","gota"],casamento:["#b5476b","coroa"],destaque:["#c08a12","medalha","1","#e3bf4a"],destaque_prata:["#7d8790","medalha","2","#c9d0d6"],destaque_bronze:["#96562a","medalha","3","#cd8a55"],adoracao:["#a8781c","sol"],
@@ -8356,7 +8443,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // elogios de aniversário: cada título com a sua medalha
   (function(){
     var T = {pontual: "relogio", veste: "paramento", ajuda: "maos", oracao: "sol", companheiro: "baculo"}, L = {cor: ["#1f4e5f", {cruz: "cruz", velas: "vela", turibulo: "turibulo", naveta: "naveta", acolito: "calice", atento: "star"}],
-      cer: ["#4a1f2b", {p01: "01", p02: "02", p03: "03", turibulo: "turibulo", carvao: "brasa", calmo: "gota", discreto: "lirio", orienta: "padrinho", missal: "livro"}], sacristao: ["#2c5d4a", {altar: "credencia", vasos: "calice", ordem: "chave", detalhes: "star"}],
+      cer: ["#4a1f2b", {p01: "paramento", p02: "credencia", p03: "cruz", turibulo: "turibulo", carvao: "brasa", calmo: "gota", discreto: "lirio", orienta: "padrinho", missal: "livro"}], sacristao: ["#2c5d4a", {altar: "credencia", vasos: "calice", ordem: "chave", detalhes: "star"}],
       acolhida: ["#24406e", {sorriso: "sorriso", boasvindas: "porta", idosos: "coracao", criancas: "padrinho", paciente: "ampulheta"}]};
     Object.keys(L).forEach(function(s){ [L[s][1], T].forEach(function(o){ Object.keys(o).forEach(function(c){ PIN["anv_" + s + "_" + c] = /^\d/.test(o[c]) ? [L[s][0], "num", o[c], "#e79ab8"] : [L[s][0], o[c], "", "#e79ab8"]; }); }); });
   })();
@@ -9342,7 +9429,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     else { h = "Faltam " + x.n + " celebrações para o distintivo " + x.nome; l.push("Qualquer celebração conta."); }
     return {h: h, v: v, l: l};
   }
-  function pmNa(f){ return {"Principal (01)": "como 01", "Secundário (02)": "como 02", "Procissão (03)": "como 03", "Turíbulo": "no Turíbulo", "Ambão": "no Ambão", "Acólito": "como Acólito", "Cruz": "na Cruz", "Vela": "na Vela", "Naveta": "na Naveta", "Lavabo": "no Lavabo", "Cesta": "na Cesta", "Patena": "na Patena", "Carrilhão": "no Carrilhão", "Sino": "no Sino"}[f] || "na função " + f; }
+  function pmNa(f){ return {"Principal": "como Principal", "Secundário": "como Secundário", "Procissão": "na Procissão", "Instrutor de coroinhas": "como Instrutor de coroinhas", "Turíbulo": "no Turíbulo", "Ambão": "no Ambão", "Acólito": "como Acólito", "Cruz": "na Cruz", "Vela": "na Vela", "Naveta": "na Naveta", "Lavabo": "no Lavabo", "Cesta": "na Cesta", "Patena": "na Patena", "Carrilhão": "no Carrilhão", "Sino": "no Sino"}[f] || "na função " + f; }
   function pmQuadro(r, eq){
     var d = el("div", "meta"), m = r.metas || [], poe = function(pai, x){ var t = pmTexto(x, eq); pai.appendChild(el("b", "mth", t.h)); if(t.v) pai.appendChild(el("span", "mtp", t.v)); t.l.forEach(function(s){ pai.appendChild(el("p", "", s)); }); };
     if(!m.length && !r.metaUso) return null;
@@ -9394,7 +9481,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(r.tipo === "funcao"){
       tit("Você ainda não ficou de " + r.funcao + " neste mês"); pt(r.pts);
       if(r.partes.length) d.appendChild(el("div", "dipq", "São 2 pela função nova no mês e mais " + diLista(r.partes.map(function(x, i){ return /^Passou/.test(x) ? "1 por passar o recorde de outra pessoa" : poNum((r.pp && r.pp[i]) || 1) + (/^Primícias/.test(x) ? " pelas " : " pelo distintivo ") + x.replace(/^Distintivo: /, "").replace(/^Recorde: /, "Recorde de "); })) + "."));
-      if(r.eq === "cer") p(/0[12]/.test(r.funcao) ? "Quando não há escala, o 01 é de quem marca presença primeiro, e o 02, do segundo." : "Numa próxima Santa Missa, diga ao 02 que você gostaria de ficar nela." + (/^Tur/.test(r.funcao) ? " O Turíbulo precisa da Naveta e, fora da adoração, também da Cruz e das duas Velas." : ""));
+      if(r.eq === "cer") p(/^(Principal|Secundário)$/.test(r.funcao) ? "Quando não há escala, o Principal é quem marca presença primeiro, e o Secundário é o seguinte." : "Numa próxima Santa Missa, diga ao Secundário que você gostaria de ficar nela." + (/^Tur/.test(r.funcao) ? " O Turíbulo precisa da Naveta e, fora da adoração, também da Cruz e das duas Velas." : ""));
       else { var pe = el("div"); pe.id = "diPede"; pe.dataset.f = r.funcao; if(r.livre) pe.dataset.livre = "1"; d.appendChild(pe); setTimeout(pfDica, 0); }
       if(r.eq === "cer") p("Quem está na escala tem a preferência.");
     } else if(r.metas && r.metas.length && altar){ tit(r.escalaFeita ? "Você já fez neste mês todas as funções da sua pastoral nesta escala. Parabéns!" : "Você já passou por todas as funções neste mês. Parabéns!"); }
@@ -12041,7 +12128,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Os assistidos do MESC só são pedidos quando o pároco toca no botão, e nada deles fica guardado: ao sair da parte, a tela é apagada.
   // A coordenação vê o mesmo, só da sua pastoral: svCoord.
   var SV = {r: null, q: {}, p: [], sen: "", vez: 0};
-  var SV_COR = ["Acólito","Cruz","Vela","Naveta","Lavabo","Cesta","Patena","Carrilhão","Sino"], SV_FN = {cerimoniarios: ["Principal (01)","Secundário (02)","Procissão (03)","Turíbulo","Ambão"], tarcisinhos: SV_COR, teresinhas: SV_COR}; // as funções de FUNCOES (Funcoes.gs)
+  var SV_COR = ["Acólito","Cruz","Vela","Naveta","Lavabo","Cesta","Patena","Carrilhão","Sino"], SV_FN = {cerimoniarios: ["Principal","Secundário","Ambão","Procissão","Turíbulo"], tarcisinhos: SV_COR, teresinhas: SV_COR}; // as funções de FUNCOES (Funcoes.gs)
   function svServico(c, r){
     if(SV.r !== r) SV = {r: r, q: {}, p: [], sen: coord.senha, vez: SV.vez}; SV.p = []; SV.vez++;
     (r.pastorais || []).forEach(function(x){ var d = el("div", "svp"); c.appendChild(d); svParte(d, x, svNome(r, x)); }); svP();
@@ -13612,11 +13699,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function rvMenu(){
     var b = $("rvMenu"), r = RV.r; if(b) b.remove(); if(!r) return; b = el("div"); b.id = "rvMenu"; b.setAttribute("aria-live", "polite");
     function q(t, calmo){ var d = el("div", "altar"); d.appendChild(el("b", "", t)); b.appendChild(d); return d; }
-    if(r.aprovar){ var a = q(r.aprovar === 1 ? "1 pedido de revisão de função" : r.aprovar + " pedidos de revisão de função"); a.appendChild(el("div", "", "Você foi o 02 desta celebração e pode responder.")); pfBt(a, "main", r.aprovar === 1 ? "Ver o pedido" : "Ver os pedidos", rvJanela).id = "rvVer"; }
+    if(r.aprovar){ var a = q(r.aprovar === 1 ? "1 pedido de revisão de função" : r.aprovar + " pedidos de revisão de função"); a.appendChild(el("div", "", "Você foi o Secundário desta celebração e pode responder.")); pfBt(a, "main", r.aprovar === 1 ? "Ver o pedido" : "Ver os pedidos", rvJanela).id = "rvVer"; }
     r.meus.forEach(function(x){
       var d = q(x.sit === "espera" ? "Revisão pedida: " + x.pede : x.sit === "sim" ? "Revisão aprovada: " + x.pede : x.sit === "nao" ? "Revisão não aprovada" : "Revisão sem resposta"), m = el("div", "msg"); m.setAttribute("role", "alert");
       d.appendChild(el("div", "", x.cel + ", " + x.quando + "."));
-      d.appendChild(el("div", "", x.sit === "espera" ? "Espera a resposta " + (x.quem ? "do 02 (" + x.quem + "), do coordenador ou de um dos padres." : "do coordenador ou de um dos padres.") + " Até lá, vale: " + x.era + "."
+      d.appendChild(el("div", "", x.sit === "espera" ? "Espera a resposta " + (x.quem ? "do Secundário (" + x.quem + "), do coordenador ou de um dos padres." : "do coordenador ou de um dos padres.") + " Até lá, vale: " + x.era + "."
         : x.sit === "sim" ? "Aprovada por " + x.por + ". Os seus pontos acompanham na próxima atualização." : x.sit === "nao" ? "Continua: " + x.era + ". Respondida por " + x.por + ". Se tiver dúvida, conversem." : "O prazo terminou, e continua: " + x.era + ". Se precisar, converse com um dos padres."));
       d.appendChild(m); pfBt(d, "sec", x.sit === "espera" ? "Retirar o pedido" : "Entendi", function(bt){ rvFaz({ver: x.sit === "espera" ? "retirar" : "viu", id: x.id}, bt, m); });
     });
@@ -13644,7 +13731,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       s.appendChild(el("p", "rvt", "Também ficou com alguma destas?")); var h = el("div", "funcs"); r.somas.forEach(function(x){ var k = el("button", "", x); k.type = "button"; k.dataset.s = x; k.addEventListener("click", function(){ tb = tb.indexOf(x) < 0 ? tb.concat([x]) : tb.filter(function(y){ return y !== x; }); pinta(); }); h.appendChild(k); }); s.appendChild(h); b.appendChild(s);
     }
     b.appendChild(nota); b.appendChild(m); var ok = pfBt(b, "main", "Enviar o pedido", function(bt){ if(j.cedo()) return; rvFaz({ver: "pedir", c: r.c, funcao: f, tb: tb.filter(function(x){ return x !== f; })}, bt, m, function(){ j.fecha(); }); }); ok.id = "rvEnvia";
-    b.appendChild(el("p", "priv", (r.quem ? "Responde o 02 (" + r.quem + "), o coordenador ou um dos padres." : "Responde o coordenador ou um dos padres.") + " Até a resposta, nada muda.")); pfBt(b, "link", "Voltar", function(){ j.fecha(); });
+    b.appendChild(el("p", "priv", (r.quem ? "Responde o Secundário (" + r.quem + "), o coordenador ou um dos padres." : "Responde o coordenador ou um dos padres.") + " Até a resposta, nada muda.")); pfBt(b, "link", "Voltar", function(){ j.fecha(); });
     function pinta(){
       var ch = r.funcoes.filter(function(x){ return x[0] === f && x[1] && f !== r.funcao; }).length > 0, igual = !f || (f === (r.funcao || "Não tive função") && tb.slice().sort().join() === r.tb.slice().sort().join());
       [].forEach.call(g.children, function(k){ k.setAttribute("aria-pressed", k.dataset.f === f ? "true" : "false"); }); [].forEach.call(s.querySelectorAll("button"), function(k){ var x = k.dataset.s; k.disabled = x === f || f === "Não tive função"; k.setAttribute("aria-pressed", !k.disabled && tb.indexOf(x) >= 0 ? "true" : "false"); });
@@ -13674,11 +13761,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     r.itens.forEach(function(x){
       var c = el("div", "nxi rvi" + (x.saidas.length || x.fora ? " dv" : "")), n = el("b", "", x.nome), d = el("div", "dois"), sai = "", s; n.appendChild(el("small", "", x.grupo + " · " + x.cel + ", " + x.quando)); c.appendChild(n);
       c.appendChild(el("p", "", "Função marcada: " + x.agora)); c.appendChild(el("p", "", x.pede === "sem função" ? "Diz que não teve função" : "Diz que serviu como: " + x.pede));
-      if(x.fora) c.appendChild(el("p", "nxd", "A função está com alguém de outra pastoral. Quem aprova é o 02 ou um dos padres."));
+      if(x.fora) c.appendChild(el("p", "nxd", "A função está com alguém de outra pastoral. Quem aprova é o Secundário ou um dos padres."));
       else if(x.saidas.length){
         c.appendChild(el("p", "nxd", x.f + " está com " + junta(x.donos) + ". Se aprovar, como fica?")); s = el("div", "rvs");
         x.saidas.forEach(function(y){ var k = el("button", "", y.nome + ": " + (y.fica || "sem função")); k.type = "button"; k.setAttribute("aria-pressed", "false"); k.addEventListener("click", function(){ sai = y.id; [].forEach.call(s.children, function(z){ z.setAttribute("aria-pressed", z === k ? "true" : "false"); }); limpa(m); sim.disabled = false; }); s.appendChild(k); }); c.appendChild(s);
       } else if(x.donos.length) c.appendChild(el("p", "", "Também em " + x.f + ": " + junta(x.donos)));
+      if(x.outro) c.appendChild(el("p", "nxd", "Nenhum Cerimoniário confirmou." + (x.outro.nao ? " " + x.outro.nao.replace(/ · /g, ". ") + "." : "")));
       function envia(b, sim_){ limpa(m); var v = ptTexto(b, "Guardando…"), bs = [].filter.call(box.querySelectorAll("button"), function(z){ return !z.disabled; }); bs.forEach(function(z){ z.disabled = true; }); function volta(t){ v(); bs.forEach(function(z){ z.disabled = false; }); erro(m, t); m.scrollIntoView({block: "center"}); }
         post({acao: "revisao", ver: "decidir", senha: sen, id: x.id, sim: sim_, saida: sai, visto: x.visto}, {quieto: true}).then(function(q){ if(!q.itens){ volta(q.erro || "Não foi possível guardar."); return; } semPular(function(){ rvLista(box, q, sen, depois); }); }).catch(function(){ volta("Sem conexão. Tente de novo."); }); }
       var sim = ppBotao(d, "sim", "Aprovar", function(b){ envia(b, true); }); sim.setAttribute("aria-label", "Aprovar " + x.nome); sim.disabled = !!x.fora || x.saidas.length > 0; ppBotao(d, "", "Não aprovar", function(b){ envia(b, false); }).setAttribute("aria-label", "Não aprovar " + x.nome); c.appendChild(d); box.appendChild(c);
