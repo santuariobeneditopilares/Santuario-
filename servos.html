@@ -35,7 +35,7 @@ Tudo o que a página guardaria neste celular fica só na memória da janela e so
   window.fetch = function(u, op){
     if(!op || !op.body) return f0.call(window, u, op); // a lista das Santas Missas do dia, igual para todos
     var o; try { o = JSON.parse(op.body); } catch(e){ return Promise.reject(new TypeError("experiência")); }
-    function vai(){ o.como = P.como(); if(!o.como) return new Promise(function(){}); /* a experiência acabou: nada mais sai daqui */ return f0.call(window, u, {method: "POST", headers: op.headers, body: JSON.stringify(o)}).then(function(r){ return r.json(); }).then(function(r){ return P.veio(r, o) ? {ok: true, json: function(){ return Promise.resolve(r); }} : new Promise(function(){}); }); }
+    function vai(){ o.como = P.como(); if(!o.como) return new Promise(function(){}); /* a experiência acabou: nada mais sai daqui */ return f0.call(window, u, {method: "POST", headers: op.headers, body: JSON.stringify(o)}).then(function(r){ return r.json(); }).then(function(r){ return P.veio(r, o) ? {ok: true, json: function(){ return Promise.resolve(r); }, text: function(){ return Promise.resolve(JSON.stringify(r)); }} : new Promise(function(){}); }); } // json e text: mvPede lê o texto
     if(P.pronto()) return vai(); // o primeiro pedido cria o rascunho; os outros esperam por ele
     var p = indo ? indo.then(vai, vai) : vai(); indo = p.catch(function(){}); return p;
   };
