@@ -8829,7 +8829,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     (r.distintivos || []).forEach(pinEsp);
     $("distTit").textContent = "Distintivos de " + r.nome; var prN = (r.distintivos || []).filter(function(d){ return d.ganho && prEh(d.id); }).length, prT = (r.distintivos || []).some(function(d){ return prEh(d.id); }); $("distGanhos").textContent = r.ganhos - prN; $("distPrim").textContent = prN; $("distPrimBox").classList.toggle("hide", !prT); $("distTotal").textContent = r.total;
     $("distTotRot").textContent = r.rotuloTotal || "celebrações servidas";
-    var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); $("distLivroBox").classList.toggle("hide", !temPts); LP.dist = r.grupo || ""; if(temPts){ $("distPontos").textContent = r.pontos; $("distPontosRot").textContent = r.rotuloPontos || "pontos de preparo"; }
+    var temPts = typeof r.pontos === "number"; $("distPontosBox").classList.toggle("hide", !temPts); $("distLivroBox").classList.toggle("hide", !temPts); LP.dist = r.grupo || ""; if(temPts){ $("distPontos").textContent = String(r.pontos).replace(".", ","); $("distPontosRot").textContent = r.rotuloPontos || "pontos de preparo"; }
     if(temPts) $("distPontos").nextElementSibling.textContent = r.rotuloPontos || "pontos de preparo"; $("distNota").textContent = r.nota || ""; $("distNota").classList.toggle("hide", !r.nota);
     var gr = $("distGrade"), ex = $("distExp"); gr.innerHTML = ""; ex.classList.add("hide");
     cfNota(r); var parte = dfAbas(r), lista = (parte === "d" ? evFalta(r.distintivos) : r.distintivos).filter(function(d){ return dfParte(d.id) === parte; }).sort(function(a,b){ return (b.pd ? 4 : 0) - (a.pd ? 4 : 0) + (b.ganho?2:0) + (b.coroa?1:0) - (a.ganho?2:0) - (a.coroa?1:0) || (a.coroa && b.coroa ? b.vezes - a.vezes : 0); });
@@ -15563,9 +15563,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // o toque firme (TF, no começo) só conhece a rolagem da página: aqui quem rola é a janela, e sem isto o toque logo depois de rolar era recusado
   function fmlRola(v){ var t = 0, h = 0, f = function(){ t = 0; h = Date.now(); if(v.isConnected){ TF.foto = tfFoto(); TF.y = window.scrollY; } }; v.addEventListener("scroll", function(){ if(t) return; if(Date.now() - h > 120) f(); t = setTimeout(f, 60); }, {passive: true}); }
   function fmlPerguntas(){
-    var p = FML.d.perguntas, l = []; if(p.semana.opcoes.length) l.push({id: "semana", t: "Em qual Santa Missa da semana você serve?", s: p.semana.at ? "A que está marcada é a sua Santa Missa de compromisso. Se escolher outra, a troca vale a partir da próxima segunda-feira." : "É a sua Santa Missa de compromisso. Escolha uma.",
-      o: p.semana.opcoes.map(function(x){ return [x.id, esmMai(cpEsc(x)), "próximas: " + x.proximas.join(" e ")]; }).concat(p.semana.at ? [] : [["nenhuma", "Ainda não tenho uma"]])});
-    if(p.fds) l.push({id: "fds", varias: true, t: "Em quais Santas Missas do fim de semana você quer ser escalado?", s: "Marque todas as que servem para você. Isso ajuda a montar a escala, mas não garante a função.", o: p.fds.opcoes.map(function(k){ return [k, hrDiz(k)]; }).concat([["nenhum", "Nenhuma destas"]])});
+    var p = FML.d.perguntas, l = []; if(p.semana.opcoes.length) l.push({id: "semana", t: p.semana.t || "Em qual Santa Missa da semana você serve?", s: p.semana.s ? p.semana.s : p.semana.at ? "A que está marcada é a sua Santa Missa de compromisso. Se escolher outra, a troca vale a partir da próxima segunda-feira." : "É a sua Santa Missa de compromisso. Escolha uma.",
+      o: p.semana.opcoes.map(function(x){ return [x.id, esmMai(cpEsc(x)), "próximas: " + x.proximas.join(" e ")]; }).concat(p.semana.at && !p.semana.n ? [] : [["nenhuma", p.semana.n || "Ainda não tenho uma"]])});
+    if(p.fds) l.push({id: "fds", varias: true, t: p.fds.t || "Em quais Santas Missas do fim de semana você quer ser escalado?", s: p.fds.s || "Marque todas as que servem para você. Isso ajuda a montar a escala, mas não garante a função.", o: p.fds.opcoes.map(function(k){ return [k, hrDiz(k)]; }).concat([["nenhum", "Nenhuma destas"]])});
     l = l.concat(p.outras.map(function(q){ return {id: q.id, t: q.t, s: "Escolha uma.", o: q.o}; }));
     // "eles precisam escolher 4" (Pe. Rodrigo, 30/12/2026): as oito características, em ordem sorteada para cada pessoa, sem dizer de que família são
     if(p.carac){ if(!p.carac.sorte){ p.carac.sorte = true; p.carac.o = p.carac.o.map(function(x){ return [Math.random(), x]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; }); } l.splice(l.length - 1, 0, {id: "carac", varias: true, n: p.carac.n, t: p.carac.t, s: "Escolha " + p.carac.n + ".", o: p.carac.o}); }
@@ -15578,7 +15578,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(FML.passo > 0){ fmlPergunta(); return; }
     var b = fmlNova(), g = el("div", "fmlq"), n = fmlPerguntas().length; fmlTit(b, "Qual é a sua família?"); b.appendChild(el("p", "", FML.d.nome + ", os Servos do Altar se dividem em quatro famílias. Cada uma tem um jeito próprio de servir."));
     ["a", "m", "d", "s"].forEach(function(k){ var d = el("div"); d.appendChild(fmlBrasao(k)); d.appendChild(document.createTextNode(fmlNome(k))); g.appendChild(d); }); b.appendChild(g);
-    b.appendChild(el("p", "", "Responda a " + n + " perguntas, e o app mostra a sua. Depois disso, o app segue.")); fmlAviso(b, "Ao entrar na família, você ganha " + fmlPt() + ".");
+    b.appendChild(el("p", "", "Responda a " + n + " perguntas, e o app mostra a sua. Depois disso, o app segue.")); fmlAviso(b, "Ao entrar na família, você ganha " + fmlPt() + (FML.d.sac ? " de preparo" : "") + ".");
     ppBotao(b, "main", "Começar", function(){ if(FML.j.cedo()) return; FML.passo = 1; fmlTela(); }).id = "fmlVai"; fmlSair(b);
   }
   function fmlPergunta(){
@@ -15601,7 +15601,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     };
     limpa(m); bts.forEach(function(x){ x.disabled = true; }); bt.textContent = txt;
     fmlPede(o, FML_GRAVA).then(function(r){
-      if(!r || !r.ok){ falhou(r && r.erro); return; } if(estado.entrada && $("senha").value.trim() === FML.sen){ estado.entrada.familia = r.familia; if(o.ver === "responder"){ if((r.avisos || []).indexOf("fds") < 0 && o.fds){ HR.falta = false; } if(o.semana && o.semana !== "nenhuma" && (r.avisos || []).indexOf("semana") < 0) $("menuComp").classList.add("hide"); hrConta(); } }
+      if(!r || !r.ok){ falhou(r && r.erro); return; } if(estado.entrada && $("senha").value.trim() === FML.sen){ estado.entrada.familia = r.familia; if(o.ver === "responder" && !(FML.d && FML.d.sac)){ if((r.avisos || []).indexOf("fds") < 0 && o.fds){ HR.falta = false; } if(o.semana && o.semana !== "nenhuma" && (r.avisos || []).indexOf("semana") < 0) $("menuComp").classList.add("hide"); hrConta(); } }
       if(FML.d){ FML.d.familia = r.familia; FML.d.sug = r.sug; } if(vez !== FML.vez || !FML.j) return; bt.textContent = t; fim();
     }).catch(function(){ falhou("Sem conexão."); });
   }
@@ -15609,7 +15609,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     var f = FML.d.familia, k = f.minha, s = FML.d.sug || {}, b, d, u; if(!k){ fmlSolta(); return; } b = fmlNova(); fmlTit(b, "Esta é a sua família!");
     d = el("div", "fmlg"); d.style.setProperty("--c", FML_B[k].c); d.appendChild(fmlBrasao(k)); d.appendChild(el("div", "fmlx", fmlNome(k))); fmlMarca(d, k); d.appendChild(el("p", "", FML.d.familias[k].q)); d.appendChild(el("p", "fmll2", "“" + FML.d.familias[k].l + "”"));
     if(s.f === k && s.por && s.por.length){ u = el("ul"); s.por.forEach(function(t){ u.appendChild(el("li", "", t)); }); d.appendChild(el("b", "", "Por que esta família")); d.appendChild(u); } b.appendChild(d);
-    sePede(FML.sen, true); fmlAviso(b, "Você ganhou " + fmlPt() + ". Se ainda não serviu neste mês, eles esperam o primeiro mês em que você servir."); b.appendChild(el("p", "", "O brasão fica antes do seu nome no app."));
+    sePede(FML.sen, true); fmlAviso(b, "Você ganhou " + fmlPt() + (FML.d.sac ? " de preparo." : ". Se ainda não serviu neste mês, eles esperam o primeiro mês em que você servir.")); b.appendChild(el("p", "", "O brasão fica antes do seu nome no app."));
     ppBotao(b, "main", "Entrar no app", function(){ if(typeof PJ === "object") PJ.abriu = true; FML.d = null; fmlFecha(); }).id = "fmlFim"; // uma janela por entrada
     ppBotao(b, "link", "Conhecer as quatro famílias", fmlQuatro).id = "fmlVer";
   }
@@ -15626,7 +15626,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   if(FML_LIGADO){
     var tFm = el("button", "hide", "Famílias"), kFm = el("div", "hide"); tFm.type = "button"; tFm.id = "tFm"; tFm.setAttribute("role", "tab"); tFm.setAttribute("aria-selected", "false"); $("tIns").insertAdjacentElement("beforebegin", tFm); tFm.addEventListener("click", function(){ FML.f = ""; FML.msg = ""; aba("fm"); });
     kFm.id = "kBoxFm"; $("kBoxIns").insertAdjacentElement("beforebegin", kFm); SK_G[1][1].splice(SK_G[1][1].indexOf("tIns"), 0, "tFm");
-    GD_TX.tFm = {m: "As famílias dos Cerimoniários: quem é de cada uma e as respostas de cada um.", u: [["#kBoxFm .fmln4", "Toque numa família para ver só quem é dela. Toque de novo para ver todos."]]};
+    GD_TX.tFm = {m: "As famílias: quem é de cada uma e as respostas de cada um.", u: [["#kBoxFm .fmln4", "Toque numa família para ver só quem é dela. Toque de novo para ver todos."]]};
     aba = (function(a){ return function(q){ a.apply(this, arguments); var on = q === "fm"; tFm.setAttribute("aria-selected", on ? "true" : "false"); kFm.classList.toggle("hide", !on); if(SK.on) skTenta(skTit); if(!on) return; if(FML.k && FML.kSen === coord.senha) fmlDesenha(); else carregando(kFm, "Abrindo as famílias…"); fmlLista(coord.senha, true); }; })(aba);
     pvAbre = (function(a){ return function(q, alvo){ if(q !== "tFm") return a.apply(this, arguments); aba("fm"); pvMira(alvo); }; })(pvAbre);
     PV_AREA.fm = {aba: "tFm", alvo: "#kBoxFm", t: ["", ""], onde: ""}; MV_DEPOIS.push("familia/lista"); // só o caminho: a linha é a de fmlLinhaK
@@ -15646,11 +15646,11 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fmlLinhaK(){ // na primeira tela da coordenação
     if(!PV.on || !FML.k || !(FML.kSen === coord.senha || FML.kSen === $("senha").value.trim())) return; var t = FML.k.pessoas.length, r = t - FML.k.pessoas.filter(function(x){ return x.sit === "falta"; }).length, b = $("pvBox"); if(!t) return;
     if(!b){ b = el("div"); b.id = "pvBox"; $("kGrupos").insertAdjacentElement("afterend", b); } if(![].some.call(b.querySelectorAll("h3"), function(x){ return x.textContent === "Para acompanhar"; })) b.appendChild(el("h3", "", "Para acompanhar"));
-    var y = el("button", "pvl"), z = el("span", "", "Famílias dos Cerimoniários"); y.type = "button"; y.id = "fmlLin"; y.appendChild(el("span", "pvq", r)); z.appendChild(el("small", "", r + " de " + t + " já responderam")); y.appendChild(z); y.addEventListener("click", function(){ FML.f = ""; FML.msg = ""; pvIr("fm"); }); b.appendChild(y); pvLugar();
+    var y = el("button", "pvl"), z = el("span", "", "Famílias " + (FML.k.de || "dos Cerimoniários")); y.type = "button"; y.id = "fmlLin"; y.appendChild(el("span", "pvq", r)); z.appendChild(el("small", "", r + " de " + t + " já responderam")); y.appendChild(z); y.addEventListener("click", function(){ FML.f = ""; FML.msg = ""; pvIr("fm"); }); b.appendChild(y); pvLugar();
   }
   function fmlDesenha(){
     if(!FML.k) return; var tem = fmlSit("tem"), falta = fmlSit("falta"), q = el("div", "fmln4"), tit = function(t, n){ kFm.appendChild(el("div", "kmissa", t + (n ? " (" + n + ")" : ""))); }; kFm.textContent = "";
-    if(!SK.on) kFm.appendChild(el("div", "kmissa", "Famílias dos Cerimoniários")); if(FML.msg){ var ok = el("div", "msg", FML.msg); vsOk(ok, FML.msg); ok.setAttribute("role", "status"); kFm.appendChild(ok); }
+    if(!SK.on) kFm.appendChild(el("div", "kmissa", "Famílias " + (FML.k.de || "dos Cerimoniários"))); if(FML.msg){ var ok = el("div", "msg", FML.msg); vsOk(ok, FML.msg); ok.setAttribute("role", "status"); kFm.appendChild(ok); }
     ["a", "m", "d", "s"].forEach(function(k){ var b = el("button"), n = tem.filter(function(x){ return x.fam === k; }).length; b.type = "button"; b.dataset.f = k; b.setAttribute("aria-pressed", FML.f === k ? "true" : "false"); b.appendChild(fmlBrasao(k)); b.appendChild(el("b", "", n)); b.appendChild(document.createTextNode(FML.k.familias[k].n)); b.addEventListener("click", function(){ FML.f = FML.f === k ? "" : k; semPular(fmlDesenha); }); q.appendChild(b); }); kFm.appendChild(q);
     var l = tem.filter(function(x){ return !FML.f || x.fam === FML.f; }); tit(FML.f ? "Família dos " + FML.k.familias[FML.f].n : "Já têm família", l.length); if(!l.length) kFm.appendChild(el("div", "kvazio", "Ninguém por enquanto.")); l.forEach(function(x){ kFm.appendChild(fmlPessoa(x)); });
     if(!FML.f && falta.length){ tit("Falta responder", falta.length); falta.forEach(function(x){ kFm.appendChild(fmlPessoa(x)); }); }
@@ -15658,8 +15658,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(FML.k.parada) kFm.appendChild(el("div", "priv", "A pergunta na entrada está desligada: ninguém é parado para responder."));
     if(FML.k.padre){ var mt = el("div", "msg"); mt.setAttribute("role", "alert"); kFm.appendChild(mt); ppBotao(kFm, "link", FML.k.parada ? "Ligar a pergunta na entrada" : "Desligar a pergunta na entrada", function(b){ limpa(mt); fmlLista(coord.senha, true, {ver: "trava", liga: FML.k.parada}, b, mt); }).id = "fmlTrava"; }
   }
+  function F_de(){ return FML.k && FML.k.de || ""; }
   function fmlPessoa(x){
-    var d = el("div", "qcl fmll"), F = FML.k.familias, r; d.appendChild(el("div", "fmlnm", x.nome));
+    var d = el("div", "qcl fmll"), F = FML.k.familias, r; d.appendChild(el("div", "fmlnm", x.nome)); if(x.past && / e /.test(F_de())) d.appendChild(el("small", "fmlps", x.past));
     d.appendChild(el("small", "", x.sit === "tem" ? "Família dos " + F[x.fam].n : x.sit === "receber" ? "Já respondeu. Recebe a família na próxima entrada." : "Ainda não respondeu às perguntas."));
     if(x.resp){ r = el("details"); r.appendChild(el("summary", "", "Ver as respostas")); x.resp.forEach(function(y){ var p = el("p"); p.appendChild(el("b", "", y[0] + ": ")); p.appendChild(document.createTextNode(y[1] || "sem resposta")); r.appendChild(p); }); if(x.em) r.appendChild(el("p", "", "Respondeu em " + x.em + ".")); d.appendChild(r); }
     return d;
