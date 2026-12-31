@@ -516,7 +516,7 @@ body.exr.exf #cardAgora,body.exr.exf #kPainel.emb,body.exr.exf #pvBox{display:no
 .altar.avat>button.avok{margin-top:12px;width:100%}
 /* o site dá a função dos coroinhas (Pe. Rodrigo, 27/12/2026) */
 .ral{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);font:500 16px/1.3 var(--label);color:var(--ink);text-align:left}.ral>span{flex:1;min-width:0;overflow-wrap:anywhere}.ral small{display:block;font:14px/1.3 var(--label);color:var(--muted)}.ral>b{font-weight:600;color:var(--red);text-align:right;max-width:52%;overflow-wrap:anywhere}.ral>b.vz{color:var(--muted);font-weight:500}.ral.fora>span{opacity:.6}.ral .link{margin:0;min-height:44px;flex:none}
-#escRa{margin:12px 0 14px}#cardEscala.raso>#escAuto,#cardEscala.raso>#escPrio,#cardEscala.raso>#fpCx,#cardEscala.raso>#escRegra,#cardEscala.raso>#fsmCx,#cardEscala.raso0>#escSalvar{display:none}#cardEscala.racedo #fsmCx,#cardEscala.racedo .fsm{display:none}.ral .rasim{color:#1d6b3a}.ral .ranao{color:#8f0a13;font-weight:600}#raJan:not(.raat) .ragr{color:var(--red)}.raj .funcs{margin-top:10px}.raj .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
+#agDa{margin-top:14px}#agDa:not(:empty)+#agFunc{margin-top:10px}#agDa .dan{padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:500 17px/1.35 var(--label);color:var(--ink);text-align:center}#agDa button.main{width:100%;margin-top:0}#daJan .fscorpo p+p{margin-top:10px}#escRa .daBt{margin-top:12px}#escRa{margin:12px 0 14px}#cardEscala.raso>#escAuto,#cardEscala.raso>#escPrio,#cardEscala.raso>#fpCx,#cardEscala.raso>#escRegra,#cardEscala.raso>#fsmCx,#cardEscala.raso0>#escSalvar{display:none}#cardEscala.racedo #fsmCx,#cardEscala.racedo .fsm{display:none}.ral .rasim{color:#1d6b3a}.ral .ranao{color:#8f0a13;font-weight:600}#raJan:not(.raat) .ragr{color:var(--red)}.raj .funcs{margin-top:10px}.raj .funcs button[aria-pressed=true]{border:2px solid var(--red);opacity:1;text-decoration:none}
 /* os avisos importantes, em vermelho fixo, iguais aos de distribuicao-10-minutos: branco sobre #b0101a = 7,2 para 1 */
 .altar.raat{background:#b0101a!important;border:3px solid #6e060d!important;color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px #b0101a}.altar.raat>b{color:#fff!important}.altar.raat>div:not(.msg){color:#fff!important;opacity:1!important}
 .raatn{display:table;margin:0 0 8px;padding:3px 12px 4px;border-radius:8px;background:#fff;color:#b0101a;font:800 21px/1.25 var(--label);letter-spacing:.06em}
@@ -1461,6 +1461,22 @@ n-s{display:inline}.kli>div:has(>.selos)+.fn{flex-shrink:4}
 #pvBox .pvl small{display:block;margin-top:2px;font:14px/1.3 var(--label);color:var(--muted)}
 #pvBox .pvl:after{content:"";width:9px;height:9px;border-right:2.5px solid #b3261e;border-top:2.5px solid #b3261e;transform:rotate(45deg)}
 #pvBox .priv{margin:2px 2px 8px}
+/* Novos coroinhas numa lista só (Pe. Rodrigo, 31/12/2026) */
+#kBoxIns.ncr>*:not(#kNcr):not(#msgInK){display:none!important}
+.ncrg{margin:20px 0 0;font:600 17px/1.3 var(--label);color:var(--green)}.ncrg.p{color:#8a5200}
+.ncrl{padding:12px 0 14px;border-bottom:1px solid var(--line);font:400 16px/1.4 var(--label);color:var(--ink)}
+.ncrn{display:block;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:var(--ink);font:600 18px/1.3 var(--label);text-align:left;cursor:pointer;overflow-wrap:anywhere}.ncrn i{font:400 15px/1.3 var(--label);color:var(--muted)}.ncrn:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+.ncrp{display:flex;list-style:none;margin:4px 0 6px;padding:0}.ncrp li{position:relative;flex:1;height:26px;text-align:center}.ncrp li:before{content:"";position:absolute;left:-50%;right:50%;top:12px;height:3px;background:var(--line)}.ncrp li:first-child:before{display:none}.ncrp li.v:before{background:#2f8a4f}
+.ncrb{position:relative;z-index:1;display:inline-block;box-sizing:border-box;width:26px;height:26px;border-radius:50%;border:2px solid #cfc3ae;background:#fff;font:700 14px/22px var(--label);text-align:center;color:#fff}.ok>.ncrb{border-color:#2f8a4f;background:#2f8a4f}.pa>.ncrb{border-color:#d08a12;background:#ffefc9;color:#8a5200}.ag>.ncrb{border-color:#1f5c3f}.ag>.ncrb:after{content:"";position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#1f5c3f}
+.ncrf{font-weight:600;color:var(--green)}.ncrf.p{color:#8a5200}.ncrl .sec,.ncrl .main{margin-top:10px;min-height:48px;padding:11px}
+.ncrz{display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:12px;border:1.5px solid var(--red);border-radius:14px;color:var(--red);font:600 16px/1.3 var(--label);text-align:center;text-decoration:none}
+.ncrs{list-style:none;margin:10px 0 4px;padding:0}.ncrs li{position:relative;padding:0 0 12px 38px;font:600 16px/1.3 var(--label)}.ncrs li>.ncrb{position:absolute;left:0;top:0}.ncrs li:not(:last-child):before{content:"";position:absolute;left:11.5px;top:26px;bottom:0;width:3px;background:var(--line)}.ncrs li.v:before{background:#2f8a4f}.ncrs small{display:block;font:400 15px/1.35 var(--label);color:var(--muted)}
+.ncrd{border-bottom:1px solid var(--line)}.ncrd summary{min-height:48px;display:flex;align-items:center;font:600 17px/1.3 var(--label);color:var(--green);cursor:pointer}.ncrd summary:after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg)}.ncrd[open] summary:after{transform:rotate(-135deg)}.ncrd summary::-webkit-details-marker{display:none}
+#pvBox .pvl small.p{color:#8a5200;font-weight:600}
+/* Veste em cinco grupos (Pe. Rodrigo, 31/12/2026) */
+#kBoxVeste.ncr>*:not(#kVn):not(#msgVeste){display:none!important}
+.vng{display:grid;grid-template-columns:auto minmax(0,1fr) 12px;gap:12px;align-items:center;width:100%;min-height:64px;margin:10px 0 0;padding:10px 14px 10px 10px;border:1.5px solid var(--line);border-radius:14px;background:#fffdfa;color:var(--ink);font:600 17px/1.25 var(--label);text-align:left;cursor:pointer}.vng small{display:block;margin-top:2px;font:400 15px/1.35 var(--label);color:var(--muted)}.vng small.p{color:#8a5200;font-weight:600}.vng:after{content:"";width:9px;height:9px;border-right:2.5px solid var(--red);border-bottom:2.5px solid var(--red);transform:rotate(45deg)}.vng[aria-expanded=true]{border-color:var(--red)}.vng[aria-expanded=true]:after{transform:rotate(-135deg)}.vng:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.vng .pvq.b{background:#2f8a4f}.vng .pvq.z{background:#e5dccd;color:#5b5148}
+.vnc{padding:2px 6px 8px}.vn2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.vnad{margin-top:8px;padding:9px 13px;border-radius:12px;background:var(--paper)}.vnad div+div{margin-top:3px}
 .pvq,.ktabs button[data-pv]:after,button.app .pvn,#kPedidosBox h2[data-pv]:after{display:inline-block;box-sizing:border-box;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#b3261e;color:#fff;font:700 14px/24px var(--label);text-align:center}
 .pvq{min-width:32px;height:32px;border-radius:16px;font-size:17px;line-height:32px}
 .ktabs button[data-pv]{border-color:#b3261e}.ktabs button[data-pv]:after,#kPedidosBox h2[data-pv]:after{content:attr(data-pv);margin-left:8px;vertical-align:1px}
@@ -1728,7 +1744,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
 
     <div class="card hide" id="cardAvisos">
       <h2>Avisos para você</h2>
-      <div class="priv" style="margin-top:0">O aviso sai daqui quando você toca em "Eu li".</div>
+      <div class="priv" id="avDiz" style="margin-top:0">O aviso sai daqui quando você toca em "Eu li".</div>
       <div id="avLista"></div>
       <div class="msg" id="msgAvisos" role="alert"></div>
     </div>
@@ -1874,6 +1890,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
       <div id="agAusBox" class="hide"><div class="kmissa">Avisaram ausência hoje</div><div id="agAus"></div></div>
       <div id="agLista"></div>
       <div class="msg" id="msgAgora" role="alert"></div>
+      <div class="hide" id="agDa" role="status"></div>
       <button class="main hide" type="button" id="agFunc">Mudar as funções</button>
       <button class="sec hide" type="button" id="agDar">Dar presença a alguém</button>
       <div id="agDarBox" class="hide" style="margin-top:10px">
@@ -2168,7 +2185,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
 
     <div class="card hide" id="cardAvs">
       <h2>Avisos</h2>
-      <div class="priv" style="margin-top:0">Os avisos dos padres e da coordenação para você.</div>
+      <div class="priv" id="avsDiz" style="margin-top:0">Os avisos dos padres e da coordenação para você.</div>
       <div id="avsLista"></div>
       <button class="sec" type="button" id="avsVoltar">Voltar</button>
     </div>
@@ -2748,6 +2765,7 @@ body.si.sg.sc #cardMenu #siApps #mDispo{font-size:19px;letter-spacing:0}body.si.
         <div class="msg" id="msgAv" role="alert"></div>
         <button class="main" type="button" id="avMandar">Mandar aviso</button>
         <div id="kAvEnvBox" class="hide"><h2 style="margin-top:26px" id="avEnvTit">Avisos enviados</h2><div id="kAvEnv"></div></div>
+        <div id="kAvLidosBox" class="hide"><h2 style="margin-top:26px">Avisos que você já leu</h2><div class="priv" style="margin-top:0">Cada um sai daqui dois dias depois que você lê.</div><div id="kAvLidos"></div></div>
       </div>
       <div id="kAusBox" class="hide">
         <h2 style="margin-top:26px">Avisos de ausência</h2>
@@ -4454,7 +4472,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     r.escala.forEach(function(x){ var d = document.createElement("div"); d.className = "rk"; var a = document.createElement("span"); a.textContent = x.funcao; var b = document.createElement("span"); b.textContent = x.nome + (x.presente ? " · presente" : " · ainda não marcou"); if(!x.presente) b.style.color = "var(--muted)"; d.appendChild(a); d.appendChild(b); eb.appendChild(d); });
     $("agFunc").classList.toggle("hide", !(r.podeMudar && !r.fora && r.presentes.some(function(x){ return SEM_FUNCAO.indexOf(x.grupo) < 0; })));
     $("agDar").classList.toggle("hide", !(r.podeDar && !r.fora)); $("agDarBox").classList.add("hide");
-    tlAgora(r); thAgora(r);
+    daAgora(r); tlAgora(r); thAgora(r);
     cpAgora(r);
     pgAtualiza(r);
     esmAgora(r);
@@ -5013,7 +5031,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function lsMenu(r){
     var sim = lsSimples(r), a = r.acolhe || {coord: false, lider: [], hoje: false}, c = $("cardMenu"), eh = r.servindo === "acolhida", lid = eh && !a.coord && (a.hoje || a.lider.length > 0);
     c.classList.toggle("aco", eh); c.classList.remove("mais"); $("acoMais").textContent = "Mais opções"; $("acoMais").setAttribute("aria-expanded", "false");
-    ["acoMaisBox", "mAvs", "acoProx"].forEach(function(id){ $(id).classList.toggle("hide", !eh); });
+    ["acoMaisBox", "acoProx"].forEach(function(id){ $(id).classList.toggle("hide", !eh); }); $("mAvs").classList.remove("hide");
     $("mEquipe").classList.toggle("hide", !lid); $("acoCo").classList.toggle("hide", !(eh && a.coord)); $("mAtu").textContent = eh ? "Atualizar cadastro" : "Meu cadastro"; LS.prox++;
     if(!eh) return;
     $("mDist").classList.remove("hide"); if(sim) $("mPainel").classList.add("hide");
@@ -5055,12 +5073,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // Avisos: os que chegaram, lidos ou não
   $("mAvs").addEventListener("click", function(){
     var m = $("msgMenu"), volta = ptTexto(this, "Abrindo…"); limpa(m);
-    post({acao:"historico", ver:"meusAvisos", servir:"acolhida", senha: $("senha").value.trim()}).then(function(r){
+    post({acao:"historico", ver:"meusAvisos", servir: (estado.entrada || {}).servindo || "", senha: $("senha").value.trim()}).then(function(r){
       volta(); if(!r.ok){ erro(m, r.erro || "Não foi possível abrir os avisos."); return; } if($("cardMenu").classList.contains("hide")) return;
-      var b = $("avsLista"); b.textContent = ""; if(!r.avisos.length) b.appendChild(el("div", "kvazio", "Nenhum aviso por enquanto."));
+      var b = $("avsLista"); b.textContent = ""; $("avsDiz").textContent = "Os avisos dos padres e da coordenação para você." + (r.dias === 2 ? " O aviso sai daqui dois dias depois que você lê." : ""); if(!r.avisos.length) b.appendChild(el("div", "kvazio", "Nenhum aviso por enquanto."));
       r.avisos.forEach(function(a){
         if(!a.lido){ b.appendChild(caixaAviso(a, function(){ return $("senha").value.trim(); }, function(){ [].forEach.call($("avLista").children, function(x){ if(x.lastChild && x.children[1] && (x.dataset.tx || x.children[1].textContent) === a.texto) x.remove(); }); if(!$("avLista").children.length) $("cardAvisos").classList.add("hide"); if(!b.children.length) b.appendChild(el("div", "kvazio", "Todos os avisos foram lidos.")); })); return; }
-        var d = el("div", "aviso lido"), de = el("div", "de", "De " + a.de); de.appendChild(el("small", "", a.papel + " · " + quandoBr(a.quando) + " · lido")); d.appendChild(de); d.appendChild(el("div", "tx", a.texto)); b.appendChild(d);
+        b.appendChild(avLido(a));
       });
       $("cardAvisos").classList.add("hide"); $("cardMenu").classList.add("hide"); $("cardAvs").classList.remove("hide"); window.scrollTo(0,0);
     }).catch(function(){ volta(); erro(m, "Sem conexão. Tente de novo."); });
@@ -6788,8 +6806,32 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function raSoVe(){ var c = e2Cor(); return RA_LIGADO && !!esc && !esc.paroco && (esc.ra ? true : c.length > 0 && c.every(function(x){ return x.fixa; }) && !!(esc.regras && esc.regras.poucos)); }
   function raTopo(){ // o recado no alto da lista
     var b = $("escRa"), o = esc && RA_LIGADO && esc.ra, n = o ? e2Cor().length : 0, v = o && o.fase === "feito" ? e2Cor().filter(function(x){ return x.viu === false; }).length : 0;
-    var t = !o ? "" : esc.paroco ? (o.fase === "cedo" ? "O app dá as funções dos coroinhas. Até " + o.as + ", elas podem mudar conforme chegam outros." : "O app já deu as funções dos coroinhas.") : !n ? "Nenhum coroinha marcou presença ainda." : o.fase === "cedo" ? "Até " + o.as + ", as funções podem mudar conforme chegam outros." : v ? "Funções definidas. " + (v === 1 ? "Falta 1 ver a sua: avise." : "Faltam " + v + " verem a sua: avise.") : "Funções definidas, e todos já viram a sua.";
-    if(!t){ if(b) b.remove(); return; } if(!b){ b = el("div", "altar"); b.id = "escRa"; b.setAttribute("role", "status"); $("cardEscala").insertBefore(b, $("escVez")); } b.textContent = ""; b.appendChild(el("b", "", t)); if(esc.paroco) b.appendChild(el("div", "", "O que o senhor mudar aqui fica."));
+    var t = !o ? "" : esc.paroco ? (o.fase === "cedo" ? "O app dá as funções dos coroinhas. Até " + o.as + ", elas podem mudar conforme chegam outros." : o.da && o.da.ja ? "Funções distribuídas às " + o.da.ja + "." : "O app já deu as funções dos coroinhas.") : !n ? "Nenhum coroinha marcou presença ainda." : o.fase === "cedo" ? "Até " + o.as + ", as funções podem mudar conforme chegam outros." : v ? "Funções definidas. " + (v === 1 ? "Falta 1 ver a sua: avise." : "Faltam " + v + " verem a sua: avise.") : "Funções definidas, e todos já viram a sua.";
+    if(!t){ if(b) b.remove(); return; } if(!b){ b = el("div", "altar"); b.id = "escRa"; b.setAttribute("role", "status"); $("cardEscala").insertBefore(b, $("escVez")); } b.textContent = ""; b.appendChild(el("b", "", t)); if(esc.paroco){ b.appendChild(el("div", "", "O que o senhor mudar aqui fica.")); daLista(b); }
+  }
+  // ---- "Distribuir as funções": o padre adianta a distribuição automática dos coroinhas (Pe. Rodrigo, 31/12/2026, 16h42; servidor: DistribuiAgora.gs) ----
+  // Aparece só para o Modo pároco e só quando o servidor manda r.da: {pode, as} antes de fechar; {ja} depois que ele distribuiu. Servidor antigo: nada aparece.
+  function daTx(l){ // "5 coroinhas: 3 Tarcisinhos e 2 Teresinhas"
+    var p = ["Tarcisinhos", "Teresinhas"].map(function(g){ var n = l.filter(function(x){ return curto(x.grupo) === g; }).length; return n ? n + " " + (n === 1 ? g.slice(0, -1) : g) : ""; }).filter(Boolean);
+    return l.length === 1 ? "Está presente 1 coroinha." : "Estão presentes " + l.length + " coroinhas: " + junta(p) + ".";
+  }
+  function daSo(l){ return l.filter(function(x){ return /^(Tarcisinhos|Teresinhas)$/.test(curto(x.grupo)); }); }
+  function daAgora(r){ // no painel da Santa Missa de agora, em cima de "Mudar as funções"
+    var b = $("agDa"), d = RA_LIGADO && !r.fora && r.podeMudar && r.da, l = daSo(r.presentes || []); b.textContent = ""; b.classList.toggle("hide", !d || !l.length); if(!d || !l.length) return;
+    if(d.ja){ b.appendChild(el("div", "dan", "Funções distribuídas às " + d.ja + ". Quem chegar recebe uma que estiver vaga.")); return; }
+    ppBotao(b, "main", "Distribuir as funções", function(){ daJanela(d, l, (r.especial || []).length > 0 || !!r.prioridade, $("senha").value.trim(), function(){ return abreAgora($("agAtualizar")); }); }).id = "agDaBt";
+  }
+  function daLista(b){ // na lista das funções, dentro do recado do alto
+    var d = esc.ra && esc.ra.da, l = daSo(esc.presentes); if(!d || !d.pode || !l.length) return;
+    var k = ppBotao(b, "main", "Distribuir as funções", function(){ var m = $("msgFuncoes"); limpa(m); if(pfMudou().length){ erro(m, "Toque antes em Confirmar, para guardar o que o senhor mudou."); m.scrollIntoView({block: "center"}); return; } daJanela(d, l, !!escGeral || escEsp.length > 0, estado.senhaEscala, carregaEscala); }); k.id = "escDaBt"; k.className += " daBt";
+  }
+  function daJanela(d, l, vez, senha, pronto){
+    if(FS.aberto) return; var j = fsJanela("Distribuir as funções agora?"), b = j.corpo, m = el("div", "msg"), sai; b.parentNode.parentNode.id = "daJan"; m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", daTx(l))); b.appendChild(el("p", "", "Cada um recebe a sua função agora, e ela não muda mais sozinha. Quem chegar depois recebe uma que estiver vaga" + (vez ? ", mesmo que tenha preferência na escala." : "."))); b.appendChild(m);
+    var k = ppBotao(b, "main", "Distribuir agora", function(){
+      if(j.cedo()) return; limpa(m); k.disabled = true; sai.disabled = true; k.textContent = "Distribuindo…"; var falha = function(t){ k.disabled = false; sai.disabled = false; k.textContent = "Distribuir agora"; erro(m, t); };
+      post({acao: "distribuir", agora: 1, senha: senha, local: estado.local, celebracao: ""}, {bt: k}).then(function(r){ if(!r.ok){ falha(r.erro || "Não foi possível agora. Tente de novo."); return; } j.fecha(); pronto(); }).catch(function(){ falha("Sem conexão. Tente de novo."); });
+    }); k.id = "daSim"; sai = ppBotao(b, "link", "Esperar até " + d.as, function(){ if(!j.cedo()) j.fecha(); }); sai.id = "daNao";
   }
   function raDarPresenca(){ var k = estado.voltaEsc === "menu" ? "clgMenu" : "clgOk", y = $(k).querySelector("button.crl"); if(!y) return null; return function(){ $("funcoesVoltar").click(); y.click(); }; }
   function raLista(box){
@@ -7595,15 +7637,19 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     dep.addEventListener("click", function(){ if(!j.cedo()) j.fecha(); });
     setTimeout(function(){ try { vi.focus({preventScroll: true}); } catch(e){} }, 500);
   }
-  function mostraAvisos(lista){
+  function avLido(a){ var d = el("div", "aviso lido"), de = el("div", "de", "De " + a.de); de.appendChild(el("small", "", a.papel + " · " + quandoBr(a.quando) + " · lido")); d.appendChild(de); d.appendChild(el("div", "tx", a.texto)); return d; }
+  // o lido fica mais dois dias no botão Avisos, em todas as pastorais ("Dois dias em todas", Pe. Rodrigo, 31/12/2026; servidor: AvisosLidos.gs)
+  function avOnde(r){ return !r || !r.servindo || r.coordenacao ? "" : " Para reler nos dois dias seguintes, toque em " + (r.servindo !== "acolhida" && (siVale(r) || sgVale(r)) ? "Mais e depois em " : "") + "Avisos."; }
+  function mostraAvisos(lista){ $("avDiz").textContent = 'O aviso sai daqui quando você toca em "Eu li".' + avOnde(estado.entrada);
     var box = $("avLista"); box.innerHTML = ""; lista = bdTira(lista || []);
     $("cardAvisos").classList.toggle("hide", !lista.length);
     lista.forEach(function(a){ box.appendChild(caixaAviso(a, function(){ return $("senha").value.trim(); }, function(){ if(!box.children.length) $("cardAvisos").classList.add("hide"); })); });
   }
+  function avCoordLidos(l){ var b = $("kAvLidos"); b.textContent = ""; $("kAvLidosBox").classList.toggle("hide", !l.length); l.forEach(function(a){ b.appendChild(avLido(a)); }); }
   function desenhaAvisosCoord(){
     var r = coord.dados, pm = $("kAvParaMim"); pm.innerHTML = "";
     var lista = r.avisos || []; $("kAvParaMimBox").classList.toggle("hide", !lista.length);
-    lista.forEach(function(a){ pm.appendChild(caixaAviso(a, function(){ return coord.senha; }, function(){ if(!pm.children.length) $("kAvParaMimBox").classList.add("hide"); })); });
+    lista.forEach(function(a){ pm.appendChild(caixaAviso(a, function(){ return coord.senha; }, function(){ if(!pm.children.length) $("kAvParaMimBox").classList.add("hide"); if(r.avisosLidos){ r.avisosLidos.unshift(a); avCoordLidos(r.avisosLidos); } })); }); avCoordLidos(r.avisosLidos || []);
     var alvo = $("avAlvo"); alvo.innerHTML = "";
     var ids = r.gruposIds || [], nomes = r.grupos || [], paroco = r.modo === "Modo pároco", todas = ids.length === GRUPOS.length, amplo = ids.length > 1;
     $("avInfo").textContent = amplo ? "Escolha quem recebe. Cada pessoa vê o aviso ao entrar com a senha, até tocar em \"Eu li\"." : "O aviso vai para " + nomes.join(" e ") + ". Cada pessoa vê ao entrar com a senha, até tocar em \"Eu li\".";
@@ -7967,7 +8013,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     li("ok", "Ficha enviada", "Em " + x.em + ".");
     if(x.temCatequista) li(p === "cateq" ? "vez" : p === "cateqNao" ? "mau" : "ok", p === "cateqNao" ? "O catequista não aprovou" : p === "cateq" ? "Esperando o catequista" : "Aprovada pelo catequista",
       p === "cateq" ? x.catequista + " aprova na página da Catequese. No próximo encontro, avise que você se inscreveu." : p === "cateqNao" ? "Converse com " + x.catequista + ". Depois da conversa, a resposta pode mudar aqui." : "", x.motivo ? "Motivo: " + x.motivo : "");
-    li(p === "padre" ? "vez" : p === "nao" ? "mau" : "falta", p === "padre" ? "Esperando a aprovação" : p === "nao" ? "Não aprovada" : "Aprovação", p === "nao" ? (x.cerimoniario ? "Converse com o Padre Rodrigo ou com o Padre Leandro." : "Converse com o coordenador do grupo ou com um dos padres.") : (p === "padre" ? "Falta só isto: " : "Depois, ") + (x.cerimoniario ? "a aprovação de um dos padres." : "a aprovação do coordenador do grupo ou de um dos padres."), x.recado);
+    li(p === "padre" ? "vez" : p === "nao" ? "mau" : "falta", p === "padre" ? "Esperando a aprovação" : p === "nao" ? "Não aprovada" : "Aprovação", p === "nao" ? (x.cerimoniario ? "Converse com o Padre Rodrigo ou com o Padre Leandro." : "Converse com o coordenador do grupo ou com um dos padres.") : (p === "padre" ? "Falta só isto: " : x.antes ? "Pode vir antes da resposta do catequista: " : "Depois, ") + (x.cerimoniario ? "a aprovação de um dos padres." : "a aprovação do coordenador do grupo ou de um dos padres."), x.recado);
     li("falta", "Cadastro pronto", x.cerimoniario ? "Você começa nos Tarcisinhos e escolhe o seu Treinador." : "Você passa a marcar presença com a mesma senha.");
     $("inNota").textContent = "Para ver de novo em que ponto está, entre em Servos do Altar com " + lnCom() + "."; $("inNota").classList.toggle("hide", p === "nao"); $("inDesistir").classList.toggle("hide", p === "nao");
     $("fIns").classList.add("hide"); $("cardIns").classList.remove("hide"); mostra("vInscricao");
@@ -8028,7 +8074,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // para o quadro da primeira tela: quem ainda espera o catequista
   function inAcomp(){ return IN.k && IN.kSenha === coord.senha && coord.senha ? inQuais("cat") : []; }
   function inDesenha(){
-    if(!IN.k) return; var ac = inAcomp().length; if(IN.ac !== ac){ IN.ac = ac; if(PV.on) semPular(pvDesenha); } var dec = IN.k.decide || !!IN.k.aprova, n = dec ? inQuais("pad").filter(function(x){ return IN.k.decide || x.pode; }).length : 0, box = $("inKLista"); $("tIns").textContent = "Novos coroinhas"; pvPoe("inscricoes", n);
+    if(!IN.k) return; var ac = inAcomp().length; if(IN.ac !== ac){ IN.ac = ac; if(PV.on) semPular(pvDesenha); } var dec = IN.k.decide || !!IN.k.aprova, n = dec ? inQuais("pad").filter(function(x){ return IN.k.decide || x.pode; }).length : 0, box = $("inKLista"); $("tIns").textContent = "Novos coroinhas"; pvPoe("inscricoes", ncrOn() ? ncrDe("autorizar").length : n);
     Object.keys(IN_ABAS).forEach(function(k){ var b = $(IN_ABAS[k][0]); b.textContent = k === "pad" && !dec ? "Com os padres" : IN_ABAS[k][1]; b.setAttribute("aria-pressed", k === IN.vista ? "true" : "false"); if(k !== "sim") b.appendChild(el("span", "apn", inQuais(k).length)); });
     $("inKTx").textContent = (IN.k.decide ? "O coordenador aprova os coroinhas do seu grupo; os padres aprovam todos. Cerimoniário, só os padres, e passa pelas duas provas." : dec ? "Os coroinhas do seu grupo esperam aqui a sua aprovação ou a de um dos padres. Cerimoniário, só os padres aprovam." : "Só para acompanhar: quem aprova são os padres e, nos coroinhas, o coordenador do grupo.") + " A pré-inscrição aprovada já vira o cadastro.";
     box.textContent = ""; var l = inQuais(IN.vista);
@@ -8054,7 +8100,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     if(!(IN.k.decide || x.pode)){ if(IN.k.aprova) d.appendChild(el("div", "priv", "A entrada para Cerimoniário é aprovada só pelos padres.")); return; }
     d.appendChild(m); var bt = function(cl, t, fn){ var b = el("button", cl, t); b.type = "button"; b.setAttribute("aria-label", t + ": " + x.nome); b.addEventListener("click", fn); d.appendChild(b); return b; };
     if(x.naoAprovada){ bt("sec", "Voltar para a espera", function(){ inPede({ver: "reabrir", id: x.id}, m).then(function(r){ if(r){ IN.aberta = ""; vsOk($("msgInK"), x.nome + " voltou para a espera."); } }); }); return; }
-    if(x.cateq === "aprovado" || x.cateq === "dispensado") bt("main", "Aprovar", function(){
+    if(ncrOn()){} else if(x.cateq === "aprovado" || x.cateq === "dispensado") bt("main", "Aprovar", function(){
       inPede({ver: "aprovar", id: x.id}, m).then(function(r){ if(!r) return; IN.aberta = ""; coord.cadastros = null; inDesenha();
         vsOk($("msgInK"), "Cadastro pronto: " + x.nome + (x.cerimoniario ? " está nos Tarcisinhos, em preparação para Cerimoniário. " : " está " + (/Teresinhas/.test(x.para) ? "nas " : "nos ") + x.para + ". ") + (r.senhaNova ? "A senha escolhida já era de outra pessoa: peça para tocar em “Esqueci minha senha”." : "Já pode entrar com a senha que criou.")); $("msgInK").scrollIntoView({block: "center"}); });
     }); else d.appendChild(el("div", "priv", "A aprovação aparece aqui depois do sim do catequista." + (IN.k.decide ? " O senhor também pode responder por ele na página da Catequese, com a mesma senha." : "")));
@@ -12758,7 +12804,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- modo guiado: os textos desta página ----
   var GD_TX = {
     // menu de quem serve
-    mAvs: {m: "Os avisos dos padres e da coordenação, os novos e os que você já leu.", u: [["#avsLista", "O mais novo vem primeiro. Se o aviso é novo, toque em Eu li."]]},
+    mAvs: {m: "Os avisos dos padres e da coordenação, os novos e os que você leu nos últimos dois dias.", u: [["#avsLista", "O mais novo vem primeiro. Se o aviso é novo, toque em Eu li."]]},
     mCoPres: {m: "Na hora da Santa Missa, veja quem já chegou e dê presença a qualquer acolhedor.", u: 0},
     mCoEsc: {m: "Monte a escala do Acolhimento e escolha o líder de um dia.", u: [["#esmApps", "Toda semana: as equipes de sempre. Um dia só: para mudar uma data ou escolher outro líder. Listagem: quem já se cadastrou."]]},
     mCoTudo: {m: "Os cadastros, as presenças de cada dia, o painel do mês e os avisos para o grupo.", u: 0},
@@ -12810,14 +12856,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     esmAList: {m: "A relação dos acolhedores: quem já foi reconhecido no app e quem falta.", u: [["#lsBox .lsd", "O app não teve certeza. Compare e diga se é a mesma pessoa."], ["#lsCorpo .kmissa", "Quem já está no app e quem ainda falta se cadastrar, com a equipe de cada um."]]},
     tPainel: {m: "O resumo do mês: gráficos, Santas Missas, Servos do Altar e distintivos.", u: [["#pnMes,#pnGrupo", "Escolha o mês e o grupo."], ["#pnVer", "Toque aqui. Depois, cada ícone mostra uma parte do mês."]]},
     tCart: {m: "Para aprovar as fotos e ver as carteirinhas que vão vencer.", u: [["#kFotos", "As fotos enviadas esperam aqui a aprovação."], ["#kRenov", "As carteirinhas que venceram ou vão vencer."], ["#kAssFile,#kAssOk", "Aqui entra a foto da sua assinatura, feita numa folha branca."]]},
-    tVeste: {m: "Investidura, trocas, consertos e devolução das vestes.", u: [["#vsPend", "Registros que esperam a sua confirmação."], ["#kBoxVeste .vsapps", "Cada ícone abre uma lista. O número diz quantas pessoas há nela."]]},
+    tVeste: {m: "As vestes, da branca à investidura, com trocas, consertos e devoluções.", u: [["#kVn .vng", "Cada linha é um grupo. O número diz quantas pessoas há nele."], ["#kBoxVeste:not(.ncr) #vsPend", "Registros que esperam a sua confirmação."], ["#kBoxVeste:not(.ncr) .vsapps", "Cada ícone abre uma lista. O número diz quantas pessoas há nela."]]},
     tComp: {m: "A Santa Missa da semana que cada Cerimoniário assumiu.", u: [["#cpkLista .kdata", "Escolha a semana pelas setas."], ["#cpkLista .cpl", "O horário de cada um e se já cumpriu a semana."]]},
     tDispo: {m: "O que os Cerimoniários responderam, para ajudar a montar a escala.", u: [["#dpkLista .dpsec:first-child", "Os nomes, por horário ou por Santa Missa, e quem ainda não respondeu."]]},
     tJs: {m: "Quem já serviu na pastoral, desde quando e até quando.", u: [["#jskApps", "Cada ícone abre uma lista. O número diz quantos há nela."], ["#jskLista", "Os nomes, com o tempo de serviço de cada um."]]},
     tPrep: {m: "Os Tarcisinhos que se preparam para ser Cerimoniários.", u: [["#ppkLista", "Aqui aparecem o Treinador, as provas e as datas de cada um."], ["#ppkAprBox", "Aqui se aprova quem vai começar a preparação."]]},
     tAprov: {m: "Quem já foi aprovado pelo catequista e quem ainda falta.", u: [["#kBoxAprov .apapps", "Cada ícone abre uma lista. O número diz quantos há nela."]]},
     tEnt: {m: "Quem quer começar em uma pastoral e espera a aprovação.", u: [["#kBoxEnt .apapps", "Cada ícone abre uma lista. O número diz quantos pedidos há nela."], ["#enKLista", "Toque em Ver o pedido para ler os dados e aprovar."]]},
-    tIns: {m: "As pré-inscrições de quem quer começar a servir.", u: [["#kBoxIns .apapps", "Cada ícone é uma etapa da inscrição. O número diz quantas há nela."]]},
+    tIns: {m: "Os coroinhas novos, da inscrição à investidura.", u: [["#kNcr .ncrn", "Toque no nome para ver os seis passos."], ["#kBoxIns:not(.ncr) .apapps", "Cada ícone é uma etapa da inscrição. O número diz quantas há nela."]]},
     tSenhas: {m: "Quem esqueceu a senha e criou outra.", u: [["#snLista", "O nome, o dia e a hora em que cada um trocou a senha."]]},
     tAssist: {m: "Os pedidos de comunhão em casa, as fichas e as visitas dos MESC.", u: [["#cdK", "Aqui em cima ficam os pedidos de comunhão em casa. Escolha um MESC e toque em Convidar."], ["#viKFichas,#viKVis", "Escolha entre as fichas e o painel das visitas."], ["#asKLista", "Aqui aparece a lista de cada MESC. Quem está sem receber visitas fica no alto, com o motivo."]]},
     tRegras: {m: "As regras de cada pastoral.", u: [["#rgkQuais", "Escolha a pastoral."], ["#rgkLista", "As regras que estão valendo. Quem pode mudar vê o botão Mudar."]]},
@@ -14311,7 +14357,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function bnDist(r, novos){ if(r && r.ok && r.nome === BN.quem) bnChega("dist", novos.map(function(n){ return n.chaves.join(","); })); }
   function bnGrat(d){ var n = bnIds(d.meus.filter(function(m){ return !m.lida; })); bnChega("grat", n, bnIds(d.meus), n); }
   // "Eu li" num aviso do alto da tela: leu, sai da conta; se não salvou, volta
-  function bnAviso(id, leu){ var p = BN.p.avs || [], i = p.indexOf(String(id)); if(leu && i >= 0) p.splice(i, 1); else if(!leu && i < 0 && (BN.o.avs || []).indexOf(String(id)) < 0 && !$("mAvs").classList.contains("hide")) p.push(String(id)); BN.p.avs = p; bnGuarda(); bnPoe("avs", p.length); }
+  function bnAviso(id, leu){ var p = BN.p.avs || [], i = p.indexOf(String(id)); if(leu && i >= 0) p.splice(i, 1); else if(!leu && i < 0 && (BN.o.avs || []).indexOf(String(id)) < 0 && (estado.entrada || {}).servindo === "acolhida") p.push(String(id)); BN.p.avs = p; bnGuarda(); bnPoe("avs", p.length); }
   function bnPinta(){
     if(!BN_LIGADO) return; Object.keys(BN_AREA).forEach(function(k){ BN_AREA[k][0].forEach(function(id){
       var b = $(id), f = BN.n[k] || 0, ar = k === "cad" && BN.arr || 0, n = f + ar, s, t; if(!b || b.disabled) return; s = b.querySelector(".bn"); // abrindo: espera o texto voltar
@@ -14836,7 +14882,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     ["menuFuncBox"].forEach(function(i){ siLeva(i, d.agora, d.ajuda); }); siLeva("mPres", d.agora, d.ajuda); siLeva("msgVez", d.agora, d.ajuda); ["boxLocal", "outraIgreja", "prx"].forEach(function(i){ siLeva(i, d.agora, i === "prx" ? $("menuFuncBox") : null); });
     ["mEsc", "mColoc", "mCart", "mPrep", "mPainel"].forEach(function(i){ siLeva(i, d.apps); });
     ["menuArr", "menuPend", "menuSanto"].forEach(function(i){ siLeva(i, d.av); }); if($("bqLk")) siLeva("bqLk", d.mais, $("siG3h"));
-    ["mPsv", "mAus", "irHist", "mVeste", "mRegras", "mJs"].forEach(function(i){ siLeva(i, $("siG1")); }); ["mQuem", "mAnv", "mGrat"].forEach(function(i){ siLeva(i, $("siG2")); }); ["mAtu", "mArroba", "mGuia", "mApp"].forEach(function(i){ siLeva(i, $("siG3")); });
+    ["mAvs", "mPsv", "mAus", "irHist", "mVeste", "mRegras", "mJs"].forEach(function(i){ siLeva(i, $("siG1")); }); ["mQuem", "mAnv", "mGrat"].forEach(function(i){ siLeva(i, $("siG2")); }); ["mAtu", "mArroba", "mGuia", "mApp"].forEach(function(i){ siLeva(i, $("siG3")); });
     siLeva("colLivro", d.pa); siLeva("igColoc", d.pa); siNome("colLivro", "Livro de pontos"); if($("epBox")) siEp();
     siNome("mEsc", "Minha escala"); siNome("mColoc", "Meus pontos"); siNome("mCart", "Minha carteirinha"); if(!$("mPainel").classList.contains("hide")) siNome("mPainel", "Coordenação");
     d.apps.classList.toggle("q4", ["mPrep", "mPainel"].some(function(i){ return $(i) && !$(i).classList.contains("hide"); }));
@@ -15047,7 +15093,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // SI.on fica desligado aqui: nada do que é só das crianças (função, pedido, Meus pontos) entra. Se algo der erro, sgTenta devolve na hora a tela de antes, naquele celular.
   var SG_MODO = /^(todos|mesc|acolhida|paroco)$/.test(window.TELA_SIMPLES_ADULTOS || "") ? window.TELA_SIMPLES_ADULTOS : "", SG = {on: false, r: null, obs: false, falta: null};
   // o que fica na primeira tela, e o que fica em cada parte de "Mais"
-  var SG_LUGAR = {mesc: {apps: ["mAssist", "mVis", "mEsc", "mAus"], siG1: ["mPadres", "irHist", "mRegras"]}, acolhida: {apps: ["mAvs", "mEsc", "mDist", "mAtu"], siG1: ["mAus", "irHist", "mRegras"]},
+  var SG_LUGAR = {mesc: {apps: ["mAssist", "mVis", "mEsc", "mAus"], siG1: ["mAvs", "mPadres", "irHist", "mRegras"]}, acolhida: {apps: ["mAvs", "mEsc", "mDist", "mAtu"], siG1: ["mAus", "irHist", "mRegras"]},
     ambas: {siG2: ["mQuem", "mAnv", "mGrat"], siG3: ["mAtu", "mCart", "mDist", "mColoc", "mArroba", "mGuia", "mApp"]}};
   var SG_TIT = {siG1h: "Para servir", siG2h: "Os meus colegas", siG3h: "A minha conta"}, SG_ERA = {}, SG_GUIA = "Aqui dentro ficam as outras coisas: histórico, regras, aniversários, a sua conta e o que não está na primeira tela.";
   function sgVale(r){ return !!SG_MODO && !!r && /^(mesc|acolhida)$/.test(r.servindo || "") && !r.coordenacao && !r.seminarista && (SG_MODO === "todos" || SG_MODO === r.servindo || (SG_MODO === "paroco" && window.name === "vcComo")); }
@@ -15372,7 +15418,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ---- 1. o menu ----
   var SC_CH = {cerimoniarios: window.TELA_SIMPLES_CERIMONIARIOS, sacristao: window.TELA_SIMPLES_SACRISTAO}, SC = {olho: false, bt: null};
   // os quatro primeiros que a pessoa tiver ficam na primeira tela; os outros, e qualquer ícone novo, vão para "Mais"
-  var SC_QUATRO = {cerimoniarios: ["mEsc", "mDispo", "mColoc", "mCart", "mDist", "mAus"], sacristao: ["mOfert", "mEsc", "mPadres", "mAus", "mDist", "mCart"]}, SC_MAIS = ["mPrep", "mAus", "irHist", "mPadres", "mVeste", "mRegras"];
+  var SC_QUATRO = {cerimoniarios: ["mEsc", "mDispo", "mColoc", "mCart", "mDist", "mAus"], sacristao: ["mOfert", "mEsc", "mPadres", "mAus", "mDist", "mCart"]}, SC_MAIS = ["mAvs", "mPrep", "mAus", "irHist", "mPadres", "mVeste", "mRegras"];
   var SC_GUIA = {cerimoniarios: "Aqui dentro ficam as outras coisas: aviso de ausência, histórico, distintivos, veste, regras, amigos e a sua conta.", sacristao: "Aqui dentro ficam as outras coisas: histórico, regras, distintivos, aniversários e a sua conta."};
   function scVale(r){ return !!r && scLigada(SC_CH[r.servindo]) && !r.coordenacao && !r.seminarista; }
   if(!SG_MODO && Object.keys(SC_CH).some(function(k){ return scLigada(SC_CH[k]) || SC_CH[k] === "paroco"; })) SG_MODO = "outros"; // a tela do MESC e do Acolhimento pode estar desligada sem levar esta junto
@@ -16302,6 +16348,218 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   bcAbre = (function(a){ return function(nome, url, im){ if(dvEpoca()) return; a(nome, url, im); }; })(bcAbre); // não conta como visto: volta depois de 1/1
   document.addEventListener("visibilitychange", function(){ if(document.hidden) return; if(DV.j && DV.dia !== hojeSP()) dvFecha(); if(!DV.j) dvComeca(); }); // o app que ficou aberto de um dia para o outro
   dvComeca();
+
+  // ==== COROINHAS NOVOS NUMA LISTA SÓ (Pe. Rodrigo, 31/12/2026: "Precisamos deixar mais fácil e simples esse controle dos coroinhas novos para mim e para os coordenadores"; servidor: NovosCoroinhas.gs) ====
+  // Seis passos por criança: inscrição, catequista, pode servir, primeira Santa Missa, veste branca, investidura. "O ciclo so termina com a investidura". "Mas so ganha a veste branca e investidura sem pendencias".
+  // A lista fica em "Novos coroinhas", no lugar das quatro abas; "Inscritos para começar" fica só para as outras pastorais. Quem aprova não muda. Com o servidor antigo, ou desligado lá, as telas de antes voltam sozinhas. NCR_LIGADO = false: a página como antes.
+  var NCR_LIGADO = true, NCR = {k: null, sen: "", vez: 0, fora: "", ab: "", ficha: ""};
+  var NCR_P = ["Inscrição", "Catequista", "Pode servir", "Primeira Santa Missa", "Veste branca", "Investidura"], NCR_C = ["ins", "cateq", "pode", "missa", "branca", "inv"];
+  function ncrOn(){ return NCR_LIGADO && !!NCR.k && NCR.k.tem && !!NCR.sen && (NCR.sen === coord.senha || NCR.sen === $("senha").value.trim()); }
+  function ncrDe(g){ return NCR.k ? NCR.k.pessoas.filter(function(x){ return x.g === g; }) : []; }
+  function ncrDias(iso){ var n = Math.round((Date.parse(NCR.k.hoje) - Date.parse(iso)) / 864e5); return n > 1 ? "há " + n + " dias" : n === 1 ? "ontem" : "hoje"; }
+  function ncrFem(x){ return x.k === "teresinhas"; }
+  function ncrPadre(){ var r = coord.dados || estado.entrada || {}; return !r.rotulo && /^Modo (pároco|administrativo)$/.test(r.modo || r.modoEspecial || ""); }
+  if(NCR_LIGADO){
+    var kNcr = el("div"); kNcr.id = "kNcr"; $("msgInK").insertAdjacentElement("afterend", kNcr); MV_DEPOIS.push("inscricao/novos");
+    // o mesmo pedido que abria "Inscritos para começar" agora traz a lista toda; se o servidor não a conhece, segue o de antes
+    qcPede = (function(a){ return function(sen, abriu){
+      if(!sen) return; if(NCR.fora === sen){ a(sen, abriu); return; } var vez = ++NCR.vez, vale = function(){ return vez === NCR.vez && (coord.senha === sen || $("senha").value.trim() === sen); };
+      post({acao: "inscricao", ver: abriu ? "novosJa" : "novos", senha: sen}, {quieto: !abriu || !!NCR.k}).then(function(r){
+        if(!vale()) return; if(!r.ok){ if(/desconhecid|aprovam Cerimoni|vistas só/i.test(r.erro || "")){ NCR.fora = sen; NCR.k = null; ncrModo(); } if(!NCR.k) a(sen, abriu); return; }
+        NCR.k = r; NCR.sen = sen; QC.vez++; QC.k = {pessoas: r.outras, hoje: r.hoje, dias: 90}; QC.sen = sen; tQc.classList.toggle("hide", !r.outras.length); if(!r.outras.length && tQc.getAttribute("aria-selected") === "true") aba(r.tem ? "ins" : "pres");
+        ncrModo(); if(r.tem) pvPoe("inscricoes", ncrDe("autorizar").length); if(PV.on) semPular(pvDesenha); if(!kQc.classList.contains("hide")) semPular(qcDesenha); if(!$("kBoxIns").classList.contains("hide")) semPular(ncrDesenha);
+      }).catch(function(){ if(vale() && abriu && !NCR.k){ kNcr.textContent = ""; erro($("msgInK"), "Sem conexão. Tente de novo."); } });
+    }; })(qcPede);
+    pvRecebe = (function(a){ return function(p, sen){ if(NCR.sen !== sen){ NCR.k = null; NCR.sen = sen; NCR.ab = NCR.ficha = ""; ncrModo(); } a(p, sen); }; })(pvRecebe);
+    pvDesenha = (function(a){ return function(){ a(); ncrLinha(); }; })(pvDesenha);
+    aba = (function(a){ return function(q){ a.apply(this, arguments); if(q === "ins" && NCR.fora !== coord.senha){ if(ncrOn()) ncrDesenha(); qcPede(coord.senha, true); } }; })(aba);
+  }
+  function ncrModo(){ $("kBoxIns").classList.toggle("ncr", ncrOn()); if(!ncrOn()) kNcr.textContent = ""; }
+
+  // ---- a primeira tela: uma linha só, no lugar das três de antes ----
+  function ncrLinha(){
+    if(!PV.on || !ncrOn()) return; var a = ncrDe("autorizar").length, g = ncrDe("regularizar").length, p = ncrDe("parado").length, c = ncrDe("caminho").length, b = $("pvBox"), tira = function(h){ if(h && (!h.nextElementSibling || h.nextElementSibling.tagName === "H3")) h.remove(); };
+    ["pv_inscricoes", "pvAcomp"].forEach(function(id){ var e = $(id), h = e && e.previousElementSibling; if(e){ if(id === "pv_inscricoes" && a) return; e.remove(); if(h && h.tagName === "H3") tira(h); } });
+    if(!(a + g + p + c)){ if(b && !b.children.length) b.remove(); return; } if(!b){ b = el("div"); b.id = "pvBox"; $("kGrupos").insertAdjacentElement("afterend", b); }
+    var y = el("button", "pvl"), z = el("span", "", "Novos coroinhas"), t = function(s, cl){ if(s) z.appendChild(el("small", cl || "", s)); }; y.type = "button"; y.id = "ncrLin"; y.appendChild(el("span", "pvq", a || g + p + c));
+    t(a ? a + " para autorizar" : ""); t(g ? g + (NCR.k.transicao ? " a regularizar até " + pnIsoBr(NCR.k.ate).slice(0, 5) : " com pendência") : "", "p"); t([p ? p + (p === 1 ? " parado" : " parados") : "", c ? c + " a caminho" : ""].filter(Boolean).join(" · "));
+    y.appendChild(z); y.addEventListener("click", function(){ if(FI.on) fiFecha(); pvIr("inscricoes"); }); var e = $("pv_inscricoes"); if(e) e.replaceWith(y);
+    else { var h = [].filter.call(b.querySelectorAll("h3"), function(x){ return x.textContent === (a ? (ncrPadre() ? "Esperando o senhor" : "Esperando você") : "Para acompanhar"); })[0]; if(!h){ h = el("h3", "", a ? (ncrPadre() ? "Esperando o senhor" : "Esperando você") : "Para acompanhar"); if(a) b.insertBefore(h, b.firstChild); else { var pr = b.querySelector(".priv"); b.insertBefore(h, pr); } } h.insertAdjacentElement("afterend", y); }
+    pvLugar();
+  }
+
+  // ---- a lista ----
+  function ncrFeito(x, i){ return i === 1 ? !x.pend : !!x.passos[NCR_C[i]]; }
+  function ncrFalta(x){ if(x.g === "nao") return -1; for(var i = 2; i < 6; i++) if(!ncrFeito(x, i)) return i; return -1; } // o próximo passo; o catequista é pendência à parte
+  function ncrEstado(x){ var n = ncrFalta(x); return NCR_P.map(function(t, i){ return ncrFeito(x, i) ? "ok" : i === 1 ? "pa" : x.g === "parado" && i === 3 ? "pa" : i === n && !(i > 3 && x.pend) && x.g !== "nao" ? "ag" : "no"; }); }
+  function ncrLiga(e, i){ return i && e[i] !== "no" && (e[i] === "ok" || e[i - 1] !== "no") && !(e[i] === "ag" && e[i - 1] === "pa"); }
+  function ncrBolas(x){
+    var o = el("ol", "ncrp"), e = ncrEstado(x), D = {ok: "feito", pa: "pendente", ag: "é o próximo", no: "ainda não"}; o.setAttribute("aria-label", "Passos");
+    e.forEach(function(s, i){ var li = el("li", s + (ncrLiga(e, i) ? " v" : "")), b = el("span", "ncrb", s === "ok" ? "✓" : s === "pa" ? "!" : ""); b.setAttribute("aria-hidden", "true"); li.setAttribute("aria-label", NCR_P[i] + ": " + D[s]); li.title = NCR_P[i]; li.appendChild(b); o.appendChild(li); }); return o;
+  }
+  function ncrCateq(x){ // a frase da pendência
+    var q = x.cateq || "O catequista"; return x.pend === "vazio" ? "Está sem catequista e sem turma no cadastro." : x.pend === "recusado" ? q + " não aprovou" + (x.motivo ? ": " + x.motivo.replace(/[.\s]+$/, "") : "") + "." : x.pend === "vencida" ? "A aprovação de " + q + " venceu." : q + " ainda não respondeu.";
+  }
+  function ncrFrase(x, n){
+    var p = x.passos, l = []; if(x.pend) l.push(ncrCateq(x) + (x.pend !== "vazio" && ncrPadre() && x.passos.pode ? " O senhor pode responder na página da Catequese." : ""));
+    if(x.g === "nao") return ["Não aprovad" + (ncrFem(x) ? "a" : "o") + " em " + pnIsoBr(x.em) + (x.por ? " por " + x.por : "") + "." + (x.recado ? " Recado: " + x.recado : "")];
+    if(n === 2) l.push("Inscrição de " + pnIsoBr(p.ins.em) + ", " + ncrDias(p.ins.em) + ".");
+    else if(x.g === "parado") l.push("Autorizad" + (ncrFem(x) ? "a" : "o") + " há " + x.dias + " dias e ainda não veio servir.");
+    else if(n === 3) l.push("Pode servir desde " + pnIsoBr(p.pode.em) + ".");
+    else if(!x.pend && n === 4) l.push(p.missa.vezes ? "Já serviu " + p.missa.vezes + (p.missa.vezes === 1 ? " vez." : " vezes.") : "Já servia antes do app.", x.com ? "Já fez a Primeira Comunhão: usa a branca até a investidura." : "");
+    else if(!x.pend && n === 5) l.push(x.cer ? "Segue em Preparação de Cerimoniário." : (p.branca.em ? "Está de veste branca desde " + pnIsoBr(p.branca.em) + "." : "Está de veste branca.") + (x.com ? "" : " A investidura vem depois da Primeira Comunhão."));
+    else if(x.g === "feito" && p.inv.em) l.push("Investidura em " + pnIsoBr(p.inv.em) + ".");
+    return l;
+  }
+  function ncrZap(x){ // a mensagem abre pronta no WhatsApp; quem envia é a pessoa
+    var t = String(x.tel || "").replace(/^0+/, ""); if(t.length === 10 || t.length === 11) t = "55" + t; if(!/^55\d{10,11}$/.test(t)) return null; var n = x.nome.split(" ")[0];
+    var m = "Olá! Paz e bem! Escrevo dos Servos do Altar, do Santuário de São Benedito. " + (x.pend === "vazio" ? "Falta completar o cadastro de " + n + ": o nome do catequista e a turma da Catequese ou da Perseverança. Pode me dizer quais são?" : x.g === "parado" ? n + " já pode começar a servir no altar, e esperamos a sua primeira Santa Missa. Posso ajudar a escolher o dia?" : "Ainda falta a aprovação do catequista de " + n + ". Podemos conversar para resolver juntos?");
+    var a = el("a", "ncrz", "Falar com a família"); a.href = "https://wa.me/" + t + "?text=" + encodeURIComponent(m); a.target = "_blank"; a.rel = "noopener"; a.setAttribute("aria-label", "Falar com a família de " + x.nome + " no WhatsApp"); return a;
+  }
+  function ncrQual(x){ return (x.id || "c") + "|" + x.k + "|" + x.nome; }
+  function ncrPessoa(x){
+    var d = el("div", "ncrl"), n = ncrFalta(x), q = ncrQual(x), ab = NCR.ab === q, b = el("button", "ncrn", x.nome), m = el("div", "msg"), z, bt; m.setAttribute("role", "alert"); b.type = "button"; b.setAttribute("aria-expanded", ab ? "true" : "false");
+    if(NCR.k.varios || x.cer) b.appendChild(el("i", "", " · " + (x.cer ? "para Cerimoniário" : x.grupo.replace(/^Coroinhas /, "")))); b.addEventListener("click", function(){ NCR.ab = ab ? "" : q; NCR.ficha = ""; semPular(ncrDesenha); }); d.appendChild(b);
+    if(ab) d.appendChild(ncrPassos(x)); else if(x.g !== "nao") d.appendChild(ncrBolas(x));
+    if(n === 2) d.appendChild(el("div", "ncrf", "Falta agora: " + (x.pode ? "autorizar a servir" : "a autorização de um dos padres"))); else if(n > 2 && !(n > 3 && x.pend)) d.appendChild(el("div", "ncrf" + (x.g === "parado" ? " p" : ""), "Falta agora: " + (n === 5 && !x.com && !x.cer ? "Primeira Comunhão" : n === 5 ? "investidura" : n === 4 ? "veste branca" : "primeira Santa Missa")));
+    if(x.pend && x.g !== "nao") d.appendChild(el("div", "ncrf p", "Pendente: catequista")); ncrFrase(x, n).forEach(function(t){ d.appendChild(el("div", "", t)); }); if(ab && x.pend && x.passos.pode) d.appendChild(el("div", "", "Continua servindo enquanto regulariza." + (x.passos.inv ? "" : x.passos.branca ? " A investidura vem depois." : " A veste branca e a investidura vêm depois.")));
+    d.appendChild(m); var poe = function(cl, t, fn){ bt = ppBotao(d, cl, t, fn); bt.setAttribute("aria-label", t + ": " + x.nome); };
+    if(x.g === "autorizar") poe("main", "Autorizar a servir", function(){ ncrAutoriza(x, m); });
+    else if(n === 4 && !x.pend && x.veste) poe("sec", "Recebeu a veste branca", function(b){ ncrRegistra(x, "branca", b, m); });
+    else if(n === 5 && !x.pend && x.veste && x.com && !x.cer) poe("sec", "Investidura feita", function(b){ ncrRegistra(x, "investidura", b, m); });
+    else if((x.g === "parado" || (x.passos.pode && (x.pend === "vazio" || x.pend === "recusado"))) && (z = ncrZap(x))) d.appendChild(z);
+    if(ab || x.g === "nao"){ if(x.id) poe("link", NCR.ficha === q ? "Fechar a ficha" : "Ver a ficha", function(){ NCR.ficha = NCR.ficha === q ? "" : q; NCR.ab = q; semPular(ncrDesenha); }); else poe("link", "Ver a ficha", function(){ ncrFicha(x); }); if(x.id && NCR.ficha === q) ncrFichaIns(d, x); }
+    return d;
+  }
+  function ncrPassos(x){
+    var o = el("ol", "ncrs"), e = ncrEstado(x), p = x.passos, antes = "Já servia antes do app", T = [p.ins.em ? "Em " + pnIsoBr(p.ins.em) : antes,
+      x.pend ? "Pendente." + (x.passos.pode && NCR.k.transicao ? " Regularizar até " + pnIsoBr(NCR.k.ate) : "") : x.disp ? "Já fez a Primeira Comunhão" : "Aprovação de " + x.cateq + (x.ate ? ", vale até " + x.ate : ""),
+      p.pode ? (p.pode.em ? "Em " + pnIsoBr(p.pode.em) + (p.pode.por ? ", por " + p.pode.por : "") : antes) : "Espera a autorização",
+      p.missa ? (p.missa.em ? "No app, em " + pnIsoBr(p.missa.em) + (p.missa.hora ? ", às " + p.missa.hora : "") + ". Já serviu " + p.missa.vezes + (p.missa.vezes === 1 ? " vez" : " vezes") : antes) : "Ainda não veio",
+      p.branca ? (p.branca.em ? "Em " + pnIsoBr(p.branca.em) : "Já recebeu") : "Só sem pendências", p.inv ? (p.inv.em ? "Em " + pnIsoBr(p.inv.em) : "Já recebeu a veste oficial") : "Fecha o ciclo"];
+    NCR_P.forEach(function(t, i){ var li = el("li", e[i] + (i < 5 && ncrLiga(e, i + 1) ? " v" : "")), b = el("span", "ncrb", e[i] === "ok" ? "✓" : e[i] === "pa" ? "!" : ""); b.setAttribute("aria-hidden", "true"); li.appendChild(b); li.appendChild(document.createTextNode(t)); li.appendChild(el("small", "", T[i])); o.appendChild(li); }); return o;
+  }
+  function ncrFicha(x){ if(fiPode()){ fiAbre({nome: x.nome}); return; } aba("cad"); $("kBusca").value = x.nome; if(coord.cadastros) desenhaCadastros(); window.scrollTo(0, $("kBoxCad").offsetTop || 0); }
+  function ncrFichaIns(d, x){ // a ficha da inscrição, a mesma de antes, com "Não aprovar" e "Voltar para a espera"
+    var w = el("div"), y = IN.k && IN.kSenha === coord.senha ? IN.k.pessoas.filter(function(z){ return z.id === x.id; })[0] : null; d.appendChild(w); if(y){ inFicha(w, y); return; }
+    carregando(w, "Abrindo a ficha…"); if(!NCR.pediu){ NCR.pediu = true; inPede({ver: "lista"}, $("msgInK")).then(function(){ NCR.pediu = false; if(ncrOn()) semPular(ncrDesenha); }); }
+  }
+  function ncrAutoriza(x, m){
+    if(x.pend && !window.confirm("Autorizar " + x.nome + " a servir? A pendência com o catequista continua, e a veste branca e a investidura esperam por ela.")) return;
+    inPede({ver: "aprovar", id: x.id}, m).then(function(r){ if(!r) return; coord.cadastros = null; NCR.ab = ""; ncrDiz(x.nome + " já pode começar a servir. " + (r.senhaNova ? "A senha escolhida já era de outra pessoa: peça para tocar em “Esqueci minha senha”." : "Entra com a senha que criou.") + (x.cer ? " Começa nos Tarcisinhos, em preparação para Cerimoniário." : "")); });
+  }
+  function ncrRegistra(x, tipo, b, m){
+    if(!window.confirm(tipo === "branca" ? "Registrar hoje que " + x.nome + " recebeu a veste branca?" : "Registrar hoje a investidura de " + x.nome + "?")) return; var sen = coord.senha; limpa(m); b.disabled = true;
+    post({acao: "veste", ver: "marcar", senha: sen, grupo: x.grupo, nome: x.nome, tipo: tipo, motivo: "", atendido: ""}).then(function(r){
+      b.disabled = false; if(coord.senha !== sen) return; if(!r.ok){ erro(m, r.erro || "Não foi possível salvar."); return; } coord.cadastros = null; ncrDiz(tipo === "branca" ? "Registrado: " + x.nome + " recebeu a veste branca." : "Registrado: a investidura de " + x.nome + "."); qcPede(sen, true);
+    }).catch(function(){ b.disabled = false; erro(m, "Sem conexão. Tente de novo."); });
+  }
+  function ncrDiz(t){ vsOk($("msgInK"), t); if($("msgInK").scrollIntoView) $("msgInK").scrollIntoView({block: "center"}); }
+  function ncrDobra(pai, t, abre){ var d = el("details", "ncrd"); d.appendChild(el("summary", "", t)); if(abre) d.open = true; pai.appendChild(d); return d; }
+  function ncrDesenha(){
+    if(!ncrOn()) return; var k = NCR.k, ab = {}, alguem = false; [].forEach.call(kNcr.querySelectorAll("details[open]"), function(d){ ab[d.id] = true; }); kNcr.textContent = "";
+    kNcr.appendChild(el("div", "kmissa", "Novos coroinhas")); kNcr.appendChild(el("div", "priv", "Da inscrição à investidura. Toque no nome para ver os seis passos.")).style.marginTop = "0";
+    [["autorizar", "Para autorizar"], ["regularizar", k.transicao ? "Já servem, regularizar até " + pnIsoBr(k.ate).slice(0, 5) : "Já servem, com pendência", 1], ["parado", "Parados", 1], ["caminho", "A caminho"]].forEach(function(g){
+      var l = ncrDe(g[0]); if(!l.length) return; alguem = true; kNcr.appendChild(el("div", "ncrg" + (g[2] ? " p" : ""), g[1] + " (" + l.length + ")")); l.forEach(function(x){ kNcr.appendChild(ncrPessoa(x)); });
+    });
+    if(!alguem) kNcr.appendChild(el("div", "kvazio", "Nenhum coroinha novo a caminho agora."));
+    [["feito", "Investidos há pouco"], ["nao", "Não aprovados"]].forEach(function(g){ var l = ncrDe(g[0]), d; if(!l.length) return; d = ncrDobra(kNcr, g[1] + " (" + l.length + ")", ab["ncrD_" + g[0]]); d.id = "ncrD_" + g[0]; l.forEach(function(x){ d.appendChild(ncrPessoa(x)); }); });
+    if(k.outras.length) ppBotao(kNcr, "link", "Outras pastorais (" + k.outras.length + ")", function(){ QC.f = ""; aba("qc"); }).id = "ncrOutras";
+    ppBotao(kNcr, "sec", "Atualizar", function(){ qcPede(coord.senha, true); inPede({ver: "lista"}, null, true); }).id = "ncrAtualizar";
+  }
+
+  // (Pe. Rodrigo, 31/12/2026, 16h02; servidor: VestesGrupos.gs) ==== VESTE ("Organizar nesses grupos: Vestes boas, Vestes com problemas, Sem Vestes (os que nao ganharam veste branca e ja deveriam), Troca ou devolução [...], Prontos para investidura") (Pe. Rodrigo, 31/12/2026, 16h02; servidor: VestesGrupos.gs) ====
+  // Quem está sem veste recebe a branca; a oficial vem na investidura, só para quem já fez a Primeira Comunhão. "Qm saiu da pastoral e tem veste. Precisa devolver": fica em "Falta devolver" até quem recebeu confirmar. Com o servidor antigo, ou desligado lá, a tela de antes volta sozinha. VN_LIGADO = false: a página como antes.
+  var VN_LIGADO = true, VN = {l: null, sen: "", vez: 0, fora: "", g: "", form: false, mais: false, outra: ""};
+  if(VN_LIGADO){
+    var kVn = el("div"); kVn.id = "kVn"; $("msgVeste").insertAdjacentElement("afterend", kVn);
+    pvRecebe = (function(a){ return function(p, sen){ if(VN.sen !== sen){ VN.l = null; VN.g = ""; } a(p, sen); }; })(pvRecebe);
+    pvAbre = (function(a){ return function(q, alvo){ if(q === "tVeste" && /^#vsPend/.test(alvo || "")) VN.g = "troca"; return a.apply(this, arguments); }; })(pvAbre);
+    // Veste: a tela nova pede "vestes"; sem resposta do servidor novo, fica a de antes
+    carregaVeste = (function(a){ return function(forca){ if(VN.fora === coord.senha) return a(forca); limpa($("msgVeste")); vnBusca(function(){ a(forca); }, true); }; })(carregaVeste);
+    desenhaVeste = (function(a){ return function(){ if(!vnOn()) return a(); vnBusca(); qcPede(coord.senha); }; })(desenhaVeste); // depois de um registro ou de uma confirmação
+  }
+  function vnOn(){ return VN_LIGADO && !!VN.l && VN.sen === coord.senha; }
+  function vnBusca(velha, toque){
+    var sen = coord.senha, vez = ++VN.vez; if(!vnOn() && velha) carregando(kVn, "Carregando as vestes…");
+    if(!coord.cadastros) carregaCadastros(); post({acao: "veste", ver: "vestes", senha: sen}, {quieto: !toque || vnOn()}).then(function(r){
+      if(coord.senha !== sen || vez !== VN.vez) return;
+      if(!r.ok || !r.pessoas){ kVn.textContent = ""; if(velha && (r.ok || /desconhecid|não está no seu acesso/i.test(r.erro || ""))){ VN.fora = sen; VN.l = null; $("kBoxVeste").classList.remove("ncr"); velha(); } else erro($("msgVeste"), r.erro || "Não foi possível abrir."); return; }
+      VN.l = r.pessoas; VN.sen = sen; vsGuarda(r); $("kBoxVeste").classList.add("ncr"); semPular(vnDesenha);
+    }).catch(function(){ if(coord.senha === sen && vez === VN.vez){ if(!vnOn()) kVn.textContent = ""; erro($("msgVeste"), "Sem conexão. Tente de novo."); } });
+  }
+  function vnDe(g, f){ return VN.l.filter(function(x){ return x.g === g && (!f || f(x)); }); }
+  function vnProntos(){ return VN.l.filter(function(x){ return x.g === "pronto" || x.pronto; }); }
+  function vnNome(x){ var b = el("div", "ncrn", x.nome); b.style.cursor = "default"; b.style.minHeight = "0"; b.appendChild(el("i", "", " · " + x.grupo.replace(/^Coroinhas /, ""))); return b; }
+  function vnCard(pai, x){ var d = el("div", "ncrl"); d.appendChild(vnNome(x)); pai.appendChild(d); return d; }
+  function vnBt(d, cl, t, x, fn){ var b = ppBotao(d, cl, t, fn); b.setAttribute("aria-label", t + ": " + x.nome); return b; }
+  function vnEspera(x){ return {cateq: "Pendente: catequista.", missa: "Ainda não veio servir.", informar: "Não informou a veste no cadastro.", comunhao: "Falta a Primeira Comunhão.", preparo: "Segue em Preparação de Cerimoniário."}[x.espera] || ""; }
+  function vnPassou(g){ return /^Devolveu/.test(g.oque) ? "sem veste" : "oficial, boa"; }
+  function vnTem(v){ return !v ? "não informada" : /^Não tenho/.test(v) ? "sem veste" : v.replace(/^Tenho a veste /, "").replace(/ – está /, ", ").replace(/ – /, ", "); }
+  function vnMarca(x, tipo, b, perg){ if(perg && !window.confirm(perg)) return; vsMarcar(x, tipo, "", b); }
+  function vnDesenha(){
+    if(!vnOn()) return; var pe = (vs.pendentes || []).length, pO = (vs.pendentesOutros || []).length, fal = vnDe("falta").length, sem = vnDe("sem", function(x){ return !x.espera; }), nao = vnDe("sem", function(x){ return !!x.espera; }), boas = vnDe("boa"), br = boas.filter(function(x){ return x.tipo === "branca"; }), of = boas.length - br.length;
+    kVn.textContent = ""; kVn.appendChild(el("div", "kmissa", "Veste")); kVn.appendChild(el("div", "priv", "Toque num grupo para ver os nomes.")).style.marginTop = "0";
+    [["boa", boas.length, "Vestes boas", "Nada a fazer. " + of + (of === 1 ? " oficial e " : " oficiais e ") + br.length + (br.length === 1 ? " branca." : " brancas."), "", vnBoas],
+     ["prob", vnDe("prob").length, "Vestes com problemas", "Pequena, rasgada ou com defeito. Falta trocar ou consertar.", "", vnProb],
+     ["sem", sem.length, "Sem veste", "Já servem e estão sem pendências. Falta receber a veste.", "", vnSem],
+     ["troca", pe + pO + fal, "Troca ou devolução", "O que cada um trocou, consertou ou devolveu.", [pe ? pe + (pe === 1 ? " espera a sua confirmação" : " esperam a sua confirmação") : "", pO ? pO + (pO === 1 ? " espera outro coordenador" : " esperam outro coordenador") : "", fal ? fal + (fal === 1 ? " saiu e ainda não devolveu" : " saíram e ainda não devolveram") : ""].filter(Boolean).join(" · "), vnTroca],
+     ["pronto", vnProntos().length, "Prontos para investidura", "Já fizeram a Primeira Comunhão e estão sem pendências. Recebem a oficial.", "", vnPronto]].forEach(function(g){
+      var on = VN.g === g[0], b = el("button", "vng"), t = el("span", "", g[2]); b.type = "button"; b.id = "vnG_" + g[0]; b.setAttribute("aria-expanded", on ? "true" : "false"); b.appendChild(el("span", "pvq" + (g[0] === "boa" ? " b" : g[1] ? "" : " z"), g[1])); t.appendChild(el("small", "", g[3])); if(g[4]) t.appendChild(el("small", "p", g[4])); b.appendChild(t);
+      b.addEventListener("click", function(){ VN.g = on ? "" : g[0]; VN.mais = false; limpa($("msgVeste")); semPular(vnDesenha); }); kVn.appendChild(b); if(on){ var c = el("div", "vnc"); c.id = "vnC"; kVn.appendChild(c); g[5](c, sem, nao, br); }
+    });
+    ppBotao(kVn, "sec", VN.form ? "Fechar" : "Registrar troca, conserto ou devolução", function(){ VN.form = !VN.form; semPular(vnDesenha); }).id = "vnReg"; if(VN.form) vnForm();
+    if(!tPrep.classList.contains("hide")) ppBotao(kVn, "link", "Prova de Cerimoniário: em Preparação", function(){ aba("prep"); }).id = "vnPrep";
+    ppBotao(kVn, "sec", "Atualizar", function(){ carregaVeste(true); }).id = "vnAtualizar";
+  }
+  function vnVazio(c, t){ c.appendChild(el("div", "kvazio", t)); }
+  function vnBoas(c, s, n, br){
+    [["Oficiais", vnDe("boa", function(x){ return x.tipo === "oficial"; })], ["Brancas", br]].forEach(function(g){ if(!g[1].length) return; var d = ncrDobra(c, g[0] + " (" + g[1].length + ")"); g[1].forEach(function(x){ var y = vnCard(d, x), t = vnEspera(x); if(t) y.appendChild(el("div", "", t)); }); });
+    if(br.length) c.appendChild(el("div", "priv", "Quem está de branca vai para “Prontos para investidura” quando fizer a Primeira Comunhão e estiver sem pendências.")); if(!vnDe("boa").length) vnVazio(c, "Ninguém por enquanto.");
+  }
+  function vnProb(c){
+    var l = vnDe("prob"); if(!l.length) vnVazio(c, "Nenhuma veste com problema."); l.forEach(function(x){
+      var d = vnCard(c, x), w = el("div", "vn2"), peq = /está pequena/.test(x.veste); d.appendChild(el("div", "ncrf p", x.obs || (peq ? "A " + x.tipo + " está pequena" : "Não disse qual é o problema"))); if(x.obs && peq) d.appendChild(el("div", "", "A " + x.tipo + " está pequena.")); d.appendChild(el("div", "", "Falta trocar ou consertar.")); d.appendChild(w);
+      vnBt(w, "sec", "Foi trocada", x, function(b){ vnMarca(x, "troca", b, "Registrar hoje que a veste de " + x.nome + " foi trocada?"); }); vnBt(w, "sec", "Foi consertada", x, function(b){ vnMarca(x, "conserto", b, "Registrar hoje que a veste de " + x.nome + " foi consertada?"); });
+    });
+  }
+  function vnSem(c, l, nao){
+    if(!l.length) vnVazio(c, "Ninguém esperando a veste."); l.forEach(function(x){
+      var d = vnCard(c, x), bc = x.tipo === "branca"; d.appendChild(el("div", "ncrf p", "Falta receber a veste " + (bc ? "branca" : "oficial"))); d.appendChild(el("div", "", (x.serviu ? "No app, serve desde " + pnIsoBr(x.serviu) + ". " : "") + (x.op ? "Pendente: outra pastoral." : "Sem pendências."))); if(x.pronto) d.appendChild(el("div", "", "Já fez a Primeira Comunhão: usa a branca até a investidura."));
+      vnBt(d, "sec", bc ? "Recebeu a veste branca" : "Recebeu a veste oficial", x, function(b){ vnMarca(x, bc ? "branca" : "oficial", b, "Registrar hoje que " + x.nome + " recebeu a veste " + (bc ? "branca" : "oficial") + "?"); });
+    });
+    if(nao.length){ var o = ncrDobra(c, "Ainda não podem receber (" + nao.length + ")"); nao.forEach(function(x){ vnCard(o, x).appendChild(el("div", "", vnEspera(x))); }); }
+  }
+  function vnPronto(c){ var l = vnProntos(); if(!l.length) vnVazio(c, "Ninguém pronto agora."); l.forEach(function(x){ var d = vnCard(c, x); d.appendChild(el("div", "", x.pronto ? "Está sem veste. Recebe a oficial na investidura." : x.desde ? "Está de veste branca desde " + pnIsoBr(x.desde) + "." : "Está de veste branca.")); vnBt(d, "sec", "Investidura feita", x, function(b){ vnMarca(x, "investidura", b, "Registrar hoje a investidura de " + x.nome + "?"); }); }); }
+  function vnTroca(c){
+    var pend = function(l, outros){ if(!l.length) return; c.appendChild(el("div", "ncrg p", (outros ? (l.length === 1 ? "Espera outro coordenador" : "Esperam outro coordenador") : l.length === 1 ? "Espera a sua confirmação" : "Esperam a sua confirmação") + " (" + l.length + ")"));
+      l.forEach(function(g){ var d = vnCard(c, g), y = VN.l.filter(function(x){ return x.nome === g.nome && x.grupo === g.grupo; })[0], a = el("div", "vnad"), w = el("div", "vn2"), t = el("div"), li = function(n, v){ var z = el("div"); z.appendChild(el("b", "", n + ": ")); z.appendChild(document.createTextNode(v)); a.appendChild(z); };
+        t.appendChild(el("b", "", (g.origem === "Coordenação" ? g.por + " registrou que " : "Diz que ") + g.oque.charAt(0).toLowerCase() + g.oque.slice(1))); t.appendChild(document.createTextNode(" em " + vsDia(g.em) + ", com " + g.atendido + "." + (g.motivo ? " Motivo: " + g.motivo : ""))); d.appendChild(t); if(y) li("Agora no cadastro", vnTem(y.veste)); li("Depois de confirmar", vnPassou(g)); d.appendChild(a); d.appendChild(w);
+        vnBt(w, "main", /^Devolveu/.test(g.oque) ? "Confirmar que recebeu" : "Confirmar", g, function(b){ vsConfirmar(g, "sim", b, outros); }); vnBt(w, "sec", "Não foi assim", g, function(b){ vsConfirmar(g, "nao", b, outros); }); }); };
+    pend(vs.pendentes || [], false); pend(vs.pendentesOutros || [], true); vnFaltam(c);
+    var h = (vs.reg || []).filter(function(g){ return /^(Trocou|Consertou|Mudou|Devolveu|Veste trocada|Saiu sem veste)/.test(g.oque) && g.confirmacao !== VC_AGUARDA; }); if(!h.length && !c.children.length){ vnVazio(c, "Nenhuma troca nem devolução registrada."); return; } if(!h.length) return; c.appendChild(el("div", "ncrg", "Já resolvidas"));
+    h.slice(0, VN.mais ? h.length : 8).forEach(function(g){ var d = vnCard(c, g), nao = /^Não confirmado/.test(g.confirmacao || ""), t = el("div"), dev = /^Devolveu/.test(g.oque); t.appendChild(el("b", "", (nao ? "Disse que " + g.oque.charAt(0).toLowerCase() + g.oque.slice(1) : g.oque))); t.appendChild(document.createTextNode(" em " + vsDia(g.em) + "." + (nao ? " Não valeu: " + g.atendido + " informou que não atendeu." : (g.atendido ? (dev ? " Quem recebeu: " : " Quem atendeu: ") + g.atendido + "." : "")) + (g.motivo ? " Motivo: " + g.motivo : ""))); d.appendChild(t); });
+    if(!VN.mais && h.length > 8) ppBotao(c, "link", "Ver mais " + (h.length - 8), function(){ VN.mais = true; semPular(vnDesenha); });
+  }
+  // quem saiu e ainda não devolveu: fica aqui até quem recebeu confirmar ("A falta dessa devolução tb deve ser marcada para o devido controle")
+  function vnFaltam(c){
+    var l = vnDe("falta"); if(!l.length) return; c.appendChild(el("div", "ncrg p", "Falta devolver (" + l.length + ")"));
+    l.forEach(function(x){
+      var d = vnCard(c, x), q = x.grupo + "|" + x.nome, s, b; d.appendChild(el("div", "", (x.saiu ? "Saiu em " + pnIsoBr(x.saiu) + (x.dias > 0 ? ", há " + x.dias + (x.dias === 1 ? " dia" : " dias") : "") + "." : "O cadastro foi cancelado.") + " Ainda está com a veste " + (/branca/.test(x.veste) ? "branca" : "oficial") + "."));
+      vnBt(d, "sec", "Recebi a veste", x, function(b){ if(window.confirm("Confirmar que você recebeu hoje a veste de " + x.nome + "?")) vsMarcar(x, "devolvida", "", b); });
+      if(VN.outra !== q){ vnBt(d, "link", "Outra pessoa recebeu, ou não tinha veste", x, function(){ VN.outra = q; semPular(vnDesenha); }); return; }
+      b = el("label", "", "Quem recebeu"); s = el("select"); s.id = b.htmlFor = "vnOutra"; d.appendChild(b); d.appendChild(s); vsEnche(s, x.grupo); d.appendChild(el("div", "priv", "Essa pessoa confirma o recebimento ao entrar na coordenação. Até lá, a devolução fica esperando."));
+      vnBt(d, "sec", "Registrar", x, function(b){ VN.outra = ""; vsMarcar(x, "devolvida", "", b, s.value); }); vnBt(d, "link", "Não estava com a veste", x, function(b){ if(window.confirm("Registrar que " + x.nome + " saiu sem veste para devolver?")){ VN.outra = ""; vsMarcar(x, "semveste", "", b); } });
+    });
+  }
+  function vnForm(){
+    var f = el("div", "vnc"), rot = function(t, e, id){ var l = el("label", "", t); e.id = id; l.htmlFor = id; f.appendChild(l); f.appendChild(e); return e; }, op = function(s, v, t){ var o = el("option", "", t); o.value = v; s.appendChild(o); }, q = el("select"), o = el("select"), m = el("textarea"), a = el("select"), nt = el("div", "priv", "Vale na hora. Na devolução, se outra pessoa recebeu a veste, ela precisa confirmar."); f.id = "vnForm";
+    rot("Quem", q, "vnQuem"); op(q, "", "Escolha"); VN.l.filter(function(x){ return x.veste && x.g !== "falta" && !/^Não tenho/.test(x.veste); }).forEach(function(x){ op(q, x.grupo + "|" + x.nome, x.nome + " · " + x.grupo); });
+    rot("O que aconteceu", o, "vnOque"); [["", "Escolha"], ["trocar", "A veste está com problema"], ["troca", "Trocou a veste"], ["conserto", "Consertou a veste"], ["tunica", "Mudou de túnica"], ["devolvida", "Devolveu a veste"]].forEach(function(z){ op(o, z[0], z[1]); });
+    rot("Motivo ou problema", m, "vnMotivo"); m.maxLength = 200; m.placeholder = "Ex.: está curta, zíper quebrado"; rot("Atendido por", a, "vnAtend"); vsEnche(a, ""); q.addEventListener("change", function(){ vsEnche(a, q.value.split("|")[0]); }); f.appendChild(nt);
+    ppBotao(f, "main", "Registrar", function(b){ var e = $("msgVeste"), t = m.value.replace(/\s+/g, " ").trim(), i = q.value.indexOf("|"); limpa(e); if(i < 0){ erro(e, "Escolha a pessoa."); return; } if(!o.value){ erro(e, "Escolha o que aconteceu."); return; } if(o.value === "trocar" && !t){ erro(e, "Escreva qual é o problema."); return; }
+      var p = vsMarcar({grupo: q.value.slice(0, i), nome: q.value.slice(i + 1)}, o.value, t, b, a.value); if(p) p.then(function(ok){ if(ok) VN.form = false; }); }).id = "vnFormBt"; kVn.appendChild(f);
+  }
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
