@@ -15609,7 +15609,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fmlBrasao(k){ var s = el("span", "fmlb"); s.setAttribute("aria-hidden", "true"); s.innerHTML = '<svg viewBox="0 0 140 160">' + FML_B[k].g + "</svg>"; return s; }
   function fmlNome(k){ return (FML.d || FML.k).familias[k].n; }
   // "Cada um poderia ter duas características marcantes" (Pe. Rodrigo, 30/12/2026). O texto vem do servidor (c); servidor antigo não manda, e nada aparece
-  function fmlMarca(b, k){ var c = FML.d.familias[k].c; if(c) b.appendChild(el("div", "fmlm", c[0][0] + " e " + c[1][0].toLowerCase())); }
+  function fmlMarca(b, k){ var c = FML.d.familias[k].c; if(c) b.appendChild(el("div", "fmlm", c.map(function(x, i){ return i ? x[0].toLowerCase() : x[0]; }).join(", ").replace(/, ([^,]*)$/, " e $1"))); }
   // "+5 pontos por entrar na familia" (Pe. Rodrigo, 30/12/2026). O valor vem do servidor (FML_PONTOS_); servidor antigo não manda, e nada aparece
   function fmlPt(){ var n = FML.d && Number(FML.d.pontos) || 0; return n > 0 ? n + (n === 1 ? " ponto" : " pontos") : ""; }
   function fmlAviso(b, t){ if(fmlPt()) b.appendChild(el("div", "fmla fmlpt", t)); }
