@@ -1398,6 +1398,9 @@ body.sg .vpzq{font-size:18px}body.sg .vpzq>b{font-size:22px}body.sg .vpzq>small,
 .loc .losai{margin-top:24px;font-size:17px;color:var(--muted)}
 .loc button.link{font-size:17px;padding:8px 20px}
 @media (prefers-reduced-motion:reduce){.gdv{animation:none}.gdfoco,.gdk i b{transition:none}}
+/* parabéns aos primeiros lugares do mês (Pe. Rodrigo, 31/12/2026; FILA 055) */
+.pbmg{margin:16px 0 6px;font:700 23px/1.2 var(--display);color:var(--ink)}.pbml{list-style:none;margin:0;padding:0;text-align:left}.pbml li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font:600 19px/1.25 var(--label);color:var(--ink)}.pbml li:first-child{border-top:0}.pbml span{min-width:0;overflow-wrap:anywhere}
+.pbml b{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 18px/1 var(--label);color:#3a2410;border:3px solid #c08a12;background:#f3d678}.pbml .pbm2{border-color:#a3adb5;background:#eef1f4}.pbml .pbm3{border-color:#a8642f;background:#e6ac78}#pbmJan .pbmt{margin:14px 0 16px;font:500 17px/1.4 var(--label)}
 /* selos ao lado do nome (Pe. Rodrigo, 23/12/2026): em linha, presos à última palavra do nome, sem mudar a altura da linha */
 .selos{display:inline;font-style:normal;font-weight:600;text-decoration:none;white-space:nowrap;padding:6px 2px 6px 0;-webkit-tap-highlight-color:transparent}
 .selos[role=button]{cursor:pointer}.selos:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
@@ -16560,6 +16563,32 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     ppBotao(f, "main", "Registrar", function(b){ var e = $("msgVeste"), t = m.value.replace(/\s+/g, " ").trim(), i = q.value.indexOf("|"); limpa(e); if(i < 0){ erro(e, "Escolha a pessoa."); return; } if(!o.value){ erro(e, "Escolha o que aconteceu."); return; } if(o.value === "trocar" && !t){ erro(e, "Escreva qual é o problema."); return; }
       var p = vsMarcar({grupo: q.value.slice(0, i), nome: q.value.slice(i + 1)}, o.value, t, b, a.value); if(p) p.then(function(ok){ if(ok) VN.form = false; }); }).id = "vnFormBt"; kVn.appendChild(f);
   }
+
+  // ==== PARABÉNS AOS PRIMEIROS LUGARES DO MÊS, por cima da tela (Pe. Rodrigo, 31/12/2026: "aquela mensagem sobre a tela, de parabéns para os primeiros lugares de cada grupo"; FILA 055; servidor: ParabensMes.gs) ====
+  // Os nomes vêm do servidor, depois da senha, junto dos selos: nenhum fica escrito aqui. Uma vez por mês em cada aparelho, até o dia que o servidor diz. Sem pontos.
+  // Uma janela por vez, só na chegada, e nunca com o check-in de uma Santa Missa aberto. PBM_LIGADO = false desliga.
+  var PBM_LIGADO = true, PBM = {t: 0, calmo: 0, ini: 0, viu: ""};
+  function pbmPode(){ // a área da coordenação só carrega quando chega à vista: não se espera por ela (gdCalmo já espera os pedidos em andamento)
+    if(bcMissa() || lcSegura() || !gdCalmo(1200) || gdVe($("fPres")) || document.querySelector(".fsv,.cqv,.gdv,.anf,.ctv,.bdv,#vcJan")) return false;
+    if(gdVe($("cardAvisos")) || !["cardMenu", "cardModo", "cardAgora", "kPainel"].some(function(i){ return gdVe($(i)); })) return false;
+    return !(pjServe() && PJ.on && !PJ.abriu && pjDevidos().length);
+  }
+  function pbmComeca(p){
+    clearInterval(PBM.t); if(!PBM_LIGADO || !p || !p.g || !p.g.length || window.name === "vcComo" || hojeSP() > p.ate || PBM.viu === p.id || store.get("parabMes") === p.id) return;
+    PBM.ini = Date.now(); PBM.calmo = 0;
+    PBM.t = setInterval(function(){
+      if(document.hidden) return; if(document.querySelector(".fsv,.cqv,.gdv")) PBM.ini = Date.now(); // com outra janela aberta (os distintivos novos, um pedido), espera a vez if(gdVe($("fPres")) || Date.now() - PBM.ini > 120000){ clearInterval(PBM.t); return; } // saiu, ou já está usando: fica para a próxima entrada
+      PBM.calmo = pbmPode() ? PBM.calmo + 1 : 0; if(PBM.calmo < 3) return; clearInterval(PBM.t); pbmAbre(p);
+    }, 400);
+  }
+  function pbmAbre(p){
+    var j = fsJanela("Parabéns!", "Primeiros lugares de " + p.mes), b = j.corpo, bt = el("button", "main", "Amém!"); b.parentNode.parentNode.id = "pbmJan"; PJ.abriu = true; // uma janela por entrada
+    p.g.forEach(function(g){ var u = el("ul", "pbml"); b.appendChild(el("h3", "pbmg", g.g)); g.l.forEach(function(x){ var li = el("li"); li.appendChild(el("b", "pbm" + x.l, x.l + "º")); li.appendChild(el("span", "", x.n)); u.appendChild(li); }); b.appendChild(u); });
+    b.appendChild(el("p", "pbmt", "Obrigado pela dedicação de cada um no serviço do altar. Deus lhes pague!")); bt.type = "button"; bt.id = "pbmOk"; b.appendChild(bt);
+    bt.addEventListener("click", function(){ if(j.cedo()) return; PBM.viu = p.id; store.set("parabMes", p.id); j.fecha(); });
+    setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 500);
+  }
+  seRecebe = (function(a){ return function(r){ a(r); pbmComeca(r.parab); }; })(seRecebe);
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
