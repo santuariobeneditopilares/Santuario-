@@ -6643,6 +6643,9 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function fsmRot(x){ return [fpTem(x)].concat(fsmDe(x)).filter(Boolean).join(" + "); }
   function fsmSalva(x, f){ return (x.tb || []).indexOf(f) >= 0; }
   function fsmTur(){ return !(esc.regras && esc.regras.naveta) || esc.presentes.some(function(x){ return fpTem(x) === "Turíbulo"; }); }
+  // Lavabo e Cesta somam só à mão (Pe. Rodrigo, 1º/1/2027; servidor: LavaboCesta.gs, que manda a lista em "so"). A Vela que recebe a Cesta deixa o Acólito que o site somava.
+  function fsmSo(f){ return ((fsmR() || {}).so || []).indexOf(f) >= 0; }
+  function fsmDeixa(f, x){ return f === "Cesta" && fsmSo(f) && fpTem(x) === "Vela" && (FSM.tb[x.ref] || []).indexOf("Acólito") >= 0; }
   function fsmNunca(f, x){ var n = (fsmR() || {}).nunca || [], tem = [fpTem(x)].concat(FSM.tb[x.ref] || []); return n.some(function(p){ return (p[0] === f && tem.indexOf(p[1]) >= 0) || (p[1] === f && tem.indexOf(p[0]) >= 0); }); }
   function fsmMax(f){ var q = ((esc.funcoes && esc.funcoes.coroinhas) || []).filter(function(y){ return y[0] === f; })[0]; return q && q[1] ? Math.max(1, q[1] - e2Cor().filter(function(x){ return fpTem(x) === f; }).length) : 1; }
   function fsmZera(){ FSM.de = null; FSM.tb = {}; FSM.mao = {}; FSM.auto = false; FSM.ab = ""; }
@@ -6656,15 +6659,15 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       cor.forEach(function(x){ var p = fpTem(x), sai = !p || p === f || cheia || (f === "Naveta" && !tur) || (!mao && (novo || (!fsmSalva(x, f) && (!FSM.auto || !todos || (R.evita[f] || []).indexOf(p) >= 0)))); if(sai) FSM.tb[x.ref] = (FSM.tb[x.ref] || []).filter(function(y){ return y !== f; }); });
     });
     if(FSM.auto && todos) R.quais.forEach(function(f){ // uma pessoa em cada uma que ficou sem ninguém
-      if(f in FSM.mao || (f === "Naveta" && !tur) || cor.some(function(x){ return fpTem(x) === f || FSM.tb[x.ref].indexOf(f) >= 0; })) return; var d = fpDono(f), O = esc.ordem || {};
+      if(f in FSM.mao || fsmSo(f) || (f === "Naveta" && !tur) || cor.some(function(x){ return fpTem(x) === f || FSM.tb[x.ref].indexOf(f) >= 0; })) return; var d = fpDono(f), O = esc.ordem || {};
       var l = cor.map(function(x, i){ var o = O[x.ref] || {}; return {x: x, k: [FSM.tb[x.ref].length, d && d !== x.grupo ? 1 : 0, (o.v || {})[f] || 0, o.em || "", i]}; }).filter(function(y){ return (R.evita[f] || []).indexOf(fpTem(y.x)) < 0 && !fsmNunca(f, y.x); });
       l.sort(function(a, b){ for(var i = 0; i < 5; i++) if(a.k[i] !== b.k[i]) return a.k[i] < b.k[i] ? -1 : 1; return 0; }); if(l[0]) FSM.tb[l[0].x.ref] = FSM.tb[l[0].x.ref].concat([f]);
     });
   }
   function fsmMudou(){ return !fsmR() || FSM.de !== esc ? [] : e2Cor().filter(function(x){ return FSM.tb[x.ref].slice().sort().join() !== (x.tb || []).slice().sort().join(); }).map(function(x){ return {ref: x.ref, funcao: fpTem(x), tb: FSM.tb[x.ref]}; }); }
-  function fsmDa(f, x){ var ja = e2Cor().filter(function(y){ return (FSM.tb[y.ref] || []).indexOf(f) >= 0; }), mx = fsmMax(f), fica = x && mx > 1 ? ja.filter(function(y){ return y !== x; }).slice(0, mx - (ja.indexOf(x) >= 0 ? 0 : 1)) : []; if(x && mx > 1 && ja.indexOf(x) >= 0) x = fica.length ? null : x; if(!x && fica.length) x = fica.shift(); e2Cor().forEach(function(y){ if(fica.indexOf(y) < 0) FSM.tb[y.ref] = (FSM.tb[y.ref] || []).filter(function(z){ return z !== f; }); }); if(x) FSM.tb[x.ref] = FSM.tb[x.ref].concat([f]); FSM.mao[f] = x ? x.ref : ""; FSM.ab = ""; E2.ok = ""; limpa($("msgFuncoes")); ajustaOpcoes(); }
+  function fsmDa(f, x){ var ja = e2Cor().filter(function(y){ return (FSM.tb[y.ref] || []).indexOf(f) >= 0; }), mx = fsmMax(f), fica = x && mx > 1 ? ja.filter(function(y){ return y !== x; }).slice(0, mx - (ja.indexOf(x) >= 0 ? 0 : 1)) : []; if(x && mx > 1 && ja.indexOf(x) >= 0) x = fica.length ? null : x; if(!x && fica.length) x = fica.shift(); e2Cor().forEach(function(y){ if(fica.indexOf(y) < 0) FSM.tb[y.ref] = (FSM.tb[y.ref] || []).filter(function(z){ return z !== f; }); }); if(x && fsmDeixa(f, x)) FSM.tb[x.ref] = FSM.tb[x.ref].filter(function(z){ return z !== "Acólito"; }); if(x) FSM.tb[x.ref] = FSM.tb[x.ref].concat([f]); FSM.mao[f] = x ? x.ref : ""; FSM.ab = ""; E2.ok = ""; limpa($("msgFuncoes")); ajustaOpcoes(); }
   function nvMesc(pai){ // Cesta sem coroinha: é de um MESC (Pe. Rodrigo, 28/12/2026)
-    if(!esc || !esc.ra || !esc.ra.mesc || !e2Cor().length || esc.presentes.some(function(x){ return fpTem(x) === "Cesta"; })) return; var d = el("div", "ral nvm"), s = el("span", "", "Cesta"); s.appendChild(el("small", "", "Os coroinhas estão dispensados dela. Combine com um MESC.")); d.appendChild(s); d.appendChild(el("b", "", "um MESC")); pai.appendChild(d);
+    if(!esc || !esc.ra || !esc.ra.mesc || !e2Cor().length || esc.presentes.some(function(x){ return fpTem(x) === "Cesta" || fsmDe(x).indexOf("Cesta") >= 0; })) return; var d = el("div", "ral nvm"), s = el("span", "", "Cesta"); s.appendChild(el("small", "", fsmSo("Cesta") ? "Sem coroinha para ela. Combine com um MESC ou some a alguém, abaixo." : "Os coroinhas estão dispensados dela. Combine com um MESC.")); d.appendChild(s); d.appendChild(el("b", "", "um MESC")); pai.appendChild(d);
   }
   function fsmCaixa(pai){ nvMesc(pai); // o quadro, nas duas telas de distribuir
     var R = fsmR(); if(!R || FSM.de !== esc) return; var cor = e2Cor(), sem = cor.some(function(x){ return !fpTem(x); }), tem = function(f){ return cor.filter(function(x){ return FSM.tb[x.ref].indexOf(f) >= 0; }); };
@@ -6675,12 +6678,12 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       s.appendChild(el("small", "", q.length ? "junto com: " + junta(q.map(function(x){ return fpTem(x); }).filter(function(y, i, a){ return a.indexOf(y) === i; })) : "sem ninguém")); b.appendChild(s); b.appendChild(el("em", q.length ? "" : "vz", q.length ? junta(q.map(function(x){ return e2So(x.nome); })) : "Escolher"));
       b.addEventListener("click", function(){ FSM.ab = ab ? "" : f; fpMostra(); }); d.appendChild(b); if(!ab) return;
       var g = el("div", "fsmg"), ruim = function(x){ return (R.evita[f] || []).indexOf(fpTem(x)) >= 0 ? 1 : 0; };
-      cor.filter(function(x){ return fpTem(x) && fpTem(x) !== f && (FSM.tb[x.ref].indexOf(f) >= 0 || !fsmNunca(f, x)); }).map(function(x, i){ return [ruim(x), i, x]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).forEach(function(z){
-        var x = z[2], k = el("button", "", e2Dois(x.nome)), on = FSM.tb[x.ref].indexOf(f) >= 0; k.type = "button"; k.dataset.ref = x.ref; k.setAttribute("aria-pressed", on ? "true" : "false"); k.appendChild(el("small", "", fsmRot(x) + (z[0] ? ", no mesmo momento" : ""))); k.addEventListener("click", function(){ fsmDa(f, x); }); g.appendChild(k);
+      cor.filter(function(x){ return fpTem(x) && fpTem(x) !== f && (FSM.tb[x.ref].indexOf(f) >= 0 || !fsmNunca(f, x) || fsmDeixa(f, x)); }).map(function(x, i){ return [ruim(x), i, x]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).forEach(function(z){
+        var x = z[2], k = el("button", "", e2Dois(x.nome)), on = FSM.tb[x.ref].indexOf(f) >= 0; k.type = "button"; k.dataset.ref = x.ref; k.setAttribute("aria-pressed", on ? "true" : "false"); k.appendChild(el("small", "", fsmRot(x) + (z[0] ? ", no mesmo momento" : fsmDeixa(f, x) ? ", deixa o Acólito" : ""))); k.addEventListener("click", function(){ fsmDa(f, x); }); g.appendChild(k);
       });
       var n = el("button", "nin", "Ninguém"); n.type = "button"; n.setAttribute("aria-pressed", q.length ? "false" : "true"); n.addEventListener("click", function(){ fsmDa(f, null); }); g.appendChild(n); d.appendChild(g);
     });
-    if(!sem && l.some(function(f){ return !tem(f).length && !(f in FSM.mao); }) && !FSM.auto) pfBt(d, "sec", "Sugerir", function(){ FSM.auto = true; FSM.ab = ""; E2.ok = ""; ajustaOpcoes(); }).id = "fsmSug";
+    if(!sem && l.some(function(f){ return !tem(f).length && !(f in FSM.mao) && !fsmSo(f); }) && !FSM.auto) pfBt(d, "sec", "Sugerir", function(){ FSM.auto = true; FSM.ab = ""; E2.ok = ""; ajustaOpcoes(); }).id = "fsmSug";
     pai.appendChild(d);
   }
   if(FSM_LIGADO){
