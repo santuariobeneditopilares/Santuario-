@@ -15809,7 +15809,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     fmlKs(F).sort(function(a, b){ var x = m.ks[a] || {}, y = m.ks[b] || {}; return (x.lugar || 9) - (y.lugar || 9); }).forEach(function(k){
       var x = m.ks[k]; if(!x) return; var d = el("div", "fdif" + (k === minha ? " minha" : "")), n = el("div"), lt = el("div", "fdil"), tr = el("div", "fdib"), i = el("i"), p = x.lugar ? pts[x.lugar - 1] : 0;
       d.dataset.f = k; d.style.setProperty("--c", FML_B[k].c); d.appendChild(fmlBrasao(k)); lt.appendChild(el("b", "", F[k].n)); lt.appendChild(el("span", "", x.t ? x.pct + "%" : "")); n.appendChild(lt); i.style.width = x.pct + "%"; tr.appendChild(i); n.appendChild(tr);
-      n.appendChild(el("small", "", (x.t ? x.c + " de " + x.t + (x.t === 1 ? " chance cumprida" : " chances cumpridas") : x.n ? "Ainda sem Santa Missa contada" : "Ainda sem ninguém") + (k === minha ? " · a sua família" : ""))); d.appendChild(n);
+      n.appendChild(el("small", "", (x.t ? x.c + " de " + x.t + (x.t === 1 ? " chance cumprida" : " chances cumpridas") : x.n ? "Ainda sem Santa Missa contada" : "Ainda sem ninguém") + (k === minha ? " · a sua família" : ""))); if(x.cor != null) n.appendChild(el("small", "", "Coroinhas " + x.cor + "%. Cerimoniários e sacristãos " + x.ou + "%")); d.appendChild(n);
       var l = el("div", "fdip"); if(x.lugar){ l.appendChild(el("b", "", x.lugar + "º")); if(p) l.appendChild(el("small", "", fdiPts(p))); } d.appendChild(l); pai.appendChild(d);
     });
   }
@@ -15821,7 +15821,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
     b.appendChild(h); b.appendChild(el("p", "", comeca ? "A disputa começa no dia 1º. Ganha a família que cumprir a maior parte das suas Santas Missas." : "Ganha a família que cumprir a maior parte das suas Santas Missas até o dia 28.")); fdiQuadro(b, F, a, r.pts, r.minha);
     if(z && !z.fim){ b.appendChild(el("h3", "fdit", z.nome.charAt(0).toUpperCase() + z.nome.slice(1) + ", quase fechado")); fdiQuadro(b, F, z, r.pts, r.minha); b.appendChild(el("p", "fmld", "O resultado sai em " + z.fecha.slice(0, 5) + ".")); }
     if(r.semanas.length){ b.appendChild(el("h3", "fdit", "As suas semanas")); eu = el("div", "fdis"); r.semanas.forEach(function(s){ var d = el("div", s.sit), i = el("i", "", FDI_SIT[s.sit][0]), n = el("div"); i.setAttribute("aria-hidden", "true"); d.appendChild(i); n.appendChild(el("b", "", s.t ? s.t.charAt(0).toUpperCase() + s.t.slice(1) : "Antes de você entrar")); n.appendChild(el("small", "", "de " + s.de + " a " + s.ate + " · " + FDI_SIT[s.sit][1])); d.appendChild(n); eu.appendChild(d); }); b.appendChild(eu); }
-    b.appendChild(el("h3", "fdit", "Como funciona")); var u = el("ul", "fdiu"); ["Cada um da família ganha " + fdiPts(r.pts[0]) + (r.preparo ? " de preparo" : "") + " no 1º lugar, " + r.pts[1] + " no 2º e " + r.pts[2] + " no 3º.", "No empate, todas ganham os pontos daquele lugar.", "Vai faltar? Mande o Aviso de ausência: aquela semana sai da conta.", "O mês fecha em " + a.fecha.slice(0, 5) + ", e os pontos entram nesse dia."].forEach(function(t){ u.appendChild(el("li", "", t)); }); b.appendChild(u);
+    b.appendChild(el("h3", "fdit", "Como funciona")); var u = el("ul", "fdiu"); ["Cada um da família ganha " + fdiPts(r.pts[0]) + (r.preparo ? " de preparo" : "") + " no 1º lugar, " + r.pts[1] + " no 2º e " + r.pts[2] + " no 3º."].concat(a.ks[r.minha] && a.ks[r.minha].cor != null ? ["Metade da conta é dos coroinhas, e a outra metade, dos Cerimoniários e dos sacristãos."] : [], ["No empate, todas ganham os pontos daquele lugar.", "Vai faltar? Mande o Aviso de ausência: aquela semana sai da conta.", "O mês fecha em " + a.fecha.slice(0, 5) + ", e os pontos entram nesse dia."]).forEach(function(t){ u.appendChild(el("li", "", t)); }); b.appendChild(u);
   }
   // ==== A PÁGINA DA FAMÍLIA ("Ao clicar no brasão ele sabe mais sobre a familia", Pe. Rodrigo, 31/12/2026; servidor: FamiliaPagina.gs) ====
   function fpgAbre(){
@@ -15846,13 +15846,14 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   // ==== O BRASÃO EM DESTAQUE ("Queria que aqueles que ja tem familia, o brasão da familia aparecesse xom.algum destaque", Pe. Rodrigo, 31/12/2026) ====
   // Na tela de início da própria pessoa: o brasão grande, o nome da família e o lema; o toque abre a disputa. Com a presença aberta, fica pequeno, para não empurrar o botão. Quem não tem família não vê nada de novo.
   var FAM_T = {a: ["Adoradores", "Vinde, adoremos"], d: ["Arautos", "Desde a aurora, eu te busco"], s: ["Devotos", "Suba a minha oração como incenso"]}, FAM_OP = "b"; // os mesmos nomes e lemas de FML_F_, no servidor
+  function famLugar(c){ var a = $("siAgora"); if(c && a && document.body.classList.contains("si") && a.compareDocumentPosition(c) & 4) a.insertAdjacentElement("beforebegin", c); } // na tela das crianças, antes do quadro da Santa Missa
   function famCasa(){
     var e = estado.entrada || {}, f = e.familia, k = f && FAM_T[f.minha] && !e.coordenacao ? f.minha : "", m = $("cardMenu"), c = $("famCasa"), s = $("famEsc"), pe = false; try { pe = !!fhMissa(); } catch(x){}
-    if(c && c.dataset.f !== k + (f && f.pag ? 2 : f && f.disp ? 1 : 0)){ c.remove(); c = null; if(s) s.remove(); } m.classList.toggle("fam", !!k); m.classList.toggle("fampq", !!k && pe); if(!k || c) return;
+    if(c && c.dataset.f !== k + (f && f.pag ? 2 : f && f.disp ? 1 : 0)){ c.remove(); c = null; if(s) s.remove(); } m.classList.toggle("fam", !!k); m.classList.toggle("fampq", !!k && pe); famLugar(c); if(!k || c) return;
     var abre = f.pag ? fpgAbre : f.disp ? fdiAbre : null, bt = function(id, cls){ var b = el(abre ? "button" : "div", cls); b.id = id; if(abre){ b.type = "button"; b.addEventListener("click", abre); } return b; }, t = el("span", "famt");
     t.appendChild(el("b", "", "Família dos " + FAM_T[k][0])); t.appendChild(el("small", "", "“" + FAM_T[k][1] + "”")); c = bt("famCasa", "famc"); c.dataset.f = k + (f.pag ? 2 : f.disp ? 1 : 0); m.style.setProperty("--fam", FML_B[k].c);
     if(FAM_OP === "a") c.appendChild(fmlBrasao(k)); else { s = el("div"); s.id = "famEsc"; s.appendChild(fmlBrasao(k)); s.addEventListener("click", function(){ if(abre) abre(); }); $("menuTit").insertAdjacentElement("beforebegin", s); }
-    c.appendChild(t); $("menuGrupo").insertAdjacentElement("afterend", c);
+    c.appendChild(t); $("menuGrupo").insertAdjacentElement("afterend", c); famLugar(c);
   }
   // na coordenação, só os números
   function fdiCoord(pai, r){ var z = r.disputa.antes, a = r.disputa.agora, poe = function(m, t){ pai.appendChild(el("div", "kmissa", "Disputa: " + m.nome)); fdiQuadro(pai, r.familias, m, r.disputa.pts, ""); pai.appendChild(el("div", "priv", t)); }; if(z) poe(z, z.fim ? "Resultado do mês. Os pontos já entraram." : "Fecha em " + z.fecha.slice(0, 5) + "."); poe(a, "A conta muda até o dia 28. Fecha em " + a.fecha.slice(0, 5) + "."); }
