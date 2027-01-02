@@ -3859,7 +3859,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
       $("mDist").classList.toggle("hide", !(pdTem(r.nome + "|" + r.grupo) || coro.indexOf(r.servindo) >= 0 || (r.servirOpcoes || []).some(function(o){ return coro.indexOf(o.id) >= 0; })));
       var ehColoc = function(id){ return id !== "sacristao" && id !== "acolhida" && coro.indexOf(id) >= 0; };
       $("mColoc").classList.toggle("hide", !(ehColoc(r.servindo) || (r.servirOpcoes || []).some(function(o){ return ehColoc(o.id); })));
-      $("mOfert").classList.toggle("hide", r.servindo !== "sacristao");
+      $("mOfert").classList.toggle("hide", r.servindo !== omDe(r));
       var ehVs = function(id){ return ["cerimoniarios","tarcisinhos","teresinhas"].indexOf(id) >= 0; };
       $("mVeste").classList.toggle("hide", !(ehVs(r.servindo) || (r.servirOpcoes || []).some(function(o){ return ehVs(o.id); })));
       // "Meus irmãos de altar e Santo de Devoção: função só para coroinhas e Cerimoniário" (Pe. Rodrigo, 27/12/2026)
@@ -16599,6 +16599,24 @@ else if(ic === "mariana"){ // Celebrações Marianas (Pe. Rodrigo, 31/12/2026): 
     setTimeout(function(){ try { bt.focus({preventScroll: true}); } catch(e){} }, 500);
   }
   seRecebe = (function(a){ return function(r){ a(r); pbmComeca(r.parab); }; })(seRecebe);
+
+  // ==== OFERTÓRIO: AOS DOMINGOS E PRECEITOS, COM OS MESC (Pe. Rodrigo, 01/01/2027, 21h10; servidor: OfertorioMesc.gs) ====
+  // Quem decide o dia é o servidor (r.ofertMesc na entrada, r.mesc no registro). Servidor sem isso: tudo como antes, só o sacristão.
+  function omDe(r){ return r.ofertMesc ? "mesc" : "sacristao"; }
+  function omNome(mesc){ return mesc ? "MESC" : "Pastoral dos Sacristão"; }
+  ofDesenha = (function(a){ return function(r){
+    a(r); var c = $("cardOfert").querySelector(".priv"), t = omNome(r.mesc) + " · registre quem recolheu, quem entregou e quem recebeu o ofertório desta Santa Missa."; if(c.textContent !== t) c.textContent = t;
+    if(r.mesc) [].forEach.call(document.querySelectorAll("#ofRec optgroup,#ofEnt optgroup"), function(g){ if(/^Outros d/.test(g.label)) g.label = "Outros MESC"; });
+  }; })(ofDesenha);
+  // no painel da Santa Missa de agora: o título diz de quem é hoje; a coordenação dos MESC vê o quadro nos dias deles
+  ofAgora = (function(a){ return function(r){
+    var g = r.grupos || [], t = $("agOfBox").querySelector(".kmissa"), m = !!r.ofertMesc; t.textContent = "Ofertório · " + omNome(m);
+    a(m && !r.fora && g.indexOf("Sacristão") < 0 && g.indexOf("MESC") >= 0 ? Object.assign({}, r, {grupos: g.concat("Sacristão")}) : r);
+  }; })(ofAgora);
+  ofDia = (function(a){ return function(r){ var g = r.grupos || []; if(!(g.indexOf("Sacristão") < 0 && g.indexOf("MESC") >= 0)){ a(r); return; } r.grupos = g.concat("Sacristão"); try { a(r); } finally { r.grupos = g; } }; })(ofDia); // a lista do dia: o servidor manda à coordenação dos MESC só os dias deles
+  // na tela simples dos MESC, o Ofertório é o primeiro dos quatro ícones nos dias deles; o Aviso de ausência passa para "Mais"
+  var OM_LUGAR = SG_LUGAR.mesc;
+  sgMenu = (function(a){ return function(r){ SG_LUGAR.mesc = r.servindo === "mesc" && r.ofertMesc ? {apps: ["mOfert", "mEsc", "mAssist", "mVis"], siG1: ["mAus"].concat(OM_LUGAR.siG1)} : OM_LUGAR; a(r); }; })(sgMenu);
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
