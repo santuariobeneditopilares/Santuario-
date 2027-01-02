@@ -1402,6 +1402,17 @@ body.sg .vpzq{font-size:18px}body.sg .vpzq>b{font-size:22px}body.sg .vpzq>small,
 /* parabéns aos primeiros lugares do mês (Pe. Rodrigo, 31/12/2026; FILA 055) */
 .pbmg{margin:16px 0 6px;font:700 23px/1.2 var(--display);color:var(--ink)}.pbml{list-style:none;margin:0;padding:0;text-align:left}.pbml li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font:600 19px/1.25 var(--label);color:var(--ink)}.pbml li:first-child{border-top:0}.pbml span{min-width:0;overflow-wrap:anywhere}
 .pbml b{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 18px/1 var(--label);color:#3a2410;border:3px solid #c08a12;background:#f3d678}.pbml .pbm2{border-color:#a3adb5;background:#eef1f4}.pbml .pbm3{border-color:#a8642f;background:#e6ac78}#pbmJan .pbmt{margin:14px 0 16px;font:500 17px/1.4 var(--label)}
+/* o coroinha pede, o Secundário muda (Pe. Rodrigo, 01/01/2027) */
+#mcBox{margin-top:12px}#mcBox button.sec{min-height:58px;font-size:19px;margin-top:0;width:100%}#mcBox .mcav{padding:11px 13px;border-radius:12px;background:#fdf1d4;color:#4e3500;font:400 17px/1.4 var(--label);text-align:left}#mcBox .mcav b{display:block;font:600 19px/1.25 var(--label);color:#4e3500}#mcBox .mcav+button{margin-top:10px}#mcBox button.link{display:block;margin:4px auto 0;min-height:46px}
+.ral .mcm{flex:none;margin:0;min-height:44px;padding:6px 14px;width:auto;font-size:16px}#mcPedL:not(:empty){margin:0 0 14px}#mcPedL .altar+.altar,#mcPed .altar+.altar{margin-top:10px}
+.mcj .funcs button{min-height:64px}.mcj .funcs button small{display:block;margin-top:3px}.mcj .funcs button.mcq{border:2.5px solid var(--green)}.mcj h3{margin:14px 0 6px;font:600 17px/1.3 var(--label)}.mcj .msg:empty{display:none}
+#mcJan .fstopo .raatn{margin:0 auto 10px;font-size:24px}
+/* telas mais simples: botões repetidos viram um só, com as partes dentro (Pe. Rodrigo, 01/01/2027) */
+.jnfora{display:none!important}.ktabs button[data-jn]{border-color:#b3261e}.ktabs button[data-jn]:after,#jnFaixa button[data-jn]:after{content:attr(data-jn);display:inline-block;box-sizing:border-box;min-width:24px;height:24px;padding:0 6px;margin-left:8px;border-radius:12px;background:#b3261e;color:#fff;font:700 14px/24px var(--label);text-align:center;vertical-align:1px}
+#jnFaixa,#jnRg,#jnRgk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}#jnFaixa.hide,#jnRg.hide,#jnRgk.hide{display:none}
+#jnFaixa button,#jnRg button,#jnRgk button{border:1.5px solid var(--line);background:#fffdfa;border-radius:22px;min-height:46px;padding:6px 10px;font:600 16px/1.2 var(--label);color:var(--ink);cursor:pointer}
+#jnFaixa button[aria-pressed=true],#jnRg button[aria-pressed=true],#jnRgk button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#jnVis{margin-top:20px;border-top:1px solid var(--line);padding-top:8px}#jnVis>button.link{display:block;width:100%;min-height:48px;text-align:left}
 /* selos ao lado do nome (Pe. Rodrigo, 23/12/2026): em linha, presos à última palavra do nome, sem mudar a altura da linha */
 .selos{display:inline;font-style:normal;font-weight:600;text-decoration:none;white-space:nowrap;padding:6px 2px 6px 0;-webkit-tap-highlight-color:transparent}
 .selos[role=button]{cursor:pointer}.selos:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
@@ -6844,7 +6855,7 @@ if (typeof module !== 'undefined') module.exports = {corLiturgica: corLiturgica}
   function raLista(box){
     if(!raSoVe()) return false; var o = esc.ra, l = e2Cor().slice(), pos = function(x){ var i = FP_ORDEM.indexOf(x.funcao); return i < 0 ? 99 : i; }, dar; l.sort(function(a, b){ return pos(a) - pos(b) || a.nome.localeCompare(b.nome); });
     if(!o){ box.appendChild(el("div", "fpn", "Com um ou dois coroinhas, o app divide as funções entre eles.")); l.forEach(function(x){ raLinha(box, x, null); }); return true; }
-    if(l.length) box.appendChild(el("div", "fpn", o.fase === "feito" ? "Quem quiser trocar combina com outro coroinha, no próprio celular, até fechar o check-in." : "Confira se cada um sabe a sua.")); l.forEach(function(x){ raLinha(box, x, o); }); nvMesc(box);
+    if(l.length) box.appendChild(el("div", "fpn", o.fase === "feito" ? (o.mc ? "Quem quiser outra função pede a você. Toque em Mudar para trocar dois de lugar ou dar uma que está vaga." : "Quem quiser trocar combina com outro coroinha, no próprio celular, até fechar o check-in.") : "Confira se cada um sabe a sua.")); l.forEach(function(x){ raLinha(box, x, o); }); nvMesc(box);
     box.appendChild(el("h3", "", "Presença")); if((o.falta || []).length){ box.appendChild(el("div", "fpn", "O app esperava, e ainda não marcou:")); o.falta.forEach(function(x){ var d = el("div", "ral"), s = el("span", "", x.nome); s.appendChild(el("small", "", x.por)); d.appendChild(s); box.appendChild(d); }); }
     box.appendChild(el("div", "fpn", "Viu alguém que não está na lista? Peça para marcar no celular" + ((dar = raDarPresenca()) ? ", ou dê você a presença." : "."))); if(dar) ppBotao(box, "sec", "Dar presença a um coroinha", dar).id = "raDar";
     return true;
@@ -16617,6 +16628,163 @@ else if(ic === "mariana"){ // Celebrações Marianas (Pe. Rodrigo, 31/12/2026): 
   // na tela simples dos MESC, o Ofertório é o primeiro dos quatro ícones nos dias deles; o Aviso de ausência passa para "Mais"
   var OM_LUGAR = SG_LUGAR.mesc;
   sgMenu = (function(a){ return function(r){ SG_LUGAR.mesc = r.servindo === "mesc" && r.ofertMesc ? {apps: ["mOfert", "mEsc", "mAssist", "mVis"], siG1: ["mAus"].concat(OM_LUGAR.siG1)} : OM_LUGAR; a(r); }; })(sgMenu);
+
+  // ==== O COROINHA PEDE, O SECUNDÁRIO MUDA (Pe. Rodrigo, 01/01/2027; servidor: MudaCoroinha.gs) ====
+  // "Os coroinhas pede ao 02 para trocar. Aí o 02 organiza a troca. Mas eles não trocam entre si por conta própria." "E se não tiver 02, o 01 passa a responder pela troca."
+  // Só mostra o que o servidor manda (r.muda, para o coroinha; r.mudaPed e esc.ra.mc, para quem responde). Servidor antigo: nada aparece, e a troca de antes continua.
+  var MC = {r: null, v: "", viu: {}, t: null, j: null, id: "", erro: ""};
+  function mcPrim(n){ return n.split(" ")[0]; }
+  function mcA(q){ return q === "Cerimoniário" ? "ao Cerimoniário" : "ao Cerimoniário " + q; }
+  function mcManda(o, b, pronto, falhou){ // o mesmo caminho dos pedidos de troca
+    clearTimeout(ALTAR.t); var n = ++ALTAR.n; ALTAR.ocupado = true; b.disabled = true; o.acao = "funcaoAltar"; o.senha = $("senha").value.trim() || estado.senhaEscala; o.local = estado.local;
+    var solta = function(){ ALTAR.ocupado = false; b.disabled = false; };
+    post(o, {bt: b}).then(function(r){ solta(); var e = r.ok ? "" : r.erro || "Não foi possível agora. Tente de novo."; r.erro = ""; if(n === ALTAR.n && r.hora) altarMostra(r); else altarMarca(10); if(e) falhou(e); else pronto(r); }).catch(function(){ solta(); altarMarca(10); falhou("Sem conexão. Tente de novo."); });
+  }
+  function mcDesenha(){ // no celular do coroinha, logo abaixo da função
+    var d = MC.r && MC.r.muda, onde = altarCartao(), x = $("mcBox"); if(!d || !onde){ if(x) x.remove(); MC.v = ""; return; }
+    var k = JSON.stringify([onde, d, MC.erro]), pe = $(onde === "cardMenu" ? "menuInstr" : "okInstr"); if(!x){ x = el("div"); x.id = "mcBox"; x.setAttribute("aria-live", "polite"); MC.v = ""; } if(x.nextSibling !== pe) pe.parentNode.insertBefore(x, pe); if(k === MC.v) return; MC.v = k; x.textContent = "";
+    var av = function(t, tx){ var q = el("div", "mcav"); q.appendChild(el("b", "", t)); q.appendChild(document.createTextNode(tx)); x.appendChild(q); };
+    if(d.meu){ av("Você pediu: " + d.meu.f, (d.quem ? "O pedido foi " + mcA(d.quem) + ". " : "Agora não há Cerimoniário. Fale com o padre. ") + "Até a resposta, a sua função é a mesma."); ppBotao(x, "link", "Desistir do pedido", function(b){ mcManda({ver: "mudaDesistir", id: d.meu.id}, b, function(){ MC.erro = ""; }, mcFalha); }); }
+    else { if(d.nao) av("Desta vez não deu", "O pedido de " + d.nao + " não foi aceito. A sua função continua a mesma."); if(d.op && d.op.length) ppBotao(x, "sec", "Pedir para mudar", mcEscolhe).id = "mcPedir"; else if(!d.quem) av("Quer mudar de função?", "Fale com o padre."); }
+    if(MC.erro){ var m = el("div", "msg"); m.setAttribute("role", "alert"); x.appendChild(m); erro(m, MC.erro); }
+  }
+  function mcFalha(t){ MC.erro = t; MC.v = ""; mcDesenha(); }
+  function mcSub(o){ return (o.com.length ? "está com " + junta(o.com) : "") + (o.vaga ? (o.com.length ? ", e há vaga" : "está vaga") : ""); }
+  function mcEscolhe(){
+    var d = MC.r && MC.r.muda; if(FS.aberto || !d || !d.op) return; MC.erro = ""; var j = fsJanela("Que função você gostaria de fazer?"), b = j.corpo, g = el("div", "funcs"), m = el("div", "msg"); b.classList.add("mcj"); b.parentNode.parentNode.id = "mcJan"; m.setAttribute("role", "alert");
+    b.appendChild(el("p", "", "O pedido vai " + mcA(d.quem) + ". É ele quem decide."));
+    d.op.slice().sort(function(a, c){ return FP_ORDEM.indexOf(a.f) - FP_ORDEM.indexOf(c.f); }).forEach(function(o){ var k = ppBotao(g, "", o.f, function(){ if(j.cedo()) return; limpa(m); mcManda({ver: "mudaPedir", funcao: o.f}, k, function(){ j.fecha(); }, function(t){ erro(m, t); }); }); k.appendChild(el("small", "", mcSub(o))); });
+    b.appendChild(g); b.appendChild(m); ppBotao(b, "link", "Deixar como está", function(){ if(!j.cedo()) j.fecha(); });
+  }
+  // ---- quem responde ----
+  function mcFrase(x){ return "Está com " + junta([x.tem].concat(x.tb || [])) + ". Gostaria de " + x.quer + "."; }
+  function mcNao(x, b, pronto, falhou){ mcManda({ver: "mudaNao", id: x.id}, b, pronto, falhou); }
+  function mcQuadros(box, l){ // um quadro por pedido, no início e no alto da lista
+    box.textContent = ""; l.forEach(function(x){ var d = el("div", "altar raat"), t = el("b", "", x.nome + " pede para mudar"); d.appendChild(t); d.appendChild(el("div", "", mcFrase(x))); box.appendChild(d); ppBotao(d, "main", "Responder", function(){ mcResponde(x); }); });
+  }
+  function mcMenu(){
+    var l = (MC.r && MC.r.mudaPed) || [], onde = altarCartao(), x = $("mcPed"); if(!l.length || !onde){ if(x) x.remove(); return; } var k = onde + JSON.stringify(l); if(!x){ x = el("div"); x.id = "mcPed"; x.setAttribute("aria-live", "polite"); }
+    var pe = onde === "cardMenu" ? $("menuFuncBox") : $("irEscala"); if(x.nextSibling !== pe) pe.parentNode.insertBefore(x, pe); if(x.dataset.k !== k){ x.dataset.k = k; mcQuadros(x, l); }
+  }
+  function mcDepois(j){ return function(){ j.fecha(); MC.j = null; if(!$("cardEscala").classList.contains("hide")) carregaEscala(); altarVe(); }; }
+  // A janela de mudar: x = {ref, nome, tem, tb, op, quer, id}. Com pedido, a função pedida vem primeiro
+  function mcResponde(x){
+    if(FS.aberto) return; var j = fsJanela(x.id ? x.nome + " pede para mudar" : "Mudar a função de " + x.nome), b = j.corpo; b.classList.add("mcj"); b.parentNode.parentNode.id = "mcJan"; MC.j = j; MC.id = x.id || "";
+    var passo1 = function(){
+      b.textContent = ""; b.appendChild(el("p", "", x.id ? mcFrase(x) : "Está com " + junta([x.tem].concat(x.tb || [])) + ".")); var m = el("div", "msg"), op = (x.op || []).slice().sort(function(a, c){ return FP_ORDEM.indexOf(a.f) - FP_ORDEM.indexOf(c.f); }), grupo = function(l, t){
+        if(!l.length) return; if(t) b.appendChild(el("h3", "", t)); var g = el("div", "funcs"); b.appendChild(g); l.forEach(function(o){
+          o.com.forEach(function(y){ var k = ppBotao(g, o.f === x.quer ? "mcq" : "", "Trocar com " + mcPrim(y.nome), function(){ if(!j.cedo()) passo2(o.f, y); }); k.appendChild(el("small", "", o.f)); });
+          if(o.vaga) ppBotao(g, o.f === x.quer ? "mcq" : "", o.f, function(){ if(!j.cedo()) passo2(o.f, null); }).appendChild(el("small", "", "está vaga")); }); };
+      m.setAttribute("role", "alert"); var quer = op.filter(function(o){ return o.f === x.quer; }); if(x.id && !quer.length) b.appendChild(el("p", "", x.quer + " não está mais disponível."));
+      grupo(quer, ""); grupo(op.filter(function(o){ return o.f !== x.quer; }), x.id ? "Ou outra função" : ""); b.appendChild(m);
+      if(x.id) ppBotao(b, "sec", "Não mudar desta vez", function(k){ if(!j.cedo()) mcNao(x, k, mcDepois(j), function(t){ erro(m, t); }); }); ppBotao(b, "link", x.id ? "Responder depois" : "Deixar como está", function(){ if(!j.cedo()){ j.fecha(); MC.j = null; } });
+    }, passo2 = function(f, y){
+      b.textContent = ""; var m = el("div", "msg"), q = el("div", "thde"), l = function(n, v){ var d = el("div"); d.appendChild(el("span", "", mcPrim(n) + " fica com")); d.appendChild(el("b", "", v)); q.appendChild(d); }; m.setAttribute("role", "alert"); l(x.nome, f); if(y) l(y.nome, x.tem); b.appendChild(q);
+      b.appendChild(el("p", "", y ? "Os dois recebem o aviso no celular." : x.tem + " fica sem " + mcPrim(x.nome) + ". O aviso vai para o celular.")); b.appendChild(m);
+      ppBotao(b, "main", "Confirmar", function(k){ if(!j.cedo()) mcManda({ver: "mudaFaz", ref: x.ref, era: x.tem, funcao: f, com: y ? y.ref : ""}, k, mcDepois(j), function(t){ erro(m, t); }); }).id = "mcSim"; ppBotao(b, "link", "Voltar", passo1);
+    }; passo1();
+  }
+  function mcFila(){ return ((MC.r && MC.r.mudaPed) || []).filter(function(x){ return !MC.viu[x.id]; }); }
+  function mcOlha(){ // o pedido novo abre sozinho, num momento calmo, uma vez
+    if(MC.j && MC.id && MC.r && !(MC.r.mudaPed || []).some(function(x){ return x.id === MC.id; }) && !ALTAR.ocupado){ MC.j.fecha(); MC.j = null; MC.id = ""; } // o coroinha desistiu
+    clearInterval(MC.t); if(!mcFila().length) return; MC.t = setInterval(function(){ var l = mcFila(); if(!l.length){ clearInterval(MC.t); return; } if(!estado.entrada || FS.aberto || ALTAR.ocupado || !gdCalmo(1200)) return; clearInterval(MC.t); MC.viu[l[0].id] = 1; mcResponde(l[0]); raAtencao($("mcJan"), $("mcJan").querySelector("h2")); }, 700);
+  }
+  altarMostra = (function(antes){ return function(r){ MC.r = r && !r.fora ? r : null; antes(r); semPular(mcDesenha); semPular(mcMenu); mcOlha(); }; })(altarMostra);
+  altarTira = (function(antes){ return function(){ antes(); if(!ALTAR.r){ MC.r = null; MC.erro = ""; clearInterval(MC.t); mcDesenha(); mcMenu(); } }; })(altarTira);
+  document.addEventListener("click", function(){ setTimeout(function(){ if(MC.r && !ALTAR.ocupado && altarCartao()){ semPular(mcDesenha); semPular(mcMenu); } }, 0); });
+  raLinha = (function(antes){ return function(box, x, o){ antes(box, x, o); if(!o || !o.mc || !x.op || !x.op.length) return; var k = ppBotao(box.lastChild, "sec mcm", "Mudar", function(){ var p = o.mc.filter(function(q){ return q.ref === x.ref; })[0]; mcResponde(p || {ref: x.ref, nome: x.nome, tem: x.funcao, tb: x.tb, op: x.op}); }); k.setAttribute("aria-label", "Mudar a função de " + x.nome); }; })(raLinha);
+  raLista = (function(antes){ return function(box){ var n = box.childNodes.length, r = antes(box), o = esc && esc.ra; if(r && o && o.mc && o.mc.length){ var d = el("div"); d.id = "mcPedL"; mcQuadros(d, o.mc); box.insertBefore(d, box.childNodes[n] || null); } return r; }; })(raLista);
+
+  // ==== TELAS MAIS SIMPLES (Pe. Rodrigo, 01/01/2027: "Faça uma revisão de todas as funções que tem pouca utilidade"; "Preparar as telas"; 21h28, "Todos", às junções) ====
+  // Só a página. Nada sai do servidor nem das planilhas: cada parte continua a mesma; muda o caminho até ela.
+  // CHAVES: JN_LIGADO = false volta tudo ao que era; ou uma de cada vez, em JN.
+  var JN_LIGADO = true, JN = {grupos: true, visitas: true, regras: true, aprov: true, pedir: false, coloc: true, quiz: true}; // aprov e coloc: saídas aprovadas em 1º/1/2027, 21h29. pedir fica desligada: às 21h51 ele disse que os coroinhas "peçam ao 02 para mudar"
+  // Um botão no lugar de dois: [id, nome, [[botão de sempre, a parte em aba(), nome curto]], explicação]. Só entra para quem tem as duas partes; quem tem uma só continua com o botão dela.
+  var JN_G = [
+    ["jnDispo", "Disponibilidade", [["tDispo", "dispo", "Datas e fins de semana"], ["tComp", "comp", "Santa Missa da semana"]], "O que os Cerimoniários responderam e a Santa Missa da semana de cada um."],
+    ["jnVeste", "Veste", [["tVeste", "veste", "Vestes"], ["tPad", "pad", "Padrinhos"]], "As vestes e os padrinhos de investidura."],
+    ["jnEnt", "Pedidos para servir", [["tEnt", "ent", "Para aprovar"], ["tQc", "qc", "Se já começou"]], "Quem quer começar a servir, e se já começou."],
+    ["jnIns", "Novos coroinhas", [["tIns", "ins", "Passo a passo"], ["tAprov", "aprov", "Prazos"]], "Os coroinhas novos, da inscrição à investidura, e os prazos da aprovação."],
+    ["jnAcesso", "Senhas e nomes", [["tArr", "arr", "Nomes de usuário"], ["tSenhas", "senhas", "Senhas trocadas"]], "O nome com @ de cada um e quem trocou a senha."]];
+  if(!JN.aprov) JN_G = JN_G.filter(function(g){ return g[0] !== "jnIns"; }); // sem a saída de Aprovações, ela e Novos coroinhas ficam como estão
+  function jnTem(e){ return !!e && !e.classList.contains("hide"); }
+  function jnParte(q){ var a = null; JN_G.forEach(function(g){ g[2].forEach(function(x){ if(x[1] === q) a = [g, x]; }); }); return a; }
+  function jnSinc(){ // quem tem as duas partes vê o botão único; o número é a soma das partes
+    JN_G.forEach(function(g){
+      var h = $(g[0]), l = g[2].map(function(x){ return $(x[0]); }), junto = l.every(jnTem), n = 0; if(!h) return;
+      l.forEach(function(e){ e.classList.toggle("jnfora", junto); n += jnTem(e) ? +e.getAttribute("data-pv") || 0 : 0; });
+      if(h.classList.contains("hide") === junto) h.classList.toggle("hide", !junto);
+      if((h.getAttribute("data-jn") || "") !== (n ? String(n) : "")){ if(n){ h.setAttribute("data-jn", n); h.setAttribute("aria-label", g[1] + ": " + pvQuantas(n)); } else { h.removeAttribute("data-jn"); h.removeAttribute("aria-label"); } }
+    }); jnFaixa();
+  }
+  function jnFaixa(){ // as partes, no alto da área aberta
+    var f = $("jnFaixa"), t = document.querySelector("#kPainel .ktabs"), a = null; if(!f) return;
+    JN_G.forEach(function(g){ var s = g[2].filter(function(x){ return $(x[0]).getAttribute("aria-selected") === "true"; })[0], junto = jnTem($(g[0])); $(g[0]).setAttribute("aria-selected", s && junto ? "true" : "false"); if(s && junto) a = [g, s]; });
+    f.classList.toggle("hide", !a); var k = a ? JSON.stringify([a[0][0], a[1][0], a[0][2].map(function(x){ return $(x[0]).getAttribute("data-pv"); })]) : ""; if(f.dataset.k === k) return; f.dataset.k = k; f.textContent = ""; if(!a) return;
+    a[0][2].forEach(function(x){ var b = el("button", "", x[2]), n = $(x[0]).getAttribute("data-pv"); b.type = "button"; b.id = "jnf_" + x[1]; b.setAttribute("aria-pressed", x === a[1] ? "true" : "false"); if(n) b.setAttribute("data-jn", n); b.addEventListener("click", function(){ if(x !== a[1]) jnToca(x[0]); }); f.appendChild(b); });
+  }
+  function jnToca(id){ setTimeout(function(){ $(id).click(); }, 0); } // o toque é no botão de sempre: a explicação do primeiro uso é a dele
+  function jnMonta(){
+    var t = document.querySelector("#kPainel .ktabs"), f = el("div", "hide"); f.id = "jnFaixa"; f.setAttribute("role", "group"); f.setAttribute("aria-label", "Partes desta área"); t.insertAdjacentElement("afterend", f);
+    JN_G.forEach(function(g){
+      var h = el("button", "hide", g[1]), l = g[2].map(function(x){ return $(x[0]); }), p = l.slice().sort(function(a, b){ return a.compareDocumentPosition(b) & 4 ? -1 : 1; })[0]; h.type = "button"; h.id = g[0]; h.setAttribute("role", "tab"); h.setAttribute("aria-selected", "false"); p.parentNode.insertBefore(h, p); GD_TX[g[0]] = {m: g[3], u: 0};
+      h.addEventListener("click", function(){ var c = l.filter(function(e){ return e.getAttribute("aria-selected") === "true"; })[0]; if(c) return; c = l.filter(function(e){ return e.hasAttribute("data-pv"); })[0] || l[0]; jnToca(c.id); });
+      SK_G.some(function(s){ var i = s[1].map(function(id){ return g[2].some(function(x){ return x[0] === id; }); }).indexOf(true); if(i < 0) return false; s[1].splice(i, 0, g[0]); return true; }); // a tela simples da coordenação: no lugar da primeira parte
+      var o = new MutationObserver(jnSinc); l.forEach(function(e){ o.observe(e, {attributes: true, attributeFilter: ["class", "data-pv", "aria-selected"]}); });
+    });
+    fcOnde = (function(a){ return function(){ var o = a(), g = JN_G.filter(function(x){ return x[0] === o.t; })[0], s = g && g[2].filter(function(x){ return $(x[0]).getAttribute("aria-selected") === "true"; })[0]; if(s) o.t = s[0]; return o; }; })(fcOnde); // ao atualizar a tela, volta à parte aberta
+    aba = (function(a){ return function(q){ a(q); jnSinc(); if(SK.on) skTenta(skTit); }; })(aba); desenhaPainel = (function(a){ return function(){ a.apply(this, arguments); jnSinc(); }; })(desenhaPainel); jnSinc();
+  }
+  // ---- Aprovações: as pendentes e as não aprovadas já estão em Novos coroinhas, com o motivo. Aqui ficam os prazos ----
+  function jnAprov(){
+    ["apAPend", "apAApr"].forEach(function(i){ $(i).classList.add("hide"); }); aprov.vista = "ven";
+    $("kBoxAprov").querySelector(".kmissa").textContent = "Prazos"; $("kBoxAprov").querySelector(".priv").textContent = "Perto de vencer: a aprovação do catequista que termina nos próximos 30 dias ou já venceu. Ela vale por 6 meses. Fim do serviço: quando cada coroinha e cada Cerimoniário termina de servir.";
+    desenhaAprov = (function(a){ return function(){
+      var novo = ((aprov.dados || {}).pedidos || []).some(function(p){ return p.estado === "recusado" && p.novoPedido; }); if(/^(pend|apr)$/.test(aprov.vista) || (aprov.vista === "rec" && !novo)) aprov.vista = "ven"; a(); $("apARec").classList.toggle("hide", !novo); // só quando alguém pediu nova avaliação
+    }; })(desenhaAprov); $("apARec").classList.add("hide");
+  }
+  // ---- Colocação no Painel do mês: é a mesma tela do ícone Ranking, que ainda muda de mês ----
+  function jnColoc(){ pnPodeColoc = (function(a){ return function(){ var b = $("pcRank"); return jnTem(b) ? false : a(); }; })(pnPodeColoc); }
+  // ---- "Quem entrou no Quiz" sai do menu ("Não preciso do botao: quem entrou no quiz (qdo quiser pergunto aqui)", 01/01/2027, 22h19). O registro continua: aba "Quiz pelo app", na planilha da Coordenação ----
+  function jnQuiz(){ var b = $("tQa"); if(b) b.classList.add("hide"); }
+  // ---- Pedir uma função, com "Gostaria de outra função", que é o mesmo pedido: saem da tela do coroinha. Quem já tem um pedido esperando ainda o vê e pode retirar ----
+  function jnPedir(){
+    altarMostra = (function(a){ return function(r){ if(r && r.pedido && !(r.pedido.meu && r.pedido.meu.sit === "espera")) r.pedido = null; return a(r); }; })(altarMostra);
+    pfDica = (function(a){ return function(){ a(); var d = $("diPede"); if(!d || d.dataset.q !== "depois") return; var p = d.querySelector("p"), t = raOn(ALTAR.r) ? "O app dá as funções e faz o rodízio. Um dia chega a sua vez nesta." : "Quem distribui as funções olha quem ainda não passou por ela."; if(p && p.textContent !== t) p.textContent = t; }; })(pfDica);
+  }
+  // ---- Visitas ao app, Dias de movimento e Onde o app demora: um lugar só, no ícone Visitas ao app ----
+  var JN_V = ["raAbre", "raBox", "tdAbre", "tdBox"];
+  function jnGuarda(){ var c = $("jnCasa"); if($("jnVis")) JN_V.forEach(function(i){ c.appendChild($(i)); }); } // antes de a área ser apagada, os quatro voltam para a casa deles
+  function jnVisitas(){
+    var c = el("div", "hide"); c.id = "jnCasa"; $("raAbre").parentNode.insertBefore(c, $("raAbre")); JN_V.forEach(function(i){ c.appendChild($(i)); });
+    pcPainel = (function(a){ return function(){ if(!pcPode()) jnGuarda(); a(); }; })(pcPainel); pcFecha = (function(a){ return function(){ if(PC.v === "vis"){ raFecha(); tdFecha(); } jnGuarda(); a(); }; })(pcFecha);
+    pcDesenha = (function(a){ return function(){ jnGuarda(); a(); if(PC.v !== "vis") return; var d = el("div"), b = $("kBoxPc"); d.id = "jnVis"; JN_V.forEach(function(i){ d.appendChild($(i)); }); b.insertBefore(d, b.lastElementChild); }; })(pcDesenha);
+    GD_TX.pcVis.m = "Quantas visitas o app teve, os dias de movimento e onde o app demora. Só o senhor vê."; GD_TX.pcVis.u.push(["#jnVis", "Aqui embaixo ficam os Dias de movimento e Onde o app demora."]);
+  }
+  // ---- Regras e Livro de pontos: um lugar só ----
+  var JN_PTS = ["cerimoniarios", "tarcisinhos", "teresinhas", "sacristao", "acolhida"];
+  function jnDupla(id, l){ var d = el("div"); d.id = id; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Escolha o que ler"); l.forEach(function(x){ var b = ppBotao(d, "", x[1], x[2]); b.id = x[0]; b.setAttribute("aria-pressed", "false"); }); return d; }
+  function jnAperta(a, b){ $(a).setAttribute("aria-pressed", "true"); $(b).setAttribute("aria-pressed", "false"); }
+  function jnRegras(){
+    var c = $("cardRegras"), lv = el("div", "hide"), m = el("div", "msg"), vez = 0, d; lv.id = "jnLivro"; m.id = "jnMsg"; m.setAttribute("role", "alert");
+    function regras(){ vez++; limpa(m); jnAperta("jnRegras", "jnPontos"); lv.classList.add("hide"); lv.textContent = ""; $("rgLista").classList.remove("hide"); }
+    function livro(){
+      var v = ++vez, s = $("senha").value.trim(); limpa(m); jnAperta("jnPontos", "jnRegras"); $("rgLista").classList.add("hide"); lv.classList.remove("hide"); carregando(lv, "Abrindo o livro…");
+      post({acao: "livro", senha: s}).then(function(r){ if(v !== vez || $("senha").value.trim() !== s) return; lv.textContent = ""; if(!r.ok) erro(m, lpErro(r)); else lpDesenha(lv, r.livros, estado.servindo); }).catch(function(){ if(v === vez){ lv.textContent = ""; erro(m, "Sem conexão. Tente de novo."); } });
+    }
+    d = jnDupla("jnRg", [["jnRegras", "Regras da pastoral", regras], ["jnPontos", "Livro de pontos", livro]]); c.insertBefore(d, $("rgLista")); c.insertBefore(m, $("rgLista")); c.insertBefore(lv, $("rgLista"));
+    $("mRegras").addEventListener("click", function(){ regras(); d.classList.toggle("hide", ![estado.servindo].concat((estado.opcoes || []).map(function(o){ return o.id; })).some(function(k){ return JN_PTS.indexOf(k) >= 0; })); });
+    $("rgVoltar").addEventListener("click", regras);
+    US_BT.jnPontos = "colLivro"; GD_TX.jnPontos = {m: GD_TX.colLivro.m, u: [["#jnLivro .lpp:nth-child(2)", GD_TX.colLivro.u[0][1]]]}; // abrir o livro continua a contar como antes
+    ["colLivro", "distLivro"].forEach(function(i){ var b = $(i); b.classList.add("hide"); new MutationObserver(function(){ if(!b.classList.contains("hide")) b.classList.add("hide"); if(b.parentNode.classList.contains("igdois")) b.parentNode.classList.remove("igdois"); }).observe(b.parentNode, {attributes: true, attributeFilter: ["class"], subtree: true}); });
+    // na coordenação: o livro entra em Regras e sai do Ranking e dos Distintivos
+    var cr = lpCoord, k = el("div", "hide"), sen = "", y; k.id = "jnLivroK"; lpCoord = function(){};
+    function kRegras(){ jnAperta("jnkRegras", "jnkPontos"); k.classList.add("hide"); k.textContent = ""; ["rgkInfo", "rgkQuais", "rgkLista", "rgkAtualizar"].forEach(function(i){ $(i).classList.remove("jnfora"); }); }
+    function kLivro(){ if(!rgSolta()) return; if(RG.k) rgDesenha(); jnAperta("jnkPontos", "jnkRegras"); ["rgkInfo", "rgkQuais", "rgkLista", "rgkAtualizar"].forEach(function(i){ $(i).classList.add("jnfora"); }); limpa($("msgRg")); k.classList.remove("hide"); k.textContent = ""; cr(k, RG.qual); k.querySelector("button").click(); k.firstElementChild.classList.add("hide"); }
+    y = jnDupla("jnRgk", [["jnkRegras", "Regras da pastoral", kRegras], ["jnkPontos", "Livro de pontos", kLivro]]); $("rgkInfo").parentNode.insertBefore(y, $("rgkInfo")); $("rgkLista").parentNode.appendChild(k);
+    rgAba = (function(a){ return function(q){ if(q !== "regras" || sen !== coord.senha){ sen = coord.senha; kRegras(); } y.classList.toggle("hide", !((coord.dados || {}).gruposIds || []).some(function(x){ return JN_PTS.indexOf(x) >= 0; })); a(q); }; })(rgAba);
+  }
+  if(JN_LIGADO) [["grupos", jnMonta], ["aprov", jnAprov], ["coloc", jnColoc], ["pedir", jnPedir], ["visitas", jnVisitas], ["regras", jnRegras], ["quiz", jnQuiz]].forEach(function(x){ if(JN[x[0]]) try { x[1](); } catch(e){ try { console.error(e); } catch(z){} } });
 
   // Central do Pároco (pedido do Pe. Rodrigo em 22/12/2026): quem vem da Central entra sem digitar a senha de novo. O que chega aqui não é a senha: é um passe
   // sorteado pelo servidor, que vale 2 horas, fica só nesta aba e só existe para o Modo pároco. Sem ele, a página funciona como sempre.
