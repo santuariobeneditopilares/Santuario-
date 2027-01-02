@@ -648,7 +648,7 @@ const HABSKIP={"05-26":["19h"]},HABTM={"05-26":{"17h30–18h30":"18h–20h"}};
 /* Confissões de domingo 9h–12h (regra de 11/11/2026): datas confirmadas com o Pe. Jorge em CONFJ; as demais "(a confirmar)". */
 const CONFJ=new Set([]);
 /* Escala dos padres de janeiro de 2027 (aprovada pelo Pe. Rodrigo em 27/12/2026): celebrante dos fins de semana e confissões de domingo. R = Pe. Rodrigo, L = Pe. Leandro, P = Pe. Pedro Ivo. */
-const ESCP=YEAR===2027?{"01-02":{"16h":"R"},"01-03":{"7h":"L","9h":"P","11h":"R","17h":"L"},"01-09":{"16h":"R"},"01-10":{"7h":"P","9h":"L","11h":"R","17h":"L"},"01-16":{"16h":"L"},"01-17":{"7h":"R","9h":"R","11h":"R","17h":"L"},"01-23":{"16h":"R"},"01-24":{"7h":"P","9h":"L","11h":"R","17h":"L"},"01-31":{"7h":"L","9h":"L","11h":"R","17h":"R"}}:{};
+const ESCP=YEAR===2027?{"01-02":{"16h":"L"},"01-03":{"7h":"L","9h":"P","11h":"R","17h":"L"},"01-09":{"16h":"R"},"01-10":{"7h":"P","9h":"L","11h":"R","17h":"L"},"01-16":{"16h":"L"},"01-17":{"7h":"R","9h":"R","11h":"R","17h":"L"},"01-23":{"16h":"R"},"01-24":{"7h":"P","9h":"L","11h":"R","17h":"L"},"01-31":{"7h":"L","9h":"L","11h":"R","17h":"R"}}:{};
 const ESCC=YEAR===2027?{"01-03":["9h–11h30","9h–10h30 Pe. Leandro · 10h30–11h30 Pe. Pedro Ivo"],"01-10":["9h–11h30","9h–10h30 Pe. Pedro Ivo · 10h30–11h30 Pe. Leandro"],"01-17":["9h–11h30","com Pe. Leandro"],"01-24":["9h–11h30","9h–10h30 Pe. Pedro Ivo · 10h30–11h30 Pe. Leandro"],"01-31":["10h30–11h30","com Pe. Leandro"]}:{};
 const ESCN={R:"com Pe. Rodrigo",L:"com Pe. Leandro",P:"com Pe. Pedro Ivo"};
 function escOf(x,h){const c=ESCC[x.k],p=ESCP[x.k]&&ESCP[x.k][h[0]];
